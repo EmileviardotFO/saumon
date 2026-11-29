@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-11-28T17:56+00:00",
+  "built": "2026-11-29T16:30+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −0.1 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in UK, Brazil, Japan; USA and Israel are flat or down.",
@@ -186,7 +186,7 @@
    "lo": -4.2,
    "hi": 9.6,
    "sea": [
-    0.2,
+    0.1,
     0.5
    ],
    "tab": "scotland"
@@ -199,8 +199,8 @@
    "lo": -5,
    "hi": 5,
    "sea": [
-    0.4,
-    0.4
+    0.3,
+    0.3
    ],
    "tab": "faroe"
   },
@@ -213,7 +213,7 @@
    "hi": -2.4000000000000004,
    "sea": [
     0.3,
-    0.4
+    0.3
    ],
    "tab": "iceland"
   },
@@ -238,7 +238,7 @@
    "lo": 0,
    "hi": 10,
    "sea": [
-    1.0,
+    1.1,
     1.6
    ],
    "tab": "australia"
@@ -438,6 +438,20 @@
  },
  "news": [
   {
+   "date": "2026-11-26",
+   "title": "First Nation Wild Salmon Alliance chair hopes Feds won’t backtrack on open-net salmon farms ban",
+   "url": "https://mapleridgenews.com/2026/11/26/first-nation-wild-salmon-alliance-chair-hopes-feds-wont-backtrack-on-open-net-salmon-farms-ban/",
+   "source": "Maple Ridge News",
+   "n_sources": 4,
+   "basins": [
+    "global"
+   ],
+   "themes": [
+    "regulation"
+   ],
+   "lang": "en"
+  },
+  {
    "date": "2026-11-27",
    "title": "Mowi to convert €10m of feed debt into equity as Arctic Fish seeks fresh funding",
    "url": "https://www.undercurrentnews.com/2026/11/27/mowi-to-convert-e10m-of-feed-debt-into-equity-as-arctic-fish-seeks-fresh-funding/",
@@ -537,20 +551,6 @@
     "biology"
    ],
    "lang": "es"
-  },
-  {
-   "date": "2026-11-26",
-   "title": "(+) Godt hopp oppover for lakseprisen",
-   "url": "https://www.kyst.no/eksport-laksepris-torsk/godt-hopp-oppover-for-lakseprisen/2216548",
-   "source": "Kyst.no",
-   "n_sources": 2,
-   "basins": [
-    "NO"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "no"
   }
  ],
  "week": {
@@ -661,7 +661,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202438": 11.7004,
+   "202438": 11.733,
    "202439": 11.7052,
    "202440": 11.7145,
    "202441": 11.7321,
