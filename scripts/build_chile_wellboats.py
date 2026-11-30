@@ -182,8 +182,20 @@ def summarize():
         p = sum(1 for e in es if 365 <= (lastd - dt.datetime.fromisoformat(e[1])).days < 395)
         f = fl[ser]; f['boats'].append([n, c]); f['active'] += c > 0; f['cur'] += c; f['prv'] += p
     for f in fl.values(): f['boats'].sort(key=lambda x: -x[1])
+    # comparaison a jours egaux : le mois en cours et le cumul de l'annee, arretes a la meme date un an plus tot
+    cut_ly = (lastd.replace(year=lastd.year - 1)).isoformat()[:16]
+    same = {r: {'month': 0, 'month_ly': 0, 'ytd': 0, 'ytd_ly': 0} for r in ('LL', 'AY', 'MA')}
+    for e in ev:
+        r = region(e[3]); t = e[1]
+        if t[:4] == last[:4]:
+            same[r]['ytd'] += 1
+            if t[:7] == cur_month: same[r]['month'] += 1
+        elif t[:4] == cut_ly[:4] and t <= cut_ly:
+            same[r]['ytd_ly'] += 1
+            if t[:7] == cut_ly[:7]: same[r]['month_ly'] += 1
     out = {'meta': {'built': dt.date.today().isoformat(), 'last': last, 'boats': len(by), 'source': d['meta']['source'],
                     'note': 'Wellboat stops (port visits detected from AIS by Global Fishing Watch) in the Chilean salmon area, 41-55.5 S.'},
+           'same_days': same,
            'stops': {r: dict(sorted(c.items())) for r, c in mon.items()}, 'weeks': {r: dict(sorted(c.items())) for r, c in wk.items()},
            'll_official': LL, 'll_estimate': est,
            'll_fit': {'r': round(corr(xs, ys), 3), 'n': len(ks), 'mape': round(sum(errs) / len(errs), 3) if errs else None, 'n_test': len(errs)},

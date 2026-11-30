@@ -6253,10 +6253,10 @@ function clWbw() {
     (W.ma_fit ? ` Check on Magallanes, where the official harvest is monthly too: stops and harvest move together (r = ${W.ma_fit.r.toFixed(2)} over ${W.ma_fit.n} months).` : '');
   // 2. escales par region
   const RN = { LL: ['Los Lagos (Chiloé, Reloncaví)', 'Where the plants are: most harvest trips end here, including fish from Aysén.'], AY: ['Aysén', 'Fewer stops are detected in the outer fjords: read the trend, not the level.'], MA: ['Magallanes', 'Harvests to Puerto Natales and Punta Arenas plants.'] };
-  $('clWbReg').innerHTML = ['LL', 'AY', 'MA'].map(r => { const a = ytd2(r, LY), b = ytd2(r, LY - 1), d = pc(a, b);
+  $('clWbReg').innerHTML = ['LL', 'AY', 'MA'].map(r => { const SD = (W.same_days || {})[r], a = SD ? SD.ytd : ytd2(r, LY), b = SD ? SD.ytd_ly : ytd2(r, LY - 1), d = pc(a, b);
     return `<div style="padding:12px;border-radius:10px;background:#102231;border:1px solid #223642"><div style="display:flex;justify-content:space-between"><b>${RN[r][0]}</b><span style="font-weight:600;color:${pcol(d)}">Jan–${MO[lm - 1]} ${ps(d)}</span></div>` +
       scSvg(MO.map(m => m[0]), Y3.map((y, j) => ({ lab: String(y), bar: true, col: YC[j], v: MO.map((m, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`; return (y === LY && i + 1 > lm) ? null : (S[r][k] ?? null); }) })), { lab: k => k, H: 260 }) +
-      `<div class="sig-sub">${RN[r][1]}${+last.slice(5, 7) === lm && +last.slice(8, 10) < 28 ? ` ${MO[lm - 1]} ${LY} counted to the ${+last.slice(8, 10)}th only.` : ''}</div></div>`; }).join('');
+      `<div class="sig-sub">${RN[r][1]}${+last.slice(5, 7) === lm && +last.slice(8, 10) < 28 ? ` <b>${MO[lm - 1]} ${LY} is counted to the ${+last.slice(8, 10)}th only</b>, while the ${LY - 1} bar is the full month${SD ? `: on the same days, ${f0(SD.month)} stops against ${f0(SD.month_ly)} a year earlier (${ps(pc(SD.month, SD.month_ly))}). The year-to-date figure above compares the same days` : ''}.` : ''}</div></div>`; }).join('');
   function ytd2(r, y) { return Object.entries(S[r]).filter(([k]) => +k.slice(0, 4) === y && +k.slice(5) <= lm).reduce((a, [, v]) => a + v, 0); }
   // 3. pouls hebdomadaire
   const WK = W.weeks.LL, wks = Object.keys(WK).filter(k => +k.slice(0, 4) === LY).sort().slice(-13, -1);
