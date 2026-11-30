@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-11-29T18:29+00:00",
+  "built": "2026-11-30T20:30+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −0.1 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in UK, Brazil, Japan; USA and Israel are flat or down.",
@@ -8,11 +8,11 @@
   {
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
-   "value": "+3.3 °C",
-   "text": "Niño 3.4 index (week of 2026-11-18); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: El Niño continues to strengthen, with a strong-to-very strong El Niño likely through January-March 2027 (remaining greater than a 79% chance).",
+   "value": "+3.4 °C",
+   "text": "Niño 3.4 index (week of 2026-11-25); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: El Niño continues to strengthen, with a strong-to-very strong El Niño likely through January-March 2027 (remaining greater than a 79% chance).",
    "effect": "risk",
    "tab": "seatemp",
-   "score": 4.29
+   "score": 4.42
   },
   {
    "basin": "Chile",
@@ -79,9 +79,9 @@
   }
  ],
  "supply": {
-  "world": 5.9,
+  "world": 5.8,
   "world_next": -0.1,
-  "world_kt": 2925,
+  "world_kt": 2900,
   "basins": [
    [
     "Iceland",
@@ -115,7 +115,7 @@
  },
  "demand": {
   "world": 6.8,
-  "to": 202609,
+  "to": 202610,
   "markets": [
    [
     "UK",
@@ -187,7 +187,7 @@
    "hi": 9.6,
    "sea": [
     0.1,
-    0.5
+    0.4
    ],
    "tab": "scotland"
   },
@@ -212,14 +212,14 @@
    "lo": -14.4,
    "hi": -2.4000000000000004,
    "sea": [
-    0.3,
+    0.2,
     0.3
    ],
    "tab": "iceland"
   },
   {
    "basin": "Canada",
-   "v2026": 100.0,
+   "v2026": 74.8,
    "chg2026": 14.2,
    "chg2027": 0.1,
    "lo": -6.9,
@@ -239,7 +239,7 @@
    "hi": 10,
    "sea": [
     1.1,
-    1.6
+    1.7
    ],
    "tab": "australia"
   }
@@ -452,6 +452,20 @@
    "lang": "en"
   },
   {
+   "date": "2026-11-30",
+   "title": "Experto presenta modelo para que la salmonicultura chilena supere US$20.000 millones en exportaciones",
+   "url": "https://www.salmonexpert.cl/cluster-exportaciones-innovacion/experto-presenta-modelo-para-que-la-salmonicultura-chilena-supere-us20000-millones-en-exportaciones/2217546",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "es"
+  },
+  {
    "date": "2026-11-27",
    "title": "Mowi to convert €10m of feed debt into equity as Arctic Fish seeks fresh funding",
    "url": "https://www.undercurrentnews.com/2026/11/27/mowi-to-convert-e10m-of-feed-debt-into-equity-as-arctic-fish-seeks-fresh-funding/",
@@ -510,6 +524,20 @@
    "lang": "en"
   },
   {
+   "date": "2026-11-27",
+   "title": "Blumar’s fishing profits surge as potential $540m salmon sale looms",
+   "url": "https://www.undercurrentnews.com/2026/11/27/blumars-fishing-profits-surge-as-potential-540m-salmon-sale-looms/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "en"
+  },
+  {
    "date": "2026-11-26",
    "title": "Price of Norwegian salmon leapt by almost NOK 5 per kilo last week",
    "url": "https://www.fishfarmingexpert.com/farmed-cod-norway-norwegian-salmon/price-of-norwegian-salmon-leapt-by-almost-nok-5-per-kilo-last-week/2216655",
@@ -522,35 +550,6 @@
     "market"
    ],
    "lang": "en"
-  },
-  {
-   "date": "2026-11-26",
-   "title": "La protección de cetáceos cobra relevancia ante las exigencias de los mercados del salmón",
-   "url": "https://www.salmonexpert.cl/apl-armasur-ballenas/la-proteccion-de-cetaceos-cobra-relevancia-ante-las-exigencias-de-los-mercados-del-salmon/2216397",
-   "source": "salmonexpert.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "es"
-  },
-  {
-   "date": "2026-11-26",
-   "title": "La incógnita de los analistas: ¿el suministro de salmón chileno se verá afectado por El Niño?",
-   "url": "https://www.salmonexpert.cl/el-nino-pareto-pareto-securities/la-incognita-de-los-analistas-el-suministro-de-salmon-chileno-se-vera-afectado-por-el-nino/2216336",
-   "source": "salmonexpert.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "feed",
-    "biology"
-   ],
-   "lang": "es"
   }
  ],
  "week": {
@@ -642,16 +641,16 @@
   },
   "pulse": [
    {
-    "yw": 202646,
-    "yoy_pct": 4.4,
-    "cage_deliveries": 192,
-    "slaughter_boat_visits": 68
-   },
-   {
     "yw": 202647,
     "yoy_pct": -17.7,
     "cage_deliveries": 188,
     "slaughter_boat_visits": 63
+   },
+   {
+    "yw": 202648,
+    "yoy_pct": -12.9,
+    "cage_deliveries": 193,
+    "slaughter_boat_visits": 50
    }
   ],
   "hi": {
@@ -661,7 +660,6 @@
    "level_en": "low"
   },
   "fx": {
-   "202438": 11.733,
    "202439": 11.7052,
    "202440": 11.7145,
    "202441": 11.7321,
@@ -775,10 +773,31 @@
    "202645": 10.4111,
    "202646": 10.579,
    "202647": 10.6239,
-   "202648": 10.7289
+   "202648": 10.7289,
+   "202649": 10.7135
   }
  },
  "mainnews": [
+  {
+   "kind": "story",
+   "title": "Mowi-backed producer seeks €16.7 million equity injection to meet debt covenants",
+   "text": "9 articles since 11-23; latest: Mowi expands Chinese processing footprint with Tianjin facility (Salmon Business).",
+   "src": "9 articles · 11-30",
+   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNSEdjWXpXMjlyc1NmRHVyM2xxU0w5TFhZeGRZOEhqOEVaU0NrSGJBWWdaZmg3R1ZvTlFsdS1BTUN5dF9STEFQYTJFQXZNa1NoODBXNGpzN0RGclBEMnBvbVk4eGQtVjBqc0VjUVJoZUdvVTBCbEhZTlJyOURhWUhKMHZzblJjNWVtcjVIeHBfZ2tZcnFURk1ZV3FVZw?oc=5",
+   "basin": "NO",
+   "who": "Mowi",
+   "n": 9
+  },
+  {
+   "kind": "story",
+   "title": "Blumar aporta 390 kilos de salmón a las SalmoJornadas en Magallanes",
+   "text": "9 articles since 11-25; latest: Blumar informa resultados al tercer trimestre de 2026 (mundoacuicola.cl).",
+   "src": "9 articles · 11-30",
+   "url": "https://www.mundoacuicola.cl/new/blumar-informa-resultados-al-tercer-trimestre-de-2026/",
+   "basin": "CL",
+   "who": "Blumar",
+   "n": 9
+  },
   {
    "kind": "story",
    "title": "Grieg Seafood: nominates AKVA group chief executive as chairman",
@@ -788,26 +807,6 @@
    "basin": "NO",
    "who": "Grieg",
    "n": 8
-  },
-  {
-   "kind": "story",
-   "title": "Mowi-backed producer seeks €16.7 million equity injection to meet debt covenants",
-   "text": "8 articles since 11-23; latest: Henter ledere fra Mowi og Måsøval (kyst.no).",
-   "src": "8 articles · 11-27",
-   "url": "https://www.kyst.no/mowi-masoval-ode/henter-ledere-fra-mowi-og-masoval/2217258",
-   "basin": "NO",
-   "who": "Mowi",
-   "n": 8
-  },
-  {
-   "kind": "story",
-   "title": "Blumar aporta 390 kilos de salmón a las SalmoJornadas en Magallanes",
-   "text": "7 articles since 11-25; latest: La operación salmonicultora de Blumar muestra mejores números (salmonexpert.cl).",
-   "src": "7 articles · 11-27",
-   "url": "https://www.salmonexpert.cl/blumar-finanzas-ganancias/la-operacion-salmonicultora-de-blumar-muestra-mejores-numeros/2217320",
-   "basin": "CL",
-   "who": "Blumar",
-   "n": 7
   }
  ],
  "monthly": [
