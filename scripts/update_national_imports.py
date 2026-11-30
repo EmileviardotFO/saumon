@@ -7,6 +7,7 @@ par pays partenaire et par mois : plus rapide qu'Eurostat, et sans les mois inco
                 https://lekiosque.finances.gouv.fr/site_fr/telechargement/telechargement_SGBD.asp
   Danemark    : Statistikbanken, table KN8MEST (CN8 x pays, mensuel), API ouverte sans cle.
   Royaume-Uni : HMRC, API OData uktradeinfo (OTS), CN8 x pays, sans cle.
+  Suede       : SCB, API ouverte sans cle, CN8 x pays ; le hors UE (Norvege) sort un mois plus tot.
   Allemagne   : Destatis GENESIS (CN8 x pays, mensuel). Jeton API gratuit mais obligatoire :
                 secret DESTATIS_TOKEN (compte cree sur genesis.destatis.de, encadre
                 « Webservice-Schnittstelle (API) »). Sans jeton, l'Allemagne est sautee.
@@ -185,6 +186,77 @@ def uk():
     return rows
 
 
+# ---------------------------------------------------------------- Suede
+def sweden():
+    """SCB : CN8 x pays, mensuel. Tables « Total » (tous pays, pays de provenance) et « Extra » (hors UE,
+    pays d'origine), cette derniere publiee un mois plus tot : elle donne le saumon norvegien entre dans
+    l'UE par la Suede avant toute autre source."""
+    base = 'https://api.scb.se/OV0104/v1/doris/en/ssd/HA/HA0201/HA0201B/'
+    agg = {}
+    last_total = {1: 0, 2: 0}
+    for tab, flow, extra in (('ImpTotalKNMan', 1, False), ('ExpTotalKNMan', 2, False), ('ImpExtraKNMan', 1, True), ('ExpExtraKNMan', 2, True)):
+        r = get(base + tab)
+        if r is None or not r.ok:
+            print('Suede :', tab, 'inaccessible'); continue
+        meta = r.json()
+        var = {v['code']: v for v in meta['variables']}
+        cont = var['ContentsCode']
+        pick = {}
+        for code, txt in zip(cont['values'], cont['valueTexts']):
+            t = txt.lower()
+            if extra and flow == 1 and 'origin' not in t:
+                continue
+            if 'metric ton' in t and 'ton' not in pick:
+                pick['ton'] = code
+            elif 'sek' in t and 'sek' not in pick:
+                pick['sek'] = code
+        months = [m for m in var['Tid']['values'] if int(m[:4]) >= START_YEAR]
+        goods = next(c for c, v in var.items() if '03021400' in v['values'])
+        partner = next(c for c in var if c not in (goods, 'ContentsCode', 'Tid'))
+        for what, cc in pick.items():
+            q = {'query': [{'code': goods, 'selection': {'filter': 'item', 'values': CN8}},
+                           {'code': partner, 'selection': {'filter': 'all', 'values': ['*']}},
+                           {'code': 'ContentsCode', 'selection': {'filter': 'item', 'values': [cc]}},
+                           {'code': 'Tid', 'selection': {'filter': 'item', 'values': months}}],
+                 'response': {'format': 'json'}}
+            rr = None
+            for a_ in range(3):
+                try:
+                    rr = requests.post(base + tab, json=q, headers=UA, timeout=300)
+                    if rr.ok:
+                        break
+                except Exception as e:
+                    print('   ', repr(e)[:120])
+                time.sleep(15)
+            if rr is None or not rr.ok:
+                print('Suede :', tab, what, 'echec', rr.status_code if rr is not None else ''); continue
+            j = json.loads(rr.content.decode('utf-8-sig'))
+            cols = [c['code'] for c in j['columns'] if c.get('type') != 'c']
+            ig, ip, it = cols.index(goods), cols.index(partner), cols.index('Tid')
+            n = 0
+            for d in j['data']:
+                k_ = d['key']; iso = k_[ip]
+                try:
+                    v = float(d['values'][0])
+                except Exception:
+                    continue
+                if not v or len(iso) != 2 or not iso.isalpha():
+                    continue
+                ym = int(k_[it][:4]) * 100 + int(k_[it][5:7])
+                if extra:
+                    if ym <= last_total[flow]:
+                        continue          # la table « Total » couvre deja ce mois
+                else:
+                    last_total[flow] = max(last_total[flow], ym)
+                x = agg.setdefault((ym, 'SE', iso, CN8.index(k_[ig]), flow), [0.0, 0.0])
+                x[0 if what == 'ton' else 1] += v
+                n += 1
+            print('Suede :', tab, what, n, 'valeurs')
+    rows = [[*k, round(v[0], 3), round(v[1], 2)] for k, v in agg.items()]
+    print('Suede :', len(rows), 'lignes ; dernier mois', max((x[0] for x in rows), default=None), '(tables Total jusqu\'a', last_total, ')')
+    return rows
+
+
 # ---------------------------------------------------------------- Allemagne
 GENESIS = 'https://genesis.destatis.de/genesisWS/rest/2020/'
 
@@ -288,7 +360,7 @@ def main():
         except Exception:
             pass
     status = {}
-    for rep, fn in (('FR', france), ('DK', denmark), ('GB', uk), ('DE', germany)):
+    for rep, fn in (('FR', france), ('DK', denmark), ('GB', uk), ('SE', sweden), ('DE', germany)):
         try:
             rows = fn()
         except Exception as e:
@@ -301,10 +373,11 @@ def main():
         mine = [k[0] for k in old if k[1] == rep]
         status[rep] = {'rows': len(mine), 'last': max(mine, default=None), 'refreshed': bool(rows)}
     rows = sorted([[*k, *v] for k, v in old.items()])
-    res = {'meta': {'source': 'National trade statistics: France (douane open data), Denmark (Statistikbanken KN8MEST), United Kingdom (HMRC uktradeinfo), Germany (Destatis GENESIS, token)',
+    res = {'meta': {'source': 'National trade statistics: France (douane open data), Denmark (Statistikbanken KN8MEST), United Kingdom (HMRC uktradeinfo), Sweden (SCB), Germany (Destatis GENESIS, token)',
                     'fetched': dt.date.today().isoformat(),
                     'cols': ['ym', 'reporter', 'partner', 'product', 'flow (1 import, 2 export)', 'tonnes', 'k_local_currency'],
-                    'currency': {'FR': 'EUR', 'DK': 'DKK', 'GB': 'GBP', 'DE': 'EUR'},
+                    'currency': {'FR': 'EUR', 'DK': 'DKK', 'GB': 'GBP', 'SE': 'SEK', 'DE': 'EUR'},
+                    'note': 'Sweden: months after the last month of the all-countries tables hold non-EU partners only (extra-EU tables, one month ahead).',
                     'products': LABELS, 'cn8': CN8, 'status': status},
            'rows': rows}
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
