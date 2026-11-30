@@ -65,6 +65,11 @@ jobs:
       continue-on-error: true
       timeout-minutes: 5
       run: python3 scripts/build_poland_stock.py
+    - name: Pays-Bas - bilan cote fournisseurs (expeditions declarees vers les Pays-Bas moins exportations neerlandaises)
+      id: netherlands_stock
+      continue-on-error: true
+      timeout-minutes: 5
+      run: python3 scripts/build_netherlands_stock.py
     - name: Statistiques nationales (Feroe, Islande, Royaume-Uni, Chili, Canada, importations Etats-Unis et Chine)
       id: national
       continue-on-error: true
