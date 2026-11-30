@@ -8,6 +8,8 @@ par pays partenaire et par mois : plus rapide qu'Eurostat, et sans les mois inco
   Danemark    : Statistikbanken, table KN8MEST (CN8 x pays, mensuel), API ouverte sans cle.
   Royaume-Uni : HMRC, API OData uktradeinfo (OTS), CN8 x pays, sans cle.
   Suede       : SCB, API ouverte sans cle, CN8 x pays ; le hors UE (Norvege) sort un mois plus tot.
+  Finlande    : douanes (Uljas), API ouverte. Belgique : Banque nationale (SDMX). Espagne : agence fiscale
+                (fichiers mensuels a largeur fixe).
   Allemagne   : Destatis GENESIS (CN8 x pays, mensuel). Jeton API gratuit mais obligatoire :
                 secret DESTATIS_TOKEN (compte cree sur genesis.destatis.de, encadre
                 « Webservice-Schnittstelle (API) »). Sans jeton, l'Allemagne est sautee.
@@ -258,6 +260,136 @@ def sweden():
     return rows
 
 
+# ---------------------------------------------------------------- Finlande
+def finland():
+    """Douanes finlandaises, base Uljas (API ouverte) : CN8 x pays, mensuel, depuis janvier de l'annee precedente."""
+    base = ('https://uljas.tulli.fi/uljas/graph/api.aspx?lang=en&konv=json&atype=data'
+            '&ifile=/DATABASE/01%20ULKOMAANKAUPPATILASTOT/01%20CN/ULJAS_CN')
+    agg = {}
+    for i, code in enumerate(CN8):
+        for flow in (1, 2):
+            for ind, pos in (('V1', 1), ('V3', 0)):          # V1 valeur en euros, V3 quantite (kg)
+                r = get(base + '&Classification+of+Products+CN8=%s&Time+Period==ALL&Country==ALL&Flow=%d&Indicators=%s' % (code, flow, ind))
+                if r is None or not r.ok:
+                    continue
+                try:
+                    data = json.loads(r.content.decode('utf-8-sig'))
+                except Exception:
+                    continue
+                for d in data:
+                    k_ = d.get('keys') or []; v = (d.get('vals') or [None])[0]
+                    if len(k_) < 3 or v in (None, 0):
+                        continue
+                    iso = k_[2][:2]
+                    if iso == 'AA' or not re.fullmatch(r'\d{6}', k_[1]):
+                        continue
+                    x = agg.setdefault((int(k_[1]), 'FI', iso, i, flow), [0.0, 0.0])
+                    x[pos] += float(v) / 1000
+    rows = [[*k, round(v[0], 3), round(v[1], 2)] for k, v in agg.items()]
+    print('Finlande :', len(rows), 'lignes ; dernier mois', max((x[0] for x in rows), default=None))
+    return rows
+
+
+# ---------------------------------------------------------------- Belgique
+def belgium():
+    """Banque nationale de Belgique (SDMX), concept national : CN8 x pays, mensuel. QTY en kg, VAL en euros."""
+    base = 'https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_EXTTRADEBENAT_Part_I_to_IV/'
+    agg = {}; units = set()
+    for i, code in enumerate(CN8):
+        r = get(base + '..%s....?startPeriod=%d-01' % (code, START_YEAR), headers={'Accept': 'application/vnd.sdmx.data+csv'}) if False else None
+        try:
+            r = requests.get(base + '..%s....?startPeriod=%d-01' % (code, START_YEAR), headers=dict(UA, Accept='application/vnd.sdmx.data+csv'), timeout=300)
+        except Exception as e:
+            print('Belgique :', code, repr(e)[:120]); continue
+        if not r.ok:
+            print('Belgique :', code, r.status_code); continue
+        for d in csv.DictReader(io.StringIO(r.text)):
+            if d.get('FREQ') != 'M' or d.get('REPORTING') != 'BE':
+                continue
+            iso = d.get('COUNTRY', '')
+            if len(iso) != 2 or not iso.isalpha():
+                continue
+            fl = {'I': 1, 'X': 2, 'M': 1, 'E': 2}.get(d.get('FLOW'))
+            try:
+                v = float(d['OBS_VALUE'])
+            except Exception:
+                continue
+            if not fl or not v:
+                continue
+            t = d['TIME_PERIOD']
+            x = agg.setdefault((int(t[:4]) * 100 + int(t[5:7]), 'BE', iso, i, fl), [0.0, 0.0])
+            if d.get('DATATYPE') == 'QTY':
+                x[0] += v / 1000; units.add(d.get('UNIT_MEASURE'))
+            elif d.get('DATATYPE') == 'VAL':
+                x[1] += v / 1000
+    rows = [[*k, round(v[0], 3), round(v[1], 2)] for k, v in agg.items()]
+    print('Belgique :', len(rows), 'lignes ; dernier mois', max((x[0] for x in rows), default=None), 'unites', units)
+    return rows
+
+
+# ---------------------------------------------------------------- Espagne
+ES_MOIS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+ES_LINE = re.compile(r'^E(\d{2})(\d{2})\d{2}\s+\d{6}(\d{8})\s+([A-Z])\s+\d([A-Z]{2}) ([A-Z]{2})\s+\d+\s+([A-Z]+)\s.*?(\d{15})(\d{15})(\d{12})')
+
+
+def spain(known=()):
+    """Agence fiscale espagnole : fichiers mensuels « maxima desagregacion » (une ligne par operation agregee,
+    largeur fixe). Poids en kg (3 decimales), valeur statistique en euros (2 decimales). Chapitres 01 a 22."""
+    root = 'https://sede.agenciatributaria.gob.es'
+    agg = {}; flows = {}
+    year = dt.date.today().year
+    done = set(known)
+    for y in range(START_YEAR, year + 1):
+        ypage = '%s/Sede/estadisticas/estadisticas-comercio-exterior/%d-maxima-desagregacion.html' % (root, y)
+        r = get(ypage)
+        if r is None or not r.ok:
+            print('Espagne :', y, 'page annuelle inaccessible'); continue
+        t = r.content.decode('utf-8', 'replace')
+        pages = {0: t}
+        for mi, mn in enumerate(ES_MOIS):
+            if re.search(r'%d-maxima-desagregacion/%s\.html' % (y, mn), t):
+                pages[mi] = None
+        for mi in sorted(pages):
+            ym = y * 100 + mi + 1
+            if ym in done and ym < (year * 100 + dt.date.today().month - 4):
+                continue
+            html = pages[mi]
+            if html is None:
+                rr = get('%s/Sede/estadisticas/estadisticas-comercio-exterior/%d-maxima-desagregacion/%s.html' % (root, y, ES_MOIS[mi]))
+                if rr is None or not rr.ok:
+                    continue
+                html = rr.content.decode('utf-8', 'replace')
+            m = re.search(r'href=["\']([^"\']+\.zip)["\'][^>]*>[^<]*01 al 22', html)
+            if not m:
+                continue
+            u = m.group(1) if m.group(1).startswith('http') else root + m.group(1)
+            if ES_MOIS[mi][:2] not in u.lower() and ('/' + ES_MOIS[mi] + '/') not in u.lower():
+                continue                       # la page annuelle montre janvier par defaut
+            rz = get(u, timeout=900)
+            if rz is None or not rz.ok:
+                continue
+            z = zipfile.ZipFile(io.BytesIO(rz.content)); n = 0
+            for name in z.namelist():
+                with z.open(name) as fh:
+                    for line in io.TextIOWrapper(fh, encoding='latin-1'):
+                        if '0302' not in line[:40] and '0303' not in line[:40] and '0304' not in line[:40] and '0305' not in line[:40] and '1604' not in line[:40]:
+                            continue
+                        mm = ES_LINE.match(line)
+                        if not mm or mm.group(3) not in CN8:
+                            continue
+                        yy, mo, code, fl, c1, c2, reg, w, _u, val = mm.groups()
+                        flows[(fl, reg)] = flows.get((fl, reg), 0) + 1
+                        flow = 2 if (reg.startswith('EX') or fl in ('E', 'D', 'X')) else 1
+                        x = agg.setdefault(((2000 + int(yy)) * 100 + int(mo), 'ES', c1, CN8.index(code), flow), [0.0, 0.0])
+                        x[0] += int(w) / 1e6; x[1] += int(val) / 1e5
+                        n += 1
+            print('Espagne :', ym, u.rsplit('/', 1)[1], n, 'lignes saumon')
+    print('Espagne : types de flux rencontres', sorted(flows.items(), key=lambda z: -z[1])[:12])
+    rows = [[*k, round(v[0], 3), round(v[1], 2)] for k, v in agg.items()]
+    print('Espagne :', len(rows), 'lignes ; dernier mois', max((x[0] for x in rows), default=None))
+    return rows
+
+
 # ---------------------------------------------------------------- Allemagne
 GENESIS = 'https://genesis.destatis.de/genesisWS/rest/2020/'
 
@@ -363,23 +495,27 @@ def main():
         except Exception:
             pass
     status = {}
-    for rep, fn in (('FR', france), ('DK', denmark), ('GB', uk), ('SE', sweden), ('DE', germany)):
+    only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
+    for rep, fn in (('FR', france), ('DK', denmark), ('GB', uk), ('SE', sweden), ('FI', finland), ('BE', belgium), ('ES', spain), ('DE', germany)):
+        if only and rep not in only:
+            continue
         try:
-            rows = fn()
+            rows = fn({k[0] for k in old if k[1] == 'ES'}) if rep == 'ES' else fn()
         except Exception as e:
             print(rep, ': erreur', repr(e)[:300]); rows = []
         if rows:
-            # un declarant relu remplace entierement ses anciennes lignes
-            old = {k: v for k, v in old.items() if k[1] != rep}
+            # un declarant relu remplace ses anciennes lignes (Espagne et Finlande : seulement les mois relus)
+            months = {r[0] for r in rows}
+            old = {k: v for k, v in old.items() if k[1] != rep or (rep in ('ES', 'FI') and k[0] not in months)}
             for r in rows:
                 old[tuple(r[:5])] = r[5:]
         mine = [k[0] for k in old if k[1] == rep]
         status[rep] = {'rows': len(mine), 'last': max(mine, default=None), 'refreshed': bool(rows)}
     rows = sorted([[*k, *v] for k, v in old.items()])
-    res = {'meta': {'source': 'National trade statistics: France (douane open data), Denmark (Statistikbanken KN8MEST), United Kingdom (HMRC uktradeinfo), Sweden (SCB), Germany (Destatis GENESIS, token)',
+    res = {'meta': {'source': 'National trade statistics: France (douane open data), Denmark (Statistikbanken KN8MEST), United Kingdom (HMRC uktradeinfo), Sweden (SCB), Finland (Tulli Uljas), Belgium (NBB), Spain (AEAT), Germany (Destatis GENESIS, token)',
                     'fetched': dt.date.today().isoformat(),
                     'cols': ['ym', 'reporter', 'partner', 'product', 'flow (1 import, 2 export)', 'tonnes', 'k_local_currency'],
-                    'currency': {'FR': 'EUR', 'DK': 'DKK', 'GB': 'GBP', 'SE': 'SEK', 'DE': 'EUR'},
+                    'currency': {'FR': 'EUR', 'DK': 'DKK', 'GB': 'GBP', 'SE': 'SEK', 'FI': 'EUR', 'BE': 'EUR', 'ES': 'EUR', 'DE': 'EUR'},
                     'note': 'Sweden: months after the last month of the all-countries tables hold non-EU partners only (extra-EU tables, one month ahead).',
                     'products': LABELS, 'cn8': CN8, 'status': status},
            'rows': rows}
