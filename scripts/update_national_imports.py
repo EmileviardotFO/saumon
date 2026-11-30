@@ -306,19 +306,38 @@ def germany():
         print('Allemagne : metadonnees illisibles', r.status_code, r.text[:300])
     var_goods = var_goods or 'WAM8'
     var_country = var_country or 'STLAH'
+    # une requete par produit et par annee : la table entiere depasse le delai du serveur (5 minutes)
     year = dt.date.today().year
-    r = post('data/tablefile', name=name, area='all', format='ffcsv', compress='false',
-             startyear=str(START_YEAR), endyear=str(year),
-             classifyingvariable1=var_goods, classifyingkey1=','.join(CN8),
-             classifyingvariable2=var_country, classifyingkey2='*')
-    if not r.ok or r.headers.get('content-type', '').startswith('application/json'):
-        print('Allemagne : echec', r.status_code, r.text[:500]); return []
-    raw = r.content
-    if raw[:2] == b'PK':
-        z = zipfile.ZipFile(io.BytesIO(raw)); raw = z.read(z.namelist()[0])
-    txt = raw.decode('utf-8-sig', 'replace')
-    lines = txt.splitlines()
-    print('Allemagne :', len(lines), 'lignes ; entete', lines[0][:300] if lines else '')
+    chunks = []; head = None
+    for code in CN8:
+        for y in range(START_YEAR, year + 1):
+            r = None
+            for a_ in range(2):
+                try:
+                    r = post('data/tablefile', name=name, area='all', format='ffcsv', compress='false',
+                             startyear=str(y), endyear=str(y),
+                             classifyingvariable1=var_goods, classifyingkey1=code)
+                    if r.ok:
+                        break
+                except Exception as e:
+                    print('Allemagne :', code, y, repr(e)[:120])
+                time.sleep(20)
+            if r is None or not r.ok or r.headers.get('content-type', '').startswith('application/json'):
+                print('Allemagne :', code, y, 'echec', r.status_code if r is not None else '', (r.text[:200] if r is not None else ''))
+                continue
+            raw = r.content
+            if raw[:2] == b'PK':
+                z = zipfile.ZipFile(io.BytesIO(raw)); raw = z.read(z.namelist()[0])
+            t = raw.decode('utf-8-sig', 'replace').splitlines()
+            if not t:
+                continue
+            if head is None:
+                head = t[0]; print('Allemagne : entete', head[:400])
+            chunks += t[1:]
+            print('Allemagne :', code, y, len(t) - 1, 'lignes')
+    if head is None:
+        return []
+    txt = head + '\n' + '\n'.join(chunks)
     # format « plat » : une ligne par valeur ; on reconnait les colonnes par leur contenu
     rows = {}
     rd = csv.DictReader(io.StringIO(txt), delimiter=';')
