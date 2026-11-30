@@ -123,7 +123,11 @@ def main():
                 dims, var = axes(did)
                 if not var or 'time' not in dims: continue
                 # essai sur la mer de Chiloe, 20 derniers jours : le serveur sert-il vraiment les donnees ?
-                serie(did, dims, var, -42.6, -73.25, essai)
+                s_test = serie(did, dims, var, -42.6, -73.25, essai)
+                # jeu fige cote NOAA (derniere image > 8 jours) : on essaie le suivant, sauf s'il n'y en a plus
+                frais = (dt.date.today() - dt.timedelta(days=8)).isoformat()
+                if s_test and max(s_test) < frais and c is not cands[min(5, len(cands) - 1)]:
+                    print(f'  {did}: derniere image au {max(s_test)}, jeu suivant', flush=True); continue
                 used = (did, c.get('Title', ''), dims, var); break
             except Exception as e:  # noqa: BLE001
                 msg = str(e)[:160].replace('\n', ' ')

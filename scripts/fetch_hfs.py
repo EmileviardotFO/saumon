@@ -60,7 +60,7 @@ def main():
     ok = {}
     with sync_playwright() as p:
         b = p.chromium.launch()
-        ctx = b.new_context(accept_downloads=True, user_agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36')
+        ctx = b.new_context(accept_downloads=True, ignore_https_errors=True, user_agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36')
         pg = ctx.new_page()
         for key, (url, cols) in TABLES.items():
             try:
