@@ -79,49 +79,27 @@ def france():
         z = zipfile.ZipFile(io.BytesIO(r.content))
         flow = 1 if kind == 'import' else 2
         n_hit = 0
+        # fichier de donnees sans entete : flux;mois;annee;CPF6;A129;NC8;pays;valeur (EUR);masse (kg);unite suppl.
         for name in z.namelist():
-            if name.endswith('/'):
+            base = name.rsplit('/', 1)[-1].lower()
+            if not base.endswith('.txt') or not (base.startswith('national_') and ('nc8pays' in base or re.match(r'national_\d{4}_(import|export)', base))):
                 continue
             with z.open(name) as fh:
-                raw = fh.read()
-            txt = raw.decode('utf-8-sig', 'replace') if raw[:3] == b'\xef\xbb\xbf' else raw.decode('latin-1')
-            lines = txt.splitlines()
-            if not lines:
-                continue
-            sep = ';' if lines[0].count(';') >= lines[0].count(',') else ','
-            head = [h.strip().strip('"').lower() for h in lines[0].split(sep)]
-            print('France :', u.rsplit('/', 1)[1], name, len(lines), 'lignes ; entete', head[:14])
-            print('   exemple', lines[1][:200] if len(lines) > 1 else '')
-            # colonnes : on les reconnait par leur nom, sinon par leur contenu
-            def col(*keys):
-                for i, h in enumerate(head):
-                    if any(k in h for k in keys):
-                        return i
-                return None
-            i_nc8 = col('nc8', 'produit', 'nomenc', 'code_nc')
-            i_pays = col('pays', 'country')
-            i_masse = col('masse', 'mass', 'poids', 'kg')
-            i_an = col('annee', 'année', 'an', 'year')
-            i_mois = col('mois', 'month')
-            for line in lines[1:]:
-                if not any(c[:6] in line for c in CN8):
-                    continue
-                c = [x.strip().strip('"') for x in line.split(sep)]
-                try:
-                    nc = c[i_nc8] if i_nc8 is not None else next(x for x in c if x in CN8)
-                    nc = nc.replace(' ', '')[:8]
-                    if nc not in CN8:
+                txt = io.TextIOWrapper(fh, encoding='latin-1')
+                for line in txt:
+                    if ';PL;' not in line:
                         continue
-                    pays = c[i_pays] if i_pays is not None else ''
-                    if pays.upper() not in ('PL', 'POLOGNE'):
+                    c = line.rstrip('\n').split(';')
+                    if len(c) < 9 or c[5] not in CN8 or c[6] != 'PL':
                         continue
-                    an = int(c[i_an]); mois = int(c[i_mois])
-                    kg = float(c[i_masse].replace(',', '.') or 0)
-                except Exception:
-                    continue
-                k = (an * 100 + mois, 'FR', flow, CN8.index(nc))
-                rows[k] = rows.get(k, 0) + kg / 1000
-                n_hit += 1
+                    try:
+                        an = int(c[2]); mois = int(c[1]); kg = float(c[8] or 0)
+                    except Exception:
+                        continue
+                    nc = c[5]
+                    k = (an * 100 + mois, 'FR', flow, CN8.index(nc))
+                    rows[k] = rows.get(k, 0) + kg / 1000
+                    n_hit += 1
         print('France :', kind, n_hit, 'lignes Pologne retenues')
     return [[*k, round(v, 2)] for k, v in rows.items()]
 
