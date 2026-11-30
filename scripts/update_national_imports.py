@@ -285,6 +285,24 @@ def finland():
                         continue
                     x = agg.setdefault((int(k_[1]), 'FI', iso, i, flow), [0.0, 0.0])
                     x[pos] += float(v) / 1000
+    if not any(k[4] == 1 for k in agg):
+        # importations par pays d'origine vides : repli sur le pays de provenance (flux 3)
+        for i, code in enumerate(CN8):
+            for ind, pos in (('V1', 1), ('V3', 0)):
+                r = get(base + '&Classification+of+Products+CN8=%s&Time+Period==ALL&Country==ALL&Flow=3&Indicators=%s' % (code, ind))
+                if r is None or not r.ok:
+                    print('Finlande : flux 3', code, ind, 'echec'); continue
+                try:
+                    data = json.loads(r.content.decode('utf-8-sig'))
+                except Exception:
+                    print('Finlande : flux 3 illisible', r.text[:150]); continue
+                for d in data:
+                    k_ = d.get('keys') or []; v = (d.get('vals') or [None])[0]
+                    if len(k_) < 3 or v in (None, 0) or k_[2][:2] == 'AA' or not re.fullmatch(r'\d{6}', k_[1]):
+                        continue
+                    x = agg.setdefault((int(k_[1]), 'FI', k_[2][:2], i, 1), [0.0, 0.0])
+                    x[pos] += float(v) / 1000
+    print('Finlande : lignes par flux', {f: sum(1 for k in agg if k[4] == f) for f in (1, 2)})
     rows = [[*k, round(v[0], 3), round(v[1], 2)] for k, v in agg.items()]
     print('Finlande :', len(rows), 'lignes ; dernier mois', max((x[0] for x in rows), default=None))
     return rows
@@ -329,12 +347,12 @@ def belgium():
 
 # ---------------------------------------------------------------- Espagne
 ES_MOIS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-ES_LINE = re.compile(r'^E(\d{2})(\d{2})\d{2}\s+\d{6}(\d{8})\s+([A-Z])\s+\d([A-Z]{2}) ([A-Z]{2})\s+\d+\s+([A-Z]+)\s.*?(\d{15})(\d{15})(\d{12})')
+ES_LINE = re.compile(r'^([EI])(\d{2})(\d{2})\d{2}\s+\d{6}(\d{8})\s+([A-Z])\s+\d([A-Z]{2}) ([A-Z]{2})\s+\d+\s+([A-Z]+)\s.*?(\d{15})(\d{15})(\d{12})')
 
 
 def spain(known=()):
     """Agence fiscale espagnole : fichiers mensuels « maxima desagregacion » (une ligne par operation agregee,
-    largeur fixe). Poids en kg (3 decimales), valeur statistique en euros (2 decimales). Chapitres 01 a 22."""
+    largeur fixe). Poids en kg (2 decimales), valeur statistique en euros (1 decimale) : verifie sur le prix au kilo. Chapitres 01 a 22."""
     root = 'https://sede.agenciatributaria.gob.es'
     agg = {}; flows = {}
     year = dt.date.today().year
@@ -377,11 +395,11 @@ def spain(known=()):
                         mm = ES_LINE.match(line)
                         if not mm or mm.group(3) not in CN8:
                             continue
-                        yy, mo, code, fl, c1, c2, reg, w, _u, val = mm.groups()
-                        flows[(fl, reg)] = flows.get((fl, reg), 0) + 1
-                        flow = 2 if (reg.startswith('EX') or fl in ('E', 'D', 'X')) else 1
+                        sens, yy, mo, code, fl, c1, c2, reg, w, _u, val = mm.groups()
+                        flows[(sens, fl, reg)] = flows.get((sens, fl, reg), 0) + 1
+                        flow = 1 if sens == 'I' else 2      # premiere lettre de la ligne : I = entree, E = sortie
                         x = agg.setdefault(((2000 + int(yy)) * 100 + int(mo), 'ES', c1, CN8.index(code), flow), [0.0, 0.0])
-                        x[0] += int(w) / 1e6; x[1] += int(val) / 1e5
+                        x[0] += int(w) / 1e5; x[1] += int(val) / 1e4      # poids en kg (2 decimales), valeur en euros (1 decimale)
                         n += 1
             print('Espagne :', ym, u.rsplit('/', 1)[1], n, 'lignes saumon')
     print('Espagne : types de flux rencontres', sorted(flows.items(), key=lambda z: -z[1])[:12])
@@ -430,6 +448,18 @@ def germany():
         data.setdefault('language', 'en')
         return requests.post(GENESIS + path, headers=h, data=data, timeout=290)
 
+    # cles des pays partenaires utiles (la cle '*' depasse le delai du serveur)
+    keys = []
+    try:
+        r = post('catalogue/values2variable', name='STLAH', selection='*', pagelength='400')
+        for v in r.json().get('List', []):
+            if re.sub(r'\s*\(.*?\)', '', v['Content']).strip() in GENESIS_ISO and 'until' not in v['Content']:
+                keys.append(v['Code'])
+    except Exception as e:
+        print('Allemagne : liste des pays illisible', repr(e)[:150])
+    if not keys:
+        keys = ['STLAH028', 'STLAH041', 'STLAH024', 'STLAH006', 'STLAH060', 'STLAH003', 'STLAH008', 'STLAH013', 'STLAH512']
+    print('Allemagne :', len(keys), 'pays demandes')
     year = dt.date.today().year
     rows = {}; unknown = set(); shown = False
     for code in CN8:
@@ -439,7 +469,7 @@ def germany():
                 try:
                     r = post('data/tablefile', name='51000-0017', area='all', format='ffcsv', compress='false',
                              startyear=str(y), endyear=str(y), classifyingvariable1='WAM8', classifyingkey1='WA' + code,
-                             classifyingvariable2='STLAH', classifyingkey2='*')
+                             classifyingvariable2='STLAH', classifyingkey2=','.join(keys))
                     if r.ok:
                         break
                 except Exception as e:
