@@ -206,10 +206,11 @@ def sweden():
             t = txt.lower()
             if extra and flow == 1 and 'origin' not in t:
                 continue
-            if 'metric ton' in t and 'ton' not in pick:
+            if 'sek' not in t and 'supplementary' not in t and re.search(r'ton|weight|kg', t) and 'ton' not in pick:
                 pick['ton'] = code
             elif 'sek' in t and 'sek' not in pick:
                 pick['sek'] = code
+        print('Suede :', tab, 'contenus', list(zip(cont['values'], [x[:70] for x in cont['valueTexts']])), '->', pick)
         months = [m for m in var['Tid']['values'] if int(m[:4]) >= START_YEAR]
         goods = next(c for c, v in var.items() if '03021400' in v['values'])
         partner = next(c for c in var if c not in (goods, 'ContentsCode', 'Tid'))
