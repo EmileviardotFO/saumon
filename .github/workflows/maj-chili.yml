@@ -37,6 +37,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: python3 scripts/build_chile_customs.py --depuis 2023 --relire
+      - name: Douanes - importations des matieres premieres de l'aliment pour saumon (DIN)
+        id: feed_inputs
+        continue-on-error: true
+        timeout-minutes: 40
+        run: python3 scripts/build_chile_feed_inputs.py --depuis 2023
       - name: INE regional - Los Lagos, Magallanes, Aysen
         id: regional
         continue-on-error: true
