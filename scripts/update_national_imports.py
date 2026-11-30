@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
 """
-Echanges de saumon avec la Pologne vus par ses partenaires (donnees « miroir »), pour
-avoir les derniers mois avant Eurostat et pour recouper les declarations polonaises.
+Commerce exterieur de saumon declare par chaque pays lui-meme (statistiques nationales),
+par pays partenaire et par mois : plus rapide qu'Eurostat, et sans les mois incomplets.
 
-  France    : douanes, fichiers open data nationaux mensuels (NC8 x pays), sans cle.
-              https://lekiosque.finances.gouv.fr/site_fr/telechargement/telechargement_SGBD.asp
-  Danemark  : Statistikbanken, table KN8MEST (CN8 x pays, mensuel), API ouverte sans cle.
-  Allemagne : Destatis GENESIS (CN8 x pays, mensuel). Jeton API gratuit mais obligatoire :
-              secret DESTATIS_TOKEN (compte cree sur genesis.destatis.de, encadre
-              « Webservice-Schnittstelle (API) »). Sans jeton, l'Allemagne est sautee.
+  France      : douanes, fichiers open data nationaux mensuels (NC8 x pays), sans cle.
+                https://lekiosque.finances.gouv.fr/site_fr/telechargement/telechargement_SGBD.asp
+  Danemark    : Statistikbanken, table KN8MEST (CN8 x pays, mensuel), API ouverte sans cle.
+  Royaume-Uni : HMRC, API OData uktradeinfo (OTS), CN8 x pays, sans cle.
+  Allemagne   : Destatis GENESIS (CN8 x pays, mensuel). Jeton API gratuit mais obligatoire :
+                secret DESTATIS_TOKEN (compte cree sur genesis.destatis.de, encadre
+                « Webservice-Schnittstelle (API) »). Sans jeton, l'Allemagne est sautee.
 
-Pour chaque declarant : importations en provenance de Pologne (flux 1) = exportations
-polonaises vues de l'autre cote, et exportations vers la Pologne (flux 2).
+Sert a : suivre les importations par origine (Feroe, Norvege, Ecosse...) et leur prix moyen dans
+chaque marche ; recouper les declarations des exportateurs ; fermer le bilan des pays de
+transformation (Pologne, Pays-Bas) avec les declarations de leurs partenaires.
 
-Sortie : data/poland_mirror.json
-  rows = [annee*100+mois, declarant, flux (1 import depuis PL, 2 export vers PL), indice produit, tonnes]
+Sortie : data/national_imports.json
+  rows = [annee*100+mois, declarant, partenaire (ISO2), indice produit, flux (1 import, 2 export),
+          tonnes, milliers de monnaie locale]
   produits = meme ordre que data/eurostat.json (entier frais, entier congele, filets frais,
-  filets congeles, autre chair, fume, prepare).
+  filets congeles, autre chair, fume, prepare). Monnaie par declarant dans meta.currency.
 
-    python3 scripts/update_poland_mirror.py [--out chemin]
+    python3 scripts/update_national_imports.py [--out chemin]
 """
 import csv
 import datetime as dt
@@ -33,7 +36,7 @@ import zipfile
 import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'data', 'poland_mirror.json')
+OUT = os.path.join(ROOT, 'data', 'national_imports.json')
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) saumon-dashboard (github.com/emileviardotfo/saumon)'}
 CN8 = ['03021400', '03031300', '03044100', '03048100', '03045200', '03054100', '16041100']
 LABELS = ['Fresh whole', 'Frozen whole', 'Fresh fillets', 'Frozen fillets', 'Other fresh salmonid meat', 'Smoked', 'Prepared / preserved']
@@ -87,51 +90,98 @@ def france():
             with z.open(name) as fh:
                 txt = io.TextIOWrapper(fh, encoding='latin-1')
                 for line in txt:
-                    if ';PL;' not in line:
+                    if ';0302' not in line and ';0303' not in line and ';0304' not in line and ';0305' not in line and ';1604' not in line:
                         continue
                     c = line.rstrip('\n').split(';')
-                    if len(c) < 9 or c[5] not in CN8 or c[6] != 'PL':
+                    if len(c) < 9 or c[5] not in CN8 or len(c[6]) != 2:
                         continue
                     try:
-                        an = int(c[2]); mois = int(c[1]); kg = float(c[8] or 0)
+                        an = int(c[2]); mois = int(c[1]); kg = float(c[8] or 0); val = float(c[7] or 0)
                     except Exception:
                         continue
-                    nc = c[5]
-                    k = (an * 100 + mois, 'FR', flow, CN8.index(nc))
-                    rows[k] = rows.get(k, 0) + kg / 1000
+                    k = (an * 100 + mois, 'FR', c[6], CN8.index(c[5]), flow)
+                    x = rows.setdefault(k, [0.0, 0.0])
+                    x[0] += kg / 1000; x[1] += val / 1000
                     n_hit += 1
-        print('France :', kind, n_hit, 'lignes Pologne retenues')
-    return [[*k, round(v, 2)] for k, v in rows.items()]
+        print('France :', u.rsplit('/', 1)[1], n_hit, 'lignes saumon')
+    return [[*k, round(v[0], 3), round(v[1], 2)] for k, v in rows.items()]
 
 
 # ---------------------------------------------------------------- Danemark
 def denmark():
-    body = {'table': 'KN8MEST', 'format': 'BULK', 'lang': 'en',
+    body = {'table': 'KN8MEST', 'format': 'BULK', 'lang': 'en', 'valuePresentation': 'Code',
             'variables': [{'code': 'INDUD', 'values': ['1', '2']},
-                          {'code': 'VARE', 'values': [c for c in CN8 if c != '03045200'] + ['03045200']},
-                          {'code': 'LAND', 'values': ['PL']},
-                          {'code': 'ENHED', 'values': ['98']},
+                          {'code': 'VARE', 'values': CN8},
+                          {'code': 'LAND', 'values': ['*']},
+                          {'code': 'ENHED', 'values': ['98', '99']},
                           {'code': 'DATAKILDE', 'values': ['TOT']},
                           {'code': 'Tid', 'values': ['>=%dM01' % START_YEAR]}]}
     try:
-        r = requests.post('https://api.statbank.dk/v1/data', json=body, headers=UA, timeout=300)
+        r = requests.post('https://api.statbank.dk/v1/data', json=body, headers=UA, timeout=600)
     except Exception as e:
         print('Danemark :', repr(e)[:200]); return []
     if not r.ok:
         print('Danemark :', r.status_code, r.text[:300]); return []
     rd = csv.DictReader(io.StringIO(r.content.decode('utf-8-sig')), delimiter=';')
-    rows = []
+    agg = {}
     for d in rd:
         try:
-            vare = d['VARE'][:8]; t = d['TID']
+            vare = d['VARE'][:8]; t = d['TID']; land = d['LAND']
             v = float((d.get('INDHOLD') or '0').replace(',', '.').replace('..', '0') or 0)
         except Exception:
             continue
-        if vare not in CN8 or not v:
+        if vare not in CN8 or not v or len(land) != 2 or not land.isalpha():
             continue
-        flow = 1 if d['INDUD'].startswith(('1', 'Imp')) else 2
-        rows.append([int(t[:4]) * 100 + int(t[5:7]), 'DK', flow, CN8.index(vare), round(v / 1000, 2)])
+        k = (int(t[:4]) * 100 + int(t[5:7]), 'DK', land, CN8.index(vare), int(d['INDUD'][:1]))
+        x = agg.setdefault(k, [0.0, 0.0])
+        if d['ENHED'].startswith('98'):
+            x[0] += v / 1000
+        else:
+            x[1] += v / 1000
+    rows = [[*k, round(v[0], 3), round(v[1], 2)] for k, v in agg.items()]
     print('Danemark :', len(rows), 'lignes ; dernier mois', max((x[0] for x in rows), default=None))
+    return rows
+
+
+# ---------------------------------------------------------------- Royaume-Uni
+def uk():
+    base = 'https://api.uktradeinfo.com'
+
+    def pages(url):
+        out = []
+        while url:
+            r = get(url)
+            if r is None or not r.ok:
+                raise RuntimeError('%s -> %s' % (url[:120], r.status_code if r is not None else None))
+            j = r.json()
+            out += j.get('value', [])
+            url = j.get('@odata.nextLink')
+        return out
+    flows = pages(base + '/FlowType')
+    fmap = {}
+    for f in flows:
+        txt = ' '.join(str(v) for v in f.values())
+        fmap[f['FlowTypeId']] = 1 if re.search(r'mport', txt) else 2 if re.search(r'xport', txt) else None
+    cmap = {}
+    for c in pages(base + '/Country'):
+        a = (c.get('CountryCodeAlpha') or c.get('CountryCodeAlpha2') or '').strip()
+        if len(a) == 2:
+            cmap[c['CountryId']] = a
+    agg = {}
+    for i, code in enumerate(CN8):
+        flt = 'CommodityId eq %d and MonthId ge %d01' % (int(code), START_YEAR)
+        rows = pages(base + '/OTS?$filter=' + requests.utils.quote(flt) + '&$select=MonthId,FlowTypeId,CountryId,NetMass,Value')
+        print('Royaume-Uni :', code, len(rows), 'lignes')
+        for r in rows:
+            iso = cmap.get(r.get('CountryId')); fl = fmap.get(r.get('FlowTypeId'))
+            if not iso or not fl:
+                continue
+            k = (int(r['MonthId']), 'GB', iso, i, fl)
+            x = agg.setdefault(k, [0.0, 0.0])
+            x[0] += float(r.get('NetMass') or 0) / 1000
+            x[1] += float(r.get('Value') or 0) / 1000
+    rows = [[*k, round(v[0], 3), round(v[1], 2)] for k, v in agg.items() if v[0] or v[1]]
+    print('Royaume-Uni :', len(rows), 'lignes ; dernier mois', max((x[0] for x in rows), default=None))
     return rows
 
 
@@ -183,21 +233,11 @@ def germany():
         print('Allemagne : metadonnees illisibles', r.status_code, r.text[:300])
     var_goods = var_goods or 'WAM8'
     var_country = var_country or 'STLAH'
-    # code de la Pologne dans la variable pays
-    pl_key = 'PL'
-    r = post('catalogue/values2variable', name=var_country, selection='*Pol*', pagelength='20')
-    try:
-        for v in r.json().get('List', []):
-            if 'pol' in (v.get('Content') or '').lower():
-                pl_key = v['Code']; break
-    except Exception:
-        pass
-    print('Allemagne : Pologne =', pl_key)
     year = dt.date.today().year
     r = post('data/tablefile', name=name, area='all', format='ffcsv', compress='false',
              startyear=str(START_YEAR), endyear=str(year),
              classifyingvariable1=var_goods, classifyingkey1=','.join(CN8),
-             classifyingvariable2=var_country, classifyingkey2=pl_key)
+             classifyingvariable2=var_country, classifyingkey2='*')
     if not r.ok or r.headers.get('content-type', '').startswith('application/json'):
         print('Allemagne : echec', r.status_code, r.text[:500]); return []
     raw = r.content
@@ -206,31 +246,34 @@ def germany():
     txt = raw.decode('utf-8-sig', 'replace')
     lines = txt.splitlines()
     print('Allemagne :', len(lines), 'lignes ; entete', lines[0][:300] if lines else '')
+    # format « plat » : une ligne par valeur ; on reconnait les colonnes par leur contenu
     rows = {}
     rd = csv.DictReader(io.StringIO(txt), delimiter=';')
+    n = 0
     for d in rd:
-        vals = list(d.values())
-        nc = next((x for x in vals if x and x.replace(' ', '')[:8] in CN8 and len(x.replace(' ', '')) >= 8), None)
-        if not nc:
+        if n < 3:
+            print('   ', dict(list(d.items())[:30])); n += 1
+        vals = [v or '' for v in d.values()]
+        nc = next((x.replace(' ', '')[:8] for x in vals if x.replace(' ', '')[:8] in CN8 and len(x.replace(' ', '')) >= 8), None)
+        an = next((x for x in vals if re.fullmatch(r'20\d\d', x)), None)
+        mo = next((x for x in vals if re.fullmatch(r'MONAT\d\d', x)), None)
+        iso = next((v for k, v in d.items() if v and re.fullmatch(r'[A-Z]{2}', v) and re.search(r'attribute|auspraegung|code', k, re.I)), None)
+        if not (nc and an and mo and iso):
             continue
-        nc = nc.replace(' ', '')[:8]
-        an = next((x for x in vals if x and re.fullmatch(r'20\d\d', x)), None)
-        mo = next((x for x in vals if x and re.fullmatch(r'MONAT(\d\d)', x)), None)
-        if not an or not mo:
-            continue
-        unit = ' '.join(k + '=' + (v or '') for k, v in d.items()).lower()
-        flow = 1 if ('import' in unit or 'einfuhr' in unit) else 2 if ('export' in unit or 'ausfuhr' in unit) else None
-        val = d.get('value') or d.get('Wert') or ''
-        if flow is None or not re.search(r'(weight|gewicht|tonne|\bt\b)', unit):
-            continue
+        line = ' '.join(k + '=' + (v or '') for k, v in d.items()).lower()
+        flow = 1 if ('import' in line or 'einfuhr' in line) else 2 if ('export' in line or 'ausfuhr' in line) else None
+        is_w = bool(re.search(r'weight|gewicht', line)); is_v = bool(re.search(r'value|wert', line)) and not is_w
         try:
-            t = float(val.replace(',', '.'))
+            v = float((d.get('value') or d.get('Wert') or d.get('wert') or '').replace(',', '.'))
         except Exception:
             continue
-        k = (int(an) * 100 + int(mo[5:]), 'DE', flow, CN8.index(nc))
-        rows[k] = rows.get(k, 0) + t
+        if flow is None or not (is_w or is_v):
+            continue
+        k = (int(an) * 100 + int(mo[5:]), 'DE', iso, CN8.index(nc), flow)
+        x = rows.setdefault(k, [0.0, 0.0])
+        x[0 if is_w else 1] += v          # tonnes ; milliers d'euros (unites de la table, a verifier au premier passage)
     print('Allemagne :', len(rows), 'lignes')
-    return [[*k, round(v, 2)] for k, v in rows.items()]
+    return [[*k, round(v[0], 3), round(v[1], 2)] for k, v in rows.items()]
 
 
 def main():
@@ -241,26 +284,27 @@ def main():
     if os.path.exists(out):
         try:
             for r in json.load(open(out))['rows']:
-                old[(r[0], r[1], r[2], r[3])] = r[4]
+                old[tuple(r[:5])] = r[5:]
         except Exception:
             pass
     status = {}
-    new = {}
-    for rep, fn in (('FR', france), ('DK', denmark), ('DE', germany)):
+    for rep, fn in (('FR', france), ('DK', denmark), ('GB', uk), ('DE', germany)):
         try:
             rows = fn()
         except Exception as e:
             print(rep, ': erreur', repr(e)[:300]); rows = []
-        status[rep] = {'rows': len(rows), 'last': max((r[0] for r in rows), default=None)}
         if rows:
             # un declarant relu remplace entierement ses anciennes lignes
             old = {k: v for k, v in old.items() if k[1] != rep}
             for r in rows:
-                new[(r[0], r[1], r[2], r[3])] = r[4]
-    old.update(new)
-    rows = sorted([[*k, v] for k, v in old.items()])
-    res = {'meta': {'source': 'Mirror trade with Poland: France (douane open data), Denmark (Statistikbanken KN8MEST), Germany (Destatis GENESIS, token)',
-                    'fetched': dt.date.today().isoformat(), 'cols': ['ym', 'reporter', 'flow (1 = reporter imports from PL, 2 = reporter exports to PL)', 'product', 'tonnes'],
+                old[tuple(r[:5])] = r[5:]
+        mine = [k[0] for k in old if k[1] == rep]
+        status[rep] = {'rows': len(mine), 'last': max(mine, default=None), 'refreshed': bool(rows)}
+    rows = sorted([[*k, *v] for k, v in old.items()])
+    res = {'meta': {'source': 'National trade statistics: France (douane open data), Denmark (Statistikbanken KN8MEST), United Kingdom (HMRC uktradeinfo), Germany (Destatis GENESIS, token)',
+                    'fetched': dt.date.today().isoformat(),
+                    'cols': ['ym', 'reporter', 'partner', 'product', 'flow (1 import, 2 export)', 'tonnes', 'k_local_currency'],
+                    'currency': {'FR': 'EUR', 'DK': 'DKK', 'GB': 'GBP', 'DE': 'EUR'},
                     'products': LABELS, 'cn8': CN8, 'status': status},
            'rows': rows}
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)

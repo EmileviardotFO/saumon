@@ -53,13 +53,13 @@ jobs:
       continue-on-error: true
       timeout-minutes: 30
       run: python3 scripts/update_eurostat.py
-    - name: Pologne - donnees miroir (douanes francaises, Danemark, Allemagne si jeton DESTATIS_TOKEN)
-      id: poland_mirror
+    - name: Statistiques nationales d'importation (France, Danemark, Royaume-Uni ; Allemagne si jeton DESTATIS_TOKEN)
+      id: national_imports
       continue-on-error: true
-      timeout-minutes: 25
+      timeout-minutes: 30
       env:
         DESTATIS_TOKEN: ${{ secrets.DESTATIS_TOKEN }}
-      run: python3 scripts/update_poland_mirror.py
+      run: python3 scripts/update_national_imports.py
     - name: Pologne - bilan importations moins exportations (proxy des stocks)
       id: poland_stock
       continue-on-error: true

@@ -11,7 +11,7 @@ Sources, par ordre de preference pour chaque mois :
                  multipliees par le rapport importations polonaises / exportations norvegiennes
                  des 3 derniers mois complets (ce rapport derive : 1,15 a 1,65 selon les mois) (la Norvege fournit l'essentiel, souvent via la Suede).
   Exportations : declarations polonaises (Eurostat) ; si le mois manque ou est incomplet, donnees
-                 miroir (data/poland_mirror.json : France, Danemark, Allemagne si jeton) divisees
+                 miroir (data/national_imports.json : France, Danemark, Royaume-Uni, Allemagne si jeton) divisees
                  par la part de ces pays dans les exportations polonaises des 12 derniers mois complets.
 
 Coefficients WFE (poids du produit -> poisson entier vide) : entier 1,0 ; filets et chair 1,65 ;
@@ -47,7 +47,7 @@ def main():
     eu = json.load(open(D('eurostat.json')))
     ssb = json.load(open(D('data.json')))['ssb_exports']
     try:
-        mir = json.load(open(D('poland_mirror.json')))
+        mir = json.load(open(D('national_imports.json')))
     except Exception:
         mir = {'rows': [], 'meta': {}}
 
@@ -62,8 +62,8 @@ def main():
             no[int(k)] += kg / 1000 * SSB_F[hs]
     # miroir : importations des partenaires depuis la Pologne, par declarant
     mrep = collections.defaultdict(lambda: collections.defaultdict(float))
-    for ym, rep, fl, pr, t in mir['rows']:
-        if fl == 1:
+    for ym, rep, partner, pr, fl, t, val in mir['rows']:
+        if fl == 1 and partner == 'PL':
             mrep[rep][ym] += t * EU_F[pr]
     mirror_reporters = sorted(mrep)
 
