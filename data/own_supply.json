@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-11-26",
+  "built": "2026-11-30",
   "unit": "thousand tonnes gutted weight (GWT) or whole-fish equivalent",
   "note": "Built only from primary data (official registers, monthly harvest, exports, our own models). Analysts (Kontali, banks) appear only as a comparison."
  },
@@ -104,22 +104,22 @@
    "tab": "iceland"
   },
   "CA": {
-   "v2025": 87.5,
+   "v2025": 65.5,
    "ytd": {
     "to": "Sep 2026 (exports)",
     "kt": 67.3,
     "chg": 18.4
    },
-   "e2026": 100.0,
+   "e2026": 74.8,
    "chg2026": 14.2,
-   "c2027": 100.1,
+   "c2027": 74.9,
    "chg2027": 0.1,
    "lo": -6.9,
    "hi": 5.1,
    "bc_2027": 0.2,
-   "level_note": "production 2024 (Statistics Canada + Newfoundland report) carried to 2025 by exports",
+   "level_note": "production 2025 (Statistics Canada + Newfoundland report) carried to 2025 by exports",
    "source": "Statistics Canada (CIMT): domestic exports by province of origin, whole-fish equivalent",
-   "method": "Level: Canadian salmon production of 2024 (Statistics Canada, plus Newfoundland's own report as Statistics Canada suppresses it), carried to 2025 by exports. Exports by province measure the change month by month. 2026 = exports to date + the rest of the year as a year earlier (the rule that tested best). 2027: British Columbia (53 % of the volume) from the cycle of every farm (DFO): +0 %; the Atlantic provinces held flat, with downside from ISA in New Brunswick.",
+   "method": "Level: Canadian salmon production of 2025 (Statistics Canada, plus Newfoundland's own report as Statistics Canada suppresses it), carried to 2025 by exports. Exports by province measure the change month by month. 2026 = exports to date + the rest of the year as a year earlier (the rule that tested best). 2027: British Columbia (53 % of the volume) from the cycle of every farm (DFO): +0 %; the Atlantic provinces held flat, with downside from ISA in New Brunswick.",
    "tab": "canada"
   },
   "AU": {
@@ -144,13 +144,13 @@
   }
  },
  "tracked": {
-  "v2025": 2761.7,
-  "e2026": 2924.9,
-  "chg2026": 5.9,
-  "c2027": 2923.2,
+  "v2025": 2739.7,
+  "e2026": 2899.7,
+  "chg2026": 5.8,
+  "c2027": 2898.0,
   "chg2027": -0.1,
   "lo": -5.4,
-  "hi": 2.9,
+  "hi": 2.8,
   "note": "Sum of the seven basins we follow (about 95 % of farmed Atlantic salmon). Ireland, the United States, Russia, New Zealand and other small producers are not tracked."
  }
 }
