@@ -262,7 +262,32 @@ def sweden():
 GENESIS = 'https://genesis.destatis.de/genesisWS/rest/2020/'
 
 
+GENESIS_ISO = {'Norway': 'NO', 'Faroe Islands': 'FO', 'Iceland': 'IS', 'United Kingdom': 'GB', 'Poland': 'PL', 'Netherlands': 'NL',
+               'Denmark': 'DK', 'Sweden': 'SE', 'France': 'FR', 'Italy': 'IT', 'Spain': 'ES', 'Belgium': 'BE', 'Austria': 'AT',
+               'Switzerland': 'CH', 'Chile': 'CL', 'Ireland': 'IE', 'Finland': 'FI', 'Lithuania': 'LT', 'Latvia': 'LV', 'Estonia': 'EE',
+               'Czechia': 'CZ', 'Czech Republic': 'CZ', 'Portugal': 'PT', 'Greece': 'GR', 'Luxembourg': 'LU', 'Hungary': 'HU',
+               'Romania': 'RO', 'Bulgaria': 'BG', 'Slovakia': 'SK', 'Slovenia': 'SI', 'Croatia': 'HR', 'United States': 'US',
+               'United States of America': 'US', 'Canada': 'CA', 'China': 'CN', "China, People's Republic of": 'CN', 'Japan': 'JP',
+               'Russian Federation': 'RU', 'Turkey': 'TR', 'Türkiye': 'TR', 'Viet Nam': 'VN', 'Vietnam': 'VN', 'Thailand': 'TH',
+               'Australia': 'AU', 'New Zealand': 'NZ', 'Ukraine': 'UA', 'Israel': 'IL', 'Korea, Republic of': 'KR', 'Greenland': 'GL',
+               'Malta': 'MT', 'Cyprus': 'CY', 'Serbia': 'RS', 'Belarus': 'BY', 'Kazakhstan': 'KZ', 'United Arab Emirates': 'AE',
+               'Singapore': 'SG', 'Hong Kong': 'HK', 'Taiwan': 'TW', 'South Africa': 'ZA', 'Argentina': 'AR', 'Peru': 'PE', 'Ecuador': 'EC'}
+
+
+def genesis_iso(name):
+    base = re.sub(r'\s*\(.*?\)', '', name or '').strip()
+    if base in GENESIS_ISO:
+        return GENESIS_ISO[base]
+    try:
+        import pycountry
+        return pycountry.countries.lookup(base).alpha_2
+    except Exception:
+        return None
+
+
 def germany():
+    """Table 51000-0017 (mois x pays x code a 8 chiffres). Cles : marchandise 'WA' + code, pays 'STLAH' + numero.
+    Une requete par produit et par annee, sinon le serveur refuse (« too big for dialogue-processing »)."""
     tok = os.environ.get('DESTATIS_TOKEN', '').strip()
     if not tok:
         print('Allemagne : pas de jeton DESTATIS_TOKEN, sautee')
@@ -271,101 +296,59 @@ def germany():
 
     def post(path, **data):
         data.setdefault('language', 'en')
-        return requests.post(GENESIS + path, headers=h, data=data, timeout=600)
+        return requests.post(GENESIS + path, headers=h, data=data, timeout=290)
 
-    # table mensuelle CN8 x pays : on la cherche dans le catalogue plutot que de supposer son code
-    name = None
-    r = post('catalogue/tables', selection='51000-*', pagelength='200')
-    try:
-        for t in r.json().get('List', []):
-            txt = (t.get('Content') or '').lower()
-            if ('month' in txt or 'monat' in txt) and ('8-digit' in txt or '8-steller' in txt or 'eight' in txt) and ('countr' in txt or 'land' in txt):
-                name = t['Code']; print('Allemagne : table', name, '-', t.get('Content')); break
-    except Exception:
-        print('Allemagne : catalogue illisible', r.status_code, r.text[:300])
-    if not name:
-        name = '51000-0016'
-        print('Allemagne : table non trouvee dans le catalogue, essai', name)
-    # variables de la table (code marchandise CN8 et pays)
-    var_goods = var_country = None
-    r = post('metadata/table', name=name)
-    try:
-        meta = r.json().get('Object', {})
-        for s in meta.get('Structure', {}).get('Columns', []) + meta.get('Structure', {}).get('Rows', []) + [meta.get('Structure', {}).get('Head', {})]:
-            pass
-        txt = json.dumps(meta)
-        m = re.findall(r'"Code":\s*"([A-Z0-9]{3,10})"[^}]*?"Content":\s*"([^"]+)"', txt)
-        for code, content in m:
-            cl = content.lower()
-            if var_goods is None and ('8-digit' in cl or '8-steller' in cl or 'goods' in cl or 'waren' in cl):
-                var_goods = code
-            if var_country is None and ('countr' in cl or 'land' in cl or 'länder' in cl):
-                var_country = code
-        print('Allemagne : variables', var_goods, var_country)
-    except Exception:
-        print('Allemagne : metadonnees illisibles', r.status_code, r.text[:300])
-    var_goods = var_goods or 'WAM8'
-    var_country = var_country or 'STLAH'
-    # une requete par produit et par annee : la table entiere depasse le delai du serveur (5 minutes)
     year = dt.date.today().year
-    chunks = []; head = None
+    rows = {}; unknown = set(); shown = False
     for code in CN8:
         for y in range(START_YEAR, year + 1):
             r = None
             for a_ in range(2):
                 try:
-                    r = post('data/tablefile', name=name, area='all', format='ffcsv', compress='false',
-                             startyear=str(y), endyear=str(y),
-                             classifyingvariable1=var_goods, classifyingkey1=code)
+                    r = post('data/tablefile', name='51000-0017', area='all', format='ffcsv', compress='false',
+                             startyear=str(y), endyear=str(y), classifyingvariable1='WAM8', classifyingkey1='WA' + code,
+                             classifyingvariable2='STLAH', classifyingkey2='*')
                     if r.ok:
                         break
                 except Exception as e:
                     print('Allemagne :', code, y, repr(e)[:120])
                 time.sleep(20)
-            if r is None or not r.ok or r.headers.get('content-type', '').startswith('application/json'):
-                print('Allemagne :', code, y, 'echec', r.status_code if r is not None else '', (r.text[:200] if r is not None else ''))
-                continue
+            if r is None or not r.ok:
+                print('Allemagne :', code, y, 'echec', r.status_code if r is not None else ''); continue
             raw = r.content
             if raw[:2] == b'PK':
                 z = zipfile.ZipFile(io.BytesIO(raw)); raw = z.read(z.namelist()[0])
-            t = raw.decode('utf-8-sig', 'replace').splitlines()
-            if not t:
-                continue
-            if head is None:
-                head = t[0]; print('Allemagne : entete', head[:400])
-            chunks += t[1:]
-            print('Allemagne :', code, y, len(t) - 1, 'lignes')
-    if head is None:
-        return []
-    txt = head + '\n' + '\n'.join(chunks)
-    # format « plat » : une ligne par valeur ; on reconnait les colonnes par leur contenu
-    rows = {}
-    rd = csv.DictReader(io.StringIO(txt), delimiter=';')
-    n = 0
-    for d in rd:
-        if n < 3:
-            print('   ', dict(list(d.items())[:30])); n += 1
-        vals = [v or '' for v in d.values()]
-        nc = next((x.replace(' ', '')[:8] for x in vals if x.replace(' ', '')[:8] in CN8 and len(x.replace(' ', '')) >= 8), None)
-        an = next((x for x in vals if re.fullmatch(r'20\d\d', x)), None)
-        mo = next((x for x in vals if re.fullmatch(r'MONAT\d\d', x)), None)
-        iso = next((v for k, v in d.items() if v and re.fullmatch(r'[A-Z]{2}', v) and re.search(r'attribute|auspraegung|code', k, re.I)), None)
-        if not (nc and an and mo and iso):
-            continue
-        line = ' '.join(k + '=' + (v or '') for k, v in d.items()).lower()
-        flow = 1 if ('import' in line or 'einfuhr' in line) else 2 if ('export' in line or 'ausfuhr' in line) else None
-        is_w = bool(re.search(r'weight|gewicht', line)); is_v = bool(re.search(r'value|wert', line)) and not is_w
-        try:
-            v = float((d.get('value') or d.get('Wert') or d.get('wert') or '').replace(',', '.'))
-        except Exception:
-            continue
-        if flow is None or not (is_w or is_v):
-            continue
-        k = (int(an) * 100 + int(mo[5:]), 'DE', iso, CN8.index(nc), flow)
-        x = rows.setdefault(k, [0.0, 0.0])
-        x[0 if is_w else 1] += v          # tonnes ; milliers d'euros (unites de la table, a verifier au premier passage)
-    print('Allemagne :', len(rows), 'lignes')
-    return [[*k, round(v[0], 3), round(v[1], 2)] for k, v in rows.items()]
+            txt = raw.decode('utf-8-sig', 'replace')
+            if txt.lstrip().startswith('{'):
+                print('Allemagne :', code, y, 'refus', txt[:260]); continue
+            n = 0
+            for d in csv.DictReader(io.StringIO(txt), delimiter=';'):
+                if not shown:
+                    print('Allemagne : exemple', {k: v for k, v in d.items() if 'label' not in k or 'attribute' in k}); shown = True
+                vals = list(d.values())
+                mo = next((v for v in vals if v and re.fullmatch(r'MONAT\d\d', v)), None)
+                ck = next((k for k, v in d.items() if v and re.fullmatch(r'STLAH\d+', v)), None)
+                what = d.get('value_variable_code')
+                if not mo or not ck or what not in ('GEWE', 'GEWA', 'WERTE', 'WERTA'):
+                    continue
+                try:
+                    v = float(d['value'].replace(',', '.'))
+                except Exception:
+                    continue          # '-' = rien, '...' = pas encore publie
+                name = d.get(ck.replace('_code', '_label'), '')
+                iso = genesis_iso(name)
+                if not iso:
+                    unknown.add(name); continue
+                k = (int(d['time']) * 100 + int(mo[5:]), 'DE', iso, CN8.index(code), 1 if what in ('GEWE', 'WERTE') else 2)
+                x = rows.setdefault(k, [0.0, 0.0])
+                x[0 if what.startswith('GEW') else 1] += v      # tonnes ; milliers d'euros
+                n += 1
+            print('Allemagne :', code, y, n, 'valeurs')
+    if unknown:
+        print('Allemagne : pays non reconnus', sorted(unknown)[:30])
+    out = [[*k, round(v[0], 3), round(v[1], 2)] for k, v in rows.items() if v[0] or v[1]]
+    print('Allemagne :', len(out), 'lignes ; dernier mois', max((r[0] for r in out), default=None))
+    return out
 
 
 def main():
