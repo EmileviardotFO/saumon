@@ -1,0 +1,73 @@
+{
+ "meta": {
+  "updated": "2026-12-01",
+  "unit": "thousand tonnes of feed fed in the month, all salmonids, sea sites",
+  "source": "Aquabench (Chilean industry benchmark, private) as quoted each month in broker notes (Fearnley, Pareto, DNB Carnegie) relayed by SalmonBusiness and iLaks, about 25 days after month end",
+  "note": "Entered by hand from the articles; tonnage is only quoted some months, the year-on-year change most months. No official Chilean body publishes feed tonnage (Sernapesca reports checked: sanitary report, antimicrobial report, yearbook). Values derived from a quoted change are marked derived."
+ },
+ "months": {
+  "2025-10": {
+   "yoy_pct": 21.4,
+   "scope": "Atlantic salmon only",
+   "src": "DNB Carnegie / Aquabench",
+   "url": "https://ilaks.no/svulmende-chilensk-biomasse-kan-dempe-vinterens-laksepris/",
+   "published": "2025-11-26"
+  },
+  "2025-04": {
+   "kt": 95.2,
+   "derived": "93.3 kt in April 2026 was -2 % on a year earlier",
+   "url": "https://www.salmonbusiness.com/chile-reduced-biomass-clouds-harvest-outlook/"
+  },
+  "2026-04": {
+   "kt": 93.3,
+   "yoy_pct": -2.0,
+   "biomass_kt": 434.6,
+   "biomass_yoy_pct": -4.9,
+   "src": "Fearnley / Aquabench",
+   "url": "https://www.salmonbusiness.com/chile-reduced-biomass-clouds-harvest-outlook/",
+   "published": "2026-05-26"
+  },
+  "2026-05": {
+   "yoy_pct": -6.6,
+   "biomass_kt": 453.8,
+   "biomass_yoy_pct": -5.5,
+   "src": "Fearnley / Aquabench",
+   "url": "https://ilaks.no/chiles-biomasse-og-slaktevolumer-faller-tilbake/",
+   "published": "2026-06-26"
+  },
+  "2026-06": {
+   "biomass_yoy_pct": -6.1,
+   "src": "Pareto",
+   "url": "https://ilaks.no/dempet-biomassevekst-sender-chiles-slaktevolum-rett-ned/",
+   "published": "2026-07-27"
+  },
+  "2026-08": {
+   "yoy_pct": -3.7,
+   "biomass_yoy_pct": -8.2,
+   "month_inferred": true,
+   "src": "Fearnley / Aquabench",
+   "url": "https://ilaks.no/na-faller-chilensk-biomasse-og-slaktevolum-usa-markedet-strammes-til/",
+   "published": "2026-09-27"
+  },
+  "2026-09": {
+   "yoy_pct": -1.4,
+   "biomass_kt": 444.8,
+   "biomass_yoy_pct": -7.3,
+   "month_inferred": true,
+   "src": "Fearnley, Pareto / Aquabench",
+   "url": "https://ilaks.no/biomasse-forsalg-slaktevolumer-og-snittvekter-faller-i-chile/",
+   "published": "2026-10-25"
+  }
+ },
+ "history": {
+  "2021-03": {
+   "kt": 78.6,
+   "yoy_pct": -12.7,
+   "url": "https://www.salmonbusiness.com/chiles-salmon-biomass-plunges/"
+  }
+ },
+ "anchors": {
+  "kontali_2025": "global salmonid feed about 5.5 Mt, Chile 29 % (Mowi Industry Handbook 2026): about 1.6 Mt for Chile, all species, own arithmetic",
+  "aquachile_own_mills_2024_t": 300511.9
+ }
+}
