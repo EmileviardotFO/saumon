@@ -108,6 +108,17 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
   let D = null, Z = [], tab = 'alerts', zone = null;
   const q = new URLSearchParams(location.search); if (q.get('v') === 'basins') tab = 'basins';
 
+  // petite carte du bassin : trait de cote (data/coast_hd.json), un point par zone, meme code couleur
+  let C = null; const VIEWS = { NO: [['NO', 3, 57, 32, 72]], FO: [['NA', -12, 59, 0, 65]], IS: [['NA', -26, 62.8, -12, 67.2]], GB: [['NA', -9.5, 54.5, .5, 61.5]], IE: [['NA', -12, 51, -5, 56]],
+    CA: [['BC', -130, 47.5, -122.5, 53.5], ['CAE', -69, 43, -52, 50]], CL: [['CL', -78, -55.5, -70, -40]], AU: [['AU', 143.5, -44.3, 149.3, -40]] }, PATHS = {};
+  function mapSvg(basin, sel, h) {
+    return (VIEWS[basin] || []).map(([a, x0, y0, x1, y1]) => { const k = Math.cos((y0 + y1) / 2 * Math.PI / 180), W = (x1 - x0) * k, H = y1 - y0, X = lon => ((lon - x0) * k).toFixed(3), Y = lat => (y1 - lat).toFixed(3);
+      const zs = Z.filter(z => z.basin === basin && z.p.lon >= x0 && z.p.lon <= x1 && z.p.lat >= y0 && z.p.lat <= y1); if (!zs.length) return '';
+      const key = basin + a; if (C && C.areas[a] && !PATHS[key]) PATHS[key] = C.areas[a].rings.map(r => 'M' + r.map(q => X(q[0]) + ' ' + Y(q[1])).join('L') + 'Z').join('');
+      const r = H * (h > 150 ? .03 : .042);
+      return `<svg viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" style="height:${h}px;width:${(h * W / H).toFixed(0)}px;border-radius:12px;background:#e2efee;flex:none;display:block" role="img" aria-label="Map"><path d="${PATHS[key] || ''}" fill="#cbd9cf" stroke="#aebfb3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        ${zs.slice().sort((u, v) => (u.id === sel) - (v.id === sel)).map(z => `<g data-z="${z.id}" style="cursor:pointer">${z.id === sel ? `<circle cx="${X(z.p.lon)}" cy="${Y(z.p.lat)}" r="${(r * 2.3).toFixed(3)}" fill="none" stroke="#12241b" stroke-width="1.6" vector-effect="non-scaling-stroke"/>` : ''}<circle cx="${X(z.p.lon)}" cy="${Y(z.p.lat)}" r="${(r * (z.id === sel ? 1.35 : 1)).toFixed(3)}" fill="${col(z.a7)}" stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity="${sel && z.id !== sel ? .75 : 1}"/></g>`).join('')}</svg>`; }).join('');
+  }
   function prep() {
     Z = D.points.map(p => {
       const ds = Object.keys(p.recent || {}).sort(), an = ds.map(d => [d, p.recent[d], p.recent[d] - p.clim[String(doy(d))]]);
@@ -141,8 +152,8 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
     const lim = Math.max(2, Math.ceil(Math.max(...Z.map(z => Math.abs(z.a7))) * 2) / 2);
     const bs = Object.keys(D.meta.basins).map(b => ({ b, zs: Z.filter(z => z.basin === b) })).filter(x => x.zs.length).sort((x, y) => Math.max(...y.zs.map(z => z.a7)) - Math.max(...x.zs.map(z => z.a7)));
     return `<div class="sec">Gap to normal, last 7 days · same scale everywhere (± ${lim} °C)</div>` + bs.map(({ b, zs }) => { const top = zs.slice().sort((x, y) => Math.abs(y.a7) - Math.abs(x.a7))[0], sp = Math.max(...zs.map(z => z.a7)) - Math.min(...zs.map(z => z.a7));
-      return `<div class="card" style="overflow:hidden"><div style="padding:14px 16px 11px"><div class="row" style="align-items:baseline"><div style="font-size:18px;font-weight:800;letter-spacing:-.015em">${esc(D.meta.basins[b])}</div><div class="num" style="font-size:18px;font-weight:800;color:${col(avg(zs.map(z => z.a7)))}">${sg(avg(zs.map(z => z.a7)))} °C</div></div>
-        <div style="font-size:12px;color:var(--mu);margin-top:2px">${zs.length > 1 ? (sp >= .7 ? `<b style="color:${col(top.a7)}">${esc(top.zname)}</b> stands out: ${sg(top.a7)} °C, ${sp.toFixed(1)} °C apart from the least affected zone` : 'all zones move together') : word(zs[0].a7)}</div></div>
+      return `<div class="card" style="overflow:hidden"><div style="padding:14px 16px 11px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start;${!wide() && (VIEWS[b] || []).length > 1 ? 'flex-direction:column' : ''}"><div style="min-width:0"><div style="font-size:18px;font-weight:800;letter-spacing:-.015em">${esc(D.meta.basins[b])} <span class="num" style="color:${col(avg(zs.map(z => z.a7)))};margin-left:4px">${sg(avg(zs.map(z => z.a7)))} °C</span></div>
+        <div style="font-size:12px;color:var(--mu);margin-top:3px">${zs.length > 1 ? (sp >= .7 ? `<b style="color:${col(top.a7)}">${esc(top.zname)}</b> stands out: ${sg(top.a7)} °C, ${sp.toFixed(1)} °C apart from the least affected zone` : 'all zones move together') : word(zs[0].a7)}</div></div><div style="display:flex;gap:6px">${mapSvg(b, zone, wide() ? 120 : 96)}</div></div>
         <div style="display:grid;grid-template-columns:minmax(0,1.5fr) 42px minmax(0,1.2fr) 44px;gap:8px;padding:0 14px 4px 16px;font-size:9.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em"><span>${zs.length > 1 ? 'north → south' : ''}</span><span style="text-align:right">now</span><span style="display:flex;justify-content:space-between"><span>colder</span><span>warmer</span></span><span style="text-align:right">gap</span></div>
         ${zs.map(z => `<button class="zr${zone === z.id ? ' sel' : ''}" data-z="${z.id}"><span class="n">${esc(z.zname.replace(/^zone /, ''))}</span><span class="t num">${z.t7.toFixed(1)}°</span>${dvBar(z.a7, lim)}<span class="v num" style="color:${col(z.a7)}">${sg(z.a7)}</span></button>`).join('')}</div>`; }).join('')
       + `<div class="note">Each bar is the zone's sea surface temperature against its own normal for these days (${esc(D.meta.normal)}). Tap a zone for its history.</div>`;
@@ -157,7 +168,7 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
     const hy = Object.keys(hd).length ? Array.from({ length: 8 }, (_, i) => se(z.last.slice(0, 7)) - 7 + i) : [], hmx = Math.max(1, ...hy.map(y => hd[y] || 0));
     const dmx = Math.max(1.5, ...z.an.map(x => Math.abs(x[2]))), worst = k24.slice().sort((a, b) => p.anomaly[b] - p.anomaly[a])[0];
     return `<button class="back" id="back">‹ All zones</button>
-      <div class="card" style="padding:18px;border-left:5px solid ${col(z.a7)}"><div class="row" style="align-items:flex-start"><div><div class="kick" style="color:var(--mu)">${esc(z.bname)}</div><div style="font-size:22px;font-weight:800;letter-spacing:-.02em">${esc(z.zname)}</div></div><span class="tag" style="background:${col(z.a7)};color:#fff">${word(z.a7)}</span></div>
+      <div class="card" style="padding:18px;border-left:5px solid ${col(z.a7)}"><div class="row" style="align-items:flex-start"><div style="min-width:0"><div class="kick" style="color:var(--mu)">${esc(z.bname)}</div><div style="font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15">${esc(z.zname)}</div><span class="tag" style="background:${col(z.a7)};color:#fff;margin-top:8px">${word(z.a7)}</span><div style="font-size:11.5px;color:var(--mu);margin-top:8px">Tap another point on the map to switch zone.</div></div><div style="display:flex;gap:6px">${mapSvg(z.basin, z.id, wide() ? 170 : 132)}</div></div>
         <div class="row" style="margin-top:14px;align-items:stretch"><div class="kp"><small>now, 7-day average</small><b class="num">${z.t7.toFixed(1)} °C</b></div><div class="kp"><small>normal for these days</small><b class="num">${z.n7.toFixed(1)} °C</b></div><div class="kp" style="background:#fff;border:2px solid ${col(z.a7)}"><small>gap</small><b class="num" style="color:${col(z.a7)}">${sg(z.a7)} °C</b></div></div>
         <div style="font-size:12.5px;color:var(--mu);margin-top:10px">${chTxt(z) || ''}${z.hot7 ? ` · ${z.hot7} of the last 7 days above 16.5 °C` : ''}</div></div>
       <div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Day by day, last ${z.an.length} days</b><span style="font-size:12px;color:var(--mu)">°C vs normal</span></div>
@@ -192,6 +203,7 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
     else if (z) { zone = z.dataset.z; const y = scrollY; render(); scrollTo(0, wide() ? y : 0); }
     else if (b) { zone = null; render(); }
   });
+  fetch('../data/coast_hd.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { C = j; if (D) render(); });
   fetch('../data/sea_temp.json', { cache: 'no-store' }).then(r => r.json()).then(j => { D = j; prep(); if (q.get('z') && Z.find(z => z.id === q.get('z'))) zone = q.get('z'); render(); })
     .catch(() => { document.getElementById('page').innerHTML = '<div class="empty">Data not available.</div>'; });
 })();
