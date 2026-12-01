@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dfeee4">
+<title>Scotland · Salmon Outlook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12241b;--mu:#63756a;--green:#1c8a63;--deep:#0d5a44;--line:#edf1ec;--up:#e8623a;--warn:#c98a10;--dn:#208a62;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(180deg,#dfeee4 0,#eef4ee 420px,#f5f7f2 900px) fixed,#f5f7f2;min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 130px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.num{font-variant-numeric:tabular-nums}
+.kick{font-size:10.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--green)}
+h1{font-size:24px;white-space:nowrap;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.chip{background:#fff;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;box-shadow:0 6px 16px rgba(16,60,40,.08);white-space:nowrap}
+.hero{border-radius:26px;color:#fff;padding:18px;margin-top:18px;background:radial-gradient(110% 120% at 100% 0,#58d3a2 0,transparent 55%),linear-gradient(150deg,#1c8a63,#0d5a44);box-shadow:0 16px 34px rgba(16,90,64,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+.hero .big{font-size:42px;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.hero .gl{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:10px 12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hero .gl small{display:block;font-size:11.5px;opacity:.82}.hero .gl b{font-size:18px;font-weight:800}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.up{background:var(--up);color:#fff}.pill.dn{background:var(--dn);color:#fff}.pill.eq{background:#e6ece7;color:#52645a}
+.seg{display:flex;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:4px;margin-top:16px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 6px 18px rgba(16,60,40,.08)}
+.seg button{flex:1;border:0;background:none;font:600 12.5px Inter,system-ui,sans-serif;color:var(--mu);padding:9px 6px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(28,138,99,.35)}
+.sec{font-size:10.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--mu);margin:20px 4px 8px}
+.card{background:var(--card);border-radius:20px;box-shadow:0 1px 0 rgba(16,60,40,.05),0 8px 22px rgba(16,60,40,.07);margin-top:10px}
+details.card>summary{list-style:none;cursor:pointer;padding:15px 16px}
+details.card>summary::-webkit-details-marker{display:none}
+.fname{font-size:19px;font-weight:800;letter-spacing:-.015em}
+.fsub{font-size:12px;color:var(--mu);margin-top:2px}.fsub .r{color:var(--up);font-weight:600}.fsub .f{color:var(--dn);font-weight:600}
+.val{font-size:21px;font-weight:800;text-align:right;white-space:nowrap}
+.chev{display:inline-block;transition:transform .2s;color:#9aa99f;font-size:12px;margin-left:6px}
+details[open] .chev{transform:rotate(180deg)}
+.farms{padding:0 12px 12px 16px}
+.farm{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px 6px;padding:9px 10px 9px 12px;border-left:4px solid #d5ddd6;border-radius:4px 12px 12px 4px;background:#f6f9f5}
+.farm.s2{border-left-color:var(--warn)}.farm.s3{border-left-color:var(--up)}
+.farm b{font-size:13.5px;font-weight:700;display:block}
+.meta{font-size:11.5px;color:var(--mu);line-height:1.35}.meta .e{color:var(--warn);font-weight:700}
+.fv{font-size:16px;font-weight:800;text-align:right;white-space:nowrap}.fv.s2{color:var(--warn)}.fv.s3{color:var(--up)}
+.from{font-size:10.5px;color:var(--mu);text-align:right;margin-top:1px}
+.rk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px}
+.rk+.rk{border-top:1px solid var(--line)}
+.rk .co{font-size:15.5px;font-weight:800;letter-spacing:-.01em}.rk .fa{font-size:13px;font-weight:600;color:#3c5147;margin-top:1px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding:0 2px}
+.bars .g{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%}
+.bars i{flex:1;border-radius:4px 4px 0 0;display:block;min-height:2px}
+.lab{display:flex;gap:6px;padding:5px 2px 0}.lab span{flex:1;text-align:center;font-size:10px;color:var(--mu)}
+.note{font-size:12px;color:var(--mu);line-height:1.45;margin:16px 4px 0}
+.tab{position:fixed;left:50%;transform:translateX(-50%);width:min(524px,calc(100% - 36px));bottom:max(18px,env(safe-area-inset-bottom));height:64px;border-radius:32px;display:flex;justify-content:space-around;align-items:center;font-size:10.5px;font-weight:600;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);color:#6f8177;box-shadow:0 14px 30px rgba(16,60,40,.18),inset 0 1px 0 #fff}
+.tab a{display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;text-decoration:none}
+.tab a.on{color:#fff;background:var(--green);border-radius:24px;padding:9px 16px;flex-direction:row;gap:7px;font-size:12px}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.empty{padding:16px;color:var(--mu);font-size:13px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 .card{margin-top:0}
+.al{padding:14px 14px 12px 16px;border-left:5px solid #d5ddd6}
+.al .t{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.al .big{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.al .ln{font-size:12.5px;margin-top:5px;line-height:1.4}.al .ln b{font-weight:700}
+.co{padding:14px 14px 12px 16px}.co .nm{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.kv{display:flex;gap:6px;margin-top:10px}.kv>div{flex:1;background:#f3f8f4;border-radius:12px;padding:8px 9px}.kv small{display:block;font-size:10.5px;color:var(--mu)}.kv b{font-size:16px;font-weight:800}.kv i{display:block;font-style:normal;font-size:10.5px;font-weight:600;margin-top:1px}
+.tile{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 14px 14px 16px;text-decoration:none;color:inherit}
+.tile .nm{font-size:15px;font-weight:800}.tile .sb{font-size:12px;color:var(--mu);margin-top:2px}.tile .go{font-size:18px;color:var(--green);font-weight:700}
+.new{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#e3f3ea;color:#1c8a63;margin-left:6px;vertical-align:2px}
+.old{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#eef1ee;color:#7a8a80;margin-left:6px;vertical-align:2px}
+@media(min-width:960px){.wrap{max-width:1180px;padding:92px 32px 60px}.tab{top:18px;bottom:auto;width:auto;height:54px;padding:0 10px;gap:6px}.tab a{flex-direction:row;gap:7px;font-size:12.5px;padding:9px 14px}.tab svg{width:18px;height:18px}h1{font-size:30px}
+ .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}.hero{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;align-items:center}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.grid3 .card{margin-top:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row"><div><div class="kick">Salmon Outlook · Basins</div><h1>Scotland</h1></div><div class="chip" id="chip">…</div></div>
+  <div id="hero"></div>
+  <div class="cols"><div id="left"></div><div id="right"></div></div>
+</div>
+<nav class="tab">
+  <a href="production.html"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+  <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/></svg>Scotland</a>
+  <a href="scotland-mortality.html"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Mortality</a>
+  <a href="scotland-cycles.html"><svg viewBox="0 0 24 24"><path d="M12 3v6M8 7l4 4 4-4M4 14c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2M4 19c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2"/></svg>Cycles</a>
+</nav>
+<script>
+(function () {
+  const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const dD = d => { const x = new Date(d + 'T00:00:00Z'); return `${x.getUTCDate()} ${M[x.getUTCMonth()]}`; };
+  const sg = (v, d = 1) => v == null ? '' : (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(d);
+  const kt = v => (v / 1000).toFixed(v >= 1e5 ? 0 : 1) + ' kt';
+  const UP = '#c2461f', DN = '#1c8a63';
+  const G = f => fetch('../data/' + f, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const COS = ['Mowi', 'Scottish Sea Farms', 'Bakkafrost Scotland', 'Cooke', 'Loch Duart'];
+  Promise.all(['basin_cards.json', 'scotland_weekly.json', 'scotland_mortality.json', 'scotland_cycles.json', 'scotland_wellboats.json', 'scotland_companies.json'].map(G)).then(([BC, W, SM, CY, WB, SC]) => {
+    const card = id => (((BC && BC.basins || []).find(b => b.code === 'GB') || {}).cards || []).find(c => c.id === id) || {};
+    const wk = W.weeks[W.weeks.length - 1], wk1 = W.weeks[W.weeks.length - 2] || {};
+    const ks = Object.keys(SM.months).sort(), lm = ks[ks.length - 1], pm = ks[ks.length - 2], ly = String(+lm.slice(0, 4) - 1) + lm.slice(4);
+    const mo = SM.months[lm], mol = SM.months[ly] || {};
+    const mName = MF[+lm.slice(4) - 1] + ' ' + lm.slice(0, 4);
+    document.getElementById('chip').textContent = 'lice to ' + dD(wk.d);
+    // ---------- hero
+    const mort = card('mortality'), out = card('outlook');
+    document.getElementById('hero').innerHTML = `<div class="hero"><div><div style="font-size:13.5px;font-weight:600;opacity:.92">Fish lost in ${mName}, all farms</div><div class="big num">${(mo.industry || mort.value || 0).toFixed(2)} <span style="font-size:18px">%</span></div>
+        <div style="font-size:13px;opacity:.9">${mol.industry != null ? `${M[+ly.slice(4) - 1]} ${ly.slice(0, 4)}: ${mol.industry.toFixed(2)} %` : ''}${SM.months[pm] ? ` · ${M[+pm.slice(4) - 1]}: ${SM.months[pm].industry.toFixed(2)} %` : ''}</div></div>
+      <div class="row" style="margin-top:14px;align-items:stretch;gap:8px"><div class="gl" style="flex:1"><small>sea lice, week of ${dD(wk.d)}</small><b class="num">${wk.af.toFixed(2)}</b><small>${wk.o05} farms above 0.5</small></div>
+        <div class="gl" style="flex:1"><small>harvesting now</small><b class="num">${wk.wd} farms</b><small>pre-harvest withdrawal</small></div>
+        <div class="gl" style="flex:1"><small>harvest 2026, est.</small><b class="num">${out.value ? kt(out.value) : '—'}</b><small>${out.cmp != null ? sg(out.cmp) + ' % vs 2025' : ''}</small></div></div></div>`;
+    // ---------- ce qui bouge
+    const prevF = {}; (SM.months[pm] || { farms: [] }).farms.forEach(x => prevF[x.co + '|' + x.farm] = x.m);
+    const nUp = mo.farms.filter(x => x.m != null && prevF[x.co + '|' + x.farm] != null && !/^empt/.test(x.st || '') && x.m - prevF[x.co + '|' + x.farm] >= 3).length;
+    const rising = mo.farms.filter(x => x.m != null && prevF[x.co + '|' + x.farm] != null && !/^empt/.test(x.st || '')).map(x => [x, x.m - prevF[x.co + '|' + x.farm]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const hiLice = W.now.filter(x => (x.af || 0) >= 2).sort((a, b) => b.af - a.af);
+    const wd = W.now.filter(x => x.r === 'wd'); const wdBy = {}; wd.forEach(x => (wdBy[x.co] = wdBy[x.co] || []).push(x.name));
+    const t7 = new Date(Date.parse(WB ? WB.meta.last.slice(0, 10) : wk.d) - 7 * 864e5).toISOString().slice(0, 10);
+    const wb = WB ? WB.visits.filter(v => v.kind === 'wellboat' && v.from.slice(0, 10) >= t7) : [], wbBy = {}; wb.forEach(v => wbBy[v.co] = (wbBy[v.co] || 0) + 1);
+    const lw = CY.meta.last_week, d28 = new Date(Date.parse(lw) - 28 * 864e5).toISOString().slice(0, 10);
+    const st = CY.cycles.filter(c => !c[3] && c[1] >= d28), stBy = {}; st.forEach(c => { const co = CY.sites[c[0]].co; (stBy[co] = stBy[co] || []).push(CY.sites[c[0]].name); });
+    const al = (col, t, big, lines, href) => `<a class="card al" style="border-left-color:${col};display:block;text-decoration:none;color:inherit"${href ? ` href="${href}"` : ''}><div class="t">${t}</div><div class="big num" style="color:${col}">${big}</div>${lines}</a>`;
+    const by = o => Object.entries(o).sort((a, b) => (b[1].length || b[1]) - (a[1].length || a[1]));
+    const L = [];
+    L.push(`<div class="sec">What is moving</div><div class="grid2">` +
+      al(UP, `Mortality up 3 pts or more · ${M[+lm.slice(4) - 1]}`, `${nUp} farms`, rising.map(([x, d]) => `<div class="ln"><b>${esc(x.co)}</b> · ${esc(x.farm)} <span class="num" style="color:${UP};font-weight:700">${x.m.toFixed(1)} %</span> <span class="num" style="color:var(--mu)">(${sg(d)})</span></div>`).join(''), 'scotland-mortality.html?v=rankings') +
+      al('#e8a13a', 'Lice above 2 per fish', `${hiLice.length} farms`, hiLice.slice(0, 3).map(x => `<div class="ln"><b>${esc(x.co)}</b> · ${esc(x.name)} <span class="num" style="font-weight:700">${x.af.toFixed(2)}</span></div>`).join('') + `<div class="ln" style="color:var(--mu)">week of ${dD(wk.d)}</div>`, 'production.html?sc=sites#scotland') +
+      al('#0d5a44', 'Harvesting now', `${wd.length} farms`, by(wdBy).slice(0, 3).map(([c, v]) => `<div class="ln"><b>${esc(c)}</b> · ${v.length}: ${esc(v.slice(0, 3).join(', '))}</div>`).join(''), 'scotland-cycles.html') +
+      al('#1c8a63', 'Stocked, last 4 weeks', `${st.length} farms`, by(stBy).slice(0, 3).map(([c, v]) => `<div class="ln"><b>${esc(c)}</b> · ${esc(v.slice(0, 3).join(', '))}</div>`).join('') + (wb.length ? `<div class="ln" style="color:var(--mu)">${wb.length} wellboat visits in 7 days</div>` : ''), 'scotland-cycles.html?v=stock') + `</div>`);
+    // ---------- par fermier
+    const live = x => x.m != null && !/^empt/.test(x.st || '');
+    const mean = (m, co) => { const v = ((SM.months[m] || {}).farms || []).filter(x => x.co === co && live(x)).map(x => x.m); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const comp = { 'Mowi': 'Mowi Scotland', 'Scottish Sea Farms': 'Scottish Sea Farms', 'Bakkafrost Scotland': 'Bakkafrost Scotland' };
+    L.push(`<div class="sec">By farmer</div>` + COS.map(co => { const wc = W.companies.find(c => c.co === co) || {}, P = (CY.pipeline[co] || []), a = mean(lm, co), b = mean(ly, co), C = SC && SC.companies[comp[co]];
+      const ytd = C && C.ytd ? [C.ytd['2026'], C.ytd['2025']] : null;
+      return `<a class="card co" href="scotland-cycles.html?co=${encodeURIComponent(co)}" style="display:block;text-decoration:none;color:inherit"><div class="row"><div class="nm">${esc(co)}</div><span style="font-size:12px;color:var(--mu)">${P.length} farms with fish ›</span></div>
+        <div class="kv"><div><small>mortality ${M[+lm.slice(4) - 1]}</small><b class="num">${a == null ? '—' : a.toFixed(1) + ' %'}</b>${b != null && a != null ? `<i style="color:${a - b >= .5 ? UP : a - b <= -.5 ? DN : 'var(--mu)'}">${sg(a - b)} vs ${ly.slice(0, 4)}</i>` : ''}</div>
+          <div><small>lice / fish</small><b class="num">${wc.af != null ? wc.af.toFixed(2) : '—'}</b><i style="color:var(--mu)">${wc.o05 || 0} farms > 0.5</i></div>
+          <div><small>${ytd ? 'harvest Jan–Sep' : 'harvesting now'}</small><b class="num">${ytd ? kt(ytd[0]) : (wc.wd || 0) + ' farms'}</b>${ytd ? `<i style="color:${ytd[0] >= ytd[1] ? DN : UP}">${sg(100 * (ytd[0] / ytd[1] - 1), 0)} %</i>` : '<i style="color:var(--mu)">withdrawal</i>'}</div></div></a>`; }).join(''));
+    document.getElementById('left').innerHTML = L.join('');
+    // ---------- sous-pages
+    const T = (href, nm, sb, nw) => `<a class="card tile" href="${href}"><div style="min-width:0"><div class="nm">${nm}${nw ? '<span class="new">new</span>' : '<span class="old">classic</span>'}</div><div class="sb">${sb}</div></div><div class="go">›</div></a>`;
+    document.getElementById('right').innerHTML = `<div class="sec">Go deeper</div>` +
+      T('scotland-mortality.html', 'Mortality by farm', `Monthly losses farm by farmer, rankings, history since 2002 · to ${M[+lm.slice(4) - 1]}`, 1) +
+      T('scotland-cycles.html', 'Stocking, harvest &amp; boats', `Fish at sea by age, stockings, farms emptied, wellboat visits · to ${dD(lw)}`, 1) +
+      T('sea-temperature.html?z=gb_argyll', 'Sea temperature', 'Five Scottish zones against their normal', 1) +
+      T('production.html?sc=sites#scotland', 'Sea lice by farm', 'Weekly counts, sites above the thresholds', 0) +
+      T('production.html#scotland', 'Supply outlook 2026–2027', 'Our harvest estimate, company guidance, early harvests', 0) +
+      T('production.html#scotland', 'Official survey &amp; history', 'Production, smolts, survival, by area and company', 0) +
+      T('production.html#scotland', 'Company results', 'Quarterly harvest, costs and EBIT', 0) +
+      `<div class="note">Sources: Salmon Scotland (monthly mortality), Scottish Government (weekly sea lice, site register, Fish Health Inspectorate), SEPA, company reports, AIS positions. “Classic” pages open the full dashboard; they move to the new layout next.</div>`;
+  });
+})();
+</script>
+</body>
+</html>
