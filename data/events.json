@@ -2,27 +2,27 @@
  "meta": {
   "generated": "2026-12-01",
   "status": {
-   "ilaks.no": "ok 12 articles, 2 kept",
-   "www.kyst.no": "ok 161 articles, 3 kept",
-   "www.fishfarmingexpert.com": "ok 66 articles, 2 kept",
-   "www.fishfarmermagazine.com": "error: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
+   "ilaks.no": "ok 12 articles, 1 kept",
+   "www.kyst.no": "ok 169 articles, 4 kept",
+   "www.fishfarmingexpert.com": "ok 66 articles, 3 kept",
+   "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 59 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 2 kept",
    "news.google.com (NO no #1)": "ok 10 articles, 7 kept",
-   "news.google.com (NO no #2)": "ok 8 articles, 1 kept",
-   "news.google.com (CL es #3)": "ok 46 articles, 15 kept",
-   "news.google.com (CL es #4)": "ok 6 articles, 2 kept",
+   "news.google.com (NO no #2)": "ok 9 articles, 1 kept",
+   "news.google.com (CL es #3)": "ok 19 articles, 8 kept",
+   "news.google.com (CL es #4)": "ok 5 articles, 2 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 7 articles, 2 kept",
-   "news.google.com (GB en #7)": "ok 34 articles, 9 kept",
-   "news.google.com (FO en #8)": "ok 8 articles, 1 kept",
+   "news.google.com (IS en #6)": "ok 32 articles, 9 kept",
+   "news.google.com (GB en #7)": "ok 66 articles, 11 kept",
+   "news.google.com (FO en #8)": "ok 8 articles, 2 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 9 articles, 3 kept",
-   "news.google.com (multi en #11)": "ok 12 articles, 3 kept",
+   "news.google.com (CA en #10)": "ok 31 articles, 6 kept",
+   "news.google.com (multi en #11)": "ok 49 articles, 8 kept",
    "news.google.com (CA en #12)": "ok 32 articles, 11 kept",
    "news.google.com (CA en #13)": "ok 3 articles, 0 kept",
-   "news.google.com (CA en #14)": "ok 3 articles, 0 kept",
-   "news.google.com (multi en #15)": "ok 100 articles, 11 kept",
+   "news.google.com (CA en #14)": "ok 4 articles, 0 kept",
+   "news.google.com (multi en #15)": "ok 63 articles, 10 kept",
    "gov.scot FHI": "ok 6824 reports, last 2026-10-14"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
@@ -157,6 +157,48 @@
  ],
  "news": [
   {
+   "date": "2026-12-01",
+   "title": "Kutter slakteprognosen etter fiskedød",
+   "url": "https://www.kyst.no/dodelighet-island-kaldvik/kaldvik-kutter-slakteprognosen-etter-fiskedod/2218645",
+   "source": "www.kyst.no",
+   "lang": "no",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "NO"
+   ],
+   "id": "5230adacfa59"
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after smolt deaths",
+   "url": "https://www.fishfarmingexpert.com/harvest-guidance-iceland-kaldvik/kaldvik-cuts-2028-harvest-guidance-by-5000-tonnes-after-smolt-deaths/2218609",
+   "source": "www.fishfarmingexpert.com",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "IS"
+   ],
+   "id": "de883f885cd0"
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after smolt deaths",
+   "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNYUo1MlVDQ1NEb0sxeEtTazVMNDBBd3RWdU11WUdMdUgzTDBOaUotQlNzYzZ6bDZnYWFWLUw1T0ZoYVlQZmhTb3RhSURvNFA4MGVpZ09UeHVfNGh2WU50S05QeDZKdnFCbEpwNnRLQ1I2SVZuTWNhaW5qV0xqeEpjdmxUWU9qV1BjWXVsa3Z0cHJKOVJ1ZDJfVjh0Y0tMNVNQUFdXV1VxVVZSYUZTZHVvdHBDMlZWS01YQXdyeWUwdWctSk5kbVFDMHJ4bmszcXU3S0FxQThudHo0bG8?oc=5",
+   "source": "Fishfarming expert",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "IS"
+   ],
+   "id": "a5767dcbb403"
+  },
+  {
    "date": "2026-11-30",
    "title": "Kaldvik senker volumguiding etter økt dødelighet på utsatt smolt",
    "url": "https://ilaks.no/kaldvik-senker-volumguiding-etter-okt-dodelighet-pa-utsatt-smolt/?mtm_campaign=feed_click&mtm_kwd=kaldvik-senker-volumguiding-etter-okt-dodelighet-pa-utsatt-smolt&mtm_source=RSS2&mtm_medium=feed",
@@ -225,6 +267,34 @@
     "NO"
    ],
    "id": "cad0fe88173d"
+  },
+  {
+   "date": "2026-11-30",
+   "title": "News - Flow-through farmer facing revenue issues following high mortality",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOZDEtM2FxcWExcjl1eFFNY05UcTQwU1JnX2Nxb0xzdGNqRklEcXUxSFU2ek8yanVpQzJWRlByY1dZcm5oNms1OWNLREZSa0lOalFBaHlhOVdJWnRZUzNQOVFOSWdGaVBEUXg4aGVQZVhKb01yLWxseHVOUXY4c1hyU053OFNKOGc5U3FGUTgzaXB6T3AxS3JWRWdZZU1vS21IWUl5MTIzN0NHWXBHV2Rtb2lhclZyN2YtN3Y4ZA?oc=5",
+   "source": "Fish Farmer",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "GB"
+   ],
+   "id": "7c48f8c85fa3"
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Gigante Salmon Adds Post-Smolt Sales Amid 2026 Mortality",
+   "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOVkZtak5YNENnSWt3SDdKTW1SNTlTUXJoeGlXb01LbTBPTjZlaUFUX3d5aHFBRjl4X2VDTEVMUUxUMHZ3dGpWa2hRNExZbDVCZnNnVEJxel9KM0VIMVlqeUtud2dKMEpPTGN2RUxObVlFV2hsTVd6UmZ2ZWIxLWNtTlR3QXBZeHliOW5sYmMteThRM2swVjJwclEwQi1Jb3Rsc1hRU1I4WmxwQnh3UHRLRWVFTEZOY3hjaVRWZkNDYmd2c3RiZkVIWU91cnRaNWFtdFJJ?oc=5",
+   "source": "The Globe and Mail",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "CA"
+   ],
+   "id": "eb9325e4c825"
   },
   {
    "date": "2026-11-27",
@@ -464,6 +534,20 @@
     "other"
    ],
    "id": "02d7415161ba"
+  },
+  {
+   "date": "2026-11-13",
+   "title": "Kaldvik targets 30,000t of salmon in 2028 as it aims to minimize future jellyfish losses",
+   "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPMl9LM29oaGgxQzFLbEpuQjVDU1hENENXZkVSMnVIVE16Zzh0bnRXVVh6bjd2Y1Rad1Y0eHRrSHZ5Z21US3A3dXRLTXkybG1zZ0dRWjczaTlDcGlLZ21UXzFuRDNyNjlMZDExV1hjUHBIWUtyRnFKMW5yZTZHYl9vMkJWcDFWbUgxVU9wNTRFZVpieVp2WmdTb0lwRUFuYXRVWEtMN1JveE9MZnVoa2ptOG15R2JheVVHSmd0WUI2VXhZSG9XU0FUVG9vTUo?oc=5",
+   "source": "Undercurrent News",
+   "lang": "en",
+   "causes": [
+    "jellyfish"
+   ],
+   "basins": [
+    "FO"
+   ],
+   "id": "361bdab6766a"
   },
   {
    "date": "2026-11-12",
@@ -26851,6 +26935,20 @@
  },
  "auto": [
   {
+   "date": "2026-12",
+   "basin": "IS",
+   "region": "",
+   "cause": "unspecified",
+   "agent": "press (automatic)",
+   "fish_m": null,
+   "tonnes": 5000.0,
+   "company": "",
+   "note": "2 articles: Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after smolt deaths · Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after smolt deaths",
+   "url": "https://www.fishfarmingexpert.com/harvest-guidance-iceland-kaldvik/kaldvik-cuts-2028-harvest-guidance-by-5000-tonnes-after-smolt-deaths/2218609",
+   "src": "www.fishfarmingexpert.com",
+   "auto": "press"
+  },
+  {
    "date": "2026-11",
    "basin": "NO",
    "region": "",
@@ -26873,9 +26971,23 @@
    "fish_m": null,
    "tonnes": 3000.0,
    "company": "",
-   "note": "4 articles: Scottish Sea Farms: mortality problems force 3,000-tonne harvest forecast cut · Scottish Sea Farms cuts 2026 harvest forecast by 3,000t after mortality problems · Salmon Farms Face Scrutiny Over Fish Deaths and Pollution",
+   "note": "5 articles: Scottish Sea Farms: mortality problems force 3,000-tonne harvest forecast cut · Scottish Sea Farms cuts 2026 harvest forecast by 3,000t after mortality problems · Salmon Farms Face Scrutiny Over Fish Deaths and Pollution",
    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQeVpQZFRjZENDMDloLXZTNlBheFBfNlNRZkoyU0dPX0ZfWXlKaVNfVDBvbWNWZldCX0ZTakU0NUVGR0NXdV83Uklqc3NwYzN6ZGFKb0FQNjMzQVA2dEdFMjEzZENSX1hKaHhxYmJkbEVUdUFISEJaNFZ2YzRTckxIbElndzFKWF9RSGxLcHNXZVZTX0xPc2wwU1NWOGFZZkNoLTdIUWZ6dXVHNVU?oc=5",
    "src": "Salmon Business",
+   "auto": "press"
+  },
+  {
+   "date": "2026-11",
+   "basin": "FO",
+   "region": "",
+   "cause": "jellyfish",
+   "agent": "press (automatic)",
+   "fish_m": null,
+   "tonnes": 30000.0,
+   "company": "",
+   "note": "1 article: Kaldvik targets 30,000t of salmon in 2028 as it aims to minimize future jellyfish losses",
+   "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPMl9LM29oaGgxQzFLbEpuQjVDU1hENENXZkVSMnVIVE16Zzh0bnRXVVh6bjd2Y1Rad1Y0eHRrSHZ5Z21US3A3dXRLTXkybG1zZ0dRWjczaTlDcGlLZ21UXzFuRDNyNjlMZDExV1hjUHBIWUtyRnFKMW5yZTZHYl9vMkJWcDFWbUgxVU9wNTRFZVpieVp2WmdTb0lwRUFuYXRVWEtMN1JveE9MZnVoa2ptOG15R2JheVVHSmd0WUI2VXhZSG9XU0FUVG9vTUo?oc=5",
+   "src": "Undercurrent News",
    "auto": "press"
   },
   {
