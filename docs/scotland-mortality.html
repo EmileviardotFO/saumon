@@ -139,8 +139,41 @@ details[open] .chev{transform:rotate(180deg)}
       <div class="sec">Farmers, last six months · average of their farms, %</div>
       <div class="card" style="padding:6px 0">${CO.map(co => `<div class="rk" style="padding:11px 16px"><div class="co" style="font-size:14px;min-width:0">${esc(co)}</div><div style="display:flex;gap:9px">${last6.map(k => { const v = coAv(co, k); return `<div style="text-align:center;min-width:30px"><div class="num" style="font-size:13px;font-weight:${k === m.L ? 800 : 600};color:${v >= 5 ? 'var(--up)' : v >= 3 ? 'var(--warn)' : 'var(--ink)'}">${f(v, 1)}</div><div style="font-size:9.5px;color:var(--mu)">${M[+k.slice(4) - 1]}</div></div>`; }).join('')}</div></div>`).join('')}</div>`;
   }
+  let P = null, hCo = 'Scottish Sea Farms', hSite = null;
+  window.hPick = (k, v) => { if (k === 'co') { hCo = v; hSite = null; } else hSite = v; const y = scrollY; render(); scrollTo(0, y); };
+  const tS = v => v >= 1e3 ? (v / 1e3).toFixed(1) + ' kt' : Math.round(v) + ' t';
+  const vbars = (arr, hi, h) => { const mx = Math.max(...arr.map(a => a[1]), 1) * 1.12; return `<div class="bars" style="margin-top:20px;height:${h || 150}px;gap:${arr.length > 16 ? 3 : 6}px">${arr.map(a => `<div class="g" style="position:relative"><i style="height:${100 * a[1] / mx}%;background:${a[3] || (a[0] === hi ? '#1c8a63' : '#7cc5a6')}"></i>${a[2] != null ? `<span class="num" style="position:absolute;left:-4px;right:-4px;bottom:calc(${100 * a[1] / mx}% + 3px);text-align:center;font-size:${arr.length > 16 ? 8.5 : 10}px;font-weight:700">${a[2]}</span>` : ''}</div>`).join('')}</div><div class="lab" style="gap:${arr.length > 16 ? 3 : 6}px">${arr.map((a, i) => `<span style="flex:1;text-align:center;font-size:${arr.length > 16 ? 8.5 : 10}px">${arr.length > 16 && i % 2 ? '' : a[0]}</span>`).join('')}</div>`; };
+  function pSepa() {
+    if (!P) return '';
+    const ys = Object.keys(P.years).sort(), LY = ys[ys.length - 1], lc = P.meta.last_complete_month, part = lc % 100 < 12 && String(Math.floor(lc / 100)) === LY;
+    const cos = Object.keys(P.co[LY] || {}).filter(c => c !== 'Other').sort((a, b) => P.co[LY][b][0] - P.co[LY][a][0]); if (!cos.includes(hCo)) hCo = cos[0];
+    const y6 = ys.slice(-6);
+    const fs = Object.entries(P.sites).filter(x => x[1].co === hCo).sort((a, b) => a[1].name.localeCompare(b[1].name));
+    if (!hSite || !P.sites[hSite] || P.sites[hSite].co !== hCo) hSite = (fs.slice().sort((a, b) => ((b[1].y[LY] || [0])[0]) - ((a[1].y[LY] || [0])[0]))[0] || [null])[0];
+    const st = P.sites[hSite], sy = st ? Object.keys(st.y).sort() : [];
+    const mo = st ? st.mo.slice(-24) : [], mN = k => M[k % 100 - 1][0];
+    const sel = 'font:600 14px Inter,system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid #d5e2d8;background:#fff;color:var(--ink);width:100%;margin-top:8px;-webkit-appearance:none;appearance:none';
+    return `<div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Dead fish removed from the cages</b><span style="font-size:12px;color:var(--mu)">thousand tonnes a year</span></div>
+        ${vbars(ys.map(y => [y.slice(2), P.years[y].mort_t, (P.years[y].mort_t / 1e3).toFixed(0), y === LY && part ? '#bfe0d0' : (y === LY ? '#1c8a63' : null)]), null, 160)}
+        <div style="font-size:11.5px;color:var(--mu);margin-top:10px">Every sea site, every month, since 2002.${part ? ` ${LY} is not final: only part of the farms have filed after ${M[lc % 100 - 1]}.` : ''}</div></div>
+      <div class="sec">By farmer · tonnes of dead fish, and per 100 t of fish in the water</div>
+      <div class="card" style="padding:6px 0">${cos.map(c => `<div class="rk" style="padding:11px 16px;display:block"><div class="co" style="font-size:14px">${esc(c)}</div><div style="display:flex;gap:4px;margin-top:6px">${y6.map(y => { const v = (P.co[y] || {})[c]; return `<div style="flex:1;text-align:center"><div class="num" style="font-size:12.5px;font-weight:${y === LY ? 800 : 600}">${v ? tS(v[0]) : '—'}</div><div class="num" style="font-size:10.5px;color:${v && v[1] && 100 * v[0] / v[1] >= 30 ? 'var(--or,#e8623a)' : 'var(--mu)'}">${v && v[1] ? Math.round(100 * v[0] / v[1]) : '—'}</div><div style="font-size:9.5px;color:var(--mu)">${y}</div></div>`; }).join('')}</div></div>`).join('')}</div>
+      <div class="sec">One farm, since 2002</div>
+      <div class="card" style="padding:16px">
+        <select style="${sel}" onchange="hPick('co', this.value)">${cos.concat(P.co[LY].Other ? ['Other'] : []).map(c => `<option${c === hCo ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        <select style="${sel}" onchange="hPick('site', this.value)">${fs.map(([k, x]) => `<option value="${esc(k)}"${k === hSite ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+        ${st ? `<div style="font-size:12px;color:var(--mu);margin-top:10px">${esc(st.water || '')}${st.max ? ` · licence ${f(st.max, 0)} t` : ''}</div>
+        <div class="row" style="margin-top:16px"><b style="font-size:13px">Dead fish, tonnes a year</b></div>${vbars(sy.map(y => [y.slice(2), st.y[y][0], st.y[y][0] >= 1 ? Math.round(st.y[y][0]) : '']), LY.slice(2), 130)}
+        <div class="row" style="margin-top:20px"><b style="font-size:13px">Last 24 months filed</b><span style="font-size:12px;color:var(--mu)">tonnes a month</span></div>${vbars(mo.map(x => [mN(x[0]), x[1], x[1] >= 10 ? Math.round(x[1]) : '', x[2] ? null : '#d9e4dc']), null, 110)}
+        <div style="font-size:11.5px;color:var(--mu);margin-top:10px">${mo.length ? `${M[mo[0][0] % 100 - 1]} ${Math.floor(mo[0][0] / 100)} to ${M[mo[mo.length - 1][0] % 100 - 1]} ${Math.floor(mo[mo.length - 1][0] / 100)}. ` : ''}Grey = no fish declared on site.</div>` : ''}</div>
+      <div class="note">Source: SEPA monthly returns. Tonnes, not numbers of fish: a tonne lost at 5 kg is 200 fish, at 500 g it is 2,000. “Per 100 t” = tonnes lost in the year for 100 t of average standing biomass. Farms are shown under the farmer who holds the licence today. SEPA publishes several months late.</div>
+      <div class="sec" style="margin-top:26px">Serious weeks reported to the Fish Health Inspectorate</div>`;
+  }
   function pHist() {
-    if (!F) return '<div class="empty">History file not loaded.</div>';
+    if (!F) return pSepa() || '<div class="empty">History file not loaded.</div>';
+    return pSepa() + pFhi();
+  }
+  function pFhi() {
     const ys = Object.keys(F.years).filter(y => +y >= 2016).sort(), LYr = ys[ys.length - 1], mx = Math.max(...ys.map(y => F.years[y].fish)) * 1.08;
     const mF = v => v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : Math.round(v / 1e3) + ' k';
     const cos = Object.entries(F.years[String(+LYr - 1)].co).sort((a, b) => b[1].fish - a[1].fish).map(x => x[0]).filter(c => c !== 'Other').slice(0, 6), y5 = ys.slice(-5);
@@ -164,6 +197,7 @@ details[open] .chev{transform:rotate(180deg)}
     document.getElementById('page').innerHTML = tab === 'farmers' ? pFarmers(m) : tab === 'rankings' ? pRank(m) : tab === 'history' ? pHist() : pTrend(m);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-tab],[data-rk]'); if (!b || !D) return; if (b.dataset.tab) tab = b.dataset.tab; if (b.dataset.rk) rk = b.dataset.rk; render(); });
+  fetch('../data/scotland_sepa.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { P = j; if (D && tab === 'history') render(); });
   fetch('../data/scotland_fhi.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { F = j; if (D) render(); });
   fetch('../data/scotland_mortality.json', { cache: 'no-store' }).then(r => r.json()).then(j => { D = j; render(); })
     .catch(() => { document.getElementById('page').innerHTML = '<div class="empty">Mortality file not available.</div>'; });
