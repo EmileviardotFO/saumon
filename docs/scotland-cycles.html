@@ -135,7 +135,7 @@ details[open] .chev{transform:rotate(180deg)}
       <div class="sec">Number of farms emptied</div><div class="card" style="padding:16px">${qBars('end', v => v)}</div>
       <div class="note">A farm is emptied the last week it reports fish: its harvest ends that month. The licence of the farm is a rough stand-in for the tonnes harvested: it works over 9 to 12 months, much less quarter by quarter. ${known[co] || ''}</div>`;
   }
-  let B = null;
+  let B = null, FAC = null;
   function pBoats() {
     if (!B) return '<div class="empty">Boat data not loaded.</div>';
     const V = B.visits.filter(v => v.co === co).slice().reverse(), WB = V.filter(v => v.kind === 'wellboat');
@@ -146,7 +146,10 @@ details[open] .chev{transform:rotate(180deg)}
         <div style="font-size:12px;color:var(--mu);margin-top:10px">Since ${dD(B.meta.first.slice(0, 10))}, from ship positions.</div></div>
       ${WB.length ? `<div class="sec">Wellboats at ${esc(co)} farms</div><div class="card" style="overflow:hidden">${WB.map(row).join('')}</div>` : `<div class="card empty" style="margin-top:14px">No wellboat seen at ${esc(co)} farms yet.</div>`}
       ${V.length > WB.length ? `<details class="card" style="margin-top:12px"><summary style="padding:14px 16px;font-weight:700;font-size:14px">Service and dead-fish boats · ${V.length - WB.length}</summary>${V.filter(v => v.kind !== 'wellboat').map(row).join('')}</details>` : ''}
-      <div class="note">A visit = a boat stopped within 600 m of a farm. Reason is read from the farm's own weekly report: “harvest” when it declared a pre-harvest withdrawal around the visit or emptied soon after, “smolts in” when it was stocked in the weeks before. Positions are sampled 20 minutes every 2 hours and reception is thin around Shetland: many visits, Shetland ones above all, are missed.</div>`;
+      ${FAC ? (() => { const pl = FAC.plants.filter(x => x.co === co), fw = FAC.freshwater.filter(x => x.co === co && x.active !== 'No'), g = k => fw.filter(x => x.kind === k);
+        return `<div class="sec">${esc(co)} on land</div><div class="card" style="overflow:hidden">${pl.map(x => `<div class="st"><div style="min-width:0"><div class="nm">${esc(x.name.replace(/ (Limited|Ltd)$/i, ''))}</div><div class="sb">${esc(x.address)}</div></div><span class="hv" style="background:#fdebe4;color:#c2461f;margin-left:0">${x.kind.startsWith('harvest') ? 'fresh fish plant' : 'processing'}</span></div>`).join('')}
+          ${[['hatchery', 'hatcheries'], ['smolt unit', 'smolt & post-smolt units'], ['freshwater loch', 'freshwater loch pens']].filter(([k]) => g(k).length).map(([k, l]) => `<div class="st"><div style="min-width:0"><div class="nm">${g(k).length} ${l}</div><div class="sb">${esc(g(k).map(x => x.name).slice(0, 8).join(' · '))}${g(k).length > 8 ? ' …' : ''}</div></div></div>`).join('')}</div>`; })() : ''}
+      <div class="note">A visit = a boat stopped within 600 m of a farm. “Harvest” when the farm declared a pre-harvest withdrawal around the visit, emptied soon after, or the boat stopped at a fresh fish plant within 36 hours; “smolts in” when the farm was stocked in the weeks before or the boat came from a hatchery. Plants: Food Standards Scotland approved fish establishments, located by postcode; freshwater sites: Scottish Government site register. Positions are sampled 20 minutes every 2 hours and reception is thin around Shetland: many visits, Shetland ones above all, are missed.</div>`;
   }
   function render() {
     const cos = D.companies.filter(c => (D.pipeline[c] || []).length || (D.quarters[c] && Object.keys(D.quarters[c]).length > 4)).sort((a, b) => (D.pipeline[b] || []).length - (D.pipeline[a] || []).length);
@@ -163,6 +166,7 @@ details[open] .chev{transform:rotate(180deg)}
     document.getElementById('page').insertAdjacentHTML('beforeend', `<div class="note">Source: Scottish Government, weekly sea lice counts that every sea farm must report (${dD(D.meta.first_week)} ${D.meta.first_week.slice(0, 4)} to ${dD(lw)} ${lw.slice(0, 4)}); SEPA licences. Farms are shown under today's operator.</div>`);
   }
   document.addEventListener('click', e => { const c = e.target.closest('[data-co]'), t = e.target.closest('[data-tab]'); if (c) { co = c.dataset.co; render(); } else if (t) { tab = t.dataset.tab; render(); } });
+  fetch('../data/scotland_facilities.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { FAC = j; if (D) render(); });
   fetch('../data/scotland_wellboats.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { B = j; if (D) render(); });
   fetch('../data/scotland_cycles.json', { cache: 'no-store' }).then(r => r.json()).then(j => { D = j; render(); }).catch(() => { document.getElementById('page').innerHTML = '<div class="empty">Data not available.</div>'; });
 })();

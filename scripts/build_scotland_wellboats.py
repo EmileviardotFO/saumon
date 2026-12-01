@@ -30,6 +30,8 @@ OUT = os.path.join(ROOT, 'data', 'scotland_wellboats.json')
 WELL = re.compile(r'^(RONJA |MIGDALE|INTER (ALBA|CALEDONIA|SCOTIA|FJORD|NORDIC)|TERNESKJAER|GAS[OØ] |AQUA (FJELL|FJORD|JUNIOR|LADY|SPA|TAS))')
 SILAGE = re.compile(r'HORDAFOR')
 BOX = (55.3, -8.0, 60.9, -0.6)
+# quais et mouillages reperes dans les positions AIS, hors registres (lat, lon, nom, fermier, type, rayon km)
+PLACES = [(57.272, -5.746, 'Kyleakin pier (Mowi feed mill)', 'Mowi', 'pier', 1.5)]
 def osgb_to_wgs84(E, N):
     a, b = 6377563.396, 6356256.909; F0 = 0.9996012717; lat0 = math.radians(49); lon0 = math.radians(-2); N0, E0 = -100000, 400000
     e2 = 1 - b*b/(a*a); n = (a-b)/(a+b); lat = lat0; M = 0
@@ -107,6 +109,27 @@ def main():
                     best = (d, s)
             if best:
                 hits[(r['mmsi'], best[1])].append(r['time_utc'][:16])
+    # installations a terre : abattage / transformation (FSS) et eau douce (registre), plus quelques quais reperes
+    fac = []
+    try:
+        F = json.load(open(os.path.join(ROOT, 'data', 'scotland_facilities.json')))
+        fac += [(p['lat'], p['lon'], p['name'], p['co'], 'plant', 2.5) for p in F['plants'] if p.get('lat') and p.get('co')]
+        fac += [(p['lat'], p['lon'], p['name'], p['co'], 'freshwater', 1.5) for p in F['freshwater'] if p.get('active') != 'No']
+    except Exception:
+        pass
+    fac += [(la, lo, nm, c, k, r) for la, lo, nm, c, k, r in PLACES]
+    stops = collections.defaultdict(list)
+    for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'ais', 'pos', '*.csv.gz'))):
+        for r in csv.DictReader(gzip.open(f, 'rt')):
+            try:
+                la, lo, sog = float(r['lat']), float(r['lon']), float(r['sog'] or 0)
+            except ValueError:
+                continue
+            if sog > 1.5 or not (54.5 <= la <= 61 and -8 <= lo <= 0) or kind(r['mmsi']) != 'wellboat':
+                continue
+            for fa, fo, nm, c, k, rad in fac:
+                if math.hypot((la - fa) * 111.2, (lo - fo) * 111.2 * math.cos(math.radians(fa))) < rad:
+                    stops[r['mmsi']].append((r['time_utc'][:16], nm, c, k)); break
     visits = []
     for (m, s), ts in hits.items():
         ts.sort(); run = [ts[0]]
@@ -127,8 +150,20 @@ def main():
                 why = 'smolts'
             else:
                 why = 'other'
+        if k == 'wellboat':
+            t1 = dt.datetime.fromisoformat(b)
+            nxt = [x for x in stops.get(m, []) if 0 <= (dt.datetime.fromisoformat(x[0]) - t1).total_seconds() <= 36 * 3600]
+            prv = [x for x in stops.get(m, []) if 0 <= (dt.datetime.fromisoformat(a) - dt.datetime.fromisoformat(x[0])).total_seconds() <= 72 * 3600]
+            if any(x[3] == 'plant' for x in nxt):
+                why = 'harvest'; dest = next(x[1] for x in nxt if x[3] == 'plant')
+            elif any(x[3] == 'freshwater' for x in prv) and why != 'harvest':
+                why = 'smolts'; dest = next(x[1] for x in prv if x[3] == 'freshwater')
+            else:
+                dest = None
+        else:
+            dest = None
         out_v.append({'boat': reg.get(m, {}).get('name') or m, 'mmsi': m, 'kind': k, 'why': why, 'site': s, 'name': sites[s][0],
-                      'co': co_of.get(s) or sites[s][1], 'from': a, 'to': b, 'pts': n})
+                      'co': co_of.get(s) or sites[s][1], 'from': a, 'to': b, 'pts': n, 'link': dest})
     W = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.Counter()))
     for v in out_v:
         d = dt.date.fromisoformat(v['from'][:10]); wk0 = (d - dt.timedelta(days=d.weekday())).isoformat()
@@ -137,7 +172,7 @@ def main():
     out = {'meta': {'built': dt.date.today().isoformat(), 'first': os.path.basename(files[0])[:13] if files else None, 'last': os.path.basename(files[-1])[:13] if files else None,
                     'files': len(files), 'source': 'AIS positions (aisstream.io), sampled 20 minutes every 2 hours; farm locations from the Scottish sea lice reports',
                     'note': 'A visit = a boat stopped within 600 m of a farm. Coverage is thin around Shetland and in some sea lochs, and short calls between two listening windows are missed.'},
-           'visits': out_v, 'weekly': {c: {w: dict(x) for w, x in sorted(d.items())} for c, d in W.items()}}
+           'visits': out_v, 'stops': {reg.get(m, {}).get('name') or m: [list(x) for x in v[-60:]] for m, v in stops.items()}, 'weekly': {c: {w: dict(x) for w, x in sorted(d.items())} for c, d in W.items()}}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
     print('Ecrit', OUT, len(out_v), 'passages ;', collections.Counter(v['kind'] for v in out_v), collections.Counter(v['why'] for v in out_v if v['why']))
 
