@@ -124,10 +124,24 @@ details[open] .chev{transform:rotate(180deg)}
     const Q = D.quarters[co] || {}, Y = y => Object.entries(Q).filter(([k]) => k.startsWith(y)), ly = D.meta.last_week.slice(0, 4);
     const row = y => { const v = Y(y); return [v.reduce((t, [, x]) => t + x.stock, 0), v.reduce((t, [, x]) => t + x.stock_cap, 0)]; };
     const ys = ['2022', '2023', '2024', '2025', ly].filter((v, i, a) => a.indexOf(v) === i);
-    return `<div class="sec">Farms stocked</div><div class="card" style="padding:16px">${qBars('stock', v => v)}</div>
+    return pSmolt() + `<div class="sec">Farms stocked</div><div class="card" style="padding:16px">${qBars('stock', v => v)}</div>
       <div class="sec">Licence capacity stocked, kt</div><div class="card" style="padding:16px">${qBars('stock_cap', v => (v / 1000).toFixed(1))}<div style="font-size:11.5px;color:var(--mu);margin-top:8px">Thousand tonnes of licensed biomass on the farms stocked in the month or quarter.</div></div>
       <div class="sec">Per year</div><div class="card" style="overflow:hidden">${ys.map(y => { const [n, c] = row(y); return `<div class="st"><div class="nm">${y}${y === ly ? ` <span style="font-size:11px;color:var(--mu);font-weight:600">to ${dD(D.meta.last_week)}</span>` : ''}</div><div style="text-align:right"><b class="num" style="font-size:16px">${n} farms</b><div class="num" style="font-size:12px;color:var(--mu)">${kt(c)} of licences</div></div></div>`; }).join('')}</div>
       <div class="note">A stocking is the first week a farm reports fish after being empty. Fish stocked in a quarter are mostly harvested ${D.typical[co] ? Math.round(D.typical[co].q1) + ' to ' + Math.round(D.typical[co].q3) + ' months later' : 'one and a half to two years later'}. A farm stocked in several batches counts once.</div>`;
+  }
+  let SM = null;
+  function pSmolt() {
+    if (!SM) return '';
+    const Y = SM.ytd[co] || {}, ly = SM.meta.lice_last_week.slice(0, 4), p = String(+ly - 1), c = Y[ly] || { n: 0, cap: 0, t: 0 }, b = Y[p] || { n: 0, cap: 0, t: 0 };
+    const ch = b.cap ? Math.round(100 * (c.cap / b.cap - 1)) : null, R = SM.ratio[co];
+    const sm = String(SM.meta.sepa_last_month), smL = M[+sm.slice(4) - 1] + ' ' + sm.slice(0, 4);
+    const E = SM.events.filter(e => e.co === co).slice(0, 12);
+    const ton = e => e.sepa_t != null ? `<b class="num">${kt(e.sepa_t)}</b><div style="font-size:10.5px;color:var(--mu)">SEPA</div>` : e.est_t != null ? `<b class="num" style="color:var(--mu)">≈ ${kt(e.est_t)}</b><div style="font-size:10.5px;color:var(--mu)">estimate</div>` : '<span style="color:var(--mu)">—</span>';
+    const boat = e => e.boats.length ? e.boats.map(x => `<span class="hv" style="background:#e3f3ea;color:#1c8a63;margin-left:0;margin-right:4px">${esc(x.boat)} ${dD(x.from)}</span>`).join('') : '';
+    return `<div class="sec">Smolts put to sea · ${ly} so far</div><div class="card" style="padding:16px"><div class="row" style="align-items:stretch"><div class="kp"><small>farms stocked</small><b class="num">${c.n}</b><small>${b.n} by the same week of ${p}</small></div><div class="kp"><small>their licences</small><b class="num">${kt(c.cap)}</b><small style="color:${ch == null ? 'var(--mu)' : ch >= 0 ? '#1c8a63' : '#c2461f'};font-weight:700">${ch == null ? '' : (ch > 0 ? '+' : '') + ch + ' % on ' + p}</small></div><div class="kp"><small>smolts, tonnes</small><b class="num">≈ ${kt(c.t)}</b><small>${R ? kt(b.cap * R.median) + ' in ' + p + ', same method' : kt(b.t) + ' in ' + p}</small></div></div>
+        <div style="font-size:12px;color:var(--mu);margin-top:10px;line-height:1.45">Licence capacity stocked is what decides the harvest 1½ to 2 years later. Smolt tonnes come from SEPA returns, published to ${smL} only; after that they are estimated${R ? `: ${esc(co)} usually puts ${Math.round(R.median * 1000)} kg of smolts per tonne of licence (half of stockings between ${Math.round(R.q1 * 1000)} and ${Math.round(R.q3 * 1000)})` : ''}.</div></div>
+      <div class="sec">Latest stockings</div><div class="card" style="overflow:hidden">${E.map(e => `<div class="st"><div style="min-width:0"><div class="nm">${esc(e.name)}</div><div class="sb">first week ${dD(e.week)} ${e.week.slice(2, 4)}${e.cap ? ' · licence ' + kt(e.cap) : ''}</div>${boat(e)}</div><div style="text-align:right">${ton(e)}</div></div>`).join('')}</div>
+      <div class="note">Three sources are crossed. The weekly lice reports give the week a farm is stocked, two to three weeks later. SEPA returns give the tonnes on the farm each month, 9 to 12 months later: since 2021, ${Math.round(100 * SM.check.matched / SM.check.events_with_sepa)} % of stockings found in the lice reports show up in SEPA returns, ${Math.round(100 * (SM.check.lag_months['0'] || 0) / SM.check.matched)} % in the same month. Wellboats seen at the farm in the weeks around the stocking (ship positions, since ${dD(SM.meta.ais_first)} ${SM.meta.ais_first.slice(0, 4)}) confirm the delivery.</div>`;
   }
   function pOut() {
     const known = { 'Scottish Sea Farms': 'Scottish Sea Farms reported 26.5 kt harvested in Jan–Sep 2026 and 27.3 kt in Jan–Sep 2025; the licences of the farms emptied over the same months add up to 27.2 kt and 28.1 kt.' };
@@ -167,6 +181,7 @@ details[open] .chev{transform:rotate(180deg)}
   }
   document.addEventListener('click', e => { const c = e.target.closest('[data-co]'), t = e.target.closest('[data-tab]'); if (c) { co = c.dataset.co; render(); } else if (t) { tab = t.dataset.tab; render(); } });
   fetch('../data/scotland_facilities.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { FAC = j; if (D) render(); });
+  fetch('../data/scotland_stocking.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { SM = j; if (D) render(); });
   fetch('../data/scotland_wellboats.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { B = j; if (D) render(); });
   fetch('../data/scotland_cycles.json', { cache: 'no-store' }).then(r => r.json()).then(j => { D = j; render(); }).catch(() => { document.getElementById('page').innerHTML = '<div class="empty">Data not available.</div>'; });
 })();
