@@ -60,6 +60,11 @@ def main():
     if not rows:
         print('pas de releves de poux'); return
     weeks = sorted({r['Week Beginning'] for r in rows})
+    cnt = collections.Counter(r['Week Beginning'] for r in rows)
+    med = sorted(cnt[w] for w in weeks[-14:-2])[len(weeks[-14:-2]) // 2] if len(weeks) > 4 else 0
+    while len(weeks) > 1 and cnt[weeks[-1]] < 0.5 * med:      # semaines finales incompletes
+        weeks = weeks[:-1]
+    rows = [r for r in rows if r['Week Beginning'] <= weeks[-1]]
     wi = {w: i for i, w in enumerate(weeks)}
     first, last = weeks[0], weeks[-1]
     site = {}

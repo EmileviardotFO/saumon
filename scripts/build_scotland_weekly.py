@@ -59,6 +59,12 @@ def main():
         print('scotland weekly : pas de comptages de poux')
         return
     weeks = sorted({x['d'] for x in L})
+    # les dernieres semaines arrivent incompletes (quelques fermes seulement) : on s'arrete a la derniere semaine
+    # declaree par au moins la moitie des fermes habituelles
+    cnt = collections.Counter(x['d'] for x in L)
+    med = sorted(cnt[w] for w in weeks[-14:-2])[len(weeks[-14:-2]) // 2] if len(weeks) > 4 else 0
+    while len(weeks) > 1 and cnt[weeks[-1]] < 0.5 * med:
+        L = [x for x in L if x['d'] != weeks[-1]]; weeks = weeks[:-1]
     last = weeks[-1]
     byw = collections.defaultdict(list)
     for x in L:
