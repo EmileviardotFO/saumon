@@ -15801,21 +15801,29 @@ return {render,go};
       const badge = d => d == null ? '' : `<span style="display:inline-block;min-width:54px;text-align:center;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:700;color:#0c1b26;background:${d >= 1 ? UP : d <= -1 ? DN : '#9fb4c1'}">${d > 0.05 ? '▲' : d < -0.05 ? '▼' : '＝'} ${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}</span>`;
       const mS = k => k ? `${M[+k.slice(4) - 1]} ${k.slice(2, 4)}` : null;
       const cz = t => (t || '').replace(/ related/gi, '').replace(/Gill health/gi, 'gills').replace(/Jellyfish \/ Plankton/gi, 'jellyfish').replace(/ disease/gi, '').toLowerCase();
-      const farmRow = (x, withCo) => `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.10)">
-          <div style="min-width:0"><div style="font-weight:700;font-size:14.5px">${esc(x.farm)}</div>
-            <div style="font-size:12px;color:${MU};line-height:1.35">${[withCo ? esc(x.co) : null, x.stocked ? 'stocked ' + mS(x.stocked) : null, x.lost != null ? `lost ${f(x.lost, 0)} % so far` : null, /^empt/.test(x.st || '') ? '<b style="color:#ffd54f">emptied</b>' : null, x.cause ? esc(cz(x.cause)) : null].filter(Boolean).join(' · ')}</div></div>
-          <div style="text-align:right;white-space:nowrap"><div style="font-size:18px;font-weight:800;color:${x.m >= 10 ? UP : x.m >= 5 ? '#ffd54f' : '#fff'}">${f(x.m, 1)} %</div>
-            <div style="margin-top:2px">${badge(x.d)}</div><div style="font-size:11px;color:${MU}">${x.p != null ? 'from ' + f(x.p, 1) + ' %' : 'new'}</div></div></div>`;
+      const sev = x => x.m >= 10 ? UP : x.m >= 5 ? '#ffd54f' : 'rgba(255,255,255,.28)';
+      const meta = x => [x.stocked ? 'stocked ' + mS(x.stocked) : null, x.lost != null ? `lost ${f(x.lost, 0)} % so far` : null, /^empt/.test(x.st || '') ? '<b style="color:#ffd54f">emptied</b>' : null, x.cause ? esc(cz(x.cause)) : null].filter(Boolean).join(' · ');
+      const right = x => `<div style="text-align:right;white-space:nowrap"><div style="font-size:16px;font-weight:800;color:${x.m >= 10 ? UP : x.m >= 5 ? '#ffd54f' : '#fff'}">${f(x.m, 1)} %</div>
+            <div style="margin-top:2px">${badge(x.d)}</div><div style="font-size:10.5px;color:${MU}">${x.p != null ? 'from ' + f(x.p, 1) + ' %' : 'new'}</div></div>`;
+      // dans un fermier deplie : fermes en retrait, avec un filet de couleur selon la gravite
+      const farmRow = (x, withCo) => withCo
+        ? `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.10)">
+          <div style="min-width:0"><div style="font-weight:800;font-size:15.5px;letter-spacing:-.01em">${esc(x.co)}</div>
+            <div style="font-size:13px;font-weight:600;color:#d6e4ec;margin-top:1px">${esc(x.farm)}</div>
+            <div style="font-size:11.5px;color:${MU};line-height:1.35">${meta(x)}</div></div>${right(x)}</div>`
+        : `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 6px 10px;padding:8px 10px 8px 12px;border-left:4px solid ${sev(x)};border-radius:4px 12px 12px 4px;background:rgba(255,255,255,.06)">
+          <div style="min-width:0"><div style="font-weight:700;font-size:13.5px">${esc(x.farm)}</div>
+            <div style="font-size:11.5px;color:${MU};line-height:1.35">${meta(x)}</div></div>${right(x)}</div>`;
       const box = (open, sum, body) => `<details ${open ? 'open' : ''} style="margin-top:10px;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:4px 14px;background:rgba(10,30,45,.28)"><summary style="cursor:pointer;list-style:none;padding:10px 0">${sum}</summary>${body}</details>`;
       const top = rows.slice().sort((a, b) => b.m - a.m).slice(0, 15), ris = rows.filter(x => x.d != null && x.d >= 1).sort((a, b) => b.d - a.d).slice(0, 15), fal = rows.filter(x => x.d != null && x.d <= -1).sort((a, b) => a.d - b.d).slice(0, 10);
       const head = (t, n) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:15px">${t}</b><span style="font-size:12px;color:${MU}">${n} ▾</span></div>`;
       return `<div class="fo-panel" id="scMovers"><div class="fo-title">Mortality by farm · ${mL(L)}</div>
         <div class="fo-sub">% of the fish on the farm lost in the month (Salmon Scotland). Badge = change in points on ${M[+P.slice(4) - 1]}. Tap a farmer to see its farms.</div>
         <div style="font-size:11px;letter-spacing:.08em;color:${MU};margin:12px 0 2px">BY FARMER</div>
-        ${cos.map(c => box(false, `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="min-width:0"><div style="font-weight:800;font-size:15.5px">${esc(c.co)}</div>
+        ${cos.map(c => box(false, `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="min-width:0"><div style="font-weight:800;font-size:19px;letter-spacing:-.015em">${esc(c.co)}</div>
             <div style="font-size:12px;color:${MU}">${c.n} farms · <span style="color:${c.up ? UP : MU}">${c.up} rising</span> · <span style="color:${c.dn ? DN : MU}">${c.dn} falling</span>${c.o10 ? ` · <b style="color:${UP}">${c.o10} at 10 %+</b>` : ''}</div></div>
-          <div style="text-align:right;white-space:nowrap"><div style="font-size:18px;font-weight:800">${f(c.now, 1)} %</div><div style="margin-top:2px">${c.prev == null ? '' : badge(c.now - c.prev)}</div></div></div>`,
-          c.R.slice().sort((a, b) => b.m - a.m).map(x => farmRow(x, false)).join(''))).join('')}
+          <div style="text-align:right;white-space:nowrap"><div style="font-size:21px;font-weight:800">${f(c.now, 1)} %</div><div style="margin-top:2px">${c.prev == null ? '' : badge(c.now - c.prev)}</div></div></div>`,
+          `<div style="padding:4px 0 8px">${c.R.slice().sort((a, b) => b.m - a.m).map(x => farmRow(x, false)).join('')}</div>`)).join('')}
         <div style="font-size:11px;letter-spacing:.08em;color:${MU};margin:18px 0 2px">RANKINGS, ALL FARMERS</div>
         ${box(true, head('Highest mortality this month', 'top ' + top.length), top.map(x => farmRow(x, true)).join(''))}
         ${box(false, head('Biggest rises', ris.length + ' farms'), ris.map(x => farmRow(x, true)).join('') || `<div class="fo-mut" style="padding:8px 0">None.</div>`)}
