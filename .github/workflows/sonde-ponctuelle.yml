@@ -29,6 +29,7 @@ jobs:
         env:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           DESTATIS_TOKEN: ${{ secrets.DESTATIS_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           BW_CLIENT_ID: ${{ secrets.BW_CLIENT_ID }}
           BW_CLIENT_SECRET: ${{ secrets.BW_CLIENT_SECRET }}
           AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY || secrets.AISTREAM_KEY }}
