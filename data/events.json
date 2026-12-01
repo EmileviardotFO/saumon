@@ -1,29 +1,29 @@
 {
  "meta": {
-  "generated": "2026-11-30",
+  "generated": "2026-12-01",
   "status": {
    "ilaks.no": "ok 12 articles, 2 kept",
    "www.kyst.no": "ok 161 articles, 3 kept",
    "www.fishfarmingexpert.com": "ok 66 articles, 2 kept",
-   "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
+   "www.fishfarmermagazine.com": "error: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
    "www.salmonexpert.cl": "ok 59 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 2 kept",
-   "news.google.com (NO no #1)": "ok 9 articles, 7 kept",
-   "news.google.com (NO no #2)": "ok 9 articles, 1 kept",
-   "news.google.com (CL es #3)": "ok 41 articles, 14 kept",
+   "news.google.com (NO no #1)": "ok 10 articles, 7 kept",
+   "news.google.com (NO no #2)": "ok 8 articles, 1 kept",
+   "news.google.com (CL es #3)": "ok 46 articles, 15 kept",
    "news.google.com (CL es #4)": "ok 6 articles, 2 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 30 articles, 8 kept",
-   "news.google.com (GB en #7)": "ok 76 articles, 10 kept",
+   "news.google.com (IS en #6)": "ok 7 articles, 2 kept",
+   "news.google.com (GB en #7)": "ok 34 articles, 9 kept",
    "news.google.com (FO en #8)": "ok 8 articles, 1 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 12 articles, 2 kept",
-   "news.google.com (multi en #11)": "ok 13 articles, 3 kept",
-   "news.google.com (CA en #12)": "ok 11 articles, 7 kept",
-   "news.google.com (CA en #13)": "ok 3 articles, 1 kept",
+   "news.google.com (CA en #10)": "ok 9 articles, 3 kept",
+   "news.google.com (multi en #11)": "ok 12 articles, 3 kept",
+   "news.google.com (CA en #12)": "ok 32 articles, 11 kept",
+   "news.google.com (CA en #13)": "ok 3 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 3 articles, 0 kept",
    "news.google.com (multi en #15)": "ok 100 articles, 11 kept",
-   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
+   "gov.scot FHI": "ok 6824 reports, last 2026-10-14"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -211,6 +211,20 @@
     "GB"
    ],
    "id": "1c3bd02dd42e"
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Farmed salmon mortality falls in Norway, but harmful algal blooms drive losses in the south",
+   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNYkJWcXp0bEJiRFN5TFRTWi1vUGNNZk11NDZzWmE4eDVPVU11cUwtYmFFc1hwY2tBcW5vYnN0b2g4N045WTA3OThoUmQ0U1U1VDNseFJVMEIxVkJ4UUNlR1REem1GTzVKWWlMVE1xaGp1amI5ZFc3S0NoMFlQY1lMYzFTanpoLWdLQ3BMRWpzcng1aHRoeTJscHVpTVprNDUyRU9NNjIyQ3IyQ2ZHbHlrdm1EQmNuSjZLdzV5a3k1andINllnYXdWWldn?oc=5",
+   "source": "Global Seafood Alliance",
+   "lang": "en",
+   "causes": [
+    "algae"
+   ],
+   "basins": [
+    "NO"
+   ],
+   "id": "cad0fe88173d"
   },
   {
    "date": "2026-11-27",
@@ -1933,13 +1947,13 @@
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BSeptember%2B2026.xlsx",
   "monthly": {
    "2023-11": {
-    "reports": 74,
+    "reports": 61,
     "causes": {
-     "gill": 58,
-     "jellyfish": 3,
-     "disease": 16,
-     "unspecified": 11,
-     "treatment": 2
+     "gill": 48,
+     "disease": 15,
+     "treatment": 2,
+     "jellyfish": 2,
+     "unspecified": 10
     }
    },
    "2023-12": {
@@ -26832,149 +26846,6 @@
     ],
     "n": null,
     "pct": 1.53
-   },
-   {
-    "date": "2023-11-10",
-    "site": "Lochmaddy",
-    "company": "Loch Duart Ltd",
-    "cause": "Gill health (AGD)",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 4.79
-   },
-   {
-    "date": "2023-11-10",
-    "site": "Loch A Chairn Bhain",
-    "company": "Loch Duart Ltd",
-    "cause": "Seal predation/ gill healt (AGD)",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 2.55
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Loch Alsh (Sron)",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Gills, anaemia, treatment losses",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 17.1
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Scalpay",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Jellyfish",
-    "causes": [
-     "jellyfish"
-    ],
-    "n": null,
-    "pct": 1
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Gorsten",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.58
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Bagh Dail Nan Cean",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/HSMI",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.57
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Colonsay",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.01
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Groatay",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.69
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Grey Horse Channel",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/treatment losses",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 3.72
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Caolas A Deas",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Anaemia/treatment losses",
-    "causes": [
-     "unspecified"
-    ],
-    "n": null,
-    "pct": 3.58
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Seaforth",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/Treatment losses/PGD",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 3.94
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Trilleachan Mor",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/Treatment losses/PGD",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.76
-   },
-   {
-    "date": "2023-11-09",
-    "site": "Hellisay",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/Environmental",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 100
    }
   ]
  },
