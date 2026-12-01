@@ -22,8 +22,8 @@ cm = {c['CountryId']: (c.get('CountryCodeAlpha') or '').strip() for c in pages(B
 ports = pages(B + '/Port'); print('PORT keys', list(ports[0].keys()), len(ports))
 pm = {p['PortId']: (p.get('PortName') or p.get('PortCodeAlpha') or str(p['PortId'])) for p in ports}
 out = {}
-for code in (3021400, 3044100):
-    rows = pages(B + '/OTS?$filter=' + requests.utils.quote('CommodityId eq %d and MonthId ge 202301' % code))
+for code in (3021400,):
+    rows = pages(B + '/OTS?$filter=' + requests.utils.quote('CommodityId eq %d and MonthId ge 202101' % code))
     print(code, len(rows), 'lignes ; cles', list(rows[0].keys()) if rows else None)
     agg = collections.defaultdict(lambda: [0.0, 0.0])
     for r in rows:
