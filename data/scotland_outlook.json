@@ -12,6 +12,7 @@
 },
 "summary": [
 "At the farmers' recent pace, the five main farmers would harvest about 164.1 kt in 2027, -11 % on 2026 (about 184.6 kt). By half year, dated by when farms are emptied (harvest starts some weeks before): first half about 83.4 kt (+12 % on the first half of 2026 measured the same way), second half about 81.2 kt (-26 %).",
+"Next two months: about 23 farms ready for harvest at the five farmers (39.8 kt of licences), against 21 farms (37.6 kt) at the same date last year, +6 %. Last year those two months ended up with 31.4 kt of licences emptied, 2 farms well before their usual time because the fish were sick.",
 "The winter is still ahead. October cost 4.36 % of the fish across the industry (4.78 % a year earlier) and November is one of the three heaviest months: last year 3.52 %. Each extra point of monthly mortality from November to February would take about 4.2 kt off the five farmers' harvest this winter and spring. The November report is the next test; for now the risks lean down, not up.",
 "Mowi is the swing factor. It had the best year in Scotland (13.7 % of fish lost to October, the lowest of the five) and harvested 47.2 kt in the first half of 2026, early, to keep fish out of the summer. At its recent pace its first half of 2027 would be about 28.4 kt; if it brings fish forward again, up to about 18.9 kt could move from the second half into the first. That changes the timing, not the year.",
 "Mowi: 65.3 kt in 2027 (-19 %), first half 28.4 kt; this year so far 13.7 % of fish lost, against 14.8 % a year earlier.",
@@ -22,6 +23,43 @@
 ],
 "farmers": {
 "Mowi": {
+"next2": {
+"now": {
+"farms": 3.8,
+"cap": 8373,
+"overdue": 0,
+"list": []
+},
+"year_ago": {
+"farms": 5.4,
+"cap": 12278,
+"overdue": 1,
+"list": [
+[
+"Gorsten",
+50.4,
+2500
+]
+]
+},
+"happened": {
+"farms": 4,
+"cap": 8700,
+"early": [
+[
+"Poll Na Gille",
+3.2
+]
+]
+},
+"wd_now": 0,
+"wd_ly": 0,
+"q4_last": 12745,
+"sick_ready": [],
+"from": "2026-11-09",
+"to": "2027-01-09",
+"ly_from": "2025-11-10"
+},
 "winter": {
 "oct_now": 3.51,
 "oct_last": 3.92,
@@ -217,6 +255,7 @@
 ],
 "story": [
 "2027: about 65.3 kt gutted (range 38.8 kt to 65.3 kt), -19 % on 2026 (about 80.7 kt).",
+"Next two months (9 Nov to 9 Jan): about 4 farms ready for harvest at Mowi's recent pace, 8.4 kt of licences. A year ago at the same date: 5 farms, 12.3 kt. What happened then: 4 farms were emptied in those two months (8.7 kt of licences), 1 of them well before the usual time (Poll Na Gille), the sign of harvests forced by sick fish; Mowi published 12.7 kt harvested in the fourth quarter of 2025. Ready licences are -32 % on a year. October mortality 3.5 % against 3.9 % a year earlier, when November then cost 3.1 %. No farm ready now is losing more than 5 % a month: fewer forced harvests than last year if November stays calm.",
 "In the sea now (licences): 22.3 kt at 18 months or more, harvested this winter; 6.1 kt at 12–18 months, the core of the first half of 2027; 24.5 kt at 6–12 months; 37.7 kt under 6 months.",
 "The 12–18 month class is thin (7 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which weighs on the first half of 2027. Some of the fish stocked in spring 2026 (6–12 months now) can be brought forward, but only if they grow well through the winter.",
 "Licences stocked: 58.2 kt in 2024, 54.4 kt in 2025, 59.1 kt in 2026 so far.",
@@ -231,6 +270,68 @@
 ]
 },
 "Scottish Sea Farms": {
+"next2": {
+"now": {
+"farms": 5.3,
+"cap": 10448,
+"overdue": 3,
+"list": [
+[
+"Bight of Foraness",
+20.2,
+2100
+],
+[
+"Poseidon",
+19.8,
+2358
+],
+[
+"Swining Voe 3",
+20.2,
+1920
+],
+[
+"Slocka Ronas Voe",
+19.1,
+1500
+],
+[
+"Setterness North (Bomlo)",
+18.9,
+2500
+]
+]
+},
+"year_ago": {
+"farms": 2.2,
+"cap": 4332,
+"overdue": 0,
+"list": []
+},
+"happened": {
+"farms": 2,
+"cap": 4363,
+"early": [
+[
+"East of Papa Little",
+9.4
+]
+]
+},
+"wd_now": 6,
+"wd_ly": 1,
+"q4_last": 5500,
+"sick_ready": [
+[
+"Slocka Ronas Voe",
+10.0
+]
+],
+"from": "2026-11-09",
+"to": "2027-01-09",
+"ly_from": "2025-11-10"
+},
 "winter": {
 "oct_now": 5.43,
 "oct_last": 4.03,
@@ -420,6 +521,7 @@
 ],
 "story": [
 "2027: about 31.0 kt gutted (range 25.1 kt to 33.5 kt), -22 % on 2026 (about 39.8 kt).",
+"Next two months (9 Nov to 9 Jan): about 5 farms ready for harvest at Scottish Sea Farms's recent pace, 10.4 kt of licences, 3 of them already past their usual time at sea. A year ago at the same date: 2 farms, 4.3 kt. What happened then: 2 farms were emptied in those two months (4.4 kt of licences), 1 of them well before the usual time (East of Papa Little), the sign of harvests forced by sick fish; Scottish Sea Farms published 5.5 kt harvested in the fourth quarter of 2025. Ready licences are +141 % on a year. October mortality 5.4 % against 4.0 % a year earlier, when November then cost 5.9 %. Among the farms ready now, Slocka Ronas Voe (10.0 % in October) is losing fish fast: expect some of them to be harvested early, as last year.",
 "In the sea now (licences): 10.4 kt at 18 months or more, harvested this winter; 6.2 kt at 12–18 months, the core of the first half of 2027; 17.6 kt at 6–12 months; 18.3 kt under 6 months.",
 "The 12–18 month class is thin (12 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which weighs on the first half of 2027. Some of the fish stocked in spring 2026 (6–12 months now) can be brought forward, but only if they grow well through the winter.",
 "Licences stocked: 36.5 kt in 2024, 37.3 kt in 2025, 33.1 kt in 2026 so far.",
@@ -434,6 +536,38 @@
 ]
 },
 "Bakkafrost Scotland": {
+"next2": {
+"now": {
+"farms": 1.4,
+"cap": 2109,
+"overdue": 0,
+"list": []
+},
+"year_ago": {
+"farms": 2.0,
+"cap": 3727,
+"overdue": 0,
+"list": [
+[
+"Maragay Mor",
+19.1,
+2151
+]
+]
+},
+"happened": {
+"farms": 2,
+"cap": 4151,
+"early": []
+},
+"wd_now": 0,
+"wd_ly": 0,
+"q4_last": 4594,
+"sick_ready": [],
+"from": "2026-11-09",
+"to": "2027-01-09",
+"ly_from": "2025-11-10"
+},
 "winter": {
 "oct_now": 3.93,
 "oct_last": 6.19,
@@ -616,6 +750,7 @@
 ],
 "story": [
 "2027: about 28.2 kt gutted (range 18.7 kt to 28.2 kt), +38 % on 2026 (about 20.4 kt).",
+"Next two months (9 Nov to 9 Jan): about 1 farm ready for harvest at Bakkafrost Scotland's recent pace, 2.1 kt of licences. A year ago at the same date: 2 farms, 3.7 kt. What happened then: 2 farms were emptied in those two months (4.2 kt of licences); Bakkafrost Scotland published 4.6 kt harvested in the fourth quarter of 2025. Ready licences are -43 % on a year. October mortality 3.9 % against 6.2 % a year earlier, when November then cost 1.9 %. ",
 "In the sea now (licences): 0.0 kt at 18 months or more, harvested this winter; 5.9 kt at 12–18 months, the core of the first half of 2027; 11.6 kt at 6–12 months; 21.6 kt under 6 months.",
 "Licences stocked: 27.3 kt in 2024, 26.2 kt in 2025, 30.4 kt in 2026 so far.",
 "Where 2027 comes from (central pace, licences adjusted for losses): 10.7 kt from fish stocked in 2025, 21.1 kt from fish stocked in 2026.",
@@ -629,6 +764,119 @@
 ]
 },
 "Cooke": {
+"next2": {
+"now": {
+"farms": 9.6,
+"cap": 13777,
+"overdue": 8,
+"list": [
+[
+"Turness",
+32.9,
+763
+],
+[
+"Wick of Belmont",
+21.6,
+1720
+],
+[
+"Bow of Hascosay",
+21.4,
+1784
+],
+[
+"Sandwick",
+32.2,
+1272
+],
+[
+"Bay of Cleat (North)",
+28.5,
+960
+],
+[
+"South Cava",
+26.9,
+2500
+],
+[
+"Ouseness",
+56.6,
+500
+],
+[
+"Vestness",
+39.8,
+960
+]
+]
+},
+"year_ago": {
+"farms": 8.7,
+"cap": 13318,
+"overdue": 5,
+"list": [
+[
+"Turness",
+20.9,
+763
+],
+[
+"Djubawick",
+18.6,
+2500
+],
+[
+"Sandwick",
+20.2,
+1272
+],
+[
+"Ness of Copister",
+55.4,
+2420
+],
+[
+"Ouseness",
+44.6,
+500
+],
+[
+"Vestness",
+27.8,
+960
+],
+[
+"Mill Bay",
+18.6,
+2038
+],
+[
+"Bay of Holland",
+18.6,
+1250
+]
+]
+},
+"happened": {
+"farms": 5,
+"cap": 10522,
+"early": []
+},
+"wd_now": 3,
+"wd_ly": 3,
+"q4_last": null,
+"sick_ready": [
+[
+"Ouseness",
+8.5
+]
+],
+"from": "2026-11-09",
+"to": "2027-01-09",
+"ly_from": "2025-11-10"
+},
 "winter": {
 "oct_now": 3.79,
 "oct_last": 2.29,
@@ -828,6 +1076,7 @@
 ],
 "story": [
 "2027: about 29.9 kt gutted (range 25.0 kt to 31.4 kt), -16 % on 2026 (about 35.7 kt).",
+"Next two months (9 Nov to 9 Jan): about 10 farms ready for harvest at Cooke's recent pace, 13.8 kt of licences, 8 of them already past their usual time at sea. A year ago at the same date: 9 farms, 13.3 kt. What happened then: 5 farms were emptied in those two months (10.5 kt of licences). Ready licences are +3 % on a year. October mortality 3.8 % against 2.3 % a year earlier, when November then cost 2.1 %. Among the farms ready now, Ouseness (8.5 % in October) is losing fish fast: expect some of them to be harvested early, as last year.",
 "In the sea now (licences): 10.5 kt at 18 months or more, harvested this winter; 4.8 kt at 12–18 months, the core of the first half of 2027; 12.9 kt at 6–12 months; 16.2 kt under 6 months.",
 "The 12–18 month class is thin (11 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which weighs on the first half of 2027. Some of the fish stocked in spring 2026 (6–12 months now) can be brought forward, but only if they grow well through the winter.",
 "Licences stocked: 49.6 kt in 2024, 33.2 kt in 2025, 29.1 kt in 2026 so far.",
@@ -842,6 +1091,64 @@
 ]
 },
 "Loch Duart": {
+"next2": {
+"now": {
+"farms": 2.9,
+"cap": 5081,
+"overdue": 4,
+"list": [
+[
+"Loch A Chairn Bhain",
+20.0,
+1834
+],
+[
+"Lochmaddy",
+19.5,
+1720
+],
+[
+"Gob na Hoe",
+20.2,
+2215
+],
+[
+"Sound of Harris",
+31.7,
+1522
+]
+]
+},
+"year_ago": {
+"farms": 2.4,
+"cap": 3949,
+"overdue": 2,
+"list": [
+[
+"Clashnessie Bay",
+20.9,
+1585
+],
+[
+"Sound of Harris",
+19.8,
+1522
+]
+]
+},
+"happened": {
+"farms": 2,
+"cap": 3710,
+"early": []
+},
+"wd_now": 0,
+"wd_ly": 0,
+"q4_last": null,
+"sick_ready": [],
+"from": "2026-11-09",
+"to": "2027-01-09",
+"ly_from": "2025-11-10"
+},
 "winter": {
 "oct_now": 2.77,
 "oct_last": 22.12,
@@ -1025,6 +1332,7 @@
 ],
 "story": [
 "2027: about 9.7 kt gutted (range 8.3 kt to 10.0 kt), +22 % on 2026 (about 7.9 kt).",
+"Next two months (9 Nov to 9 Jan): about 3 farms ready for harvest at Loch Duart's recent pace, 5.1 kt of licences, 4 of them already past their usual time at sea. A year ago at the same date: 2 farms, 3.9 kt. What happened then: 2 farms were emptied in those two months (3.7 kt of licences). Ready licences are +29 % on a year. October mortality 2.8 % against 22.1 % a year earlier, when November then cost 12.1 %. ",
 "In the sea now (licences): 7.3 kt at 18 months or more, harvested this winter; 0.0 kt at 12–18 months, the core of the first half of 2027; 4.9 kt at 6–12 months; 0.7 kt under 6 months.",
 "The 12–18 month class is thin (0 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which weighs on the first half of 2027. Some of the fish stocked in spring 2026 (6–12 months now) can be brought forward, but only if they grow well through the winter.",
 "Licences stocked: 8.8 kt in 2024, 7.6 kt in 2025, 6.5 kt in 2026 so far.",

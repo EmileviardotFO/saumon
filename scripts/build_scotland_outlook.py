@@ -215,6 +215,36 @@ def main():
         sepa_seas = {c: {m_: 100 * x[0] / x[1] for m_, x in d.items()} for c, d in acc.items()}
     except Exception:
         pass
+    # pret a abattre dans les deux prochains mois, aujourd'hui et a la meme date l'an dernier, et ce qui s'est passe ensuite
+    def ready(c, asof):
+        Dc = sorted(dur.get(c) or [])
+        out = {'farms': 0.0, 'cap': 0.0, 'overdue': 0, 'list': []}
+        if len(Dc) < 8:
+            return out
+        q3_ = st.quantiles(Dc, n=4)[2]
+        for s_, a, b, left, open_, wd, mo in C['cycles']:
+            if S[s_]['co'] != c or a > asof.isoformat() or b < asof.isoformat():
+                continue
+            if b == asof.isoformat() and not open_:
+                continue
+            age = (asof - dt.date.fromisoformat(a)).days / 30.44
+            later = [d for d in Dc if d > age]
+            pr = 1.0 if (left or not later) else sum(1 for d in later if d <= age + 2) / len(later)
+            if pr <= 0:
+                continue
+            cap = S[s_]['cap'] or 0
+            out['farms'] += pr; out['cap'] += pr * cap
+            if (age > q3_ or left) and pr >= 0.5:
+                out['overdue'] += 1
+            if pr >= 0.5:
+                out['list'].append([S[s_]['name'], round(age, 1), round(cap)])
+        out['farms'] = round(out['farms'], 1); out['cap'] = round(out['cap'])
+        return out
+    def happened(c, a0, a1):
+        Dc = sorted(dur.get(c) or []); q1_ = st.quantiles(Dc, n=4)[0] if len(Dc) >= 8 else 0
+        e = [(S[s_]['name'], mo, S[s_]['cap'] or 0) for s_, a, b, left, open_, wd, mo in C['cycles'] if S[s_]['co'] == c and not open_ and a0.isoformat() < b <= a1.isoformat()]
+        return {'farms': len(e), 'cap': round(sum(x[2] for x in e)), 'early': [[x[0], round(x[1], 1)] for x in e if x[1] < q1_ and x[1] >= 3]}
+    wk_ = lambda c, d0: next((r for r in reversed(C['weekly'].get(c, [])) if r[0] <= d0.isoformat()), None)
     # assemblage
     prev = json.load(open(HIST)) if os.path.exists(HIST) else {}
     mkey = last_m[:4] + '-' + last_m[4:]
@@ -277,7 +307,24 @@ def main():
                   'h1_t': round(h1_t), 'per_point': round((h1_t + 0.5 * win_t) * (1 - 0.99 ** 4))}
         # fourchette : rythme lent avec un hiver plus dur (+1 point par mois de novembre a fevrier) / rythme rapide
         rows[str(Y0 + 1)]['lo'] = round(min(rows[str(Y0 + 1)]['lo'], rows[str(Y0 + 1)]['t_est']) - winter['per_point'])
-        res[c] = {'winter': winter,
+        ly_ = lw - dt.timedelta(days=364)
+        CPc = next((v for k, v in json.load(open(os.path.join(D, 'scotland_companies.json'))).get('companies', {}).items() if k.split()[0] == c.split()[0]), {})
+        q4ly = None
+        if (CPc.get('quarters') or {}).get(f'{Y0 - 1}Q4'):
+            q4ly = CPc['quarters'][f'{Y0 - 1}Q4']
+        elif (CPc.get('year') or {}).get(str(Y0 - 1)) and (CPc.get('ytd') or {}).get(str(Y0 - 1)) and (CPc.get('ytd') or {}).get('to') == 'Q3':
+            q4ly = CPc['year'][str(Y0 - 1)] - CPc['ytd'][str(Y0 - 1)]
+        mlast = {x['farm']: x['m'] for x in (M['months'].get(M['latest']) or {}).get('farms', []) if x['co'] == c and x['m'] is not None}
+        rn = ready(c, lw)
+        sick = []
+        for nm, age, cap in rn['list']:
+            for fm_, m_ in mlast.items():
+                if (fm_.lower() in nm.lower() or nm.lower() in fm_.lower()) and m_ >= 5:
+                    sick.append([nm, m_])
+        nxt2 = {'now': rn, 'year_ago': ready(c, ly_), 'happened': happened(c, ly_, ly_ + dt.timedelta(days=61)),
+                'wd_now': (wk_(c, lw) or [None, 0, 0])[2], 'wd_ly': (wk_(c, ly_) or [None, 0, 0])[2], 'q4_last': q4ly,
+                'sick_ready': sick, 'from': lw.isoformat(), 'to': (lw + dt.timedelta(days=61)).isoformat(), 'ly_from': ly_.isoformat()}
+        res[c] = {'next2': nxt2, 'winter': winter,
                   'summers': {k: {'n': v[0], 'two_pct': round(100 * v[1] / v[0]), 'months': round(v[2] / v[0], 1)} for k, v in sorted(summers[c].items())},
                   'emptied_half': {k: round(v) for k, v in sorted(emp[c].items()) if k >= str(Y0 - 2)},
                   'rate6': {'last6': round(rate[c][0]), 'year_before': round(rate[c][1])},
@@ -307,6 +354,23 @@ def main():
         L.append(f"Where {y1} comes from (central pace, licences adjusted for losses): {kt(c25)} from fish stocked in {Y0 - 1}, {kt(c26)} from fish stocked in {y0}.")
         if P:
             L.append(f"Recent pace: cycles finished over the last two years lasted {P['median']:.0f} months at sea (half of them between {P['q1']:.0f} and {P['q3']:.0f}). The projection uses this pace.")
+        N2 = r['next2']; n_, y_, h_ = N2['now'], N2['year_ago'], N2['happened']
+        dd = lambda x: dt.date.fromisoformat(x).strftime('%-d %b')
+        txt = (f"Next two months ({dd(N2['from'])} to {dd(N2['to'])}): about {n_['farms']:.0f} farm{'s' if round(n_['farms']) != 1 else ''} ready for harvest at {c}'s recent pace, {kt(n_['cap'])} of licences"
+               + (f", {n_['overdue']} of them already past their usual time at sea" if n_['overdue'] else '') + ". "
+               f"A year ago at the same date: {y_['farms']:.0f} farm{'s' if round(y_['farms']) != 1 else ''}, {kt(y_['cap'])}. What happened then: {h_['farms']} farm{'s were' if h_['farms'] != 1 else ' was'} emptied in those two months ({kt(h_['cap'])} of licences)"
+               + (f", {len(h_['early'])} of them well before the usual time ({', '.join(x[0] for x in h_['early'][:3])}), the sign of harvests forced by sick fish" if h_['early'] else '')
+               + (f"; {c} published {kt(N2['q4_last'])} harvested in the fourth quarter of {Y0 - 1}" if N2['q4_last'] else '') + ". ")
+        W0 = r['winter']
+        if n_['cap'] and y_['cap']:
+            d_ = 100 * (n_['cap'] / y_['cap'] - 1)
+            txt += (f"Ready licences are {d_:+.0f} % on a year. ")
+        txt += (f"October mortality {W0['oct_now']:.1f} % against {W0['oct_last']:.1f} % a year earlier, when November then cost {W0['nov_last']:.1f} %. ")
+        if N2['sick_ready']:
+            txt += ("Among the farms ready now, " + ', '.join(f"{x[0]} ({x[1]:.1f} % in October)" for x in N2['sick_ready'][:4]) + (" are" if len(N2['sick_ready']) > 1 else " is") + " losing fish fast: expect some of them to be harvested early, as last year.")
+        elif h_['early']:
+            txt += "No farm ready now is losing more than 5 % a month: fewer forced harvests than last year if November stays calm."
+        L.insert(1, txt)
         W = r['winter']; MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
         if W.get('nov_rank'):
             L.append(f"Winter still to come: November is {['the heaviest', 'the second heaviest', 'the third heaviest'][W['nov_rank'] - 1] + ' month' if W['nov_rank'] <= 3 else 'not among the three heaviest months'} for {c}'s losses (SEPA returns, by weight). Last year the average farm lost {W['oct_last']:.1f} % in October, {W['nov_last']:.1f} % in November and {W['dec_last']:.1f} % in December; this October: {W['oct_now']:.1f} %. "
@@ -354,6 +418,10 @@ def main():
     summ = [f"At the farmers' recent pace, the five main farmers would harvest about {kt(t1)} in {y1}, {100 * (t1 / t0 - 1):+.0f} % on {y0} (about {kt(t0)}). By half year, dated by when farms are emptied (harvest starts some weeks before): first half about {kt(h1n)} ({100 * (h1n / h1p - 1):+.0f} % on the first half of {y0} measured the same way), second half about {kt(h2n)} ({100 * (h2n / h2p - 1):+.0f} %)."]
     summ.append(f"The winter is still ahead. October cost {ind(M['latest'])} % of the fish across the industry ({ind(str(Y0 - 1) + '10')} % a year earlier) and November is one of the three heaviest months: last year {ind(str(Y0 - 1) + '11')} %. "
                 f"Each extra point of monthly mortality from November to February would take about {kt(pp)} off the five farmers' harvest this winter and spring. The {nxt_m} report is the next test; for now the risks lean down, not up.")
+    rn_now = tot(lambda r: r['next2']['now']['cap']); rn_ly = tot(lambda r: r['next2']['year_ago']['cap']); hp = tot(lambda r: r['next2']['happened']['cap'])
+    fn_now = tot(lambda r: r['next2']['now']['farms']); fn_ly = tot(lambda r: r['next2']['year_ago']['farms']); he = tot(lambda r: len(r['next2']['happened']['early']))
+    summ.insert(1, f"Next two months: about {fn_now:.0f} farms ready for harvest at the five farmers ({kt(rn_now)} of licences), against {fn_ly:.0f} farms ({kt(rn_ly)}) at the same date last year, {100 * (rn_now / rn_ly - 1):+.0f} %. "
+                   f"Last year those two months ended up with {kt(hp)} of licences emptied, {he:.0f} farms well before their usual time because the fish were sick.")
     mw = res['Mowi']; CPm = json.load(open(os.path.join(D, 'scotland_companies.json'))).get('companies', {}).get('Mowi Scotland', {})
     q3 = (CPm.get('quarters') or {}).get(f'{Y0}Q3'); ytd = (CPm.get('ytd') or {}).get(y0)
     mh1 = mw['half'].get(y1 + 'H1', 0) * mw['ratio'] * mw['mort_factor']; mh2 = mw['half'].get(y1 + 'H2', 0) * mw['ratio'] * mw['mort_factor']
