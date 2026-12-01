@@ -254,9 +254,30 @@ def summarize():
         est[cur_month] = round(LL[ly_m] * ratio)
         proj = {'month': cur_month, 'to_day': lastd.day, 'stops': same['LL']['month'], 'stops_ly': same['LL']['month_ly'],
                 'ratio': round(ratio, 3), 'official_ly': LL[ly_m]}
+    # production des usines de Los Lagos par espece (INE / Sernapesca) ; mois estimes : total estime par les
+    # bateaux x part de l'espece le meme mois un an plus tot (les bateaux ne distinguent pas les especes)
+    SPS = ('atlantic', 'coho', 'trout')
+    ll_sp = {sp: {k: v['t'].get(sp, 0) for k, v in sorted(R['los_lagos'].items())} for sp in SPS}
+    ll_sp_est = {sp: {} for sp in SPS}
+    for k, tot in est.items():
+        ly = f'{int(k[:4]) - 1}{k[4:]}'
+        if ly in LL and LL[ly]:
+            for sp in SPS:
+                ll_sp_est[sp][k] = round(tot * ll_sp[sp].get(ly, 0) / LL[ly])
+    # exportations par espece (douanes, poids produit), un mois de retard : controle plus rapide que l'INE
+    exp_sp = {sp: {} for sp in SPS}
+    try:
+        for k, m_ in json.load(open('data/chile_customs.json'))['months'].items():
+            kk = f'{k[:4]}-{k[4:]}'
+            for key, v in (m_.get('species_form') or {}).items():
+                sp = key.split('|')[0]
+                if sp in exp_sp: exp_sp[sp][kk] = round(exp_sp[sp].get(kk, 0) + v[0])
+    except Exception as e:  # noqa: BLE001
+        print('douanes illisibles', repr(e)[:100])
     out = {'meta': {'built': dt.date.today().isoformat(), 'last': last, 'boats': len(by), 'source': d['meta']['source'],
                     'note': 'Wellboat stops (port visits detected from AIS by Global Fishing Watch) in the Chilean salmon area, 41-55.5 S.'},
            'same_days': same, 'll_projection': proj,
+           'll_species': ll_sp, 'll_species_estimate': ll_sp_est, 'exports_species': {sp: dict(sorted(v.items())) for sp, v in exp_sp.items()},
            'species': {sp: {r: dict(sorted(c.items())) for r, c in v.items()} for sp, v in spm.items()}, 'species_same_days': spsame,
            'species_cover': {'classified': n_cls, 'all': len(ev), 'centres': len(hist)},
            'stops': {r: dict(sorted(c.items())) for r, c in mon.items()}, 'weeks': {r: dict(sorted(c.items())) for r, c in wk.items()},

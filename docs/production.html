@@ -6247,10 +6247,16 @@ function clWbw() {
   $('clWbSub').innerHTML = `Every live salmon harvested in Chile travels by wellboat from the farm to the processing plant. Global Fishing Watch records each stop these ${W.meta.boats} boats make (AIS), so counting the stops gives the harvest weeks before the official figures (Sernapesca via INE, about two months late). ` +
     `<b>The estimate is not a statistic</b>: it averages a fit on ${W.ll_fit.n} months and the change against the same month a year earlier.`;
   // 1. recolte des usines, 3 ans par mois, estimation en clair
+  const LSP = window.CL_WB_LSP && W.ll_species && W.ll_species[window.CL_WB_LSP] ? window.CL_WB_LSP : 'all';
+  const OS = LSP === 'all' ? O : W.ll_species[LSP], ES = LSP === 'all' ? E : ((W.ll_species_estimate || {})[LSP] || {});
   const ser = Y3.map((y, j) => ({ lab: String(y) + (j === 2 && ek.length ? ' (light = estimate)' : ''), bar: true, col0: YC[j],
-    col: j === 2 ? (i => E[`${y}-${String(i + 1).padStart(2, '0')}`] ? 'rgba(242,165,65,.4)' : YC[2]) : YC[j],
-    v: MO.map((m, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`; const v = O[k] ?? (j === 2 ? E[k] : null); return v == null ? null : v / 1000; }) }));
-  $('clWbNow').innerHTML = scSvg(MO, ser, { lab: k => k, fmt: v => Math.round(v) + ' kt', H: 240 });
+    col: j === 2 ? (i => ES[`${y}-${String(i + 1).padStart(2, '0')}`] != null && OS[`${y}-${String(i + 1).padStart(2, '0')}`] == null ? 'rgba(242,165,65,.4)' : YC[2]) : YC[j],
+    v: MO.map((m, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`; const v = OS[k] ?? (j === 2 ? ES[k] : null); return v == null ? null : v / 1000; }) }));
+  const XS = W.exports_species || {}, xk = LSP !== 'all' && XS[LSP] ? Object.keys(XS[LSP]).sort().pop() : null, xl = xk ? (+xk.slice(0, 4) - 1) + xk.slice(4) : null;
+  const spBtn = W.ll_species ? `<div class="gc-seg" style="margin:6px 0 4px;display:inline-flex">${[['all', 'All species'], ['atlantic', 'Atlantic salmon'], ['coho', 'Coho'], ['trout', 'Trout']].map(([k, l]) => `<button type="button" class="${LSP === k ? 'on' : ''}" onclick="window.CL_WB_LSP='${k}';clWbw()">${l}</button>`).join('')}</div>` +
+    (LSP === 'all' ? '' : `<div class="sig-sub">Official plant output for ${LSP === 'atlantic' ? 'Atlantic salmon' : LSP} (INE). The boats cannot tell species apart: the light bars split the estimated total with last year's species mix for the same month, so they miss a season that starts earlier or later.` +
+      (xk && XS[LSP][xl] ? ` Check from customs, one month late: ${LSP === 'atlantic' ? 'Atlantic salmon' : LSP} exports in ${MO[+xk.slice(5) - 1]} ${xk.slice(0, 4)} were ${f0(XS[LSP][xk])} t of product, ${ps(pc(XS[LSP][xk], XS[LSP][xl]))} on a year earlier.` : '') + `</div>`) : '';
+  $('clWbNow').innerHTML = spBtn + scSvg(MO, ser, { lab: k => k, fmt: v => Math.round(v) + ' kt', H: 240 });
   $('clWbNowSub').innerHTML = `Official plant output to ${(() => { const k = Object.keys(O).sort().pop(); return MO[+k.slice(5) - 1] + ' ' + k.slice(0, 4); })()}; later months estimated from the stops${W.ll_projection ? `; ${MO[+W.ll_projection.month.slice(5) - 1]} is a proportional projection (${MO[+W.ll_projection.month.slice(5) - 1]} ${+W.ll_projection.month.slice(0, 4) - 1} official output × stops to the ${W.ll_projection.to_day}th ÷ stops on the same days a year earlier), theoretical until the month ends` : ''}. The Los Lagos plants also process fish harvested in Aysén.` +
     (W.ma_fit ? ` Check on Magallanes, where the official harvest is monthly too: stops and harvest move together (r = ${W.ma_fit.r.toFixed(2)} over ${W.ma_fit.n} months).` : '');
   // 2. escales par region
