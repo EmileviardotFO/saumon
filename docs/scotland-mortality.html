@@ -151,9 +151,24 @@ details[open] .chev{transform:rotate(180deg)}
     return `<div style="padding:14px 16px;border-top:1px solid #edf2ee"><div class="row" style="align-items:baseline"><div style="font-size:15.5px;font-weight:800;letter-spacing:-.01em;min-width:0">${esc(name)}</div><div style="white-space:nowrap"><span class="num" style="font-size:22px;font-weight:800;color:#0d5a44">${big}</span><span style="font-size:11px;color:var(--mu);margin-left:5px">${bigLab}</span></div></div>
       ${sub ? `<div style="font-size:11.5px;color:var(--mu);text-align:right;margin-top:1px">${sub}</div>` : ''}
       <div style="display:flex;gap:5px;margin-top:9px">${prev.map(x => { const hot = x[2] && x[2] === mx; return `<div style="flex:1;text-align:center;padding:5px 2px;border-radius:9px;background:${hot ? '#fdebe4' : '#f1f6f2'}"><div class="num" style="font-size:12.5px;font-weight:700;color:${hot ? '#c2461f' : 'var(--ink)'}">${x[1]}</div><div style="font-size:9.5px;color:${hot ? '#c2461f' : 'var(--mu)'}">${x[0]}</div></div>`; }).join('')}</div></div>`; };
+  // annee en cours contre l'an dernier, a la meme date, d'apres Salmon Scotland (% mensuel par ferme)
+  function pYoY() {
+    const ks = Object.keys(D.months).sort(), last = ks[ks.length - 1], y = +last.slice(0, 4), mo = +last.slice(4), py = String(y - 1) + last.slice(4);
+    if (!D.months[py]) return '';
+    const live = x => x.m != null && !/^empt/.test(x.st || '');
+    const mean = (k, co) => { const v = ((D.months[k] || {}).farms || []).filter(x => x.co === co && live(x)).map(x => x.m); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const ytd = (yy, co) => { let sv = 1, n = 0; for (let i = 1; i <= mo; i++) { const v = mean(`${yy}${String(i).padStart(2, '0')}`, co); if (v != null) { sv *= 1 - v / 100; n++; } } return n ? 100 * (1 - sv) : null; };
+    const cnt = (k, co, t) => ((D.months[k] || {}).farms || []).filter(x => x.co === co && live(x) && x.m >= t).length;
+    const cos = [...new Set(D.months[last].farms.map(x => x.co))].filter(c => c !== 'Other' && D.months[last].farms.filter(x => x.co === c).length >= 5).sort((a, b) => ytd(y, b) - ytd(y, a));
+    const cell = (lab, now, prev, unit, dec) => { const d = now != null && prev != null ? now - prev : null, c = d == null ? 'var(--mu)' : d >= .5 ? '#c2461f' : d <= -.5 ? '#208a62' : 'var(--mu)';
+      return `<div style="flex:1;background:#f3f8f4;border-radius:12px;padding:8px 10px"><div style="font-size:10.5px;color:var(--mu)">${lab}</div><div class="num" style="font-size:18px;font-weight:800;margin-top:1px">${now == null ? '—' : now.toFixed(dec) + unit}</div><div class="num" style="font-size:11px;color:${c};font-weight:600">${prev == null ? '' : `${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} ${d > 0 ? '+' : ''}${d.toFixed(dec)} vs ${prev.toFixed(dec)}`}</div></div>`; };
+    return `<div class="sec">${M[mo - 1]} ${y} against ${M[mo - 1]} ${y - 1} · by farmer</div>` + cos.map(co => `<div class="card" style="padding:14px 14px 12px 16px"><div class="fname" style="font-size:17px">${esc(co)}</div>
+      <div style="display:flex;gap:6px;margin-top:9px">${cell(`${M[mo - 1]}, farm average`, mean(last, co), mean(py, co), ' %', 1)}${cell(`Jan–${M[mo - 1]}, compounded`, ytd(y, co), ytd(y - 1, co), ' %', 1)}${cell('farms at 10 %+', cnt(last, co, 10), cnt(py, co, 10), '', 0)}</div></div>`).join('')
+      + `<div class="note">Salmon Scotland monthly reports. “Compounded” chains the farmer's average monthly rate from January: a rough share of fish lost so far this year on an average farm, not a weighted company total. Emptied farms are left out of the averages.</div>`;
+  }
   function pHist() {
-    if (!F && !P) return '<div class="empty">History file not loaded.</div>';
-    let h = '';
+    if (!F && !P) return pYoY() || '<div class="empty">History file not loaded.</div>';
+    let h = pYoY();
     if (F) {
       const ys = Object.keys(F.years).filter(y => +y >= 2016).sort(), LYr = ys[ys.length - 1], yp = ys.slice(-5, -1).reverse();
       const mF = v => v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : Math.round(v / 1e3) + ' k';
