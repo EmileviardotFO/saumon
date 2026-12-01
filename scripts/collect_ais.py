@@ -26,7 +26,7 @@ import re
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DIR = ROOT / 'data' / 'ais'
+DIR = ROOT / os.environ.get('AIS_DIR', 'data/ais')
 REG = DIR / 'vessels.json'
 SEC = int(os.environ.get('AIS_SECONDS', '1200'))
 KEY = os.environ.get('AISSTREAM_KEY') or os.environ.get('AISTREAM_KEY')
@@ -34,6 +34,9 @@ KEY = os.environ.get('AISSTREAM_KEY') or os.environ.get('AISTREAM_KEY')
 BOX = {  # [[lat_min, lon_min], [lat_max, lon_max]]
     'NO': [[57.8, 4.0], [71.5, 31.5]], 'GB': [[55.3, -8.0], [60.9, -0.6]], 'FO': [[61.3, -7.8], [62.5, -6.2]], 'IS': [[63.2, -25.0], [66.7, -13.0]],
     'CA-BC': [[48.2, -129.5], [52.5, -122.5]], 'CA-ATL': [[43.3, -67.5], [49.8, -52.5]], 'AU': [[-44.0, 144.5], [-40.5, 148.5]], 'CL': [[-55.5, -76.0], [-41.0, -71.5]]}
+ONLY = [x for x in os.environ.get('AIS_REGIONS', '').split(',') if x]   # ex. AIS_REGIONS=GB : ecoute reduite a ces regions
+if ONLY:
+    BOX = {k: v for k, v in BOX.items() if k in ONLY}
 MID = {'257': 'NO', '258': 'NO', '259': 'NO', '231': 'FO', '251': 'IS', '232': 'GB', '233': 'GB', '234': 'GB', '235': 'GB', '316': 'CA', '725': 'CL', '503': 'AU', '219': 'DK', '220': 'DK'}
 DEST = re.compile(r'(?i)fish\s*-?\s*farm|fiskeoppdr|oppdrett|\bmerd|lokalitet|smolt|well\s*boat|br[øo]nnb|salmon farm|piscicult|centro de cultivo|\bfarms?\b')
 NAME = re.compile(r'(?i)^(ronja\b|ro (venture|fortune|fjell|vision|arctic|server|master|sea|chief|pioneer|north|west|south|east)|g[åa]s[øo]\b|aqua [a-zæøå]|seihav|novatrans|migdale|kallista|inverlussa|steigen|havtrans|bj[øo]rg pauline|vestfjord|frøy|froy|viking saga|tanja|ronja)')

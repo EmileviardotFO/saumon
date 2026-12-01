@@ -1,0 +1,38 @@
+name: Collecte AIS Ecosse (ecoute longue)
+# En journee, chaque heure : 25 minutes d'ecoute du flux AIS sur la seule zone ecossaise, pour mieux voir les
+# passages des bateaux vivier aux fermes, aux stations d'abattage et aux ecloseries. Les donnees vont dans
+# data/ais_gb/ (registre et positions separes de la collecte generale, qui tourne aux heures paires a :17).
+# Demarrage a :38 pour ne pas ecouter en meme temps que la collecte generale (une seule connexion par cle).
+on:
+  schedule:
+    - cron: '38 5-20 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: collecte-ais-gb
+  cancel-in-progress: false
+jobs:
+  ais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q websockets
+      - name: Ecoute AIS Ecosse
+        env:
+          AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY || secrets.AISTREAM_KEY }}
+          AIS_SECONDS: '1500'
+          AIS_REGIONS: 'GB'
+          AIS_DIR: 'data/ais_gb'
+        run: mkdir -p data/ais_gb/pos && python3 scripts/collect_ais.py
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add data/ais_gb
+          if git diff --staged --quiet; then echo "Aucun changement."; else
+            git commit -q -m "AIS Ecosse ($(date -u +%Y-%m-%dT%H:%M))"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done; fi

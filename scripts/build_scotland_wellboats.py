@@ -58,6 +58,10 @@ def osgb_to_wgs84(E, N):
 
 def main():
     reg = json.load(open(os.path.join(ROOT, 'data', 'ais', 'vessels.json')))['vessels']
+    gbreg = os.path.join(ROOT, 'data', 'ais_gb', 'vessels.json')
+    if os.path.exists(gbreg):
+        for m, x in json.load(open(gbreg)).get('vessels', {}).items():
+            reg.setdefault(m, x)
     no = {}
     try:
         no = {x.get('cs') for x in json.load(open(os.path.join(ROOT, 'data', 'wellboats_no.json'))).get('boats', []) if isinstance(x, dict)}
@@ -94,7 +98,7 @@ def main():
         if not opn: ends[s].append(b)
     # positions a l'arret pres d'une ferme
     hits = collections.defaultdict(list)
-    for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'ais', 'pos', '*.csv.gz'))):
+    for f in sorted((glob.glob(os.path.join(ROOT, 'data', 'ais', 'pos', '*.csv.gz')) + glob.glob(os.path.join(ROOT, 'data', 'ais_gb', 'pos', '*.csv.gz')))):
         for r in csv.DictReader(gzip.open(f, 'rt')):
             try:
                 la, lo, sog = float(r['lat']), float(r['lon']), float(r['sog'] or 0)
@@ -119,7 +123,7 @@ def main():
         pass
     fac += [(la, lo, nm, c, k, r) for la, lo, nm, c, k, r in PLACES]
     stops = collections.defaultdict(list)
-    for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'ais', 'pos', '*.csv.gz'))):
+    for f in sorted((glob.glob(os.path.join(ROOT, 'data', 'ais', 'pos', '*.csv.gz')) + glob.glob(os.path.join(ROOT, 'data', 'ais_gb', 'pos', '*.csv.gz')))):
         for r in csv.DictReader(gzip.open(f, 'rt')):
             try:
                 la, lo, sog = float(r['lat']), float(r['lon']), float(r['sog'] or 0)
@@ -168,7 +172,7 @@ def main():
     for v in out_v:
         d = dt.date.fromisoformat(v['from'][:10]); wk0 = (d - dt.timedelta(days=d.weekday())).isoformat()
         W[v['co']][wk0][v['why'] or v['kind']] += 1
-    files = sorted(glob.glob(os.path.join(ROOT, 'data', 'ais', 'pos', '*.csv.gz')))
+    files = sorted((glob.glob(os.path.join(ROOT, 'data', 'ais', 'pos', '*.csv.gz')) + glob.glob(os.path.join(ROOT, 'data', 'ais_gb', 'pos', '*.csv.gz'))))
     out = {'meta': {'built': dt.date.today().isoformat(), 'first': os.path.basename(files[0])[:13] if files else None, 'last': os.path.basename(files[-1])[:13] if files else None,
                     'files': len(files), 'source': 'AIS positions (aisstream.io), sampled 20 minutes every 2 hours; farm locations from the Scottish sea lice reports',
                     'note': 'A visit = a boat stopped within 600 m of a farm. Coverage is thin around Shetland and in some sea lochs, and short calls between two listening windows are missed.'},
