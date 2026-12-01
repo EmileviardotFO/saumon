@@ -25,7 +25,7 @@ h1{font-size:24px;white-space:nowrap;font-weight:800;letter-spacing:-.02em;line-
 .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .pill.up{background:var(--up);color:#fff}.pill.dn{background:var(--dn);color:#fff}.pill.eq{background:#e6ece7;color:#52645a}
 .seg{display:flex;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:4px;margin-top:16px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 6px 18px rgba(16,60,40,.08)}
-.seg button{flex:1;border:0;background:none;font:600 12.5px Inter,system-ui,sans-serif;color:var(--mu);padding:9px 6px;border-radius:999px;cursor:pointer}
+.seg button{flex:1;border:0;background:none;font:600 12px Inter,system-ui,sans-serif;color:var(--mu);padding:9px 6px;border-radius:999px;cursor:pointer}
 .seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(28,138,99,.35)}
 .sec{font-size:10.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--mu);margin:20px 4px 8px}
 .card{background:var(--card);border-radius:20px;box-shadow:0 1px 0 rgba(16,60,40,.05),0 8px 22px rgba(16,60,40,.07);margin-top:10px}
@@ -92,7 +92,7 @@ details[open] .chev{transform:rotate(180deg)}
   const kt = v => v >= 1000 ? (v / 1000).toFixed(1) + ' kt' : Math.round(v) + ' t';
   const YC = { '2021': '#d6e8dd', '2022': '#c9dccf', '2023': '#b5d6c4', '2024': '#7cc5a6', '2025': '#e8a13a', '2026': '#0d5a44', '2027': '#0d5a44' };
   let D = null, co = 'Scottish Sea Farms', tab = 'sea';
-  const q = new URLSearchParams(location.search); if (q.get('co')) co = q.get('co'); if (['sea', 'stock', 'out'].includes(q.get('v'))) tab = q.get('v');
+  const q = new URLSearchParams(location.search); if (q.get('co')) co = q.get('co'); if (['sea', 'stock', 'out', 'boats'].includes(q.get('v'))) tab = q.get('v');
   const ageCls = a => a == null ? 'before 2021' : a >= 18 ? '18 months +' : a >= 12 ? '12–18 months' : a >= 6 ? '6–12 months' : 'under 6 months';
   const CLS = ['18 months +', '12–18 months', '6–12 months', 'under 6 months'], CC = ['#d9441c', '#e8a13a', '#1c8a63', '#9fcdb5'];
   // une barre par annee dans chaque mois (ou trimestre), pour comparer les annees entre elles
@@ -135,6 +135,19 @@ details[open] .chev{transform:rotate(180deg)}
       <div class="sec">Number of farms emptied</div><div class="card" style="padding:16px">${qBars('end', v => v)}</div>
       <div class="note">A farm is emptied the last week it reports fish: its harvest ends that month. The licence of the farm is a rough stand-in for the tonnes harvested: it works over 9 to 12 months, much less quarter by quarter. ${known[co] || ''}</div>`;
   }
+  let B = null;
+  function pBoats() {
+    if (!B) return '<div class="empty">Boat data not loaded.</div>';
+    const V = B.visits.filter(v => v.co === co).slice().reverse(), WB = V.filter(v => v.kind === 'wellboat');
+    const lab = { harvest: ['harvest', '#c2461f', '#fdebe4'], smolts: ['smolts in', '#1c8a63', '#e3f3ea'], other: ['other / unknown', '#5c6e63', '#eef3ef'], silage: ['dead-fish tanker', '#5c6e63', '#eef3ef'], service: ['service boat', '#5c6e63', '#eef3ef'] };
+    const tag = v => { const k = v.kind === 'wellboat' ? v.why : v.kind, [t, c, bg] = lab[k] || lab.other; return `<span class="hv" style="background:${bg};color:${c};margin-left:0">${t}</span>`; };
+    const row = v => `<div class="st"><div style="min-width:0"><div class="nm">${esc(v.name)}</div><div class="sb">${esc(v.boat)} · ${dD(v.from.slice(0, 10))}${v.to.slice(0, 10) !== v.from.slice(0, 10) ? '–' + dD(v.to.slice(0, 10)) : ''}</div></div><div>${tag(v)}</div></div>`;
+    return `<div class="card" style="padding:16px"><div class="row" style="align-items:stretch"><div class="kp"><small>wellboat visits</small><b class="num">${WB.length}</b></div><div class="kp"><small>farms visited</small><b class="num">${new Set(WB.map(v => v.site)).size}</b></div><div class="kp"><small>other boats</small><b class="num">${V.length - WB.length}</b></div></div>
+        <div style="font-size:12px;color:var(--mu);margin-top:10px">Since ${dD(B.meta.first.slice(0, 10))}, from ship positions.</div></div>
+      ${WB.length ? `<div class="sec">Wellboats at ${esc(co)} farms</div><div class="card" style="overflow:hidden">${WB.map(row).join('')}</div>` : `<div class="card empty" style="margin-top:14px">No wellboat seen at ${esc(co)} farms yet.</div>`}
+      ${V.length > WB.length ? `<details class="card" style="margin-top:12px"><summary style="padding:14px 16px;font-weight:700;font-size:14px">Service and dead-fish boats · ${V.length - WB.length}</summary>${V.filter(v => v.kind !== 'wellboat').map(row).join('')}</details>` : ''}
+      <div class="note">A visit = a boat stopped within 600 m of a farm. Reason is read from the farm's own weekly report: “harvest” when it declared a pre-harvest withdrawal around the visit or emptied soon after, “smolts in” when it was stocked in the weeks before. Positions are sampled 20 minutes every 2 hours and reception is thin around Shetland: many visits, Shetland ones above all, are missed.</div>`;
+  }
   function render() {
     const cos = D.companies.filter(c => (D.pipeline[c] || []).length || (D.quarters[c] && Object.keys(D.quarters[c]).length > 4)).sort((a, b) => (D.pipeline[b] || []).length - (D.pipeline[a] || []).length);
     if (!cos.includes(co)) co = cos[0];
@@ -145,11 +158,12 @@ details[open] .chev{transform:rotate(180deg)}
     document.getElementById('hero').innerHTML = `<div class="hero"><div style="font-size:13.5px;font-weight:600;opacity:.92">Sea farms with fish, all farmers</div><div class="big num">${all.length}</div>
       <div class="row" style="margin-top:12px;align-items:stretch;gap:8px"><div class="gl" style="flex:1"><small>stocked in 12 months</small><b class="num">${st12}</b></div><div class="gl" style="flex:1"><small>emptied in 12 months</small><b class="num">${em12}</b></div><div class="gl" style="flex:1"><small>harvesting now</small><b class="num">${all.filter(x => x.harvesting).length}</b></div></div></div>`;
     document.getElementById('cos').innerHTML = cos.map(c => `<button class="${c === co ? 'on' : ''}" data-co="${esc(c)}">${esc(c)}</button>`).join('');
-    document.getElementById('seg').innerHTML = [['sea', 'In the sea'], ['stock', 'Stocking'], ['out', 'Harvest out']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
-    document.getElementById('page').innerHTML = tab === 'sea' ? pSea() : tab === 'stock' ? pStock() : pOut();
+    document.getElementById('seg').innerHTML = [['sea', 'In the sea'], ['stock', 'Stocking'], ['out', 'Harvest out'], ['boats', 'Boats']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
+    document.getElementById('page').innerHTML = tab === 'sea' ? pSea() : tab === 'stock' ? pStock() : tab === 'boats' ? pBoats() : pOut();
     document.getElementById('page').insertAdjacentHTML('beforeend', `<div class="note">Source: Scottish Government, weekly sea lice counts that every sea farm must report (${dD(D.meta.first_week)} ${D.meta.first_week.slice(0, 4)} to ${dD(lw)} ${lw.slice(0, 4)}); SEPA licences. Farms are shown under today's operator.</div>`);
   }
   document.addEventListener('click', e => { const c = e.target.closest('[data-co]'), t = e.target.closest('[data-tab]'); if (c) { co = c.dataset.co; render(); } else if (t) { tab = t.dataset.tab; render(); } });
+  fetch('../data/scotland_wellboats.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { B = j; if (D) render(); });
   fetch('../data/scotland_cycles.json', { cache: 'no-store' }).then(r => r.json()).then(j => { D = j; render(); }).catch(() => { document.getElementById('page').innerHTML = '<div class="empty">Data not available.</div>'; });
 })();
 </script>

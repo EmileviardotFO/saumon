@@ -103,7 +103,7 @@ def main():
                 run.append(b)
         runs.append(run)
         for run in runs:
-            if len(run) < 4:
+            if len(run) < 4 and wi[run[-1]] < len(weeks) - 3:
                 continue
             a, b = run[0], run[-1]
             open_ = wi[b] >= len(weeks) - 3
