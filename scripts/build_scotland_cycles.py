@@ -120,6 +120,13 @@ def main():
             x = Q[s['co']][q(c['a'])]; x['stock'] += 1; x['stock_cap'] += s['cap'] or 0
         if not c['open']:
             x = Q[s['co']][q(c['b'])]; x['end'] += 1; x['end_cap'] += s['cap'] or 0
+    Mo = collections.defaultdict(lambda: collections.defaultdict(lambda: {'stock': 0, 'stock_cap': 0, 'end': 0, 'end_cap': 0}))
+    for c in cyc:
+        s_ = site[c['site']]
+        if not c['left']:
+            x = Mo[s_['co']][c['a'][:7]]; x['stock'] += 1; x['stock_cap'] += s_['cap'] or 0
+        if not c['open']:
+            x = Mo[s_['co']][c['b'][:7]]; x['end'] += 1; x['end_cap'] += s_['cap'] or 0
     # par fermier et par semaine : sites avec poisson, sites en retrait avant abattage, sites mis a l'eau
     Wk = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
     for no, v in wk.items():
@@ -163,6 +170,7 @@ def main():
                     'note': 'A cycle = consecutive weeks a farm reports fish (a gap of more than 6 weeks ends it). Start = stocking, end = farm emptied. Cycles already running in March 2021 have no true start. Farmer = current operator of the site. Capacity = SEPA maximum allowed biomass, matched by location (missing for some sites).'},
            'companies': cos,
            'quarters': {c_: {k: v for k, v in sorted(d.items())} for c_, d in Q.items() if c_ != 'Other'},
+           'months': {c_: {k: v for k, v in sorted(d.items())} for c_, d in Mo.items() if c_ != 'Other'},
            'weekly': {c_: [[w] + d[w] for w in sorted(d)] for c_, d in Wk.items() if c_ != 'Other'},
            'durations': dur, 'typical': typ, 'pipeline': {k: v for k, v in pipe.items() if k != 'Other'},
            'sites': {no: {'name': s['name'], 'co': s['co'], 'cap': s['cap']} for no, s in site.items()},
