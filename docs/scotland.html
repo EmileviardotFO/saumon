@@ -141,6 +141,7 @@ details[open] .chev{transform:rotate(180deg)}
     const T = (href, nm, sb, nw) => `<a class="card tile" href="${href}"><div style="min-width:0"><div class="nm">${nm}${nw ? '<span class="new">new</span>' : '<span class="old">classic</span>'}</div><div class="sb">${sb}</div></div><div class="go">›</div></a>`;
     document.getElementById('right').innerHTML = `<div class="sec">Go deeper</div>` +
       T('scotland-mortality.html', 'Mortality by farm', `Monthly losses farm by farmer, rankings, history since 2002 · to ${M[+lm.slice(4) - 1]}`, 1) +
+      T('scotland-outlook.html', 'Harvest outlook by farmer', `2027 projection built on the farms, with the reasons · ${M[+lm.slice(4) - 1]} update`, 1) +
       T('scotland-cycles.html', 'Stocking, harvest &amp; boats', `Fish at sea by age, stockings, farms emptied, wellboat visits · to ${dD(lw)}`, 1) +
       T('sea-temperature.html?z=gb_argyll', 'Sea temperature', 'Five Scottish zones against their normal', 1) +
       T('production.html?sc=sites#scotland', 'Sea lice by farm', 'Weekly counts, sites above the thresholds', 0) +
