@@ -40,6 +40,11 @@ jobs:
       env:
         NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       run: python3 scripts/notify_scotland_mortality.py
+    - name: Notification - projection d'abattage ecossaise revue (ntfy, ouvre la page Harvest outlook)
+      continue-on-error: true
+      env:
+        NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      run: python3 scripts/notify_scotland_outlook.py
     - name: Publier
       if: always()
       run: |

@@ -10,8 +10,91 @@
 ],
 "method": "Every farm with fish is emptied after the farmer's usual cycle length (cycles stocked and finished since 2021; fast, central, slow = shortest quarter, middle half, longest quarter of cycles). Licence capacity emptied becomes tonnes with the farmer's own ratio of harvest to capacity emptied in 2024–2025, then is corrected by this year's survival against last year's (Salmon Scotland). Fish not yet stocked are not counted. Farmers' own harvest guidance is not used."
 },
+"summary": [
+"Five main farmers: 158.9 kt in 2027 at their usual pace (-15 % on 2026); about the same, 158.2 kt, if every fish is harvested before its second summer at sea. The timing is what differs: first half 2027 80.5 kt at the usual pace, 137.5 kt with one summer at sea.",
+"Reality check: Mowi's record first half was 47.2 kt in 2026, when it harvested early to avoid the summer. One summer at sea for every fish would mean 59.7 kt in the first half of 2027, more than its plants handled this year: expect something between the two paces, with a heavier first half than the usual pace says.",
+"Mowi: 63.9 kt (-20 %), first half 32.4 kt; with one summer at sea 68.8 kt, first half 59.7 kt.",
+"Scottish Sea Farms: 31.7 kt (-20 %), first half 14.8 kt; with one summer at sea 32.8 kt, first half 28.8 kt.",
+"Bakkafrost Scotland: 25.9 kt (+30 %), first half 12.1 kt; with one summer at sea 23.4 kt, first half 19.7 kt.",
+"Cooke: 29.8 kt (-20 %), first half 17.5 kt; with one summer at sea 24.4 kt, first half 20.7 kt.",
+"Loch Duart: 7.6 kt (-25 %), first half 3.8 kt; with one summer at sea 8.8 kt, first half 8.6 kt."
+],
 "farmers": {
 "Mowi": {
+"one_summer": {
+"2026": 78437,
+"2027": 68771,
+"2028": 27684
+},
+"one_half": {
+"2027H1": 48260,
+"2027H2": 7479,
+"2028H1": 22438
+},
+"summers": {
+"2021 autumn": {
+"n": 9,
+"two_pct": 44,
+"months": 26.6
+},
+"2021 spring": {
+"n": 5,
+"two_pct": 80,
+"months": 21.0
+},
+"2022 autumn": {
+"n": 11,
+"two_pct": 45,
+"months": 24.5
+},
+"2022 spring": {
+"n": 7,
+"two_pct": 71,
+"months": 20.4
+},
+"2023 autumn": {
+"n": 8,
+"two_pct": 62,
+"months": 22.2
+},
+"2023 spring": {
+"n": 7,
+"two_pct": 43,
+"months": 17.4
+},
+"2024 autumn": {
+"n": 6,
+"two_pct": 17,
+"months": 18.2
+},
+"2024 spring": {
+"n": 5,
+"two_pct": 60,
+"months": 18.1
+},
+"2025 autumn": {
+"n": 1,
+"two_pct": 0,
+"months": 10.6
+},
+"2025 spring": {
+"n": 4,
+"two_pct": 25,
+"months": 14.5
+}
+},
+"emptied_half": {
+"2024H1": 31199,
+"2024H2": 18256,
+"2025H1": 19626,
+"2025H2": 27209,
+"2026H1": 29095,
+"2026H2": 19453
+},
+"rate6": {
+"last6": 29107,
+"year_before": 30800
+},
 "sens": {
 "12": {
 "cap": 57691,
@@ -106,7 +189,8 @@
 "cur_stocked_fast_next": 28733,
 "notes": [
 "Harvested a record first half 2026, early, to cut biomass before the summer risk: little was left for the third quarter (Mowi Q3 2026 report).",
-"Mowi reported its standing biomass in Scotland at the end of September 2026 about 9 % above a year earlier (Mowi Q3 2026 report)."
+"Mowi reported its standing biomass in Scotland at the end of September 2026 about 9 % above a year earlier (Mowi Q3 2026 report).",
+"Mowi cut time at sea in recent years and harvested early before summer 2026: the same aim as Bakkafrost, keeping fish out of a second summer at sea."
 ],
 "hit": [
 [
@@ -119,17 +203,89 @@
 "story": [
 "2027: about 63.9 kt gutted (range 43.0 kt to 93.7 kt), -20 % on 2026 (about 79.7 kt).",
 "In the sea now (licences): 22.3 kt at 18 months or more, harvested this winter; 6.1 kt at 12–18 months, the core of the first half of 2027; 24.5 kt at 6–12 months; 37.7 kt under 6 months.",
-"The 12–18 month class is thin (7 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which leaves a gap in the first half of 2027.",
+"The 12–18 month class is thin (7 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which leaves a gap in the first half of 2027 at the usual pace. If the farmer keeps fish to one summer at sea, the fish stocked in spring 2026 (6–12 months now) are harvested in that first half and fill the gap.",
 "Licences stocked: 58.2 kt in 2024, 54.4 kt in 2025, 59.1 kt in 2026 so far.",
 "Where 2027 comes from (central pace, licences adjusted for losses): 12.3 kt from fish stocked in 2025, 32.5 kt from fish stocked in 2026.",
-"Usual cycle: 16 months at sea (half of cycles between 8 and 22). If the 2026 fish grow and are harvested at the fast pace (17 months, the quickest quarter of complete cycles), 28.7 kt of the 57.7 kt of licences stocked in 2026 would be out by the end of 2027: that is the top of the range.",
+"Usual cycle: 16 months at sea (half of cycles between 8 and 22; complete cycles rarely under 17).",
 "If the 2026 fish are harvested after 12, 14 or 16 months at sea, 2027 would reach about 95.0 kt, 93.7 kt, 65.0 kt (instead of 63.9 kt). Early harvests to escape the summer, as Mowi did in 2026, shorten cycles and pull these fish forward.",
+"If Mowi harvests every fish before its second summer at sea: 68.8 kt in 2027 (first half 59.7 kt, second half 9.3 kt), against 63.9 kt at its usual pace.",
+"Time at sea: fish stocked in 2021–2022 spent 24 months at sea and 56 % of them went through two summers; for fish stocked in 2023–2024, 19 months and 46 % (finished cycles only, so the latest years lean short).",
+"Harvest pace (licences of farms emptied): 2025 first half 19.6 kt, 2025 second half 27.2 kt, 2026 first half 29.1 kt, 2026 second half 19.5 kt. Last 6 months: 29.1 kt, against 30.8 kt a year earlier.",
 "Mortality, January to October: 13.7 % of fish this year against 14.8 % last year (average farm, Salmon Scotland).",
 "Farms with heavy losses since stocking: Marulaig Bay (41 % lost since 2025-09). Their licences are cut accordingly.",
 "Check on past years (method against published harvest): 2024: 70.1 kt against 66.0 kt published; 2025: 67.9 kt against 72.0 kt published; 2026: 79.7 kt by the method; Mowi had harvested 58.9 kt to Q3."
 ]
 },
 "Scottish Sea Farms": {
+"one_summer": {
+"2026": 36710,
+"2027": 32769,
+"2028": 12131
+},
+"one_half": {
+"2027H1": 29966,
+"2027H2": 4218,
+"2028H1": 12655
+},
+"summers": {
+"2021 autumn": {
+"n": 13,
+"two_pct": 23,
+"months": 15.6
+},
+"2021 spring": {
+"n": 5,
+"two_pct": 80,
+"months": 18.2
+},
+"2022 autumn": {
+"n": 10,
+"two_pct": 30,
+"months": 17.6
+},
+"2022 spring": {
+"n": 12,
+"two_pct": 58,
+"months": 16.7
+},
+"2023 autumn": {
+"n": 9,
+"two_pct": 33,
+"months": 19.4
+},
+"2023 spring": {
+"n": 13,
+"two_pct": 62,
+"months": 17.7
+},
+"2024 autumn": {
+"n": 9,
+"two_pct": 33,
+"months": 18.0
+},
+"2024 spring": {
+"n": 5,
+"two_pct": 40,
+"months": 16.7
+},
+"2025 spring": {
+"n": 6,
+"two_pct": 83,
+"months": 17.2
+}
+},
+"emptied_half": {
+"2024H1": 17364,
+"2024H2": 18837,
+"2025H1": 16484,
+"2025H2": 18949,
+"2026H1": 11586,
+"2026H2": 17645
+},
+"rate6": {
+"last6": 22140,
+"year_before": 28226
+},
 "sens": {
 "12": {
 "cap": 33410,
@@ -236,17 +392,89 @@
 "story": [
 "2027: about 31.7 kt gutted (range 26.0 kt to 41.9 kt), -20 % on 2026 (about 39.7 kt).",
 "In the sea now (licences): 10.4 kt at 18 months or more, harvested this winter; 6.2 kt at 12–18 months, the core of the first half of 2027; 17.6 kt at 6–12 months; 18.3 kt under 6 months.",
-"The 12–18 month class is thin (12 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which leaves a gap in the first half of 2027.",
+"The 12–18 month class is thin (12 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which leaves a gap in the first half of 2027 at the usual pace. If the farmer keeps fish to one summer at sea, the fish stocked in spring 2026 (6–12 months now) are harvested in that first half and fill the gap.",
 "Licences stocked: 36.5 kt in 2024, 37.3 kt in 2025, 33.1 kt in 2026 so far.",
 "Where 2027 comes from (central pace, licences adjusted for losses): 10.3 kt from fish stocked in 2025, 22.7 kt from fish stocked in 2026.",
-"Usual cycle: 17 months at sea (half of cycles between 12 and 19). If the 2026 fish grow and are harvested at the fast pace (15 months, the quickest quarter of complete cycles), 28.6 kt of the 33.4 kt of licences stocked in 2026 would be out by the end of 2027: that is the top of the range.",
+"Usual cycle: 17 months at sea (half of cycles between 12 and 19; complete cycles rarely under 15).",
 "If the 2026 fish are harvested after 12, 14 or 16 months at sea, 2027 would reach about 41.9 kt, 41.9 kt, 35.7 kt (instead of 31.7 kt). Early harvests to escape the summer, as Mowi did in 2026, shorten cycles and pull these fish forward.",
+"If Scottish Sea Farms harvests every fish before its second summer at sea: 32.8 kt in 2027 (first half 28.8 kt, second half 4.1 kt), against 31.7 kt at its usual pace.",
+"Time at sea: fish stocked in 2021–2022 spent 17 months at sea and 42 % of them went through two summers; for fish stocked in 2023–2024, 18 months and 44 % (finished cycles only, so the latest years lean short).",
+"Harvest pace (licences of farms emptied): 2025 first half 16.5 kt, 2025 second half 18.9 kt, 2026 first half 11.6 kt, 2026 second half 17.6 kt. Last 6 months: 22.1 kt, against 28.2 kt a year earlier.",
 "Mortality, January to October: 19.4 % of fish this year against 14.7 % last year (average farm, Salmon Scotland).",
 "Farms with heavy losses since stocking: Shapinsay (44 % lost since 2025-06); Westerbister (32 % lost since 2026-09). Their licences are cut accordingly.",
 "Check on past years (method against published harvest): 2024: 38.2 kt against 40.4 kt published; 2025: 35.0 kt against 32.8 kt published; 2026: 39.7 kt by the method; Scottish Sea Farms had harvested 26.5 kt to Q3."
 ]
 },
 "Bakkafrost Scotland": {
+"one_summer": {
+"2026": 21283,
+"2027": 23376,
+"2028": 11290
+},
+"one_half": {
+"2027H1": 22115,
+"2027H2": 4243,
+"2028H1": 12730
+},
+"summers": {
+"2021 autumn": {
+"n": 13,
+"two_pct": 8,
+"months": 17.4
+},
+"2022 autumn": {
+"n": 8,
+"two_pct": 0,
+"months": 17.3
+},
+"2022 spring": {
+"n": 8,
+"two_pct": 50,
+"months": 15.6
+},
+"2023 autumn": {
+"n": 8,
+"two_pct": 25,
+"months": 19.1
+},
+"2023 spring": {
+"n": 6,
+"two_pct": 17,
+"months": 15.0
+},
+"2024 autumn": {
+"n": 5,
+"two_pct": 0,
+"months": 14.1
+},
+"2024 spring": {
+"n": 5,
+"two_pct": 40,
+"months": 17.1
+},
+"2025 autumn": {
+"n": 3,
+"two_pct": 33,
+"months": 13.1
+},
+"2025 spring": {
+"n": 3,
+"two_pct": 0,
+"months": 15.0
+}
+},
+"emptied_half": {
+"2024H1": 21253,
+"2024H2": 6192,
+"2025H1": 15003,
+"2025H2": 16768,
+"2026H1": 10891,
+"2026H2": 7718
+},
+"rate6": {
+"last6": 12449,
+"year_before": 22262
+},
 "sens": {
 "12": {
 "cap": 29313,
@@ -333,7 +561,8 @@
 "cur_stocked_fast_next": 20794,
 "notes": [
 "Two farms stocked with bought-in smolts had biological problems and were harvested early (3.0 kg on average in Q3 2026).",
-"Stops buying outside smolts from 2027: fewer smolts than planned, but bigger ones."
+"Stops buying outside smolts from 2027: fewer smolts than planned, but bigger ones.",
+"Bigger smolts: Bakkafrost Scotland released smolts of 155 g on average in Q3 2025 (229 g from its Applecross hatchery); target for 2026 is 10 million smolts at 179 g, with Applecross moving to 200–400 g. Bigger smolts mean less time at sea (Fish Farming Expert, Bakkafrost reports)."
 ],
 "hit": [
 [
@@ -348,14 +577,91 @@
 "In the sea now (licences): 0.0 kt at 18 months or more, harvested this winter; 5.9 kt at 12–18 months, the core of the first half of 2027; 11.6 kt at 6–12 months; 21.6 kt under 6 months.",
 "Licences stocked: 27.3 kt in 2024, 26.2 kt in 2025, 30.4 kt in 2026 so far.",
 "Where 2027 comes from (central pace, licences adjusted for losses): 11.3 kt from fish stocked in 2025, 17.9 kt from fish stocked in 2026.",
-"Usual cycle: 17 months at sea (half of cycles between 13 and 19). If the 2026 fish grow and are harvested at the fast pace (16 months, the quickest quarter of complete cycles), 20.8 kt of the 29.3 kt of licences stocked in 2026 would be out by the end of 2027: that is the top of the range.",
+"Usual cycle: 17 months at sea (half of cycles between 13 and 19; complete cycles rarely under 16).",
 "If the 2026 fish are harvested after 12, 14 or 16 months at sea, 2027 would reach about 36.0 kt, 33.8 kt, 29.2 kt (instead of 25.9 kt). Early harvests to escape the summer, as Mowi did in 2026, shorten cycles and pull these fish forward.",
+"If Bakkafrost Scotland harvests every fish before its second summer at sea: 23.4 kt in 2027 (first half 19.7 kt, second half 3.8 kt), against 25.9 kt at its usual pace.",
+"Time at sea: fish stocked in 2021–2022 spent 17 months at sea and 17 % of them went through two summers; for fish stocked in 2023–2024, 17 months and 21 % (finished cycles only, so the latest years lean short).",
+"Harvest pace (licences of farms emptied): 2025 first half 15.0 kt, 2025 second half 16.8 kt, 2026 first half 10.9 kt, 2026 second half 7.7 kt. Last 6 months: 12.4 kt, against 22.3 kt a year earlier.",
 "Mortality, January to October: 16.8 % of fish this year against 24.0 % last year (average farm, Salmon Scotland).",
 "Farms with heavy losses since stocking: Maragay Mor (33 % lost since 2026-04). Their licences are cut accordingly.",
 "Check on past years (method against published harvest): 2024: 24.2 kt against 27.9 kt published; 2025: 26.9 kt against 23.2 kt published; 2026: 20.0 kt by the method; Bakkafrost Scotland had harvested 13.9 kt to Q3."
 ]
 },
 "Cooke": {
+"one_summer": {
+"2026": 32897,
+"2027": 24419,
+"2028": 11254
+},
+"one_half": {
+"2027H1": 21758,
+"2027H2": 3949,
+"2028H1": 11848
+},
+"summers": {
+"2021 autumn": {
+"n": 9,
+"two_pct": 11,
+"months": 15.9
+},
+"2021 spring": {
+"n": 3,
+"two_pct": 33,
+"months": 13.3
+},
+"2022 autumn": {
+"n": 4,
+"two_pct": 0,
+"months": 16.0
+},
+"2022 spring": {
+"n": 5,
+"two_pct": 60,
+"months": 17.7
+},
+"2023 autumn": {
+"n": 10,
+"two_pct": 10,
+"months": 14.5
+},
+"2023 spring": {
+"n": 4,
+"two_pct": 50,
+"months": 15.9
+},
+"2024 autumn": {
+"n": 4,
+"two_pct": 0,
+"months": 16.5
+},
+"2024 spring": {
+"n": 5,
+"two_pct": 80,
+"months": 18.1
+},
+"2025 autumn": {
+"n": 5,
+"two_pct": 0,
+"months": 10.7
+},
+"2025 spring": {
+"n": 1,
+"two_pct": 100,
+"months": 18.9
+}
+},
+"emptied_half": {
+"2024H1": 15224,
+"2024H2": 18967,
+"2025H1": 12008,
+"2025H2": 23963,
+"2026H1": 15233,
+"2026H2": 10129
+},
+"rate6": {
+"last6": 19941,
+"year_before": 18641
+},
 "sens": {
 "12": {
 "cap": 24648,
@@ -389,7 +695,7 @@
 "2027": {
 "cap": 31405,
 "t_est": 29831,
-"lo": 27516,
+"lo": 24419,
 "hi": 34555
 },
 "2028": {
@@ -466,19 +772,91 @@
 ]
 ],
 "story": [
-"2027: about 29.8 kt gutted (range 27.5 kt to 34.6 kt), -20 % on 2026 (about 37.3 kt).",
+"2027: about 29.8 kt gutted (range 24.4 kt to 34.6 kt), -20 % on 2026 (about 37.3 kt).",
 "In the sea now (licences): 10.5 kt at 18 months or more, harvested this winter; 4.8 kt at 12–18 months, the core of the first half of 2027; 12.9 kt at 6–12 months; 16.2 kt under 6 months.",
-"The 12–18 month class is thin (11 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which leaves a gap in the first half of 2027.",
+"The 12–18 month class is thin (11 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which leaves a gap in the first half of 2027 at the usual pace. If the farmer keeps fish to one summer at sea, the fish stocked in spring 2026 (6–12 months now) are harvested in that first half and fill the gap.",
 "Licences stocked: 49.6 kt in 2024, 33.2 kt in 2025, 29.1 kt in 2026 so far.",
 "Where 2027 comes from (central pace, licences adjusted for losses): 5.0 kt from fish stocked in 2025, 19.7 kt from fish stocked in 2026.",
-"Usual cycle: 10 months at sea (half of cycles between 9 and 19). If the 2026 fish grow and are harvested at the fast pace (9 months, the quickest quarter of complete cycles), 24.7 kt of the 24.6 kt of licences stocked in 2026 would be out by the end of 2027: that is the top of the range.",
+"Usual cycle: 10 months at sea (half of cycles between 9 and 19; complete cycles rarely under 9).",
 "If the 2026 fish are harvested after 12, 14 or 16 months at sea, 2027 would reach about 34.6 kt, 34.6 kt, 29.8 kt (instead of 29.8 kt). Early harvests to escape the summer, as Mowi did in 2026, shorten cycles and pull these fish forward.",
+"If Cooke harvests every fish before its second summer at sea: 24.4 kt in 2027 (first half 20.7 kt, second half 3.8 kt), against 29.8 kt at its usual pace.",
+"Time at sea: fish stocked in 2021–2022 spent 16 months at sea and 24 % of them went through two summers; for fish stocked in 2023–2024, 16 months and 30 % (finished cycles only, so the latest years lean short).",
+"Harvest pace (licences of farms emptied): 2025 first half 12.0 kt, 2025 second half 24.0 kt, 2026 first half 15.2 kt, 2026 second half 10.1 kt. Last 6 months: 19.9 kt, against 18.6 kt a year earlier.",
 "Mortality, January to October: 16.7 % of fish this year against 9.8 % last year (average farm, Salmon Scotland).",
 "Farms with heavy losses since stocking: Chalmers Hope (36 % lost since 2026-08); Bay of Vady (33 % lost since 2026-02). Their licences are cut accordingly.",
 "No published harvest for Cooke: tonnes use the average ratio of the other farmers (0.99 t per tonne of licence emptied), so read the change more than the level."
 ]
 },
 "Loch Duart": {
+"one_summer": {
+"2026": 8801,
+"2027": 8822,
+"2028": 510
+},
+"one_half": {
+"2027H1": 8812,
+"2027H2": 173,
+"2028H1": 520
+},
+"summers": {
+"2021 autumn": {
+"n": 2,
+"two_pct": 0,
+"months": 19.8
+},
+"2021 spring": {
+"n": 1,
+"two_pct": 100,
+"months": 21.2
+},
+"2022 autumn": {
+"n": 1,
+"two_pct": 0,
+"months": 19.5
+},
+"2022 spring": {
+"n": 2,
+"two_pct": 100,
+"months": 19.9
+},
+"2023 autumn": {
+"n": 2,
+"two_pct": 0,
+"months": 18.2
+},
+"2023 spring": {
+"n": 3,
+"two_pct": 67,
+"months": 17.2
+},
+"2024 autumn": {
+"n": 3,
+"two_pct": 33,
+"months": 15.5
+},
+"2024 spring": {
+"n": 1,
+"two_pct": 100,
+"months": 22.8
+},
+"2025 spring": {
+"n": 1,
+"two_pct": 0,
+"months": 10.1
+}
+},
+"emptied_half": {
+"2024H1": 1007,
+"2024H2": 6824,
+"2025H1": 1196,
+"2025H2": 2500,
+"2026H1": 3272,
+"2026H2": 2075
+},
+"rate6": {
+"last6": 2075,
+"year_before": 1070
+},
 "sens": {
 "12": {
 "cap": 4298,
@@ -513,7 +891,7 @@
 "cap": 7708,
 "t_est": 7568,
 "lo": 7129,
-"hi": 8063
+"hi": 8822
 },
 "2028": {
 "cap": 504,
@@ -578,13 +956,16 @@
 ]
 ],
 "story": [
-"2027: about 7.6 kt gutted (range 7.1 kt to 8.1 kt), -25 % on 2026 (about 10.1 kt).",
+"2027: about 7.6 kt gutted (range 7.1 kt to 8.8 kt), -25 % on 2026 (about 10.1 kt).",
 "In the sea now (licences): 7.3 kt at 18 months or more, harvested this winter; 0.0 kt at 12–18 months, the core of the first half of 2027; 4.9 kt at 6–12 months; 0.7 kt under 6 months.",
-"The 12–18 month class is thin (0 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which leaves a gap in the first half of 2027.",
+"The 12–18 month class is thin (0 % of the licences with fish): few farms were stocked between mid-2025 and the end of 2025, which leaves a gap in the first half of 2027 at the usual pace. If the farmer keeps fish to one summer at sea, the fish stocked in spring 2026 (6–12 months now) are harvested in that first half and fill the gap.",
 "Licences stocked: 8.8 kt in 2024, 7.6 kt in 2025, 6.5 kt in 2026 so far.",
 "Where 2027 comes from (central pace, licences adjusted for losses): 2.3 kt from fish stocked in 2025, 3.8 kt from fish stocked in 2026.",
-"Usual cycle: 19 months at sea (half of cycles between 10 and 20). If the 2026 fish grow and are harvested at the fast pace (19 months, the quickest quarter of complete cycles), 3.7 kt of the 4.3 kt of licences stocked in 2026 would be out by the end of 2027: that is the top of the range.",
+"Usual cycle: 19 months at sea (half of cycles between 10 and 20; complete cycles rarely under 19).",
 "If the 2026 fish are harvested after 12, 14 or 16 months at sea, 2027 would reach about 8.1 kt, 8.1 kt, 7.6 kt (instead of 7.6 kt). Early harvests to escape the summer, as Mowi did in 2026, shorten cycles and pull these fish forward.",
+"If Loch Duart harvests every fish before its second summer at sea: 8.8 kt in 2027 (first half 8.6 kt, second half 0.2 kt), against 7.6 kt at its usual pace.",
+"Time at sea: fish stocked in 2021–2022 spent 20 months at sea and 50 % of them went through two summers; for fish stocked in 2023–2024, 17 months and 44 % (finished cycles only, so the latest years lean short).",
+"Harvest pace (licences of farms emptied): 2025 first half 1.2 kt, 2025 second half 2.5 kt, 2026 first half 3.3 kt, 2026 second half 2.1 kt. Last 6 months: 2.1 kt, against 1.1 kt a year earlier.",
 "Mortality, January to October: 26.0 % of fish this year against 38.7 % last year (average farm, Salmon Scotland).",
 "Farms with heavy losses since stocking: Gob na Hoe (73 % lost since 2025-03). Their licences are cut accordingly.",
 "Check on past years (method against published harvest): 2024: 7.0 kt against 5.6 kt published; 2025: 3.3 kt against 8.1 kt published."
