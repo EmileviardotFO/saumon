@@ -182,6 +182,58 @@ def summarize():
         p = sum(1 for e in es if 365 <= (lastd - dt.datetime.fromisoformat(e[1])).days < 395)
         f = fl[ser]; f['boats'].append([n, c]); f['active'] += c > 0; f['cur'] += c; f['prv'] += p
     for f in fl.values(): f['boats'].sort(key=lambda x: -x[1])
+    # espece : chaque escale est rattachee a la concession la plus proche (3 km) ; l'espece du centre vient des cycles
+    # termines (Sernapesca, loi 21.532) et des autorisations de mise a l'eau (resolutions de densite Subpesca, qui
+    # annoncent le cycle suivant). Les escales aux usines et aux ports, ou pres d'un centre sans espece connue, restent a part.
+    SPN = {'salar': 'Atlantic', 'coho': 'Coho', 'trucha': 'Trout', 'Atlantic': 'Atlantic', 'Coho': 'Coho', 'Trout': 'Trout'}
+    hist = defaultdict(list)                     # centre -> [(date d'effet AAAA-MM, espece)]
+    try:
+        for code, cyl in json.load(open('data/chile_cycles.json')).get('centre_species', {}).items():
+            for a, b, sp in cyl:
+                if sp in SPN and (a or b): hist[str(code)].append(((a or b)[:7], SPN[sp]))
+    except Exception as e:  # noqa: BLE001
+        print('cycles illisibles', repr(e)[:100])
+    try:
+        for r in json.load(open('data/chile_subpesca.json')).get('resolutions', []):
+            for x in r.get('rows', []):
+                if x.get('sp') in SPN and x.get('centre') and r.get('date'):
+                    hist[str(x['centre'])].append((r['date'][:7], SPN[x['sp']]))
+    except Exception as e:  # noqa: BLE001
+        print('resolutions illisibles', repr(e)[:100])
+    for v in hist.values(): v.sort()
+    grid = defaultdict(list)
+    for s_ in S: grid[(round(s_['lat'], 1), round(s_['lon'], 1))].append(s_)
+    def species_at(la, lo, when):
+        best = None
+        for dy in (-0.1, 0, 0.1):
+            for dx in (-0.1, 0, 0.1):
+                for s_ in grid.get((round(la + dy, 1), round(lo + dx, 1)), []):
+                    dd = math.hypot((s_['lon'] - lo) * 111 * math.cos(math.radians(la)), (s_['lat'] - la) * 111)
+                    if dd < 3 and str(s_['code']) in hist and (best is None or dd < best[0]): best = (dd, str(s_['code']))
+        if not best:
+            return None
+        h = hist[best[1]]
+        prev = [sp for d0, sp in h if d0 <= when]
+        return prev[-1] if prev else h[0][1]
+    spm = {sp: {r: Counter() for r in ('LL', 'AY', 'MA')} for sp in ('Atlantic', 'Coho', 'Trout')}
+    spsame = {sp: {r: {'month': 0, 'month_ly': 0, 'ytd': 0, 'ytd_ly': 0} for r in ('LL', 'AY', 'MA')} for sp in spm}
+    n_cls = 0
+    cut0 = (lastd.replace(year=lastd.year - 1)).isoformat()[:16]
+    for e in ev:
+        sp = species_at(e[3], e[4], e[1][:7])
+        if not sp and region(e[3]) == 'MA':
+            sp = 'Atlantic'                 # Magallanes : elevage en mer presque uniquement d'atlantique
+        if not sp:
+            continue
+        n_cls += 1; r = region(e[3]); t = e[1]
+        spm[sp][r][t[:7]] += 1
+        if t[:4] == last[:4]:
+            spsame[sp][r]['ytd'] += 1
+            if t[:7] == cur_month: spsame[sp][r]['month'] += 1
+        elif t[:4] == cut0[:4] and t <= cut0:
+            spsame[sp][r]['ytd_ly'] += 1
+            if t[:7] == cut0[:7]: spsame[sp][r]['month_ly'] += 1
+    print('escales classees par espece :', n_cls, 'sur', len(ev), '; centres avec espece :', len(hist))
     # comparaison a jours egaux : le mois en cours et le cumul de l'annee, arretes a la meme date un an plus tot
     cut_ly = (lastd.replace(year=lastd.year - 1)).isoformat()[:16]
     same = {r: {'month': 0, 'month_ly': 0, 'ytd': 0, 'ytd_ly': 0} for r in ('LL', 'AY', 'MA')}
@@ -205,6 +257,8 @@ def summarize():
     out = {'meta': {'built': dt.date.today().isoformat(), 'last': last, 'boats': len(by), 'source': d['meta']['source'],
                     'note': 'Wellboat stops (port visits detected from AIS by Global Fishing Watch) in the Chilean salmon area, 41-55.5 S.'},
            'same_days': same, 'll_projection': proj,
+           'species': {sp: {r: dict(sorted(c.items())) for r, c in v.items()} for sp, v in spm.items()}, 'species_same_days': spsame,
+           'species_cover': {'classified': n_cls, 'all': len(ev), 'centres': len(hist)},
            'stops': {r: dict(sorted(c.items())) for r, c in mon.items()}, 'weeks': {r: dict(sorted(c.items())) for r, c in wk.items()},
            'll_official': LL, 'll_estimate': est,
            'll_fit': {'r': round(corr(xs, ys), 3), 'n': len(ks), 'mape': round(sum(errs) / len(errs), 3) if errs else None, 'n_test': len(errs)},

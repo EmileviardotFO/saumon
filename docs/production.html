@@ -1768,6 +1768,7 @@ details.ca-more>summary::-webkit-details-marker{display:none}details.ca-more>sum
     <div class="sig-title" style="font-size:15px">Harvest processed in Los Lagos plants, kt per month</div>
     <div id="clWbNow"></div><div class="sig-sub" id="clWbNowSub"></div>
     <div class="sig-title" style="font-size:15px;margin-top:18px">Wellboat stops by region, per month</div>
+    <div id="clWbSp" style="margin:0 0 10px"></div>
     <div id="clWbReg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:14px"></div>
     <div class="sig-title" style="font-size:15px;margin-top:18px">Weekly pulse, Los Lagos — last 12 weeks against the same weeks a year earlier</div>
     <div id="clWbWk"></div>
@@ -6254,11 +6255,14 @@ function clWbw() {
     (W.ma_fit ? ` Check on Magallanes, where the official harvest is monthly too: stops and harvest move together (r = ${W.ma_fit.r.toFixed(2)} over ${W.ma_fit.n} months).` : '');
   // 2. escales par region
   const RN = { LL: ['Los Lagos (Chiloé, Reloncaví)', 'Where the plants are: most harvest trips end here, including fish from Aysén.'], AY: ['Aysén', 'Fewer stops are detected in the outer fjords: read the trend, not the level.'], MA: ['Magallanes', 'Harvests to Puerto Natales and Punta Arenas plants.'] };
-  $('clWbReg').innerHTML = ['LL', 'AY', 'MA'].map(r => { const SD = (W.same_days || {})[r], a = SD ? SD.ytd : ytd2(r, LY), b = SD ? SD.ytd_ly : ytd2(r, LY - 1), d = pc(a, b);
+  const SPK = window.CL_WB_SP && W.species && W.species[window.CL_WB_SP] ? window.CL_WB_SP : 'all', SS = SPK === 'all' ? S : W.species[SPK], SSD = SPK === 'all' ? (W.same_days || {}) : ((W.species_same_days || {})[SPK] || {});
+  if ($('clWbSp')) $('clWbSp').innerHTML = W.species ? `<div class="gc-seg" style="margin:0;display:inline-flex">${[['all', 'All stops'], ['Atlantic', 'Atlantic salmon farms'], ['Coho', 'Coho farms'], ['Trout', 'Trout farms']].map(([k, l]) => `<button type="button" class="${SPK === k ? 'on' : ''}" onclick="window.CL_WB_SP='${k}';clWbw()">${l}</button>`).join('')}</div>` +
+    `<div class="sig-sub" style="margin-top:6px">${SPK === 'all' ? 'Every stop, including plants and ports.' : `Only stops within 3 km of a farm whose species is known (finished cycles from Sernapesca, stocking authorisations from Subpesca): ${Math.round(100 * W.species_cover.classified / W.species_cover.all)} % of all stops can be classified. Stops at plants and ports are left out; in Magallanes every stop is counted as Atlantic salmon. In dense areas the nearest farm is a guess: read the trend.`}</div>` : '';
+  $('clWbReg').innerHTML = ['LL', 'AY', 'MA'].map(r => { const SD = SSD[r], a = SD ? SD.ytd : ytd2(r, LY), b = SD ? SD.ytd_ly : ytd2(r, LY - 1), d = pc(a, b);
     return `<div style="padding:12px;border-radius:10px;background:#102231;border:1px solid #223642"><div style="display:flex;justify-content:space-between"><b>${RN[r][0]}</b><span style="font-weight:600;color:${pcol(d)}">Jan–${MO[lm - 1]} ${ps(d)}</span></div>` +
-      scSvg(MO.map(m => m[0]), Y3.map((y, j) => ({ lab: String(y), bar: true, col: YC[j], v: MO.map((m, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`; return (y === LY && i + 1 > lm) ? null : (S[r][k] ?? null); }) })), { lab: k => k, H: 260 }) +
+      scSvg(MO.map(m => m[0]), Y3.map((y, j) => ({ lab: String(y), bar: true, col: YC[j], v: MO.map((m, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`; return (y === LY && i + 1 > lm) ? null : ((SS[r] || {})[k] ?? (SPK === 'all' ? null : 0)); }) })), { lab: k => k, H: 260 }) +
       `<div class="sig-sub">${RN[r][1]}${+last.slice(5, 7) === lm && +last.slice(8, 10) < 28 ? ` <b>${MO[lm - 1]} ${LY} is counted to the ${+last.slice(8, 10)}th only</b>, while the ${LY - 1} bar is the full month${SD ? `: on the same days, ${f0(SD.month)} stops against ${f0(SD.month_ly)} a year earlier (${ps(pc(SD.month, SD.month_ly))}). The year-to-date figure above compares the same days` : ''}.` : ''}</div></div>`; }).join('');
-  function ytd2(r, y) { return Object.entries(S[r]).filter(([k]) => +k.slice(0, 4) === y && +k.slice(5) <= lm).reduce((a, [, v]) => a + v, 0); }
+  function ytd2(r, y) { return Object.entries(SS[r] || {}).filter(([k]) => +k.slice(0, 4) === y && +k.slice(5) <= lm).reduce((a, [, v]) => a + v, 0); }
   // 3. pouls hebdomadaire
   const WK = W.weeks.LL, wks = Object.keys(WK).filter(k => +k.slice(0, 4) === LY).sort().slice(-13, -1);
   const w1 = wks.map(k => WK[k]), w0 = wks.map(k => WK[(LY - 1) + k.slice(4)] || 0), s1 = w1.reduce((a, b) => a + b, 0), s0 = w0.reduce((a, b) => a + b, 0);

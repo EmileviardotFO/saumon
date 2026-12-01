@@ -164,6 +164,12 @@ def main():
     last = years[-1]
     out['cycles'] = sorted(([c[k] for k in ('code', 'h', 'sp', 'r', 'com', 'p', 't', 'mo', 'mp', 'ab', 'ap', 'start', 'end')] for c in cyc if c['p'][:4] == last and c['t'] > 200), key=lambda r: -r[6])
     out['cycle_cols'] = ['code', 'h', 'sp', 'r', 'com', 'p', 't', 'mo', 'mp', 'ab', 'ap', 'start', 'end']
+    # espece elevee par centre, cycle par cycle (tous les cycles, pas seulement la derniere annee) :
+    # sert a classer les escales des bateaux-viviers par espece (build_chile_wellboats.py)
+    cs = {}
+    for c in sorted(cyc, key=lambda c: c['end'] or ''):
+        cs.setdefault(str(c['code']), []).append([c['start'], c['end'], c['sp']])
+    out['centre_species'] = cs
     json.dump(out, open(os.path.join(ROOT, 'data', 'chile_cycles.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"chile_cycles.json : {len(cyc)} cycles, {len(bc)} centres, {periods[0]} -> {periods[-1]}")
 
