@@ -77,6 +77,7 @@ def main():
         return 'service'
     # fermes et leurs semaines declarees
     sites, wk = {}, collections.defaultdict(dict)
+    af, note = collections.defaultdict(dict), collections.defaultdict(dict)      # poux femelles adultes, mention de traitement
     for f in ('ms_sea_lice_archive.csv', 'ms_sea_lice_current.csv'):
         p = os.path.join(GB, f)
         if not os.path.exists(p):
@@ -90,6 +91,13 @@ def main():
                 continue
             sites[r['Site No']] = (r['Site Name'], r['Business Name'], la, lo)
             wk[r['Site No']][r['Week Beginning']] = (r['Reason For No Count'] or '').lower()
+            try:
+                af[r['Site No']][r['Week Beginning']] = float(r['Weekly Average AF'])
+            except (TypeError, ValueError):
+                pass
+            t = ' '.join(r.get(k) or '' for k in ('Mitigation', 'Additional Mitigation', 'Additional Information')).strip()
+            if t:
+                note[r['Site No']][r['Week Beginning']] = t[:80]
     cyc = json.load(open(os.path.join(ROOT, 'data', 'scotland_cycles.json')))
     co_of = {k: v['co'] for k, v in cyc['sites'].items()}
     starts = collections.defaultdict(list); ends = collections.defaultdict(list)
@@ -164,6 +172,18 @@ def main():
                 why = 'smolts'; dest = next(x[1] for x in prv if x[3] == 'freshwater')
             else:
                 dest = None
+            # traitement contre les poux probable : poux au-dessus du seuil ou traitement annonce dans les 3 semaines avant,
+            # ou un long arret (6 h et plus) sans passage a l'usine. Annonce avant que les registres ne le confirment.
+            if why == 'other':
+                rec = [v for w, v in af[s].items() if 0 <= (d0 - dt.date.fromisoformat(w)).days <= 21]
+                trig = 0.5 if 2 <= d0.month <= 6 else 1.0
+                ann = [t for w, t in note[s].items() if 0 <= (d0 - dt.date.fromisoformat(w)).days <= 21 and re.search(r'(?i)deli|treat|fw|fls|thermo|hydro|bath|physical', t)]
+                hrs = (dt.datetime.fromisoformat(b) - dt.datetime.fromisoformat(a)).total_seconds() / 3600
+                if (rec and max(rec) >= trig) or ann:
+                    why = 'treatment'
+                    dest = f'lice {max(rec):.2f} before' if rec and max(rec) >= trig else ann[0][:60]
+                elif hrs >= 6:
+                    why = 'treatment?'
         else:
             dest = None
         out_v.append({'boat': reg.get(m, {}).get('name') or m, 'mmsi': m, 'kind': k, 'why': why, 'site': s, 'name': sites[s][0],
