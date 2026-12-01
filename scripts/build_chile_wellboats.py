@@ -193,9 +193,18 @@ def summarize():
         elif t[:4] == cut_ly[:4] and t <= cut_ly:
             same[r]['ytd_ly'] += 1
             if t[:7] == cut_ly[:7]: same[r]['month_ly'] += 1
+    # mois en cours : projection proportionnelle = production officielle du meme mois un an plus tot
+    # x escales du mois a ce jour / escales des memes jours un an plus tot
+    proj = None
+    ly_m = f'{int(cur_month[:4]) - 1}{cur_month[4:]}'
+    if cur_month not in LL and ly_m in LL and same['LL']['month_ly'] >= 50 and lastd.day >= 7:
+        ratio = same['LL']['month'] / same['LL']['month_ly']
+        est[cur_month] = round(LL[ly_m] * ratio)
+        proj = {'month': cur_month, 'to_day': lastd.day, 'stops': same['LL']['month'], 'stops_ly': same['LL']['month_ly'],
+                'ratio': round(ratio, 3), 'official_ly': LL[ly_m]}
     out = {'meta': {'built': dt.date.today().isoformat(), 'last': last, 'boats': len(by), 'source': d['meta']['source'],
                     'note': 'Wellboat stops (port visits detected from AIS by Global Fishing Watch) in the Chilean salmon area, 41-55.5 S.'},
-           'same_days': same,
+           'same_days': same, 'll_projection': proj,
            'stops': {r: dict(sorted(c.items())) for r, c in mon.items()}, 'weeks': {r: dict(sorted(c.items())) for r, c in wk.items()},
            'll_official': LL, 'll_estimate': est,
            'll_fit': {'r': round(corr(xs, ys), 3), 'n': len(ks), 'mape': round(sum(errs) / len(errs), 3) if errs else None, 'n_test': len(errs)},
