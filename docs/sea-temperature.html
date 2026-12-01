@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dfeee4">
+<title>Sea temperature · Salmon Outlook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12241b;--mu:#63756a;--green:#1c8a63;--deep:#0d5a44;--line:#edf1ec;--hot:#d9441c;--warm:#e8623a;--amb:#c98a10;--cold:#2f7fc1;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(180deg,#dfeee4 0,#eef4ee 420px,#f5f7f2 900px) fixed,#f5f7f2;min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 130px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.num{font-variant-numeric:tabular-nums}
+.kick{font-size:10.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--green)}
+h1{font-size:24px;white-space:nowrap;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.chip{background:#fff;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;box-shadow:0 6px 16px rgba(16,60,40,.08);white-space:nowrap}
+.hero{border-radius:26px;color:#fff;padding:18px;margin-top:18px;background:radial-gradient(110% 120% at 100% 0,#58d3a2 0,transparent 55%),linear-gradient(150deg,#1c8a63,#0d5a44);box-shadow:0 16px 34px rgba(16,90,64,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+.hero .big{font-size:40px;font-weight:800;letter-spacing:-.03em;margin-top:4px;line-height:1.05}
+.hero .gl{flex:1;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:10px 12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hero .gl small{display:block;font-size:11.5px;opacity:.85}.hero .gl b{font-size:18px;font-weight:800}
+.seg{display:flex;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:4px;margin-top:16px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 6px 18px rgba(16,60,40,.08)}
+.seg button{flex:1;border:0;background:none;font:600 12.5px Inter,system-ui,sans-serif;color:var(--mu);padding:9px 6px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(28,138,99,.35)}
+.sec{font-size:10.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--mu);margin:20px 4px 8px}
+.card{background:var(--card);border-radius:20px;box-shadow:0 1px 0 rgba(16,60,40,.05),0 8px 22px rgba(16,60,40,.07);margin-top:10px}
+.note{font-size:12px;color:var(--mu);line-height:1.45;margin:16px 4px 0}
+.empty{padding:16px;color:var(--mu);font-size:13px}
+/* carte d'alerte */
+.al{display:block;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer;padding:14px 14px 12px 16px;border-left:5px solid #d5ddd6;position:relative;overflow:hidden}
+.al.sel{outline:2px solid var(--green);outline-offset:-2px}
+.al .bas{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.al .zn{font-size:16.5px;font-weight:800;letter-spacing:-.01em;margin-top:1px}
+.al .an{font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1}
+.al .sub{font-size:12px;color:var(--mu);margin-top:5px}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.spark{display:flex;align-items:center;gap:1.5px;height:38px;margin-top:10px}
+.spark i{flex:1;display:block;border-radius:1.5px;min-height:1.5px}
+/* lignes de zone, barres divergentes */
+.zr{display:grid;grid-template-columns:minmax(0,1.5fr) 42px minmax(0,1.2fr) 44px;align-items:center;gap:8px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:9px 14px 9px 16px;border-top:1px solid var(--line)}
+.zr.sel{background:#eef7f1}
+.zr .n{font-size:13px;font-weight:600;line-height:1.2}
+.zr .t{font-size:12px;color:var(--mu);text-align:right}
+.zr .v{font-size:14px;font-weight:800;text-align:right}
+.dv{position:relative;height:14px;background:linear-gradient(90deg,transparent calc(50% - .5px),#b9c6bd calc(50% - .5px),#b9c6bd calc(50% + .5px),transparent calc(50% + .5px))}
+.dv i{position:absolute;top:1px;bottom:1px;border-radius:3px}
+/* graphiques */
+.bars{display:flex;align-items:flex-end;gap:3px}
+.bars .g{flex:1;position:relative;height:100%;display:flex;align-items:flex-end;gap:1px}
+.bars .g i{flex:1;display:block;border-radius:3px 3px 0 0;min-height:2px}
+.lab{display:flex;gap:3px;padding-top:5px}.lab span{flex:1;text-align:center;font-size:9.5px;color:var(--mu)}
+.dvb{display:flex;gap:2px;height:120px;position:relative}
+.dvb .g{flex:1;position:relative}
+.dvb .g i{position:absolute;left:0;right:0;border-radius:2px}
+.back{display:none;border:0;background:#fff;font:600 13px Inter,system-ui,sans-serif;color:var(--deep);padding:9px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(16,60,40,.08);cursor:pointer;margin-top:16px}
+.kp{flex:1;background:#f3f8f4;border-radius:14px;padding:10px 12px}.kp small{display:block;font-size:11px;color:var(--mu)}.kp b{font-size:19px;font-weight:800}
+.tab{position:fixed;left:50%;transform:translateX(-50%);width:min(524px,calc(100% - 36px));bottom:max(18px,env(safe-area-inset-bottom));height:64px;border-radius:32px;display:flex;justify-content:space-around;align-items:center;font-size:10.5px;font-weight:600;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.9);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:0 14px 34px rgba(16,60,40,.18);color:#5c6e63;padding:0 8px;z-index:5}
+.tab a{display:flex;flex-direction:column;align-items:center;gap:5px;color:inherit;text-decoration:none}
+.tab a.on{color:#fff;background:var(--green);border-radius:24px;padding:9px 16px;flex-direction:row;gap:7px;font-size:12px}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#detail{display:none}
+body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{display:inline-block}
+/* ordinateur : liste a gauche, zone choisie a droite, barre de navigation en haut */
+@media(min-width:960px){
+  .wrap{max-width:1240px;padding:92px 32px 60px}
+  .tab{top:18px;bottom:auto;width:auto;left:50%;height:54px;padding:0 10px;gap:6px}
+  .tab a{flex-direction:row;gap:7px;font-size:12.5px;padding:9px 14px}
+  .tab svg{width:18px;height:18px}
+  h1{font-size:30px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:28px;align-items:start}
+  body.zone #main{display:block}#detail{display:block;position:sticky;top:86px}
+  .back,body.zone .back{display:none}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid2 .card{margin-top:0}
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;padding:22px 24px}
+  .seg{max-width:420px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row"><div><div class="kick">Salmon Outlook · All basins</div><h1>Sea temperature</h1></div><div class="chip" id="chip">…</div></div>
+  <div id="hero"></div>
+  <div class="cols">
+    <div id="main"><div class="seg" id="seg"></div><div id="page"><div class="empty">Loading…</div></div></div>
+    <div id="detail"></div>
+  </div>
+</div>
+<nav class="tab">
+  <a href="production.html"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+  <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 114 0v9.500a4 4 0 11-4 0z"/></svg>Sea temp</a>
+  <a href="scotland-mortality.html"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Mortality</a>
+  <a href="production.html"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/></svg>Production</a>
+</nav>
+<script>
+(function () {
+  const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sg = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const col = a => a == null ? '#9aa99f' : a >= 1.5 ? 'var(--hot)' : a >= 1 ? 'var(--warm)' : a >= .5 ? 'var(--amb)' : a <= -1 ? 'var(--cold)' : a <= -.5 ? '#6aa5d6' : '#8aa396';
+  const word = a => a >= 1.5 ? 'much warmer than normal' : a >= 1 ? 'warmer than normal' : a >= .5 ? 'slightly warm' : a <= -1 ? 'colder than normal' : a <= -.5 ? 'slightly cold' : 'near normal';
+  const dS = d => { const x = new Date(d + 'T00:00:00Z'); return `${x.getUTCDate()} ${M[x.getUTCMonth()]}`; };
+  const doy = d => { const x = new Date(d + 'T00:00:00Z'); return Math.min(365, Math.round((x - Date.UTC(x.getUTCFullYear(), 0, 0)) / 864e5)); };
+  const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+  const wide = () => matchMedia('(min-width:960px)').matches;
+  let D = null, Z = [], tab = 'alerts', zone = null;
+  const q = new URLSearchParams(location.search); if (q.get('v') === 'basins') tab = 'basins';
+
+  function prep() {
+    Z = D.points.map(p => {
+      const ds = Object.keys(p.recent || {}).sort(), an = ds.map(d => [d, p.recent[d], p.recent[d] - p.clim[String(doy(d))]]);
+      const a7 = avg(an.slice(-7).map(x => x[2])), a30 = avg(an.slice(-37, -30).map(x => x[2])), t7 = avg(an.slice(-7).map(x => x[1]));
+      const hot7 = an.slice(-7).filter(x => x[1] > 16.5).length;
+      const [b, z] = p.label.split(' · ');
+      return { id: p.id, basin: p.basin, bname: D.meta.basins[p.basin] || b, zname: z || b, p, an, a7, t7, n7: t7 - a7, ch: a7 != null && a30 != null ? a7 - a30 : null, hot7, last: ds[ds.length - 1] };
+    });
+  }
+  const spark = z => { const mx = Math.max(1.5, ...z.an.map(x => Math.abs(x[2]))); return `<div class="spark">${z.an.map(x => `<i style="height:${Math.max(4, 100 * Math.abs(x[2]) / mx)}%;background:${col(x[2])};opacity:${Math.abs(x[2]) < .5 ? .45 : 1}"></i>`).join('')}</div>`; };
+  const alCard = (z, why) => `<button class="card al${zone === z.id ? ' sel' : ''}" style="border-left-color:${col(z.a7)}" data-z="${z.id}">
+      <div class="row" style="align-items:flex-start"><div style="min-width:0"><div class="bas">${esc(z.bname)}</div><div class="zn">${esc(z.zname)}</div></div><div style="text-align:right"><div class="an num" style="color:${col(z.a7)}">${sg(z.a7)} °C</div><div style="font-size:10.5px;color:var(--mu);margin-top:2px">vs normal, 7 days</div></div></div>
+      <div class="sub"><b class="num" style="color:var(--ink)">${z.t7.toFixed(1)} °C</b> now · normal ${z.n7.toFixed(1)} °C${why ? ' · ' + why : ''}</div>
+      ${spark(z)}<div class="row" style="font-size:9.5px;color:var(--mu);margin-top:3px"><span>${dS(z.an[0][0])}</span><span>gap to normal, day by day</span><span>${dS(z.last)}</span></div></button>`;
+  const chTxt = z => z.ch == null ? '' : Math.abs(z.ch) < .25 ? 'stable over 30 days' : `<b style="color:${z.ch > 0 ? 'var(--warm)' : 'var(--cold)'}">${z.ch > 0 ? '▲' : '▼'} ${sg(z.ch)} °C in 30 days</b>`;
+
+  function pAlerts() {
+    const hot = Z.filter(z => z.a7 >= 1).sort((a, b) => b.a7 - a.a7);
+    const rising = Z.filter(z => z.ch >= .5 && z.a7 >= .25 && !hot.includes(z)).sort((a, b) => b.ch - a.ch).slice(0, 4);
+    const cold = Z.filter(z => z.a7 <= -1).sort((a, b) => a.a7 - b.a7);
+    const e = D.enso || {}, n = (e.weekly_nino34 || []).slice(-1)[0];
+    return `<div class="sec">Much warmer than normal now · ${hot.length} zone${hot.length > 1 ? 's' : ''}</div>
+      ${hot.length ? `<div class="grid2">${hot.map(z => alCard(z, chTxt(z) + (z.hot7 ? ` · <b style="color:var(--hot)">${z.hot7} of 7 days above 16.5 °C</b>` : ''))).join('')}</div>` : '<div class="card empty">No zone is 1 °C or more above its normal.</div>'}
+      ${rising.length ? `<div class="sec">Warming fast against normal · last 30 days</div><div class="grid2">${rising.map(z => alCard(z, chTxt(z))).join('')}</div>` : ''}
+      ${cold.length ? `<div class="sec">Colder than normal</div><div class="grid2">${cold.map(z => alCard(z, chTxt(z))).join('')}</div>` : ''}
+      ${n ? `<div class="sec">Pacific background</div><div class="card" style="padding:14px 16px"><div class="row"><div><div style="font-size:15px;font-weight:800">${esc(e.status || 'ENSO')}</div><div style="font-size:12px;color:var(--mu);margin-top:2px">Equatorial Pacific (Niño 3.4), week of ${dS(n[0])}</div></div><div class="num" style="font-size:24px;font-weight:800;white-space:nowrap;color:${col(n[2])}">${sg(n[2])} °C</div></div><div style="font-size:12.5px;color:var(--mu);margin-top:8px;line-height:1.45">${esc(e.synopsis || '')}</div></div>` : ''}
+      <div class="note">Tap a zone to see its own history. Normal = average of the same days, ${esc(D.meta.normal)}. Above 16.5 °C the risk of losses rises (growth optimum 12–16 °C).</div>`;
+  }
+  const dvBar = (a, lim) => { const w = Math.min(50, 50 * Math.abs(a) / lim); return `<div class="dv"><i style="${a >= 0 ? 'left:50%' : `right:50%`};width:${w}%;background:${col(a)}"></i></div>`; };
+  function pBasins() {
+    const lim = Math.max(2, Math.ceil(Math.max(...Z.map(z => Math.abs(z.a7))) * 2) / 2);
+    const bs = Object.keys(D.meta.basins).map(b => ({ b, zs: Z.filter(z => z.basin === b) })).filter(x => x.zs.length).sort((x, y) => Math.max(...y.zs.map(z => z.a7)) - Math.max(...x.zs.map(z => z.a7)));
+    return `<div class="sec">Gap to normal, last 7 days · same scale everywhere (± ${lim} °C)</div>` + bs.map(({ b, zs }) => { const top = zs.slice().sort((x, y) => Math.abs(y.a7) - Math.abs(x.a7))[0], sp = Math.max(...zs.map(z => z.a7)) - Math.min(...zs.map(z => z.a7));
+      return `<div class="card" style="overflow:hidden"><div style="padding:14px 16px 11px"><div class="row" style="align-items:baseline"><div style="font-size:18px;font-weight:800;letter-spacing:-.015em">${esc(D.meta.basins[b])}</div><div class="num" style="font-size:18px;font-weight:800;color:${col(avg(zs.map(z => z.a7)))}">${sg(avg(zs.map(z => z.a7)))} °C</div></div>
+        <div style="font-size:12px;color:var(--mu);margin-top:2px">${zs.length > 1 ? (sp >= .7 ? `<b style="color:${col(top.a7)}">${esc(top.zname)}</b> stands out: ${sg(top.a7)} °C, ${sp.toFixed(1)} °C apart from the least affected zone` : 'all zones move together') : word(zs[0].a7)}</div></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1.5fr) 42px minmax(0,1.2fr) 44px;gap:8px;padding:0 14px 4px 16px;font-size:9.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em"><span>${zs.length > 1 ? 'north → south' : ''}</span><span style="text-align:right">now</span><span style="display:flex;justify-content:space-between"><span>colder</span><span>warmer</span></span><span style="text-align:right">gap</span></div>
+        ${zs.map(z => `<button class="zr${zone === z.id ? ' sel' : ''}" data-z="${z.id}"><span class="n">${esc(z.zname.replace(/^zone /, ''))}</span><span class="t num">${z.t7.toFixed(1)}°</span>${dvBar(z.a7, lim)}<span class="v num" style="color:${col(z.a7)}">${sg(z.a7)}</span></button>`).join('')}</div>`; }).join('')
+      + `<div class="note">Each bar is the zone's sea surface temperature against its own normal for these days (${esc(D.meta.normal)}). Tap a zone for its history.</div>`;
+  }
+  function pZone() {
+    const z = Z.find(x => x.id === zone); if (!z) return '';
+    const p = z.p, ks = Object.keys(p.anomaly).sort(), k24 = ks.slice(-24), mx = Math.max(1.5, ...k24.map(k => Math.abs(p.anomaly[k])));
+    const k12 = ks.slice(-12), prev = k => `${+k.slice(0, 4) - 1}${k.slice(4)}`, vals = k12.flatMap(k => [p.monthly[k], p.monthly[prev(k)], p.normal[String(+k.slice(5))]]).filter(v => v != null), lo = Math.floor(Math.min(...vals) - 1.5), hi = Math.max(...vals) + .6;
+    const h = v => v == null ? 0 : 100 * (v - lo) / (hi - lo);
+    const south = p.lat < 0, se = k => { const y = +k.slice(0, 4), m = +k.slice(5); return south ? (m >= 7 ? y : y - 1) : y; }, hd = {};
+    Object.entries(p.hot_days || {}).forEach(([k, v]) => { hd[se(k)] = (hd[se(k)] || 0) + v[0]; });
+    const hy = Object.keys(hd).length ? Array.from({ length: 8 }, (_, i) => se(z.last.slice(0, 7)) - 7 + i) : [], hmx = Math.max(1, ...hy.map(y => hd[y] || 0));
+    const dmx = Math.max(1.5, ...z.an.map(x => Math.abs(x[2]))), worst = k24.slice().sort((a, b) => p.anomaly[b] - p.anomaly[a])[0];
+    return `<button class="back" id="back">‹ All zones</button>
+      <div class="card" style="padding:18px;border-left:5px solid ${col(z.a7)}"><div class="row" style="align-items:flex-start"><div><div class="kick" style="color:var(--mu)">${esc(z.bname)}</div><div style="font-size:22px;font-weight:800;letter-spacing:-.02em">${esc(z.zname)}</div></div><span class="tag" style="background:${col(z.a7)};color:#fff">${word(z.a7)}</span></div>
+        <div class="row" style="margin-top:14px;align-items:stretch"><div class="kp"><small>now, 7-day average</small><b class="num">${z.t7.toFixed(1)} °C</b></div><div class="kp"><small>normal for these days</small><b class="num">${z.n7.toFixed(1)} °C</b></div><div class="kp" style="background:#fff;border:2px solid ${col(z.a7)}"><small>gap</small><b class="num" style="color:${col(z.a7)}">${sg(z.a7)} °C</b></div></div>
+        <div style="font-size:12.5px;color:var(--mu);margin-top:10px">${chTxt(z) || ''}${z.hot7 ? ` · ${z.hot7} of the last 7 days above 16.5 °C` : ''}</div></div>
+      <div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Day by day, last ${z.an.length} days</b><span style="font-size:12px;color:var(--mu)">°C vs normal</span></div>
+        ${(() => { const pos = z.an.every(x => x[2] >= 0), neg = z.an.every(x => x[2] <= 0), one = pos || neg, base = one ? (pos ? 'bottom:0' : 'top:0') : null, k = one ? 88 : 46;
+          return `<div class="dvb" style="margin-top:14px;height:${one ? 90 : 120}px;gap:1.5px">${z.an.map(x => `<div class="g"><i style="${base || (x[2] >= 0 ? 'bottom:50%' : 'top:50%')};height:${k * Math.abs(x[2]) / dmx}%;background:${col(x[2])}"></i></div>`).join('')}<div style="position:absolute;left:0;right:0;${one ? (pos ? 'bottom:0' : 'top:0') : 'top:50%'};border-top:1px solid #b9c6bd"></div><span class="num" style="position:absolute;right:0;${neg ? 'bottom:0' : 'top:-12px'};font-size:9.5px;color:var(--mu)">peak ${sg(z.an.slice().sort((u, v) => Math.abs(v[2]) - Math.abs(u[2]))[0][2])} °C</span></div>`; })()}
+        <div class="row" style="font-size:9.5px;color:var(--mu);margin-top:4px"><span>${dS(z.an[0][0])}</span><span>${dS(z.last)}</span></div></div>
+      <div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Month by month, 2 years</b><span style="font-size:12px;color:var(--mu)">°C vs normal</span></div>
+        <div class="dvb" style="margin-top:20px;height:140px">${k24.map(k => { const a = p.anomaly[k], hh = 46 * Math.abs(a) / mx; return `<div class="g"><i style="${a >= 0 ? 'bottom:50%' : 'top:50%'};height:${hh}%;background:${col(a)}"></i>${Math.abs(a) >= 1 ? `<span class="num" style="position:absolute;left:-6px;right:-6px;text-align:center;font-size:8.5px;font-weight:700;${a >= 0 ? `bottom:calc(50% + ${hh}% + 2px)` : `top:calc(50% + ${hh}% + 2px)`}">${sg(a)}</span>` : ''}</div>`; }).join('')}<div style="position:absolute;left:0;right:0;top:50%;border-top:1px solid #b9c6bd"></div></div>
+        <div class="lab" style="gap:2px">${k24.map((k, i) => `<span style="font-size:8.5px">${+k.slice(5) === 1 ? "'" + k.slice(2, 4) : i % 2 ? '' : M[+k.slice(5) - 1][0]}</span>`).join('')}</div>
+        <div style="font-size:11.5px;color:var(--mu);margin-top:8px">Warmest month against normal: ${M[+worst.slice(5) - 1]} ${worst.slice(0, 4)}, ${sg(p.anomaly[worst])} °C.</div></div>
+      <div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Last 12 months, in °C</b><span style="font-size:11px;color:var(--mu)"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#bcd9c9;margin-right:3px"></i>year before <i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--green);margin:0 3px 0 6px"></i>now <i style="display:inline-block;width:10px;border-top:2px solid var(--ink);margin:0 3px 3px 6px"></i>normal</span></div>
+        <div class="bars" style="height:150px;margin-top:22px;gap:4px">${k12.map(k => { const a = p.monthly[k], b = p.monthly[prev(k)], n = p.normal[String(+k.slice(5))]; return `<div class="g"><i style="height:${h(b)}%;background:#bcd9c9"></i><i style="height:${h(a)}%;background:${p.anomaly[k] >= 1 ? 'var(--warm)' : 'var(--green)'}"></i><span style="position:absolute;left:-1px;right:-1px;bottom:${h(n)}%;border-top:2px solid var(--ink)"></span><span class="num" style="position:absolute;left:-6px;right:-6px;text-align:center;bottom:calc(${Math.max(h(a), h(b), h(n))}% + 3px);font-size:9px;font-weight:700">${a.toFixed(1)}</span></div>`; }).join('')}</div>
+        <div class="lab" style="gap:4px">${k12.map(k => `<span>${M[+k.slice(5) - 1]}</span>`).join('')}</div>
+        <div style="font-size:11.5px;color:var(--mu);margin-top:8px">Scale starts at ${lo} °C. Orange = month 1 °C or more above normal. ${M[+k12[11].slice(5) - 1]} runs to ${dS(z.last)}.</div></div>
+      ${hy.length ? `<div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Days above 16.5 °C</b><span style="font-size:12px;color:var(--mu)">per ${south ? 'season (Jul–Jun)' : 'year'}</span></div><div class="bars" style="height:110px;margin-top:22px;gap:6px">${hy.map((y, i) => `<div class="g"><i style="height:${100 * (hd[y] || 0) / hmx / 1.15}%;background:${i === 7 ? 'var(--warm)' : '#f0b9a6'}"></i><span class="num" style="position:absolute;left:0;right:0;text-align:center;bottom:calc(${100 * (hd[y] || 0) / hmx / 1.15}% + 3px);font-size:10px;font-weight:700">${hd[y] || 0}</span></div>`).join('')}</div><div class="lab" style="gap:6px">${hy.map(y => `<span>${south ? String(y).slice(2) + '/' + String(y + 1).slice(2) : y}</span>`).join('')}</div></div>` : ''}
+      <div class="note">Sea surface temperature at one offshore point near the farms (${p.lat.toFixed(1)}°, ${p.lon.toFixed(1)}°), NOAA satellite analysis. Inside the fjords and at cage depth it can differ.</div>`;
+  }
+  function render() {
+    const hot = Z.filter(z => z.a7 >= 1).sort((a, b) => b.a7 - a.a7), top = Z.slice().sort((a, b) => b.a7 - a.a7)[0], last = Z.map(z => z.last).sort().pop();
+    if (wide() && !zone) zone = top.id;
+    document.body.classList.toggle('zone', !!zone);
+    document.getElementById('chip').textContent = 'to ' + dS(last);
+    document.getElementById('hero').innerHTML = `<div class="hero"><div><div style="font-size:13.5px;font-weight:600;opacity:.92">Zones 1 °C or more above normal</div><div class="big num">${hot.length} <span style="font-size:17px;font-weight:600;opacity:.85">of ${Z.length}</span></div><div style="font-size:13px;opacity:.9;margin-top:3px">${hot.length ? [...new Set(hot.map(z => z.bname))].join(' · ') : 'Nothing unusual'}</div></div>
+      <div class="row" style="margin-top:14px;align-items:stretch"><div class="gl"><small>hottest vs normal</small><b>${esc(top.zname.split(' / ')[0].split(' (')[0])}</b><small class="num">${sg(top.a7)} °C</small></div><div class="gl"><small>above 16.5 °C this week</small><b class="num">${Z.filter(z => z.hot7).length} zone${Z.filter(z => z.hot7).length > 1 ? 's' : ''}</b><small>${esc(Z.filter(z => z.hot7).map(z => z.bname).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'none')}</small></div></div></div>`;
+    document.getElementById('seg').innerHTML = [['alerts', 'Alerts'], ['basins', 'All basins']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
+    document.getElementById('page').innerHTML = tab === 'alerts' ? pAlerts() : pBasins();
+    document.getElementById('detail').innerHTML = pZone();
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]'), z = e.target.closest('[data-z]'), b = e.target.closest('#back');
+    if (t) { tab = t.dataset.tab; render(); }
+    else if (z) { zone = z.dataset.z; const y = scrollY; render(); scrollTo(0, wide() ? y : 0); }
+    else if (b) { zone = null; render(); }
+  });
+  fetch('../data/sea_temp.json', { cache: 'no-store' }).then(r => r.json()).then(j => { D = j; prep(); if (q.get('z') && Z.find(z => z.id === q.get('z'))) zone = q.get('z'); render(); })
+    .catch(() => { document.getElementById('page').innerHTML = '<div class="empty">Data not available.</div>'; });
+})();
+</script>
+</body>
+</html>
