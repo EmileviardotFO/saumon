@@ -1,0 +1,410 @@
+{
+"basin": "no",
+"name": "Norway",
+"meta": {
+"updated": "2026-11-30",
+"data_to": "biomass register to Oct 2026",
+"next": "November register, early January"
+},
+"headline": {
+"label": "Harvest 2027, thousand tonnes gutted",
+"value": 1679.5,
+"change": 2.1,
+"cur": 1645.5,
+"cur_label": "2026 estimate",
+"range": [
+1610.4118511263468,
+1714.0440744368268
+]
+},
+"tiles": [
+[
+"5 kg+ Q1 2027",
+"209 kt",
+"+29 %"
+],
+[
+"6 kg+ Q1 2027",
+"125 kt",
+"+44 %"
+],
+[
+"Mortality a month",
+"0.78 %",
+"1.06 % usual"
+],
+[
+"Growth (TGC)",
+"2.48",
+"2.15 usual"
+]
+],
+"summary": [
+"Norway harvests about 1646 kt gutted in 2026 (+7 %) and our projection for 2027 is 1680 kt (+2.1 %, range -2 % to +4 %). The tonnes matter less than the sizes: the fish are bigger than a year ago.",
+"2026 was an exceptional year for biology, and that is the first thing to watch. Mortality ran at 0.78 % of the fish a month from January to Oct, against 1.06 % on average since 2019 (never under 1.01 %). Growth per degree-day from August to October was 2.48 against 2.15 (+15 %), the best of the series. The projection assumes this advance is partly kept; a normal year would give less.",
+"Next two months (Nov–Dec 2026): about 271 kt gutted (+5 % on a year), of which 5 kg+ 116 kt (+14 %) and 6 kg+ 57 kt (+18 %).",
+"Next quarter (Q1 2027): about 355 kt (+7 %); 5 kg+ 209 kt (+29 %), 6 kg+ 125 kt (+44 %). If growth falls back to normal: 5 kg+ 182 kt (+12 %), 6 kg+ 102 kt (+18 %). Either way more big fish than last winter; the question is how many more.",
+"The generation being harvested (G2025) has 116 M fish left against 131 M a year ago (-11 %) but they weigh 4.11 kg against 3.79: fewer fish, bigger fish, and a stock of 5 kg+ of 82 kt against 59. The next one (G2026) has 315 M fish (+0.2 %) at 1.23 kg against 1.19."
+],
+"charts": [
+{
+"title": "Next two months · Nov–Dec 2026, thousand tonnes gutted",
+"series": [
+[
+"same period last year",
+"#c9d6cd"
+],
+[
+"growth advance kept (central)",
+"#0d5a44"
+],
+[
+"growth back to normal",
+"#e8a13a"
+]
+],
+"groups": [
+{
+"label": "All sizes",
+"vals": [
+257.6,
+270.7,
+265.5
+]
+},
+{
+"label": "5 kg+",
+"vals": [
+101.4,
+116.1,
+117.5
+]
+},
+{
+"label": "6 kg+",
+"vals": [
+48.3,
+57.2,
+59.099999999999994
+]
+}
+]
+},
+{
+"title": "Next quarter · Q1 2027, thousand tonnes gutted",
+"series": [
+[
+"same period last year",
+"#c9d6cd"
+],
+[
+"growth advance kept (central)",
+"#0d5a44"
+],
+[
+"growth back to normal",
+"#e8a13a"
+]
+],
+"groups": [
+{
+"label": "All sizes",
+"vals": [
+331.6,
+354.6,
+342.4
+]
+},
+{
+"label": "5 kg+",
+"vals": [
+162.6,
+209.1,
+181.6
+]
+},
+{
+"label": "6 kg+",
+"vals": [
+86.9,
+125.4,
+102.5
+]
+}
+],
+"note": "Green: the generation keeps most of its growth advance. Orange: growth per degree-day falls back to the usual level. Sizes are estimated from average weights by zone and generation."
+}
+],
+"last_year": [
+"A year ago, at the end of Oct 2025: 131 M fish left in the generation being harvested at 3.79 kg, with 59 kt of 5 kg+ in the sea; growth per degree-day 2.08; mortality 1.31 % a month.",
+"What happened then: growth accelerated through the winter and the harvest of 5 kg+ from October to March came out at 312 kt against 224 kt forecast from the September register. The big fish arrived earlier and in larger numbers than the stock suggested, and the spring shortage of big fish that came every year until 2024 did not happen (5 kg+ held at 99 % of the winter level).",
+"Why it could repeat: the same engine is running harder. Growth per degree-day is 2.46 against 2.08 a year ago, mortality 0.97 % a month against 1.31 %, lice lower (0.18 in zones 4–7 against 0.31).",
+"Why it could be less: there are 11 % fewer fish left in the generation, the harvest pace is already higher (47 % of the stock taken in three months against 43 %), and the sea was colder: 12.3 °C -0.8 vs normal. A year this good for biology has no precedent in the series: the forecast of big fish is at the edge of what the model has seen (growth 1.14 × normal, past range 0.83–1.22)."
+],
+"drivers": [
+[
+"down",
+"Biology back to normal",
+"If mortality returns from 0.78 % to its usual 1.06 % a month, about 5 kt less to harvest each month (63 kt over a year, 4 % of the harvest). Winter ulcers (January–March) and the first lice of spring are the two places it would show first."
+],
+[
+"down",
+"Growth advance fading",
+"The projection keeps part of the growth advance. If it fades, Q1 2027 loses 28 kt of 5 kg+ and 23 kt of 6 kg+ against the central case. The figure to read in the next register: growth per degree-day of G2026, now 2.82 against 2.56."
+],
+[
+"up",
+"A wave of 6 kg+ in spring",
+"If the advance holds, 6 kg+ from April to July 2027 would be +9 % to +30 % on 2026: more than the market took this year. The risk for prices is too many big fish, not too few."
+],
+[
+"timing",
+"Reservoir emptying sooner",
+"G2025 is harvested faster because it is heavier. Fewer fish left (116 M) means the tail of the generation in spring is thinner: watch the fish left at the next register (about 87 M expected)."
+],
+[
+"down",
+"Lice and forced harvests in summer 2027",
+"Lice were low in 2026 (0.11 in the north against 0.16). A normal lice year brings treatments that stop growth and early harvests of small fish, mostly July–October."
+],
+[
+"either",
+"Sea temperature",
+"Autumn was -0.8 vs normal. A mild winter adds growth; the 6 kg+ forecast with today's anomaly kept is 93 kt for Nov 2026 – Jan 2027 against 96 kt."
+]
+],
+"sections": [
+{
+"title": "Generation G2025 by production zone",
+"cols": [
+"",
+"fish M",
+"yr ago",
+"kg",
+"yr ago",
+"5 kg+ kt",
+"yr ago",
+"TGC",
+"yr ago"
+],
+"rows": [
+[
+"Zone 1",
+"0.5",
+"0.5",
+"5.76",
+"3.61",
+"1.4",
+"0.1",
+"2.18",
+"1.55"
+],
+[
+"Zone 2",
+"3.4",
+"6.2",
+"4.33",
+"4.71",
+"2.6",
+"7.6",
+"1.77",
+"1.56"
+],
+[
+"Zone 3",
+"5.5",
+"6.5",
+"4.75",
+"3.53",
+"7.1",
+"1.1",
+"2.13",
+"1.41"
+],
+[
+"Zone 4",
+"6.0",
+"4.6",
+"4.26",
+"3.95",
+"4.1",
+"1.9",
+"2.15",
+"1.56"
+],
+[
+"Zone 5",
+"1.5",
+"3.5",
+"4.25",
+"3.58",
+"1.0",
+"0.6",
+"1.87",
+"1.09"
+],
+[
+"Zone 6",
+"20.2",
+"22.9",
+"3.98",
+"3.70",
+"8.6",
+"5.6",
+"1.99",
+"1.72"
+],
+[
+"Zone 7",
+"11.3",
+"15.2",
+"3.77",
+"3.47",
+"3.2",
+"2.1",
+"2.00",
+"2.10"
+],
+[
+"Zone 8",
+"11.5",
+"14.3",
+"3.58",
+"3.59",
+"2.1",
+"2.7",
+"2.68",
+"2.42"
+],
+[
+"Zone 9",
+"17.5",
+"13.5",
+"3.74",
+"4.06",
+"4.6",
+"6.6",
+"2.69",
+"2.39"
+],
+[
+"Zone 10",
+"15.6",
+"19.3",
+"4.25",
+"3.87",
+"10.5",
+"6.6",
+"2.94",
+"2.28"
+],
+[
+"Zone 11",
+"8.1",
+"7.4",
+"4.93",
+"4.85",
+"12.6",
+"10.7",
+"3.28",
+"3.11"
+],
+[
+"Zone 12",
+"14.5",
+"16.7",
+"4.36",
+"3.40",
+"11.3",
+"2.0",
+"3.01",
+"2.57"
+],
+[
+"Zone 13",
+"0.7",
+"0.0",
+"4.70",
+"—",
+"0.8",
+"0.0",
+"2.71",
+"1.70"
+]
+]
+},
+{
+"title": "How unusual this year is",
+"cols": [
+"Year",
+"mortality % a month, Jan–Oct",
+"growth (TGC), Aug–Oct"
+],
+"rows": [
+[
+"2019",
+"1.09",
+"2.08"
+],
+[
+"2020",
+"1.01",
+"2.18"
+],
+[
+"2021",
+"1.06",
+"2.32"
+],
+[
+"2022",
+"1.06",
+"2.18"
+],
+[
+"2023",
+"1.10",
+"2.22"
+],
+[
+"2024",
+"1.05",
+"2.00"
+],
+[
+"2025",
+"1.01",
+"2.08"
+],
+[
+"2026",
+"0.78",
+"2.48"
+]
+]
+}
+],
+"links": [
+[
+"Generations",
+"production.html#generations"
+],
+[
+"6 kg+ in the sea",
+"production.html#six"
+],
+[
+"Fish health",
+"production.html#health"
+],
+[
+"Wellboats",
+"production.html#wellboats"
+],
+[
+"Sea temperature",
+"sea-temperature.html"
+]
+],
+"method": "Zone-by-generation simulation from the biomass register (growth = usual growth per degree-day at that weight and month × the generation's own advance × expected temperature; harvest = usual share of the stock at that weight). Run from this month and from the same month a year earlier; the ratio is applied to last year's actual harvest."
+}

@@ -1,0 +1,186 @@
+{
+"basin": "cl",
+"name": "Chile",
+"meta": {
+"updated": "2026-12-01",
+"data_to": "wellboats to 2026-11-26, customs to Oct 2026, official harvest to Oct 2026",
+"next": "customs mid-month; Aquabench around the 25th"
+},
+"headline": {
+"label": "Atlantic salmon harvest 2027, thousand tonnes gutted",
+"value": 687.2,
+"change": -5.8,
+"cur": 729.6,
+"cur_label": "2026 estimate",
+"range": [
+636.2112,
+709.1712
+]
+},
+"tiles": [
+[
+"Atlantic trips, Nov",
+"388",
+"-10 %"
+],
+[
+"Coho trips",
+"487",
+"+21 %"
+],
+[
+"Biomass (Aquabench)",
+"-7.3 %",
+"Sep"
+],
+[
+"6 kg+ exports",
+"11.3 kt",
+"-3 %"
+]
+],
+"summary": [
+"Atlantic salmon only (coho and trout are kept apart: they do not sell in our markets). Harvest 2026: about 730 kt gutted (+0.8 %); projection 2027: 687 kt (-5.8 %, range -13 % to -3 %). After +16 % in 2025, the harvest of the last three months ran -5.8 % on a year.",
+"Now, from the wellboats (Nov to the 26th, same days as 2025): 388 trips for Atlantic salmon against 430 (-10 %). Los Lagos 329 against 343, Aysén 25 against 26, Magallanes 34 against 61 (-44 %). The rise in total wellboat traffic is coho: 487 trips against 401 (+21 %).",
+"Since January: 4162 Atlantic trips against 4531 (-8 %), while the official harvest to Oct 2026 is +2.3 %: fewer but fuller trips, so trips give the direction of the month, not the tonnes.",
+"Exports of Atlantic salmon in Oct: 45.5 kt against 47.4 kt (-4 %). Whole fish of 5 kg+: 19.2 kt against 21.4 kt (-10 %); 6 kg+: 11.3 kt against 11.7 kt (-3 %).",
+"Fish in the sea (Aquabench, private benchmark quoted by brokers, to read as a direction only): biomass -7.3 % on a year in Sep; feed fed Apr -2.0 %, May -6.6 %, Aug -3.7 %, Sep -1.4 %. Less feed and less biomass today mean less harvest in 6 to 12 months."
+],
+"charts": [
+{
+"title": "Wellboat trips, Nov to the 26th, same days as 2025",
+"series": [
+[
+"2025",
+"#c9d6cd"
+],
+[
+"2026",
+"#0d5a44"
+]
+],
+"groups": [
+{
+"label": "Los Lagos",
+"vals": [
+343,
+329
+]
+},
+{
+"label": "Aysén",
+"vals": [
+26,
+25
+]
+},
+{
+"label": "Magallanes",
+"vals": [
+61,
+34
+]
+},
+{
+"label": "Coho, Los Lagos",
+"vals": [
+401,
+487
+]
+}
+],
+"dec": 0,
+"note": "Aysén and Magallanes farm Atlantic salmon almost only. Trips are attributed to a species by the farm visited."
+},
+{
+"title": "Next two months · Los Lagos plant intake Nov–Dec, thousand tonnes",
+"series": [
+[
+"same period last year (official)",
+"#c9d6cd"
+],
+[
+"at this month's wellboat pace",
+"#0d5a44"
+],
+[
+"at the last three months' harvest pace",
+"#e8a13a"
+]
+],
+"groups": [
+{
+"label": "Atlantic",
+"vals": [
+161.069,
+145.33667906976743,
+151.72699799999998
+]
+},
+{
+"label": "Coho",
+"vals": [
+139.269,
+169.13716458852866,
+139.269
+]
+}
+],
+"note": "Official intake by species is published two months late; the green bar applies this month's change in trips to last year's tonnes."
+}
+],
+"last_year": [
+"A year ago, Nov–Dec 2025: Los Lagos plants took in 161 kt of Atlantic salmon and 139 kt of coho (official). The whole of 2025 ended +16 % for Atlantic salmon.",
+"What happened then: the extra fish went out as big frozen and fresh whole fish. In December 2025 Chile exported 9.7 kt of 6 kg+ (+43 %) at 6.00 $/kg (−23 %), while Norway raised its shipments to China by 46 %: big sizes were in surplus outside Europe and the 6–7 kg fell below the 4–5 kg in Europe.",
+"Why it should be less this time: biomass is -7.3 % on a year, Atlantic trips are -10 % this month and -8 % since January, and the last three months of harvest ran -5.8 %.",
+"Why it could still weigh: the US tariff (12.5 % since July 2026) pushes Chilean fish towards Brazil and Asia, where it meets Norwegian big fish; and coho is abundant this season."
+],
+"drivers": [
+[
+"down",
+"Algae and El Niño, January to March",
+"The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points)."
+],
+[
+"down",
+"Less biomass in the sea",
+"Aquabench biomass -7.3 % on a year: fewer fish to harvest through the first half of 2027, unless they are harvested heavier."
+],
+[
+"either",
+"Caligus and SRS",
+"4 farms added to Sernapesca's high-caligus list in the latest update (2026-11-26). Treatments slow growth; early harvests bring volume forward."
+],
+[
+"timing",
+"US tariff",
+"12.5 % on Chilean salmon since 24 July 2026, exclusions under negotiation. A cut would pull fish back to the US and away from Brazil and Asia."
+],
+[
+"up",
+"Heavier harvest weights",
+"With fewer fish, farmers can let them grow: more 5 kg+ and 6 kg+ per tonne harvested. Watch the size mix in customs data each month."
+],
+[
+"either",
+"Coho season",
+"Coho takes plant capacity from October to February (46 % of Los Lagos intake at this time last year). It does not compete with us, but it hides the Atlantic trend in total figures."
+]
+],
+"sections": [],
+"links": [
+[
+"Wellboats by farm and species",
+"production.html#chile"
+],
+[
+"Exports by size and market",
+"production.html#chile"
+],
+[
+"Caligus list",
+"production.html#chile"
+]
+],
+"method": "Official Atlantic salmon harvest (Subpesca) to date, the rest carried at the pace of the last three months. Wellboat trips: Global Fishing Watch port visits, calibrated on official Los Lagos intake (error about 9 % a month). Sizes: customs declarations, scaled up for the share without a declared size. Feed and biomass: Aquabench as quoted by brokers, not an official series."
+}

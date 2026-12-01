@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""
+Supply outlook par bassin, au meme format, et outlook general qui les assemble.
+
+  data/outlook_no.json      Norvege : generations, croissance (TGC), gros calibres (data/generations.json, gen_outlook.json,
+                            six_stock.json, registre de biomasse)
+  data/outlook_cl.json      Chili : saumon atlantique a part du coho ; wellboats, douanes par calibre, aliment Aquabench
+  data/outlook_gb.json      Ecosse : repris de data/scotland_outlook.json (page detaillee scotland-outlook.html)
+  data/outlook_global.json  tous bassins (own_supply.json pour les bassins sans page)
+
+Trame commune : headline, tiles, summary, charts (l'an dernier / au rythme actuel / autre hypothese), last_year,
+drivers (ce qui peut faire basculer la prevision), sections (tableaux de detail), links (retro-liens).
+
+    python3 scripts/build_outlooks.py
+"""
+import collections
+import datetime as dt
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, 'data')
+L = lambda f: json.load(open(os.path.join(D, f), encoding='utf-8'))
+MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+ml = lambda k: f"{MN[int(str(k)[4:6]) - 1]} {str(k)[:4]}"
+pc = lambda a, b: 100 * (a / b - 1) if b else 0
+sg = lambda v, d=0: f"{v:+.{d}f} %"
+SER3 = [['same period last year', '#c9d6cd'], ['growth advance kept (central)', '#0d5a44'], ['growth back to normal', '#e8a13a']]
+
+
+def norway():
+    G, O, S6, OWN = L('generations.json'), L('gen_outlook.json'), L('six_stock.json'), L('own_supply.json')['basins']['NO']
+    sc = G['volume']['scenarios']; st = G['state']; reg = G['meta']['register']
+    idx = lambda name: {r['k']: r for r in sc[name]}
+    C, F = idx('central'), idx('fade')
+    ks = sorted(C)
+    two = ks[:2]; yq = int(str(ks[0])[:4]) + 1; q1 = [k for k in ks if str(k).startswith(str(yq)) and int(str(k)[4:]) <= 3]
+    agg = lambda X, kk, f: sum(X[k][f] for k in kk)
+    def groups(kk):
+        return [{'label': 'All sizes', 'vals': [agg(C, kk, 'ly'), agg(C, kk, 'tot'), agg(F, kk, 'tot')]},
+                {'label': '5 kg+', 'vals': [agg(C, kk, 'ly5'), agg(C, kk, 'kt5'), agg(F, kk, 'kt5')]},
+                {'label': '6 kg+', 'vals': [agg(C, kk, 'ly6'), agg(C, kk, 'kt6'), agg(F, kk, 'kt6')]}]
+    g2, gq = groups(two), groups(q1)
+    # biologie : mortalite mensuelle moyenne janv.-mois du registre, par annee ; TGC aout-octobre
+    rec = L('data.json')['records']; lastm = reg % 100
+    A = collections.defaultdict(lambda: [0.0, 0.0])
+    for x in rec:
+        if x['month'] <= lastm:
+            a = A[x['year']]; a[0] += x['dodfisk_stk'] or 0; a[1] += x['behfisk_stk'] or 0
+    mort = {y: 100 * a[0] / a[1] for y, a in A.items() if a[1] and y >= 2019}
+    T = collections.defaultdict(list)
+    for x in S6['stocks']:
+        if x['k'] % 100 in (8, 9, 10) and x.get('tgc'):
+            T[x['k'] // 100].append(x['tgc'])
+    tgc = {y: sum(v) / len(v) for y, v in T.items()}
+    Y = reg // 100
+    m_now = mort[Y]; m_norm = sum(v for y, v in mort.items() if y < Y) / (len(mort) - 1)
+    t_now = tgc[Y]; t_norm = sum(v for y, v in tgc.items() if y < Y) / (len(tgc) - 1)
+    fish = st['old']['n'] + st['new']['n']
+    per_tenth = fish * 0.001 * st['old']['hw'] * 0.888          # kt par mois pour 0,1 point de mortalite mensuelle
+    back = (m_norm - m_now) / 0.1 * per_tenth
+    f6 = S6['forecast'][0]
+    fac = {f['id']: f for f in G['factors']}
+    summary = [
+        f"Norway harvests about {OWN['e2026']:.0f} kt gutted in {Y} ({sg(OWN['chg2026'])}) and our projection for {Y + 1} is {OWN['c2027']:.0f} kt ({sg(OWN['chg2027'], 1)}, range {sg(OWN['lo'])} to {sg(OWN['hi'])}). The tonnes matter less than the sizes: the fish are bigger than a year ago.",
+        f"{Y} was an exceptional year for biology, and that is the first thing to watch. Mortality ran at {m_now:.2f} % of the fish a month from January to {MN[lastm - 1]}, against {m_norm:.2f} % on average since 2019 (never under {min(v for y, v in mort.items() if y < Y):.2f} %). Growth per degree-day from August to October was {t_now:.2f} against {t_norm:.2f} ({sg(pc(t_now, t_norm))}), the best of the series. The projection assumes this advance is partly kept; a normal year would give less.",
+        f"Next two months ({ml(two[0])[:3]}–{ml(two[1])}): about {g2[0]['vals'][1]:.0f} kt gutted ({sg(pc(g2[0]['vals'][1], g2[0]['vals'][0]))} on a year), of which 5 kg+ {g2[1]['vals'][1]:.0f} kt ({sg(pc(g2[1]['vals'][1], g2[1]['vals'][0]))}) and 6 kg+ {g2[2]['vals'][1]:.0f} kt ({sg(pc(g2[2]['vals'][1], g2[2]['vals'][0]))}).",
+        f"Next quarter (Q1 {yq}): about {gq[0]['vals'][1]:.0f} kt ({sg(pc(gq[0]['vals'][1], gq[0]['vals'][0]))}); 5 kg+ {gq[1]['vals'][1]:.0f} kt ({sg(pc(gq[1]['vals'][1], gq[1]['vals'][0]))}), 6 kg+ {gq[2]['vals'][1]:.0f} kt ({sg(pc(gq[2]['vals'][1], gq[2]['vals'][0]))}). If growth falls back to normal: 5 kg+ {gq[1]['vals'][2]:.0f} kt ({sg(pc(gq[1]['vals'][2], gq[1]['vals'][0]))}), 6 kg+ {gq[2]['vals'][2]:.0f} kt ({sg(pc(gq[2]['vals'][2], gq[2]['vals'][0]))}). Either way more big fish than last winter; the question is how many more.",
+        f"The generation being harvested (G{G['meta']['old']}) has {st['old']['n']:.0f} M fish left against {st['old_ly']['n']:.0f} M a year ago ({sg(pc(st['old']['n'], st['old_ly']['n']))}) but they weigh {st['old']['w']:.2f} kg against {st['old_ly']['w']:.2f}: fewer fish, bigger fish, and a stock of 5 kg+ of {O['state']['old_b5']:.0f} kt against {O['state']['old_b5_ly']:.0f}. The next one (G{G['meta']['new']}) has {st['new']['n']:.0f} M fish ({sg(pc(st['new']['n'], st['new_ly']['n']), 1)}) at {st['new']['w']:.2f} kg against {st['new_ly']['w']:.2f}.",
+    ]
+    last_year = [
+        f"A year ago, at the end of {MN[lastm - 1]} {Y - 1}: {st['old_ly']['n']:.0f} M fish left in the generation being harvested at {st['old_ly']['w']:.2f} kg, with {O['state']['old_b5_ly']:.0f} kt of 5 kg+ in the sea; growth per degree-day {G['tgc']['old_ly_3m']:.2f}; mortality {O['state']['old_mort_ly']:.2f} % a month.",
+        "What happened then: growth accelerated through the winter and the harvest of 5 kg+ from October to March came out at 312 kt against 224 kt forecast from the September register. The big fish arrived earlier and in larger numbers than the stock suggested, and the spring shortage of big fish that came every year until 2024 did not happen (5 kg+ held at 99 % of the winter level).",
+        f"Why it could repeat: the same engine is running harder. Growth per degree-day is {G['tgc']['old_3m']:.2f} against {G['tgc']['old_ly_3m']:.2f} a year ago, mortality {O['state']['old_mort']:.2f} % a month against {O['state']['old_mort_ly']:.2f} %, lice lower ({fac['lice_mid']['now']} in zones 4–7 against {fac['lice_mid']['ly']}).",
+        f"Why it could be less: there are {abs(pc(st['old']['n'], st['old_ly']['n'])):.0f} % fewer fish left in the generation, the harvest pace is already higher ({fac['pace']['now']} of the stock taken in three months against {fac['pace']['ly']}), and the sea was colder: {fac['temp']['now'].replace('(', '').replace(')', '')}. A year this good for biology has no precedent in the series: the forecast of big fish is at the edge of what the model has seen (growth {S6['out_of_history']['tgc_vs_normal']:.2f} × normal, past range {S6['out_of_history']['past_range']['tgc_rel'][0]:.2f}–{S6['out_of_history']['past_range']['tgc_rel'][1]:.2f}).",
+    ]
+    drivers = [
+        ['down', 'Biology back to normal', f"If mortality returns from {m_now:.2f} % to its usual {m_norm:.2f} % a month, about {back:.0f} kt less to harvest each month ({back * 12:.0f} kt over a year, {100 * back * 12 / (OWN['c2027']):.0f} % of the harvest). Winter ulcers (January–March) and the first lice of spring are the two places it would show first."],
+        ['down', 'Growth advance fading', f"The projection keeps part of the growth advance. If it fades, Q1 {yq} loses {gq[1]['vals'][1] - gq[1]['vals'][2]:.0f} kt of 5 kg+ and {gq[2]['vals'][1] - gq[2]['vals'][2]:.0f} kt of 6 kg+ against the central case. The figure to read in the next register: growth per degree-day of G{G['meta']['new']}, now {G['tgc']['new_3m']:.2f} against {G['tgc']['new_ly_3m']:.2f}."],
+        ['up', 'A wave of 6 kg+ in spring', f"If the advance holds, 6 kg+ from April to July {yq} would be +9 % to +30 % on {Y}: more than the market took this year. The risk for prices is too many big fish, not too few."],
+        ['timing', 'Reservoir emptying sooner', f"G{G['meta']['old']} is harvested faster because it is heavier. Fewer fish left ({st['old']['n']:.0f} M) means the tail of the generation in spring is thinner: watch the fish left at the next register (about 87 M expected)."],
+        ['down', 'Lice and forced harvests in summer ' + str(yq), f"Lice were low in {Y} ({fac['lice_north']['now']} in the north against {fac['lice_north']['ly']}). A normal lice year brings treatments that stop growth and early harvests of small fish, mostly July–October."],
+        ['either', 'Sea temperature', f"Autumn was {fac['temp']['now'].split('(')[1].rstrip(')')}. A mild winter adds growth; the 6 kg+ forecast with today's anomaly kept is {f6['fcst_if_anomaly_persists']:.0f} kt for {f6['span']} against {f6['fcst']:.0f} kt."],
+    ]
+    fz = lambda v, d: '—' if v is None else f'{v:.{d}f}'
+    zones = [[f"Zone {z['po']}", fz(z['n'], 1), fz(z['n_ly'], 1), fz(z['w'], 2), fz(z['w_ly'], 2), fz(z['b5'], 1), fz(z['b5_ly'], 1), fz(z['tgc'], 2), fz(z['tgc_ly'], 2)] for z in G['zones']]
+    bio = [[str(y), f"{mort[y]:.2f}", f"{tgc.get(y, 0):.2f}"] for y in sorted(mort)]
+    return {'basin': 'no', 'name': 'Norway', 'meta': {'updated': G['meta']['generated'], 'data_to': f"biomass register to {G['meta']['register_label']}", 'next': 'November register, early January'},
+            'headline': {'label': f'Harvest {Y + 1}, thousand tonnes gutted', 'value': OWN['c2027'], 'change': OWN['chg2027'], 'cur': OWN['e2026'], 'cur_label': f'{Y} estimate',
+                         'range': [OWN['c2027'] / (1 + OWN['chg2027'] / 100) * (1 + OWN['lo'] / 100), OWN['c2027'] / (1 + OWN['chg2027'] / 100) * (1 + OWN['hi'] / 100)]},
+            'tiles': [[f"5 kg+ Q1 {yq}", f"{gq[1]['vals'][1]:.0f} kt", sg(pc(gq[1]['vals'][1], gq[1]['vals'][0]))], [f"6 kg+ Q1 {yq}", f"{gq[2]['vals'][1]:.0f} kt", sg(pc(gq[2]['vals'][1], gq[2]['vals'][0]))],
+                      ['Mortality a month', f"{m_now:.2f} %", f"{m_norm:.2f} % usual"], ['Growth (TGC)', f"{t_now:.2f}", f"{t_norm:.2f} usual"]],
+            'summary': summary,
+            'charts': [{'title': f"Next two months · {ml(two[0])[:3]}–{ml(two[1])}, thousand tonnes gutted", 'series': SER3, 'groups': g2},
+                       {'title': f"Next quarter · Q1 {yq}, thousand tonnes gutted", 'series': SER3, 'groups': gq,
+                        'note': "Green: the generation keeps most of its growth advance. Orange: growth per degree-day falls back to the usual level. Sizes are estimated from average weights by zone and generation."}],
+            'last_year': last_year, 'drivers': drivers,
+            'sections': [{'title': f"Generation G{G['meta']['old']} by production zone", 'cols': ['', 'fish M', 'yr ago', 'kg', 'yr ago', '5 kg+ kt', 'yr ago', 'TGC', 'yr ago'], 'rows': zones},
+                         {'title': 'How unusual this year is', 'cols': ['Year', f'mortality % a month, Jan–{MN[lastm - 1]}', 'growth (TGC), Aug–Oct'], 'rows': bio}],
+            'links': [['Generations', 'production.html#generations'], ['6 kg+ in the sea', 'production.html#six'], ['Fish health', 'production.html#health'], ['Wellboats', 'production.html#wellboats'], ['Sea temperature', 'sea-temperature.html']],
+            'method': 'Zone-by-generation simulation from the biomass register (growth = usual growth per degree-day at that weight and month × the generation\'s own advance × expected temperature; harvest = usual share of the stock at that weight). Run from this month and from the same month a year earlier; the ratio is applied to last year\'s actual harvest.'}
+
+
+def chile():
+    W, OWN, CU, FE = L('chile_wellboats.json'), L('own_supply.json')['basins']['CL'], L('chile_customs.json'), L('chile_feed.json')['months']
+    SD = W['species_same_days']; P = W['ll_projection']; mon = P['month']; Y = int(mon[:4]); m = int(mon[5:])
+    at = {r: SD['Atlantic'][r] for r in ('LL', 'AY', 'MA')}
+    a_now, a_ly = sum(v['month'] for v in at.values()), sum(v['month_ly'] for v in at.values())
+    a_ytd, a_ytd_ly = sum(v['ytd'] for v in at.values()), sum(v['ytd_ly'] for v in at.values())
+    co = SD['Coho']['LL']
+    LLs, EX = W['ll_species'], W['exports_species']
+    k_ly = f'{Y - 1}-{m:02d}'; k_ly2 = f'{Y}-01' if m == 12 else f'{Y - 1}-{m + 1:02d}'
+    ll_a = LLs['atlantic'].get(k_ly, 0) + LLs['atlantic'].get(k_ly2, 0); ll_c = LLs['coho'].get(k_ly, 0) + LLs['coho'].get(k_ly2, 0)
+    ratio_a = a_now / a_ly; pace3 = 1 + OWN['last3'] / 100
+    last_ex = max(EX['atlantic']); ly_ex = f"{int(last_ex[:4]) - 1}{last_ex[4:]}"
+    # gros calibres a l'export (entier frais + congele, ramene au total)
+    def big(k):
+        mm = CU['months'].get(k)
+        if not mm:
+            return None
+        t5 = t6 = 0
+        for f in ('atlantic|fresh whole', 'atlantic|frozen whole'):
+            v = mm['sizes'].get(f)
+            if v and v['t_sized']:
+                s = v['t'] / v['t_sized']; t5 += s * sum(v['hist_t'][4:]); t6 += s * sum(v['hist_t'][5:])
+        return t5 / 1000, t6 / 1000
+    kc = str(CU['meta']['last']); b_now, b_ly = big(kc), big(str(int(kc) - 100))
+    fk = sorted(k for k, v in FE.items() if v.get('biomass_yoy_pct') is not None)[-1]; fv = FE[fk]
+    feed_txt = ', '.join(f"{MN[int(k[5:]) - 1]} {FE[k]['yoy_pct']:+.1f} %" for k in sorted(FE) if k.startswith(str(Y)) and FE[k].get('yoy_pct') is not None)
+    CAL = L('chile_caligus.json'); cv = CAL['versions'][-1]
+    cal_at = sum(1 for e in CAL['entries'] if e.get('sp') == 'atlantic' and e.get('week') == CAL['entries'][-1].get('week'))
+    v27 = OWN['c2027']
+    summary = [
+        f"Atlantic salmon only (coho and trout are kept apart: they do not sell in our markets). Harvest {Y}: about {OWN['e2026']:.0f} kt gutted ({sg(OWN['chg2026'], 1)}); projection {Y + 1}: {v27:.0f} kt ({sg(OWN['chg2027'], 1)}, range {sg(OWN['lo'])} to {sg(OWN['hi'])}). After +16 % in {Y - 1}, the harvest of the last three months ran {sg(OWN['last3'], 1)} on a year.",
+        f"Now, from the wellboats ({MN[m - 1]} to the {P['to_day']}th, same days as {Y - 1}): {a_now} trips for Atlantic salmon against {a_ly} ({sg(pc(a_now, a_ly))}). Los Lagos {at['LL']['month']} against {at['LL']['month_ly']}, Aysén {at['AY']['month']} against {at['AY']['month_ly']}, Magallanes {at['MA']['month']} against {at['MA']['month_ly']} ({sg(pc(at['MA']['month'], at['MA']['month_ly']))}). The rise in total wellboat traffic is coho: {co['month']} trips against {co['month_ly']} ({sg(pc(co['month'], co['month_ly']))}).",
+        f"Since January: {a_ytd} Atlantic trips against {a_ytd_ly} ({sg(pc(a_ytd, a_ytd_ly))}), while the official harvest to {OWN['ytd']['to']} is {sg(OWN['ytd']['chg'], 1)}: fewer but fuller trips, so trips give the direction of the month, not the tonnes.",
+        f"Exports of Atlantic salmon in {MN[int(last_ex[5:]) - 1]}: {EX['atlantic'][last_ex] / 1000:.1f} kt against {EX['atlantic'][ly_ex] / 1000:.1f} kt ({sg(pc(EX['atlantic'][last_ex], EX['atlantic'][ly_ex]))})." + (f" Whole fish of 5 kg+: {b_now[0]:.1f} kt against {b_ly[0]:.1f} kt ({sg(pc(b_now[0], b_ly[0]))}); 6 kg+: {b_now[1]:.1f} kt against {b_ly[1]:.1f} kt ({sg(pc(b_now[1], b_ly[1]))})." if b_now and b_ly else ''),
+        f"Fish in the sea (Aquabench, private benchmark quoted by brokers, to read as a direction only): biomass {fv['biomass_yoy_pct']:+.1f} % on a year in {MN[int(fk[5:]) - 1]}; feed fed {feed_txt}. Less feed and less biomass today mean less harvest in 6 to 12 months.",
+    ]
+    g = [{'label': 'Los Lagos', 'vals': [at['LL']['month_ly'], at['LL']['month']]}, {'label': 'Aysén', 'vals': [at['AY']['month_ly'], at['AY']['month']]},
+         {'label': 'Magallanes', 'vals': [at['MA']['month_ly'], at['MA']['month']]}, {'label': 'Coho, Los Lagos', 'vals': [co['month_ly'], co['month']]}]
+    g2 = [{'label': 'Atlantic', 'vals': [ll_a / 1000, ll_a / 1000 * ratio_a, ll_a / 1000 * pace3]}, {'label': 'Coho', 'vals': [ll_c / 1000, ll_c / 1000 * co['month'] / co['month_ly'], ll_c / 1000]}]
+    last_year = [
+        f"A year ago, {MN[m - 1]}–{MN[m % 12]} {Y - 1}: Los Lagos plants took in {ll_a / 1000:.0f} kt of Atlantic salmon and {ll_c / 1000:.0f} kt of coho (official). The whole of {Y - 1} ended +16 % for Atlantic salmon.",
+        f"What happened then: the extra fish went out as big frozen and fresh whole fish. In December {Y - 1} Chile exported 9.7 kt of 6 kg+ (+43 %) at 6.00 $/kg (−23 %), while Norway raised its shipments to China by 46 %: big sizes were in surplus outside Europe and the 6–7 kg fell below the 4–5 kg in Europe.",
+        f"Why it should be less this time: biomass is {fv['biomass_yoy_pct']:+.1f} % on a year, Atlantic trips are {sg(pc(a_now, a_ly))} this month and {sg(pc(a_ytd, a_ytd_ly))} since January, and the last three months of harvest ran {sg(OWN['last3'], 1)}.",
+        "Why it could still weigh: the US tariff (12.5 % since July 2026) pushes Chilean fish towards Brazil and Asia, where it meets Norwegian big fish; and coho is abundant this season.",
+    ]
+    drivers = [
+        ['down', 'Algae and El Niño, January to March', "The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points)."],
+        ['down', 'Less biomass in the sea', f"Aquabench biomass {fv['biomass_yoy_pct']:+.1f} % on a year: fewer fish to harvest through the first half of {Y + 1}, unless they are harvested heavier."],
+        ['either', 'Caligus and SRS', f"{cv['new']} farms added to Sernapesca's high-caligus list in the latest update ({cv['version'][:4]}-{cv['version'][4:6]}-{cv['version'][6:]}). Treatments slow growth; early harvests bring volume forward."],
+        ['timing', 'US tariff', "12.5 % on Chilean salmon since 24 July 2026, exclusions under negotiation. A cut would pull fish back to the US and away from Brazil and Asia."],
+        ['up', 'Heavier harvest weights', "With fewer fish, farmers can let them grow: more 5 kg+ and 6 kg+ per tonne harvested. Watch the size mix in customs data each month."],
+        ['either', 'Coho season', f"Coho takes plant capacity from October to February ({100 * ll_c / (ll_a + ll_c):.0f} % of Los Lagos intake at this time last year). It does not compete with us, but it hides the Atlantic trend in total figures."],
+    ]
+    return {'basin': 'cl', 'name': 'Chile', 'meta': {'updated': W['meta']['built'], 'data_to': f"wellboats to {W['meta']['last'][:10]}, customs to {ml(kc)}, official harvest to {OWN['ytd']['to']}", 'next': 'customs mid-month; Aquabench around the 25th'},
+            'headline': {'label': f'Atlantic salmon harvest {Y + 1}, thousand tonnes gutted', 'value': v27, 'change': OWN['chg2027'], 'cur': OWN['e2026'], 'cur_label': f'{Y} estimate',
+                         'range': [OWN['e2026'] * (1 + OWN['lo'] / 100), OWN['e2026'] * (1 + OWN['hi'] / 100)]},
+            'tiles': [[f'Atlantic trips, {MN[m - 1]}', str(a_now), sg(pc(a_now, a_ly))], ['Coho trips', str(co['month']), sg(pc(co['month'], co['month_ly']))],
+                      ['Biomass (Aquabench)', f"{fv['biomass_yoy_pct']:+.1f} %", MN[int(fk[5:]) - 1]], ['6 kg+ exports', f"{b_now[1]:.1f} kt" if b_now else '—', sg(pc(b_now[1], b_ly[1])) if b_now and b_ly else '']],
+            'summary': summary,
+            'charts': [{'title': f"Wellboat trips, {MN[m - 1]} to the {P['to_day']}th, same days as {Y - 1}", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'groups': g, 'dec': 0,
+                        'note': 'Aysén and Magallanes farm Atlantic salmon almost only. Trips are attributed to a species by the farm visited.'},
+                       {'title': f"Next two months · Los Lagos plant intake {MN[m - 1]}–{MN[m % 12]}, thousand tonnes", 'series': [['same period last year (official)', '#c9d6cd'], ['at this month\'s wellboat pace', '#0d5a44'], ['at the last three months\' harvest pace', '#e8a13a']], 'groups': g2,
+                        'note': 'Official intake by species is published two months late; the green bar applies this month\'s change in trips to last year\'s tonnes.'}],
+            'last_year': last_year, 'drivers': drivers, 'sections': [],
+            'links': [['Wellboats by farm and species', 'production.html#chile'], ['Exports by size and market', 'production.html#chile'], ['Caligus list', 'production.html#chile']],
+            'method': 'Official Atlantic salmon harvest (Subpesca) to date, the rest carried at the pace of the last three months. Wellboat trips: Global Fishing Watch port visits, calibrated on official Los Lagos intake (error about 9 % a month). Sizes: customs declarations, scaled up for the share without a declared size. Feed and biomass: Aquabench as quoted by brokers, not an official series.'}
+
+
+def scotland():
+    S = L('scotland_outlook.json'); F = S['farmers']; Y = S['meta']['year']; y0, y1 = str(Y), str(Y + 1)
+    t0 = sum(f['rows'][y0]['t_est'] for f in F.values()) / 1000; t1 = sum(f['rows'][y1]['t_est'] for f in F.values()) / 1000
+    lo = sum(f['rows'][y1]['lo'] for f in F.values()) / 1000; hi = sum(f['rows'][y1]['hi'] for f in F.values()) / 1000
+    sh = {'Scottish Sea Farms': 'SSF', 'Bakkafrost Scotland': 'Bakkafrost'}
+    g = [{'label': sh.get(c, c), 'vals': [f['next2']['t_ly_actual'] / 1000, f['next2']['t_pace'] / 1000, f['next2']['t_like_ly'] / 1000]} for c, f in F.items()]
+    tp = sum(x['vals'][1] for x in g); tl = sum(x['vals'][2] for x in g); ta = sum(x['vals'][0] for x in g)
+    nq = sum(f['next_q']['t'] for f in F.values()) / 1000; nql = sum(f['next_q']['ly_t'] for f in F.values()) / 1000
+    mm = S['meta']['mortality_month']
+    return {'basin': 'gb', 'name': 'Scotland', 'page': 'scotland-outlook.html', 'meta': {'updated': S['meta']['built'], 'data_to': f"mortality to {MN[int(mm[5:]) - 1]} {mm[:4]}, lice reports to {S['meta']['lice_last_week']}", 'next': 'November mortality report'},
+            'headline': {'label': f'Five main farmers, harvest {y1}, thousand tonnes gutted', 'value': t1, 'change': pc(t1, t0), 'cur': t0, 'cur_label': f'{y0} estimate', 'range': [lo, hi]},
+            'tiles': [['Next two months', f'{tp:.0f} kt', f'{tl:.0f} kt if like last year'], [f"Q{list(F.values())[0]['next_q']['q'][-1]} {list(F.values())[0]['next_q']['q'][:4]}", f'{nq:.0f} kt', sg(pc(nq, nql))]],
+            'summary': S['summary'][:6],
+            'charts': [{'title': 'Next two months, thousand tonnes gutted', 'series': [['same two months last year', '#c9d6cd'], ['ready farms at the usual pace', '#0d5a44'], ["if mortality and early harvests repeat last year's", '#e8a13a']], 'groups': g}],
+            'last_year': [], 'drivers': S['drivers'], 'sections': [],
+            'links': [['Full outlook by farmer', 'scotland-outlook.html'], ['Mortality by farm', 'scotland-mortality.html'], ['Stocking and cycles', 'scotland-cycles.html']], 'method': S['meta']['method'],
+            '_two': [ta, tp, tl]}
+
+
+def main():
+    no, cl, gb = norway(), chile(), scotland()
+    OWN = L('own_supply.json')['basins']
+    Y = dt.date.today().year
+    rows = [['Norway', no['headline']['cur'], no['headline']['value'], 'outlook.html?b=no'], ['Chile (Atlantic)', cl['headline']['cur'], cl['headline']['value'], 'outlook.html?b=cl'],
+            ['Scotland', gb['headline']['cur'], gb['headline']['value'], 'scotland-outlook.html'],
+            ['Faroe Islands', OWN['FO']['e2026'], OWN['FO']['c2027'], 'production.html#faroe'], ['Canada', OWN['CA']['e2026'], OWN['CA']['c2027'], 'production.html#canada'],
+            ['Tasmania', OWN['AU']['e2026'], OWN['AU']['c2027'], 'production.html#australia'], ['Iceland', OWN['IS']['e2026'], OWN['IS']['c2027'], 'production.html#iceland']]
+    t0, t1 = sum(r[1] for r in rows), sum(r[2] for r in rows)
+    nq = no['charts'][1]['groups']
+    summary = [
+        f"World farmed Atlantic salmon, seven basins: about {t1:.0f} kt gutted in {Y + 1} against {t0:.0f} kt in {Y} ({sg(pc(t1, t0), 1)}). Norway {sg(no['headline']['change'], 1)}, Chile {sg(cl['headline']['change'], 1)}, Scotland {sg(gb['headline']['change'])}, Faroe Islands {sg(pc(OWN['FO']['c2027'], OWN['FO']['e2026']))}, Iceland {sg(pc(OWN['IS']['c2027'], OWN['IS']['e2026']))}.",
+        f"Flat volume, different fish. Norway makes the market and its fish are bigger: 5 kg+ {sg(pc(nq[1]['vals'][1], nq[1]['vals'][0]))} and 6 kg+ {sg(pc(nq[2]['vals'][1], nq[2]['vals'][0]))} in the first quarter of {Y + 1} if this year's exceptional biology holds, still {sg(pc(nq[1]['vals'][2], nq[1]['vals'][0]))} and {sg(pc(nq[2]['vals'][2], nq[2]['vals'][0]))} if growth falls back to normal.",
+        no['summary'][1],
+        f"Chile: {cl['summary'][1]}",
+        f"Scotland: {gb['summary'][0]}",
+        f"Scotland, next two months: about {gb['_two'][1]:.0f} kt at the usual pace, {gb['_two'][2]:.0f} kt if mortality and early harvests repeat last year's ({gb['_two'][0]:.0f} kt a year ago).",
+    ]
+    drivers = [['Norway'] + no['drivers'][0], ['Norway'] + no['drivers'][2], ['Chile'] + cl['drivers'][0], ['Chile'] + cl['drivers'][3], ['Scotland'] + gb['drivers'][0], ['Scotland'] + gb['drivers'][1]]
+    glob = {'basin': 'global', 'name': 'All basins', 'meta': {'updated': dt.date.today().isoformat(), 'data_to': 'latest of each basin', 'next': ''},
+            'headline': {'label': f'Atlantic salmon harvest {Y + 1}, seven basins, thousand tonnes gutted', 'value': t1, 'change': pc(t1, t0), 'cur': t0, 'cur_label': f'{Y} estimate'},
+            'tiles': [[r[0], f'{r[2]:.0f} kt', sg(pc(r[2], r[1]), 1)] for r in rows[:4]],
+            'summary': summary,
+            'charts': [{'title': f'Harvest by basin, thousand tonnes gutted (square-root scale)', 'series': [[str(Y), '#c9d6cd'], [str(Y + 1), '#0d5a44']], 'groups': [{'label': r[0].split(' (')[0].replace(' Islands', ''), 'vals': [r[1], r[2]]} for r in rows], 'sqrt': True, 'dec': 0},
+                       dict(no['charts'][1], title='Norway · ' + no['charts'][1]['title'])],
+            'last_year': [], 'drivers': [[d[1], f'{d[0]} · {d[2]}', d[3]] for d in drivers],
+            'basins': [{'name': r[0], 'cur': r[1], 'next': r[2], 'href': r[3], 'outlook': r[3].startswith('outlook') or r[3].startswith('scotland')} for r in rows],
+            'sections': [], 'links': [['Norway outlook', 'outlook.html?b=no'], ['Chile outlook', 'outlook.html?b=cl'], ['Scotland outlook', 'scotland-outlook.html']],
+            'method': 'Sum of the basin outlooks. Scotland: our farm-based projection for the five main farmers (not the farmers\' plans). Faroe Islands, Canada, Tasmania and Iceland: the dashboard\'s own estimates until their outlook pages are built.'}
+    gb.pop('_two')
+    for o in (no, cl, gb, glob):
+        json.dump(o, open(os.path.join(D, f"outlook_{o['basin']}.json"), 'w'), ensure_ascii=False, indent=0)
+        print(o['basin'], o['headline']['value'], round(o['headline']['change'], 1))
+    for x in glob['summary']:
+        print(' *', x[:230])
+
+
+if __name__ == '__main__':
+    main()

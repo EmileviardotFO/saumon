@@ -1,0 +1,258 @@
+{
+"basin": "global",
+"name": "All basins",
+"meta": {
+"updated": "2026-12-01",
+"data_to": "latest of each basin",
+"next": ""
+},
+"headline": {
+"label": "Atlantic salmon harvest 2027, seven basins, thousand tonnes gutted",
+"value": 2872.525,
+"change": -1.0254671574520313,
+"cur": 2902.287,
+"cur_label": "2026 estimate"
+},
+"tiles": [
+[
+"Norway",
+"1680 kt",
+"+2.1 %"
+],
+[
+"Chile (Atlantic)",
+"687 kt",
+"-5.8 %"
+],
+[
+"Scotland",
+"164 kt",
+"-11.1 %"
+],
+[
+"Faroe Islands",
+"128 kt",
+"+0.0 %"
+]
+],
+"summary": [
+"World farmed Atlantic salmon, seven basins: about 2873 kt gutted in 2027 against 2902 kt in 2026 (-1.0 %). Norway +2.1 %, Chile -5.8 %, Scotland -11 %, Faroe Islands +0 %, Iceland -7 %.",
+"Flat volume, different fish. Norway makes the market and its fish are bigger: 5 kg+ +29 % and 6 kg+ +44 % in the first quarter of 2027 if this year's exceptional biology holds, still +12 % and +18 % if growth falls back to normal.",
+"2026 was an exceptional year for biology, and that is the first thing to watch. Mortality ran at 0.78 % of the fish a month from January to Oct, against 1.06 % on average since 2019 (never under 1.01 %). Growth per degree-day from August to October was 2.48 against 2.15 (+15 %), the best of the series. The projection assumes this advance is partly kept; a normal year would give less.",
+"Chile: Now, from the wellboats (Nov to the 26th, same days as 2025): 388 trips for Atlantic salmon against 430 (-10 %). Los Lagos 329 against 343, Aysén 25 against 26, Magallanes 34 against 61 (-44 %). The rise in total wellboat traffic is coho: 487 trips against 401 (+21 %).",
+"Scotland: At the farmers' recent pace, the five main farmers would harvest about 164.1 kt in 2027, -11 % on 2026 (about 184.6 kt). By half year, dated by when farms are emptied (harvest starts some weeks before): first half about 83.4 kt (+12 % on the first half of 2026 measured the same way), second half about 81.2 kt (-26 %).",
+"Scotland, next two months: about 40 kt at the usual pace, 33 kt if mortality and early harvests repeat last year's (32 kt a year ago)."
+],
+"charts": [
+{
+"title": "Harvest by basin, thousand tonnes gutted (square-root scale)",
+"series": [
+[
+"2026",
+"#c9d6cd"
+],
+[
+"2027",
+"#0d5a44"
+]
+],
+"groups": [
+{
+"label": "Norway",
+"vals": [
+1645.5,
+1679.5
+]
+},
+{
+"label": "Chile",
+"vals": [
+729.6,
+687.2
+]
+},
+{
+"label": "Scotland",
+"vals": [
+184.587,
+164.125
+]
+},
+{
+"label": "Faroe",
+"vals": [
+128.5,
+128.5
+]
+},
+{
+"label": "Canada",
+"vals": [
+74.8,
+74.9
+]
+},
+{
+"label": "Tasmania",
+"vals": [
+74.2,
+78.0
+]
+},
+{
+"label": "Iceland",
+"vals": [
+65.1,
+60.3
+]
+}
+],
+"sqrt": true,
+"dec": 0
+},
+{
+"title": "Norway · Next quarter · Q1 2027, thousand tonnes gutted",
+"series": [
+[
+"same period last year",
+"#c9d6cd"
+],
+[
+"growth advance kept (central)",
+"#0d5a44"
+],
+[
+"growth back to normal",
+"#e8a13a"
+]
+],
+"groups": [
+{
+"label": "All sizes",
+"vals": [
+331.6,
+354.6,
+342.4
+]
+},
+{
+"label": "5 kg+",
+"vals": [
+162.6,
+209.1,
+181.6
+]
+},
+{
+"label": "6 kg+",
+"vals": [
+86.9,
+125.4,
+102.5
+]
+}
+],
+"note": "Green: the generation keeps most of its growth advance. Orange: growth per degree-day falls back to the usual level. Sizes are estimated from average weights by zone and generation."
+}
+],
+"last_year": [],
+"drivers": [
+[
+"down",
+"Norway · Biology back to normal",
+"If mortality returns from 0.78 % to its usual 1.06 % a month, about 5 kt less to harvest each month (63 kt over a year, 4 % of the harvest). Winter ulcers (January–March) and the first lice of spring are the two places it would show first."
+],
+[
+"up",
+"Norway · A wave of 6 kg+ in spring",
+"If the advance holds, 6 kg+ from April to July 2027 would be +9 % to +30 % on 2026: more than the market took this year. The risk for prices is too many big fish, not too few."
+],
+[
+"down",
+"Chile · Algae and El Niño, January to March",
+"The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points)."
+],
+[
+"timing",
+"Chile · US tariff",
+"12.5 % on Chilean salmon since 24 July 2026, exclusions under negotiation. A cut would pull fish back to the US and away from Brazil and Asia."
+],
+[
+"down",
+"Scotland · Winter mortality, November to February",
+"November is one of the three heaviest months. Each extra point of monthly mortality takes about 4.2 kt off the harvest of this winter and spring; a calm winter adds about as much. First test: the November report."
+],
+[
+"timing",
+"Scotland · Mowi harvesting early again before summer",
+"In 2026 it harvested a record first half to keep fish out of the summer. Doing it again would move up to about 18.9 kt from the second half of 2027 into the first: more in spring, less in autumn, about the same year."
+]
+],
+"basins": [
+{
+"name": "Norway",
+"cur": 1645.5,
+"next": 1679.5,
+"href": "outlook.html?b=no",
+"outlook": true
+},
+{
+"name": "Chile (Atlantic)",
+"cur": 729.6,
+"next": 687.2,
+"href": "outlook.html?b=cl",
+"outlook": true
+},
+{
+"name": "Scotland",
+"cur": 184.587,
+"next": 164.125,
+"href": "scotland-outlook.html",
+"outlook": true
+},
+{
+"name": "Faroe Islands",
+"cur": 128.5,
+"next": 128.5,
+"href": "production.html#faroe",
+"outlook": false
+},
+{
+"name": "Canada",
+"cur": 74.8,
+"next": 74.9,
+"href": "production.html#canada",
+"outlook": false
+},
+{
+"name": "Tasmania",
+"cur": 74.2,
+"next": 78.0,
+"href": "production.html#australia",
+"outlook": false
+},
+{
+"name": "Iceland",
+"cur": 65.1,
+"next": 60.3,
+"href": "production.html#iceland",
+"outlook": false
+}
+],
+"sections": [],
+"links": [
+[
+"Norway outlook",
+"outlook.html?b=no"
+],
+[
+"Chile outlook",
+"outlook.html?b=cl"
+],
+[
+"Scotland outlook",
+"scotland-outlook.html"
+]
+],
+"method": "Sum of the basin outlooks. Scotland: our farm-based projection for the five main farmers (not the farmers' plans). Faroe Islands, Canada, Tasmania and Iceland: the dashboard's own estimates until their outlook pages are built."
+}
