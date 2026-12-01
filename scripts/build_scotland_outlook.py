@@ -46,11 +46,19 @@ def main():
     Y0 = lw.year
     yrs = [str(Y0 - 2), str(Y0 - 1), str(Y0), str(Y0 + 1), str(Y0 + 2)]
     # durees des cycles termines, non tronques
-    dur = collections.defaultdict(list)
+    # rythme recent : duree des cycles termines ces 24 derniers mois (6 mois et plus) ; a defaut, tous les cycles complets
+    lim24 = (lw - dt.timedelta(days=730)).isoformat()
+    dur, dur_all = collections.defaultdict(list), collections.defaultdict(list)
     for s, a, b, left, open_, wd, mo in C['cycles']:
         c = S[s]['co']
-        if not left and not open_ and a <= (C['typical'].get(c) or {}).get('stocked_until', '0'):
-            dur[c].append(mo)
+        if not left and not open_:
+            if a <= (C['typical'].get(c) or {}).get('stocked_until', '0'):
+                dur_all[c].append(mo)
+            if b >= lim24 and mo >= 6:
+                dur[c].append(mo)
+    for c in list(dur_all):
+        if len(dur[c]) < 12:
+            dur[c] = dur_all[c]
     # capacite videe par annee (cycles termines)
     done = collections.defaultdict(lambda: collections.defaultdict(float))
     for s, a, b, left, open_, wd, mo in C['cycles']:
@@ -195,6 +203,18 @@ def main():
                     s_ *= 1 - st.mean(v) / 100
             out[str(y)] = s_
         surv[c] = out
+    # saisonnalite de la mortalite par fermier : tonnes de poissons morts / biomasse, par mois de l'annee (SEPA)
+    sepa_seas = {}
+    try:
+        SE = json.load(open(os.path.join(D, 'scotland_sepa.json')))['sites']
+        acc = collections.defaultdict(lambda: collections.defaultdict(lambda: [0.0, 0.0]))
+        for v in SE.values():
+            for k, mt, b in v['mo']:
+                if b and b > 50:
+                    x = acc[v['co']][k % 100]; x[0] += mt; x[1] += b
+        sepa_seas = {c: {m_: 100 * x[0] / x[1] for m_, x in d.items()} for c, d in acc.items()}
+    except Exception:
+        pass
     # assemblage
     prev = json.load(open(HIST)) if os.path.exists(HIST) else {}
     mkey = last_m[:4] + '-' + last_m[4:]
@@ -247,13 +267,17 @@ def main():
             sens[str(mths)] = round(v)
         c26n = sum(vv for (aa, ee), vv in cohort[c].items() if aa == str(Y0) and ee == str(Y0 + 1))
         res_sens = {k: {'cap': v, 'next_t': round(rows[str(Y0 + 1)]['t_est'] + (v - c26n) * ratio[c] * f) if v > c26n else rows[str(Y0 + 1)]['t_est']} for k, v in sens.items()}
-        # haut de fourchette : les poissons de l'annee sortis apres 14 mois (abattage avance, comme Mowi en 2026)
-        rows[str(Y0 + 1)]['hi'] = max(rows[str(Y0 + 1)]['hi'], res_sens['14']['next_t'])
-        one_t = {y: round(t(one[c][y])) for y in (str(Y0), str(Y0 + 1), str(Y0 + 2))}
-        one_t[str(Y0)] = round(t(y_done, False) + t(one[c][str(Y0)]))
-        rows[str(Y0 + 1)]['hi'] = max(rows[str(Y0 + 1)]['hi'], one_t[str(Y0 + 1)])
-        rows[str(Y0 + 1)]['lo'] = min(rows[str(Y0 + 1)]['lo'], one_t[str(Y0 + 1)])
-        res[c] = {'one_summer': one_t, 'one_half': {k: round(v) for k, v in sorted(one_h[c].items()) if k[:4] in (str(Y0 + 1), str(Y0 + 2))},
+        # hiver a venir : novembre est l'un des trois mois les plus lourds ; poissons exposes = ceux sortis avant l'ete prochain
+        h1_t = half[c].get(f'{Y0 + 1}H1', 0) * ratio[c] * f; win_t = half[c].get(f'{Y0}H2', 0) * ratio[c] * f
+        fm = lambda k: st.mean([x['m'] for x in (M['months'].get(k) or {}).get('farms', []) if x['co'] == c and x['m'] is not None] or [0])
+        seas = sepa_seas.get(c, {})
+        rank = sorted(seas, key=lambda m_: -seas[m_]).index(11) + 1 if 11 in seas else None
+        winter = {'oct_now': round(fm(f'{Y0}10'), 2), 'oct_last': round(fm(f'{Y0 - 1}10'), 2), 'nov_last': round(fm(f'{Y0 - 1}11'), 2), 'dec_last': round(fm(f'{Y0 - 1}12'), 2),
+                  'janfeb_last': round((fm(f'{Y0}01') + fm(f'{Y0}02')) / 2, 2), 'nov_rank': rank, 'seasonal': {str(k): round(v, 2) for k, v in sorted(seas.items())},
+                  'h1_t': round(h1_t), 'per_point': round((h1_t + 0.5 * win_t) * (1 - 0.99 ** 4))}
+        # fourchette : rythme lent avec un hiver plus dur (+1 point par mois de novembre a fevrier) / rythme rapide
+        rows[str(Y0 + 1)]['lo'] = round(min(rows[str(Y0 + 1)]['lo'], rows[str(Y0 + 1)]['t_est']) - winter['per_point'])
+        res[c] = {'winter': winter,
                   'summers': {k: {'n': v[0], 'two_pct': round(100 * v[1] / v[0]), 'months': round(v[2] / v[0], 1)} for k, v in sorted(summers[c].items())},
                   'emptied_half': {k: round(v) for k, v in sorted(emp[c].items()) if k >= str(Y0 - 2)},
                   'rate6': {'last6': round(rate[c][0]), 'year_before': round(rate[c][1])},
@@ -277,16 +301,16 @@ def main():
         L = [f"{y1}: about {kt(R_[y1]['t_est'])} gutted (range {kt(R_[y1]['lo'])} to {kt(R_[y1]['hi'])}), {r['change_next']:+.0f} % on {y0} (about {kt(R_[y0]['t_est'])})."]
         L.append(f"In the sea now (licences): {kt(old_)} at 18 months or more, harvested this winter; {kt(mid)} at 12–18 months, the core of the first half of {y1}; {kt(young)} at 6–12 months; {kt(baby)} under 6 months.")
         if mid < 0.15 * tot:
-            L.append(f"The 12–18 month class is thin ({100 * mid / tot:.0f} % of the licences with fish): few farms were stocked between mid-{Y0 - 1} and the end of {Y0 - 1}, which leaves a gap in the first half of {y1} at the usual pace. If the farmer keeps fish to one summer at sea, the fish stocked in spring {y0} (6–12 months now) are harvested in that first half and fill the gap.")
+            L.append(f"The 12–18 month class is thin ({100 * mid / tot:.0f} % of the licences with fish): few farms were stocked between mid-{Y0 - 1} and the end of {Y0 - 1}, which weighs on the first half of {y1}. Some of the fish stocked in spring {y0} (6–12 months now) can be brought forward, but only if they grow well through the winter.")
         L.append(f"Licences stocked: {kt(st_.get(str(Y0 - 2), 0))} in {Y0 - 2}, {kt(st_.get(str(Y0 - 1), 0))} in {Y0 - 1}, {kt(st_.get(y0, 0))} in {y0} so far.")
         c25, c26 = r['cohort'].get(f'{Y0 - 1}>{y1}', 0), r['cohort'].get(f'{y0}>{y1}', 0)
         L.append(f"Where {y1} comes from (central pace, licences adjusted for losses): {kt(c25)} from fish stocked in {Y0 - 1}, {kt(c26)} from fish stocked in {y0}.")
         if P:
-            L.append(f"Usual cycle: {P['median']:.0f} months at sea (half of cycles between {P['q1']:.0f} and {P['q3']:.0f}; complete cycles rarely under {P['fast']:.0f}).")
-        S_ = r['sens']
-        L.append(f"If the {y0} fish are harvested after 12, 14 or 16 months at sea, {y1} would reach about " + ', '.join(f"{kt(S_[k]['next_t'])}" for k in ('12', '14', '16')) + f" (instead of {kt(R_[y1]['t_est'])}). Early harvests to escape the summer, as Mowi did in 2026, shorten cycles and pull these fish forward.")
-        o = r['one_summer']
-        L.append(f"If {c} harvests every fish before its second summer at sea: {kt(o[y1])} in {y1} (first half {kt(r['one_half'].get(y1 + 'H1', 0) * r['ratio'] * r['mort_factor'])}, second half {kt(r['one_half'].get(y1 + 'H2', 0) * r['ratio'] * r['mort_factor'])}), against {kt(R_[y1]['t_est'])} at its usual pace.")
+            L.append(f"Recent pace: cycles finished over the last two years lasted {P['median']:.0f} months at sea (half of them between {P['q1']:.0f} and {P['q3']:.0f}). The projection uses this pace.")
+        W = r['winter']; MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        if W.get('nov_rank'):
+            L.append(f"Winter still to come: November is {['the heaviest', 'the second heaviest', 'the third heaviest'][W['nov_rank'] - 1] + ' month' if W['nov_rank'] <= 3 else 'not among the three heaviest months'} for {c}'s losses (SEPA returns, by weight). Last year the average farm lost {W['oct_last']:.1f} % in October, {W['nov_last']:.1f} % in November and {W['dec_last']:.1f} % in December; this October: {W['oct_now']:.1f} %. "
+                     f"About {kt(W['h1_t'])} is due in the first half of {y1}; each extra point of monthly mortality from November to February would take about {kt(W['per_point'])} off this winter and spring.")
         SU = {k: v for k, v in r['summers'].items() if k[:4] <= str(Y0 - 2)}
         if SU:
             old_k = [k for k in SU if k[:4] in (str(Y0 - 5), str(Y0 - 4))]; new_k = [k for k in SU if k[:4] in (str(Y0 - 3), str(Y0 - 2))]
@@ -301,6 +325,8 @@ def main():
         L.append(f"Mortality, January to {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][int(M['latest'][4:]) - 1]}: {sv.get(y0, 0):.1f} % of fish this year against {sv.get(str(Y0 - 1), 0):.1f} % last year (average farm, Salmon Scotland).")
         if r['hit']:
             L.append('Farms with heavy losses since stocking: ' + '; '.join(f"{h[0]} ({h[1]:.0f} % lost since {h[3][:7]})" for h in r['hit'][:4]) + '. Their licences are cut accordingly.')
+        if (r['pace'] or {}).get('n', 99) < 20:
+            L.append(f"Few finished cycles to measure {c}'s pace ({r['pace']['n']}): the projection can move a lot from one month to the next.")
         rep = REPORTED.get(c, {})
         chk = [f"{y}: {kt(R_[y]['t_est'])} against {kt(rep[y])} published" for y in (str(Y0 - 2), str(Y0 - 1)) if y in rep and y in R_]
         CP = json.load(open(os.path.join(D, 'scotland_companies.json'))).get('companies', {})
@@ -316,22 +342,28 @@ def main():
             L.append(f"Since the {r['prev']['month']} update: {y1} {'+' if d_ >= 0 else '−'}{kt(abs(d_))}.")
         r['story'] = L
     tot = lambda f_: sum(f_(res[c]) for c in COS)
-    t0, t1 = tot(lambda r: r['rows'][str(Y0)]['t_est']), tot(lambda r: r['rows'][str(Y0 + 1)]['t_est'])
-    o1 = tot(lambda r: r['one_summer'][str(Y0 + 1)])
     kt = lambda v: f'{v / 1000:.1f} kt'
-    y1 = str(Y0 + 1)
-    h1c = tot(lambda r: r['half'].get(y1 + 'H1', 0) * r['ratio'] * r['mort_factor']); h1o = tot(lambda r: r['one_half'].get(y1 + 'H1', 0) * r['ratio'] * r['mort_factor'])
-    summ = [f"Five main farmers: {kt(t1)} in {y1} at their usual pace ({100 * (t1 / t0 - 1):+.0f} % on {Y0}); about the same, {kt(o1)}, if every fish is harvested before its second summer at sea. "
-            f"The timing is what differs: first half {y1} {kt(h1c)} at the usual pace, {kt(h1o)} with one summer at sea."]
-    for c in COS:
-        r = res[c]; c1 = r['change_next']; o = r['one_summer'][y1]; R_ = r['rows']
-        h1 = r['half'].get(y1 + 'H1', 0) * r['ratio'] * r['mort_factor']; oh1 = r['one_half'].get(y1 + 'H1', 0) * r['ratio'] * r['mort_factor']
-        summ.append(f"{c}: {kt(R_[y1]['t_est'])} ({c1:+.0f} %), first half {kt(h1)}; with one summer at sea {kt(o)}, first half {kt(oh1)}.")
-    CP = json.load(open(os.path.join(D, 'scotland_companies.json'))).get('companies', {}).get('Mowi Scotland', {})
-    q3 = (CP.get('quarters') or {}).get(f'{Y0}Q3'); ytd = (CP.get('ytd') or {}).get(str(Y0))
+    y0, y1 = str(Y0), str(Y0 + 1)
+    t0, t1 = tot(lambda r: r['rows'][y0]['t_est']), tot(lambda r: r['rows'][y1]['t_est'])
+    h1n = tot(lambda r: r['half'].get(y1 + 'H1', 0) * r['ratio'] * r['mort_factor']); h2n = tot(lambda r: r['half'].get(y1 + 'H2', 0) * r['ratio'] * r['mort_factor'])
+    h1p = tot(lambda r: r['emptied_half'].get(y0 + 'H1', 0) * r['ratio']); h2p = tot(lambda r: (r['rows'][y0]['t_est'] - r['emptied_half'].get(y0 + 'H1', 0) * r['ratio']))
+    pp = tot(lambda r: r['winter']['per_point'])
+    ind = lambda k: (M['months'].get(k) or {}).get('industry')
+    MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    nxt_m = MN[int(M['latest'][4:]) % 12]
+    summ = [f"At the farmers' recent pace, the five main farmers would harvest about {kt(t1)} in {y1}, {100 * (t1 / t0 - 1):+.0f} % on {y0} (about {kt(t0)}). By half year, dated by when farms are emptied (harvest starts some weeks before): first half about {kt(h1n)} ({100 * (h1n / h1p - 1):+.0f} % on the first half of {y0} measured the same way), second half about {kt(h2n)} ({100 * (h2n / h2p - 1):+.0f} %)."]
+    summ.append(f"The winter is still ahead. October cost {ind(M['latest'])} % of the fish across the industry ({ind(str(Y0 - 1) + '10')} % a year earlier) and November is one of the three heaviest months: last year {ind(str(Y0 - 1) + '11')} %. "
+                f"Each extra point of monthly mortality from November to February would take about {kt(pp)} off the five farmers' harvest this winter and spring. The {nxt_m} report is the next test; for now the risks lean down, not up.")
+    mw = res['Mowi']; CPm = json.load(open(os.path.join(D, 'scotland_companies.json'))).get('companies', {}).get('Mowi Scotland', {})
+    q3 = (CPm.get('quarters') or {}).get(f'{Y0}Q3'); ytd = (CPm.get('ytd') or {}).get(y0)
+    mh1 = mw['half'].get(y1 + 'H1', 0) * mw['ratio'] * mw['mort_factor']; mh2 = mw['half'].get(y1 + 'H2', 0) * mw['ratio'] * mw['mort_factor']
     if q3 and ytd:
-        mh1 = ytd - q3; oh = res['Mowi']['one_half'].get(y1 + 'H1', 0) * res['Mowi']['ratio'] * res['Mowi']['mort_factor']
-        summ.insert(1, f"Reality check: Mowi's record first half was {kt(mh1)} in {Y0}, when it harvested early to avoid the summer. One summer at sea for every fish would mean {kt(oh)} in the first half of {y1}, more than its plants handled this year: expect something between the two paces, with a heavier first half than the usual pace says.")
+        rec = ytd - q3; pull = max(0, min(mh2, rec - mh1))
+        summ.append(f"Mowi is the swing factor. It had the best year in Scotland ({mw['survival'][y0]:.1f} % of fish lost to October, the lowest of the five) and harvested {kt(rec)} in the first half of {y0}, early, to keep fish out of the summer. "
+                    f"At its recent pace its first half of {y1} would be about {kt(mh1)}; if it brings fish forward again, up to about {kt(pull)} could move from the second half into the first. That changes the timing, not the year.")
+    for c in COS:
+        r = res[c]; R_ = r['rows']
+        summ.append(f"{c}: {kt(R_[y1]['t_est'])} in {y1} ({r['change_next']:+.0f} %), first half {kt(r['half'].get(y1 + 'H1', 0) * r['ratio'] * r['mort_factor'])}; this year so far {r['survival'][y0]:.1f} % of fish lost, against {r['survival'][str(Y0 - 1)]:.1f} % a year earlier.")
     out_summary = summ
     snap = {c: {'next_t': res[c]['rows'][str(Y0 + 1)]['t_est'], 'cur_t': res[c]['rows'][str(Y0)]['t_est']} for c in COS}
     snap['_month'] = mkey
