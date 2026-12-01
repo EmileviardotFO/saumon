@@ -15818,6 +15818,7 @@ return {render,go};
       const top = rows.slice().sort((a, b) => b.m - a.m).slice(0, 15), ris = rows.filter(x => x.d != null && x.d >= 1).sort((a, b) => b.d - a.d).slice(0, 15), fal = rows.filter(x => x.d != null && x.d <= -1).sort((a, b) => a.d - b.d).slice(0, 10);
       const head = (t, n) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:15px">${t}</b><span style="font-size:12px;color:${MU}">${n} ▾</span></div>`;
       return `<div class="fo-panel" id="scMovers"><div class="fo-title">Mortality by farm · ${mL(L)}</div>
+        <div style="margin:6px 0 2px"><a href="scotland-mortality.html" style="display:inline-block;padding:7px 14px;border-radius:999px;background:#1c8a63;color:#fff;font-weight:700;font-size:13px;text-decoration:none">Open the new page →</a></div>
         <div class="fo-sub">% of the fish on the farm lost in the month (Salmon Scotland). Badge = change in points on ${M[+P.slice(4) - 1]}. Tap a farmer to see its farms.</div>
         <div style="font-size:11px;letter-spacing:.08em;color:${MU};margin:12px 0 2px">BY FARMER</div>
         ${cos.map(c => box(false, `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="min-width:0"><div style="font-weight:800;font-size:19px;letter-spacing:-.015em">${esc(c.co)}</div>

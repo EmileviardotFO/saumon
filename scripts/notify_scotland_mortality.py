@@ -12,7 +12,7 @@ import subprocess
 import sys
 import urllib.request
 
-PAGE = "https://emileviardotfo.github.io/saumon/docs/production.html?sc=mort#scotland"
+PAGE = "https://emileviardotfo.github.io/saumon/docs/scotland-mortality.html"
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 F = "data/scotland_mortality.json"
 
