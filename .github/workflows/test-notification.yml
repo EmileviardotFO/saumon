@@ -3,6 +3,10 @@ name: Test - notifications (registre de la biomasse, alertes par ferme)
 # Envoie a la main la notification du dernier mois publie, marquee [TEST], sur le canal ntfy du secret NTFY_TOPIC.
 on:
   workflow_dispatch:
+    inputs:
+      which:
+        description: "all, biomasse, fermes ou ecosse"
+        default: all
 
 jobs:
   test:
@@ -14,12 +18,20 @@ jobs:
         with:
           python-version: '3.11'
       - name: Envoyer la notification de test
+        if: inputs.which == 'all' || inputs.which == 'biomasse'
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_TEST: '1'
         run: python3 scripts/notify_biomasse.py
       - name: Envoyer l'alerte par ferme de test (dernier evenement connu)
+        if: inputs.which == 'all' || inputs.which == 'fermes'
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_TEST: '1'
         run: python3 scripts/build_site_alerts.py
+      - name: Envoyer la notification de test - mortalite par ferme en Ecosse
+        if: inputs.which == 'all' || inputs.which == 'ecosse'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TEST: '1'
+        run: python3 scripts/notify_scotland_mortality.py
