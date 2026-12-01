@@ -111,6 +111,7 @@ def main():
     pace = {}
     proj = {k: collections.defaultdict(lambda: collections.defaultdict(float)) for k in ('fast', 'central', 'slow')}
     half = collections.defaultdict(lambda: collections.defaultdict(float))       # central, par semestre
+    qtr = collections.defaultdict(lambda: collections.defaultdict(float))        # central, par trimestre
     cohort = collections.defaultdict(lambda: collections.defaultdict(float))     # central : annee de mise a l'eau -> annee de sortie
     age_now = collections.defaultdict(lambda: collections.Counter())
     for s, a, b, left, open_, wd, mo in C['cycles']:
@@ -137,6 +138,7 @@ def main():
                 proj[k][c][str(e.year)] += cap / len(pool)
                 if k == 'central':
                     half[c][f'{e.year}H{1 if e.month <= 6 else 2}'] += cap / len(pool)
+                    qtr[c][f'{e.year}Q{(e.month - 1) // 3 + 1}'] += cap / len(pool)
                     cohort[c][(a[:4] if not left else 'before', str(e.year))] += cap / len(pool)
     # scenario « un seul ete en mer » : chaque poisson est abattu avant son deuxieme ete (fin juin de l'annee qui suit
     # son premier ete), pas avant 12 mois de mer ; abattage etale sur les 8 mois avant cette limite
@@ -171,6 +173,10 @@ def main():
     for s, a, b, left, open_, wd, mo in C['cycles']:
         if not open_ and mo >= 6:
             emp[S[s]['co']][f"{b[:4]}H{1 if b[5:7] <= '06' else 2}"] += S[s]['cap'] or 0
+    empq = collections.defaultdict(lambda: collections.defaultdict(float))
+    for s, a, b, left, open_, wd, mo in C['cycles']:
+        if not open_ and mo >= 6:
+            empq[S[s]['co']][f"{b[:4]}Q{(int(b[5:7]) - 1) // 3 + 1}"] += S[s]['cap'] or 0
     lw6 = (lw - dt.timedelta(days=182)).isoformat(); ly0, ly6 = (lw - dt.timedelta(days=365)).isoformat(), (lw - dt.timedelta(days=547)).isoformat()
     rate = collections.defaultdict(lambda: [0.0, 0.0])
     for s, a, b, left, open_, wd, mo in C['cycles']:
@@ -324,7 +330,10 @@ def main():
         nxt2 = {'now': rn, 'year_ago': ready(c, ly_), 'happened': happened(c, ly_, ly_ + dt.timedelta(days=61)),
                 'wd_now': (wk_(c, lw) or [None, 0, 0])[2], 'wd_ly': (wk_(c, ly_) or [None, 0, 0])[2], 'q4_last': q4ly,
                 'sick_ready': sick, 'from': lw.isoformat(), 'to': (lw + dt.timedelta(days=61)).isoformat(), 'ly_from': ly_.isoformat()}
-        res[c] = {'next2': nxt2, 'winter': winter,
+        nq = f"{(lw + dt.timedelta(days=60)).year}Q{((lw + dt.timedelta(days=60)).month - 1) // 3 + 1}"
+        nq_ly = f"{int(nq[:4]) - 1}{nq[4:]}"
+        res_q = {'q': nq, 't': round(qtr[c].get(nq, 0) * ratio[c] * f), 'ly_t': round(empq[c].get(nq_ly, 0) * ratio[c])}
+        res[c] = {'next_q': res_q, 'next2': nxt2, 'winter': winter,
                   'summers': {k: {'n': v[0], 'two_pct': round(100 * v[1] / v[0]), 'months': round(v[2] / v[0], 1)} for k, v in sorted(summers[c].items())},
                   'emptied_half': {k: round(v) for k, v in sorted(emp[c].items()) if k >= str(Y0 - 2)},
                   'rate6': {'last6': round(rate[c][0]), 'year_before': round(rate[c][1])},
@@ -422,6 +431,10 @@ def main():
     fn_now = tot(lambda r: r['next2']['now']['farms']); fn_ly = tot(lambda r: r['next2']['year_ago']['farms']); he = tot(lambda r: len(r['next2']['happened']['early']))
     summ.insert(1, f"Next two months: about {fn_now:.0f} farms ready for harvest at the five farmers ({kt(rn_now)} of licences), against {fn_ly:.0f} farms ({kt(rn_ly)}) at the same date last year, {100 * (rn_now / rn_ly - 1):+.0f} %. "
                    f"Last year those two months ended up with {kt(hp)} of licences emptied, {he:.0f} farms well before their usual time because the fish were sick.")
+    nqk = res['Mowi']['next_q']['q']; qn = tot(lambda r: r['next_q']['t']); ql = tot(lambda r: r['next_q']['ly_t'])
+    qlab = f"Q{nqk[-1]} {nqk[:4]}"
+    summ.insert(2, f"Next quarter ({qlab}): about {kt(qn)} from the five farmers, {100 * (qn / ql - 1):+.0f} % on {qlab[:2]} {int(nqk[:4]) - 1} measured the same way ({kt(ql)}). "
+                   + ', '.join(f"{ {'Scottish Sea Farms': 'SSF', 'Bakkafrost Scotland': 'Bakkafrost'}.get(c, c)} {kt(res[c]['next_q']['t'])}" for c in COS) + '.')
     mw = res['Mowi']; CPm = json.load(open(os.path.join(D, 'scotland_companies.json'))).get('companies', {}).get('Mowi Scotland', {})
     q3 = (CPm.get('quarters') or {}).get(f'{Y0}Q3'); ytd = (CPm.get('ytd') or {}).get(y0)
     mh1 = mw['half'].get(y1 + 'H1', 0) * mw['ratio'] * mw['mort_factor']; mh2 = mw['half'].get(y1 + 'H2', 0) * mw['ratio'] * mw['mort_factor']
@@ -432,6 +445,17 @@ def main():
     for c in COS:
         r = res[c]; R_ = r['rows']
         summ.append(f"{c}: {kt(R_[y1]['t_est'])} in {y1} ({r['change_next']:+.0f} %), first half {kt(r['half'].get(y1 + 'H1', 0) * r['ratio'] * r['mort_factor'])}; this year so far {r['survival'][y0]:.1f} % of fish lost, against {r['survival'][str(Y0 - 1)]:.1f} % a year earlier.")
+    pull = locals().get('pull', 0)
+    stk = json.load(open(os.path.join(D, 'scotland_stocking.json'))).get('ytd', {})
+    s_now = sum((stk.get(c, {}).get(y0) or {}).get('cap', 0) for c in COS); s_ly = sum((stk.get(c, {}).get(str(Y0 - 1)) or {}).get('cap', 0) for c in COS)
+    sick_n = sum(len(res[c]['next2']['sick_ready']) for c in COS)
+    drivers = [
+        ['down', 'Winter mortality, November to February', f"November is one of the three heaviest months. Each extra point of monthly mortality takes about {kt(pp)} off the harvest of this winter and spring; a calm winter adds about as much. First test: the November report."],
+        ['timing', 'Mowi harvesting early again before summer', f"In {y0} it harvested a record first half to keep fish out of the summer. Doing it again would move up to about {kt(pull) if (q3 and ytd) else 'several kt'} from the second half of {y1} into the first: more in spring, less in autumn, about the same year."],
+        ['timing', 'Forced harvests of sick farms', f"{sick_n} farm{'s' if sick_n != 1 else ''} ready now {'are' if sick_n != 1 else 'is'} losing more than 5 % a month. Forced harvests bring small fish to market now and leave less for later; last winter they hit Scottish Sea Farms and Mowi."],
+        ['up', f'More fish stocked in {y0}', f"Licences stocked from January to the latest week: {kt(s_now)} against {kt(s_ly)} a year earlier ({100 * (s_now / s_ly - 1):+.0f} %). They reach harvest from late {y1}, mostly in {int(y1) + 1}; bigger smolts (Bakkafrost 179 g target in {y0}) shorten the wait."],
+        ['down', f'Summer {y1}', f"August to October brought jellyfish, gill disease and high temperatures in both {Y0 - 1} and {y0}. Fish still at sea next summer are the ones at risk: mostly the second-half volume of {y1}."],
+        ['either', 'Loch Duart strategic review', "A buyer or new lender could change its harvest timing: small in tonnes, but in the same premium segment as Faroese salmon."]]
     out_summary = summ
     snap = {c: {'next_t': res[c]['rows'][str(Y0 + 1)]['t_est'], 'cur_t': res[c]['rows'][str(Y0)]['t_est']} for c in COS}
     snap['_month'] = mkey
@@ -442,7 +466,7 @@ def main():
                     'method': ('Every farm with fish is emptied after the farmer\'s usual cycle length (cycles stocked and finished since 2021; fast, central, slow = shortest quarter, middle half, longest quarter of cycles). '
                                'Licence capacity emptied becomes tonnes with the farmer\'s own ratio of harvest to capacity emptied in 2024–2025, then is corrected by this year\'s survival against last year\'s (Salmon Scotland). '
                                'Fish not yet stocked are not counted. Farmers\' own harvest guidance is not used.')},
-           'summary': out_summary, 'farmers': res}
+           'summary': out_summary, 'drivers': drivers, 'farmers': res}
     json.dump(out, open(OUT, 'w'), indent=0, ensure_ascii=False, allow_nan=False)
     for c in COS:
         r = res[c]['rows']

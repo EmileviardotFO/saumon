@@ -70,6 +70,7 @@ details[open] .chev{transform:rotate(180deg)}
   <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Mortality</a>
   <a href="scotland-cycles.html"><svg viewBox="0 0 24 24"><path d="M12 3v6M8 7l4 4 4-4M4 14c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2M4 19c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2"/></svg>Cycles</a>
   <a href="production.html#scotland"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/></svg>Scotland</a>
+  <a href="scotland-outlook.html"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 4-7"/></svg>Outlook</a>
 </nav>
 <script>
 (function () {
@@ -87,7 +88,8 @@ details[open] .chev{transform:rotate(180deg)}
   const size = x => { const st = fsite(x.farm); if (!st || !st.w) return null; const [d0, w0] = st.w, days = (Date.now() - new Date(d0 + 'T00:00:00Z')) / 864e5; if (days > 240) return null;
     let w = w0, G = F.growth_kg_per_month || {}; for (let t = 0; t < days; t += 7) w += (G[String(Math.min(6, Math.floor(w)))] ?? .3) * 7 / 30.44; w = Math.min(w, 7.5);
     return { txt: `${kg1(w0)} kg declared ${dS(d0)}` + (days > 21 && w0 < 6 ? ` → ≈ ${kg1(w)} kg today` : '') }; };
-  let D = null, tab = 'farmers', rk = 'top';
+  let D = null, tab = 'farmers', rk = 'top', openCo = null;
+  try { openCo = new URLSearchParams(location.search).get('co'); } catch (e) {}
   try { const q = new URLSearchParams(location.search).get('v'); if (q === 'rankings' || q === 'trend' || q === 'history') tab = q; } catch (e) {}
 
   function model() {
@@ -116,7 +118,7 @@ details[open] .chev{transform:rotate(180deg)}
         <div class="gl"><small>at 5 % or more</small><b class="num">${o5}</b></div><div class="gl"><small>at 10 % or more</small><b class="num">${o10}</b></div><div class="gl"><small>emptied</small><b class="num">${m.emptied}</b></div></div></div>`;
   }
   function pFarmers(m) {
-    return `<div class="sec">By farmer · tap to see the farms</div>` + m.cos.map(c => `<details class="card"><summary><div class="row"><div style="min-width:0"><div class="fname">${esc(c.co)}</div>
+    return `<div class="sec">By farmer · tap to see the farms</div>` + m.cos.map(c => `<details class="card"${openCo && c.co.split(' ')[0] === openCo.split(' ')[0] ? ' open' : ''}><summary><div class="row"><div style="min-width:0"><div class="fname">${esc(c.co)}</div>
         <div class="fsub">${c.n} farms · <span class="${c.up ? 'r' : ''}">${c.up} rising</span> · <span class="${c.dn ? 'f' : ''}">${c.dn} falling</span>${c.o10 ? ` · <span class="r">${c.o10} at 10 %+</span>` : ''}</div></div>
         <div><div class="val num">${f(c.now, 1)} %<span class="chev">▼</span></div><div style="text-align:right;margin-top:3px;padding-right:18px">${c.prev == null ? '' : pill(c.now - c.prev)}</div></div></div></summary>
         <div class="farms">${c.R.slice().sort((a, b) => b.m - a.m).map(x => `<div class="farm ${sv(x.m)}"><div style="min-width:0"><b>${esc(x.farm)}</b><div class="meta">${meta(x)}</div></div>${right(x)}</div>`).join('')}</div></details>`).join('') +

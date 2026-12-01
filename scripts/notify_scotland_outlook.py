@@ -47,8 +47,11 @@ def main():
         if o:
             if abs(n - o) >= 500:
                 ch.append(f"{c} {y1}: {o / 1000:.1f} → {n / 1000:.1f} kt")
+    lines += d["summary"][1:4]
+    dn = [x for x in d.get("drivers", []) if x[0] in ("down", "timing")][:2]
+    if dn:
+        lines.append("Watch: " + "; ".join(x[1] for x in dn) + ".")
     lines.append("Changes since last update: " + ("; ".join(ch) if ch else "none above 0.5 kt") + ".")
-    lines += d["summary"][1:3]
     title = f"Scotland harvest outlook updated · {MONTHS[int(mm[5:]) - 1]} {mm[:4]} · {y1}: {tot / 1000:.0f} kt"
     if test:
         title = "[TEST] " + title

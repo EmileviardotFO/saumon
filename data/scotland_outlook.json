@@ -13,6 +13,7 @@
 "summary": [
 "At the farmers' recent pace, the five main farmers would harvest about 164.1 kt in 2027, -11 % on 2026 (about 184.6 kt). By half year, dated by when farms are emptied (harvest starts some weeks before): first half about 83.4 kt (+12 % on the first half of 2026 measured the same way), second half about 81.2 kt (-26 %).",
 "Next two months: about 24 farms ready for harvest at the five farmers (39.8 kt of licences), against 20 farms (37.6 kt) at the same date last year, +6 %. Last year those two months ended up with 31.4 kt of licences emptied, 2 farms well before their usual time because the fish were sick.",
+"Next quarter (Q1 2027): about 39.4 kt from the five farmers, +15 % on Q1 2026 measured the same way (34.1 kt). Mowi 13.7 kt, SSF 6.1 kt, Bakkafrost 7.7 kt, Cooke 7.1 kt, Loch Duart 4.8 kt.",
 "The winter is still ahead. October cost 4.36 % of the fish across the industry (4.78 % a year earlier) and November is one of the three heaviest months: last year 3.52 %. Each extra point of monthly mortality from November to February would take about 4.2 kt off the five farmers' harvest this winter and spring. The November report is the next test; for now the risks lean down, not up.",
 "Mowi is the swing factor. It had the best year in Scotland (13.7 % of fish lost to October, the lowest of the five) and harvested 47.2 kt in the first half of 2026, early, to keep fish out of the summer. At its recent pace its first half of 2027 would be about 28.4 kt; if it brings fish forward again, up to about 18.9 kt could move from the second half into the first. That changes the timing, not the year.",
 "Mowi: 65.3 kt in 2027 (-19 %), first half 28.4 kt; this year so far 13.7 % of fish lost, against 14.8 % a year earlier.",
@@ -21,8 +22,45 @@
 "Cooke: 29.9 kt in 2027 (-16 %), first half 19.5 kt; this year so far 16.7 % of fish lost, against 9.8 % a year earlier.",
 "Loch Duart: 9.7 kt in 2027 (+22 %), first half 6.4 kt; this year so far 26.0 % of fish lost, against 38.7 % a year earlier."
 ],
+"drivers": [
+[
+"down",
+"Winter mortality, November to February",
+"November is one of the three heaviest months. Each extra point of monthly mortality takes about 4.2 kt off the harvest of this winter and spring; a calm winter adds about as much. First test: the November report."
+],
+[
+"timing",
+"Mowi harvesting early again before summer",
+"In 2026 it harvested a record first half to keep fish out of the summer. Doing it again would move up to about 18.9 kt from the second half of 2027 into the first: more in spring, less in autumn, about the same year."
+],
+[
+"timing",
+"Forced harvests of sick farms",
+"2 farms ready now are losing more than 5 % a month. Forced harvests bring small fish to market now and leave less for later; last winter they hit Scottish Sea Farms and Mowi."
+],
+[
+"up",
+"More fish stocked in 2026",
+"Licences stocked from January to the latest week: 158.1 kt against 126.5 kt a year earlier (+25 %). They reach harvest from late 2027, mostly in 2028; bigger smolts (Bakkafrost 179 g target in 2026) shorten the wait."
+],
+[
+"down",
+"Summer 2027",
+"August to October brought jellyfish, gill disease and high temperatures in both 2025 and 2026. Fish still at sea next summer are the ones at risk: mostly the second-half volume of 2027."
+],
+[
+"either",
+"Loch Duart strategic review",
+"A buyer or new lender could change its harvest timing: small in tonnes, but in the same premium segment as Faroese salmon."
+]
+],
 "farmers": {
 "Mowi": {
+"next_q": {
+"q": "2027Q1",
+"t": 13682,
+"ly_t": 23835
+},
 "next2": {
 "now": {
 "farms": 4,
@@ -270,6 +308,11 @@
 ]
 },
 "Scottish Sea Farms": {
+"next_q": {
+"q": "2027Q1",
+"t": 6070,
+"ly_t": 3564
+},
 "next2": {
 "now": {
 "farms": 5,
@@ -536,6 +579,11 @@
 ]
 },
 "Bakkafrost Scotland": {
+"next_q": {
+"q": "2027Q1",
+"t": 7688,
+"ly_t": 2875
+},
 "next2": {
 "now": {
 "farms": 1,
@@ -764,6 +812,11 @@
 ]
 },
 "Cooke": {
+"next_q": {
+"q": "2027Q1",
+"t": 7097,
+"ly_t": 2392
+},
 "next2": {
 "now": {
 "farms": 10,
@@ -1091,6 +1144,11 @@
 ]
 },
 "Loch Duart": {
+"next_q": {
+"q": "2027Q1",
+"t": 4816,
+"ly_t": 1416
+},
 "next2": {
 "now": {
 "farms": 4,
