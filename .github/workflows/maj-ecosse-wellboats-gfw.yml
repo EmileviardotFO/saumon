@@ -1,0 +1,33 @@
+name: Ecosse - wellboats (Global Fishing Watch)
+# Chaque lundi : escales des wellboats en Ecosse depuis 2021 (API GFW gratuite), croisees avec les cycles des fermes.
+on:
+  schedule:
+    - cron: '53 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: maj-ecosse-wellboats-gfw
+  cancel-in-progress: false
+jobs:
+  wellboats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q requests
+      - name: Escales GFW
+        env:
+          GGLOBALFISHING_KEY: ${{ secrets.GGLOBALFISHING_KEY }}
+          GFW_TOKEN: ${{ secrets.GFW_TOKEN }}
+        run: python3 scripts/build_scotland_gfw.py
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add data/scotland_gfw_raw.json data/scotland_gfw.json
+          if git diff --staged --quiet; then echo "Aucun changement."; else
+            git commit -q -m "Ecosse wellboats GFW ($(date -u +%Y-%m-%d))"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done; fi
