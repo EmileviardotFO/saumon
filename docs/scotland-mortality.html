@@ -79,6 +79,12 @@ details[open] .chev{transform:rotate(180deg)}
   const cz = t => (t || '').replace(/ related/gi, '').replace(/Gill health/gi, 'gills').replace(/Jellyfish \/ Plankton/gi, 'jellyfish').replace(/ disease/gi, '').toLowerCase();
   const pill = d => d == null ? '' : `<span class="pill ${d >= 1 ? 'up' : d <= -1 ? 'dn' : 'eq'}">${d > 0.05 ? '▲' : d < -0.05 ? '▼' : '＝'} ${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}</span>`;
   const sv = m => m >= 10 ? 's3' : m >= 5 ? 's2' : '';
+  // taille estimee aujourd'hui : courbe de croissance type (smolt d'environ 120 g, 5 kg vers 18 mois en mer), +/- 20 %
+  const GC = [[0, .12], [3, .4], [6, 1.0], [9, 1.9], [12, 3.0], [15, 4.1], [18, 5.0], [21, 5.6], [24, 6.0]];
+  const wAt = t => { if (t <= 0) return GC[0][1]; for (let i = 1; i < GC.length; i++) if (t <= GC[i][0]) { const [a, x] = GC[i - 1], [b, y] = GC[i]; return x + (y - x) * (t - a) / (b - a); } return GC[GC.length - 1][1]; };
+  const NOW = new Date(), kg = v => v < 1 ? v.toFixed(1) : v < 3 ? (Math.round(v * 2) / 2).toFixed(1) : String(Math.round(v));
+  const size = (stocked, first) => { const k = stocked || first; if (!k) return null; const t = (NOW.getFullYear() - +k.slice(0, 4)) * 12 + NOW.getMonth() + NOW.getDate() / 30 - (+k.slice(4) - 0.5); const w = wAt(t);
+    return stocked ? `≈ ${kg(w * .8)}–${kg(w * 1.2)} kg today` : (w * .8 >= 1 ? `${kg(w * .8)} kg or more today` : null); };
   let D = null, tab = 'farmers', rk = 'top';
   try { const q = new URLSearchParams(location.search).get('v'); if (q === 'rankings' || q === 'trend') tab = q; } catch (e) {}
 
@@ -86,15 +92,15 @@ details[open] .chev{transform:rotate(180deg)}
     const ks = Object.keys(D.months).sort(), L = ks[ks.length - 1], P = ks[ks.length - 2];
     const idx = k => { const o = {}; ((D.months[k] || {}).farms || []).forEach(x => { o[x.co + '|' + x.farm] = x; }); return o; };
     const A = idx(L), B = idx(P), info = {};
-    ks.forEach(k => D.months[k].farms.forEach(x => { const id = x.co + '|' + x.farm, o = info[id] || (info[id] = { st: null, keep: 1 }); if (/^stock/.test(x.st || '')) { o.st = k; o.keep = 1; } if (x.m != null && o.st) o.keep *= 1 - x.m / 100; }));
-    const rows = Object.keys(A).map(id => { const x = A[id], p = B[id] ? B[id].m : null, i = info[id] || {}; return { co: x.co, farm: x.farm, m: x.m, p, d: x.m != null && p != null ? x.m - p : null, st: x.st, cause: x.cause, stocked: i.st, lost: i.st ? 100 * (1 - i.keep) : null }; }).filter(x => x.m != null);
+    ks.forEach(k => D.months[k].farms.forEach(x => { const id = x.co + '|' + x.farm, o = info[id] || (info[id] = { st: null, keep: 1, first: /^(prod)/.test(x.st || '') ? k : null }); if (/^(fallow|empt)/.test(x.st || '')) o.first = null; else if (!o.first && !o.st) o.first = k; if (/^stock/.test(x.st || '')) { o.st = k; o.keep = 1; } if (x.m != null && o.st) o.keep *= 1 - x.m / 100; }));
+    const rows = Object.keys(A).map(id => { const x = A[id], p = B[id] ? B[id].m : null, i = info[id] || {}; return { co: x.co, farm: x.farm, m: x.m, p, d: x.m != null && p != null ? x.m - p : null, st: x.st, cause: x.cause, stocked: i.st, first: i.first, lost: i.st ? 100 * (1 - i.keep) : null }; }).filter(x => x.m != null);
     const av = (a, k) => a.length ? a.reduce((t, x) => t + x[k], 0) / a.length : null;
     const cos = [...new Set(rows.map(x => x.co))].map(co => { const R = rows.filter(x => x.co === co), W = R.filter(x => x.d != null);
       return { co, R, n: R.length, prev: av(W, 'p'), now: av(W, 'm'), up: W.filter(x => x.d >= 1).length, dn: W.filter(x => x.d <= -1).length, o10: R.filter(x => x.m >= 10).length }; }).sort((a, b) => b.n - a.n);
     const ind = k => { const v = (D.months[k] || {}).industry; return typeof v === 'number' ? v : null; };
     return { ks, L, P, rows, cos, ind, emptied: (D.months[L].farms || []).filter(x => /^empt/.test(x.st || '')).length };
   }
-  const meta = (x, withCo) => [x.stocked ? 'stocked ' + mS(x.stocked) : null, x.lost != null ? `lost ${f(x.lost, 0)} % so far` : null, /^empt/.test(x.st || '') ? '<span class="e">emptied</span>' : null, x.cause ? esc(cz(x.cause)) : null].filter(Boolean).join(' · ');
+  const meta = (x, withCo) => [/^empt/.test(x.st || '') ? null : null, x.stocked ? 'stocked ' + mS(x.stocked) : null, x.lost != null ? `lost ${f(x.lost, 0)} % so far` : null, /^empt/.test(x.st || '') ? '<span class="e">emptied</span>' : null, x.cause ? esc(cz(x.cause)) : null].filter(Boolean).join(' · ').replace(/^/, (z => z && !/^empt/.test(x.st || '') ? `<b style="color:var(--ink);display:block">${z}</b>` : '')(size(x.stocked, x.first)));
   const right = x => `<div><div class="fv num ${sv(x.m)}">${f(x.m, 1)} %</div><div style="text-align:right;margin-top:2px">${pill(x.d)}</div><div class="from">${x.p != null ? 'from ' + f(x.p, 1) + ' %' : 'new'}</div></div>`;
 
   function hero(m) {
@@ -111,7 +117,7 @@ details[open] .chev{transform:rotate(180deg)}
         <div class="fsub">${c.n} farms · <span class="${c.up ? 'r' : ''}">${c.up} rising</span> · <span class="${c.dn ? 'f' : ''}">${c.dn} falling</span>${c.o10 ? ` · <span class="r">${c.o10} at 10 %+</span>` : ''}</div></div>
         <div><div class="val num">${f(c.now, 1)} %<span class="chev">▼</span></div><div style="text-align:right;margin-top:3px;padding-right:18px">${c.prev == null ? '' : pill(c.now - c.prev)}</div></div></div></summary>
         <div class="farms">${c.R.slice().sort((a, b) => b.m - a.m).map(x => `<div class="farm ${sv(x.m)}"><div style="min-width:0"><b>${esc(x.farm)}</b><div class="meta">${meta(x)}</div></div>${right(x)}</div>`).join('')}</div></details>`).join('') +
-      `<div class="note">Monthly mortality declared by each farm to Salmon Scotland, as a share of the fish on the farm. Farmer figure = simple average of its farms; change in points on ${MF[+m.P.slice(4) - 1]}. Coloured edge: orange 10 % or more, amber 5 to 10 %. “Lost so far” compounds the monthly losses since the farm was stocked.</div>`;
+      `<div class="note">Monthly mortality declared by each farm to Salmon Scotland, as a share of the fish on the farm. Farmer figure = simple average of its farms; change in points on ${MF[+m.P.slice(4) - 1]}. Coloured edge: orange 10 % or more, amber 5 to 10 %. “Lost so far” compounds the monthly losses since the farm was stocked. <b>Fish size is our estimate</b>, not a declared figure: a standard growth curve (about 1 kg after 6 months at sea, 3 kg after 12, 5 kg after 18) applied to the time since stocking, ±20 %; “or more” when the farm was already stocked at the start of our records.</div>`;
   }
   function pRank(m) {
     const L = { top: ['Highest', m.rows.slice().sort((a, b) => b.m - a.m).slice(0, 20)], up: ['Rising', m.rows.filter(x => x.d != null && x.d >= 1).sort((a, b) => b.d - a.d).slice(0, 20)], dn: ['Falling', m.rows.filter(x => x.d != null && x.d <= -1).sort((a, b) => a.d - b.d).slice(0, 20)] };
