@@ -238,7 +238,7 @@ def main():
                 out['overdue'] += 1
             if pr >= 0.5:
                 out['list'].append([S[s_]['name'], round(age, 1), round(cap)])
-        out['farms'] = round(out['farms'], 1); out['cap'] = round(out['cap'])
+        out['farms'] = max(len(out['list']), round(out['farms'])); out['cap'] = round(out['cap'])
         return out
     def happened(c, a0, a1):
         Dc = sorted(dur.get(c) or []); q1_ = st.quantiles(Dc, n=4)[0] if len(Dc) >= 8 else 0
