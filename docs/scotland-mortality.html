@@ -25,7 +25,7 @@ h1{font-size:24px;white-space:nowrap;font-weight:800;letter-spacing:-.02em;line-
 .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .pill.up{background:var(--up);color:#fff}.pill.dn{background:var(--dn);color:#fff}.pill.eq{background:#e6ece7;color:#52645a}
 .seg{display:flex;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:4px;margin-top:16px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 6px 18px rgba(16,60,40,.08)}
-.seg button{flex:1;border:0;background:none;font:600 13px Inter,system-ui,sans-serif;color:var(--mu);padding:9px 6px;border-radius:999px;cursor:pointer}
+.seg button{flex:1;border:0;background:none;font:600 12.5px Inter,system-ui,sans-serif;color:var(--mu);padding:9px 6px;border-radius:999px;cursor:pointer}
 .seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(28,138,99,.35)}
 .sec{font-size:10.5px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--mu);margin:20px 4px 8px}
 .card{background:var(--card);border-radius:20px;box-shadow:0 1px 0 rgba(16,60,40,.05),0 8px 22px rgba(16,60,40,.07);margin-top:10px}
@@ -79,14 +79,16 @@ details[open] .chev{transform:rotate(180deg)}
   const cz = t => (t || '').replace(/ related/gi, '').replace(/Gill health/gi, 'gills').replace(/Jellyfish \/ Plankton/gi, 'jellyfish').replace(/ disease/gi, '').toLowerCase();
   const pill = d => d == null ? '' : `<span class="pill ${d >= 1 ? 'up' : d <= -1 ? 'dn' : 'eq'}">${d > 0.05 ? '▲' : d < -0.05 ? '▼' : '＝'} ${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}</span>`;
   const sv = m => m >= 10 ? 's3' : m >= 5 ? 's2' : '';
-  // taille estimee aujourd'hui : courbe de croissance type (smolt d'environ 120 g, 5 kg vers 18 mois en mer), +/- 20 %
-  const GC = [[0, .12], [3, .4], [6, 1.0], [9, 1.9], [12, 3.0], [15, 4.1], [18, 5.0], [21, 5.6], [24, 6.0]];
-  const wAt = t => { if (t <= 0) return GC[0][1]; for (let i = 1; i < GC.length; i++) if (t <= GC[i][0]) { const [a, x] = GC[i - 1], [b, y] = GC[i]; return x + (y - x) * (t - a) / (b - a); } return GC[GC.length - 1][1]; };
-  const NOW = new Date(), kg = v => v < 1 ? v.toFixed(1) : v < 3 ? (Math.round(v * 2) / 2).toFixed(1) : String(Math.round(v));
-  const size = (stocked, first) => { const k = stocked || first; if (!k) return null; const t = (NOW.getFullYear() - +k.slice(0, 4)) * 12 + NOW.getMonth() + NOW.getDate() / 30 - (+k.slice(4) - 0.5); const w = wAt(t);
-    return stocked ? `≈ ${kg(w * .8)}–${kg(w * 1.2)} kg today` : (w * .8 >= 1 ? `${kg(w * .8)} kg or more today` : null); };
+  // taille : dernier poids moyen declare au Fish Health Inspectorate, projete a aujourd'hui avec la croissance observee
+  let F = null;
+  const nk = n => String(n).split(',')[0].toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+  const fsite = n => { if (!F) return null; const k = nk(n); if (F.sites[k]) return F.sites[k]; const c = Object.keys(F.sites).filter(x => x.includes(k) || k.includes(x)); return c.length === 1 ? F.sites[c[0]] : null; };
+  const kg1 = v => v.toFixed(1), dS = d => { const x = new Date(d + 'T00:00:00Z'); return `${x.getUTCDate()} ${M[x.getUTCMonth()]}` + (Date.now() - x > 200 * 864e5 ? ' ' + x.getUTCFullYear() : ''); };
+  const size = x => { const st = fsite(x.farm); if (!st || !st.w) return null; const [d0, w0] = st.w, days = (Date.now() - new Date(d0 + 'T00:00:00Z')) / 864e5; if (days > 240) return null;
+    let w = w0, G = F.growth_kg_per_month || {}; for (let t = 0; t < days; t += 7) w += (G[String(Math.min(6, Math.floor(w)))] ?? .3) * 7 / 30.44; w = Math.min(w, 7.5);
+    return { txt: `${kg1(w0)} kg declared ${dS(d0)}` + (days > 21 && w0 < 6 ? ` → ≈ ${kg1(w)} kg today` : '') }; };
   let D = null, tab = 'farmers', rk = 'top';
-  try { const q = new URLSearchParams(location.search).get('v'); if (q === 'rankings' || q === 'trend') tab = q; } catch (e) {}
+  try { const q = new URLSearchParams(location.search).get('v'); if (q === 'rankings' || q === 'trend' || q === 'history') tab = q; } catch (e) {}
 
   function model() {
     const ks = Object.keys(D.months).sort(), L = ks[ks.length - 1], P = ks[ks.length - 2];
@@ -100,7 +102,8 @@ details[open] .chev{transform:rotate(180deg)}
     const ind = k => { const v = (D.months[k] || {}).industry; return typeof v === 'number' ? v : null; };
     return { ks, L, P, rows, cos, ind, emptied: (D.months[L].farms || []).filter(x => /^empt/.test(x.st || '')).length };
   }
-  const meta = (x, withCo) => [/^empt/.test(x.st || '') ? null : null, x.stocked ? 'stocked ' + mS(x.stocked) : null, x.lost != null ? `lost ${f(x.lost, 0)} % so far` : null, /^empt/.test(x.st || '') ? '<span class="e">emptied</span>' : null, x.cause ? esc(cz(x.cause)) : null].filter(Boolean).join(' · ').replace(/^/, (z => z && !/^empt/.test(x.st || '') ? `<b style="color:var(--ink);display:block">${z}</b>` : '')(size(x.stocked, x.first)));
+  const meta = (x, withCo) => { const z = /^empt/.test(x.st || '') ? null : size(x), st = fsite(x.farm);
+    return (z ? `<b style="color:var(--ink);display:block">${z.txt}</b>` : '') + [x.lost != null && x.stocked ? `lost ${f(x.lost, 0)} % since ${mS(x.stocked)}` : null, /^empt/.test(x.st || '') ? '<span class="e">emptied</span>' : null, x.cause ? esc(cz(x.cause)) : null, st && st.events_12m ? `${st.events_12m} alert weeks in 12 months` : null].filter(Boolean).join(' · '); };
   const right = x => `<div><div class="fv num ${sv(x.m)}">${f(x.m, 1)} %</div><div style="text-align:right;margin-top:2px">${pill(x.d)}</div><div class="from">${x.p != null ? 'from ' + f(x.p, 1) + ' %' : 'new'}</div></div>`;
 
   function hero(m) {
@@ -117,7 +120,7 @@ details[open] .chev{transform:rotate(180deg)}
         <div class="fsub">${c.n} farms · <span class="${c.up ? 'r' : ''}">${c.up} rising</span> · <span class="${c.dn ? 'f' : ''}">${c.dn} falling</span>${c.o10 ? ` · <span class="r">${c.o10} at 10 %+</span>` : ''}</div></div>
         <div><div class="val num">${f(c.now, 1)} %<span class="chev">▼</span></div><div style="text-align:right;margin-top:3px;padding-right:18px">${c.prev == null ? '' : pill(c.now - c.prev)}</div></div></div></summary>
         <div class="farms">${c.R.slice().sort((a, b) => b.m - a.m).map(x => `<div class="farm ${sv(x.m)}"><div style="min-width:0"><b>${esc(x.farm)}</b><div class="meta">${meta(x)}</div></div>${right(x)}</div>`).join('')}</div></details>`).join('') +
-      `<div class="note">Monthly mortality declared by each farm to Salmon Scotland, as a share of the fish on the farm. Farmer figure = simple average of its farms; change in points on ${MF[+m.P.slice(4) - 1]}. Coloured edge: orange 10 % or more, amber 5 to 10 %. “Lost so far” compounds the monthly losses since the farm was stocked. <b>Fish size is our estimate</b>, not a declared figure: a standard growth curve (about 1 kg after 6 months at sea, 3 kg after 12, 5 kg after 18) applied to the time since stocking, ±20 %; “or more” when the farm was already stocked at the start of our records.</div>`;
+      `<div class="note">Monthly mortality declared by each farm to Salmon Scotland, as a share of the fish on the farm. Farmer figure = simple average of its farms; change in points on ${MF[+m.P.slice(4) - 1]}. Coloured edge: orange 10 % or more, amber 5 to 10 %. “Lost so far” compounds the monthly losses since the farm was stocked. <b>Fish size</b>: the average weight the farm itself declared at its last mortality event (Fish Health Inspectorate), then carried to today with the growth observed between events (about 0.3 kg a month from 1 to 4 kg, 0.4 kg above). The declared figure is real, the “today” figure is our projection.</div>`;
   }
   function pRank(m) {
     const L = { top: ['Highest', m.rows.slice().sort((a, b) => b.m - a.m).slice(0, 20)], up: ['Rising', m.rows.filter(x => x.d != null && x.d >= 1).sort((a, b) => b.d - a.d).slice(0, 20)], dn: ['Falling', m.rows.filter(x => x.d != null && x.d <= -1).sort((a, b) => a.d - b.d).slice(0, 20)] };
@@ -136,12 +139,32 @@ details[open] .chev{transform:rotate(180deg)}
       <div class="sec">Farmers, last six months · average of their farms, %</div>
       <div class="card" style="padding:6px 0">${CO.map(co => `<div class="rk" style="padding:11px 16px"><div class="co" style="font-size:14px;min-width:0">${esc(co)}</div><div style="display:flex;gap:9px">${last6.map(k => { const v = coAv(co, k); return `<div style="text-align:center;min-width:30px"><div class="num" style="font-size:13px;font-weight:${k === m.L ? 800 : 600};color:${v >= 5 ? 'var(--up)' : v >= 3 ? 'var(--warn)' : 'var(--ink)'}">${f(v, 1)}</div><div style="font-size:9.5px;color:var(--mu)">${M[+k.slice(4) - 1]}</div></div>`; }).join('')}</div></div>`).join('')}</div>`;
   }
+  function pHist() {
+    if (!F) return '<div class="empty">History file not loaded.</div>';
+    const ys = Object.keys(F.years).filter(y => +y >= 2016).sort(), LYr = ys[ys.length - 1], mx = Math.max(...ys.map(y => F.years[y].fish)) * 1.08;
+    const mF = v => v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : Math.round(v / 1e3) + ' k';
+    const cos = Object.entries(F.years[String(+LYr - 1)].co).sort((a, b) => b[1].fish - a[1].fish).map(x => x[0]).filter(c => c !== 'Other').slice(0, 6), y5 = ys.slice(-5);
+    const ca = Object.entries(F.years[LYr].causes).sort((a, b) => b[1][1] - a[1][1]), ct = ca.reduce((t, x) => t + x[1][1], 0) || 1;
+    const top = Object.values(F.sites).filter(x => x.fish_12m).sort((a, b) => b.fish_12m - a.fish_12m).slice(0, 12);
+    return `<div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Fish reported dead in mortality events</b><span style="font-size:12px;color:var(--mu)">millions a year</span></div>
+        <div class="bars" style="margin-top:22px;height:160px">${ys.map(y => `<div class="g" style="position:relative"><i style="height:${100 * F.years[y].fish / mx}%;background:${y === LYr ? '#1c8a63' : '#7cc5a6'}"></i><span class="num" style="position:absolute;left:0;right:0;bottom:calc(${100 * F.years[y].fish / mx}% + 3px);text-align:center;font-size:10px;font-weight:700">${(F.years[y].fish / 1e6).toFixed(1)}</span></div>`).join('')}</div>
+        <div class="lab">${ys.map(y => `<span>${y.slice(2)}</span>`).join('')}</div>
+        <div style="font-size:11.5px;color:var(--mu);margin-top:10px">${LYr} runs to ${dS(F.meta.last_event)}. Seawater Atlantic salmon.</div></div>
+      <div class="sec">By farmer · fish dead in reported events</div>
+      <div class="card" style="padding:6px 0">${cos.map(c => `<div class="rk" style="padding:11px 16px"><div class="co" style="font-size:14px;min-width:0">${esc(c)}</div><div style="display:flex;gap:8px">${y5.map(y => { const v = (F.years[y].co[c] || {}).fish || 0; return `<div style="text-align:center;min-width:36px"><div class="num" style="font-size:12.5px;font-weight:${y === LYr ? 800 : 600}">${v ? mF(v) : '—'}</div><div style="font-size:9.5px;color:var(--mu)">${y}</div></div>`; }).join('')}</div></div>`).join('')}</div>
+      <div class="sec">Causes named in ${LYr} · share of the fish lost</div>
+      <div class="card" style="padding:14px 16px">${ca.slice(0, 8).map(([c, v]) => `<div style="margin:7px 0"><div class="row" style="font-size:12.5px"><b style="font-weight:600">${esc(c)}</b><span class="num" style="color:var(--mu)">${Math.round(100 * v[1] / ct)} % · ${v[0]} events</span></div><div style="height:7px;border-radius:4px;background:#e9f1ea;margin-top:4px"><div style="height:7px;border-radius:4px;background:#1c8a63;width:${100 * v[1] / ca[0][1][1]}%"></div></div></div>`).join('')}</div>
+      <div class="sec">Farms with the most fish lost, last 12 months</div>
+      <div class="card">${top.map(x => `<div class="rk"><div style="min-width:0"><div class="co">${esc(x.co)}</div><div class="fa">${esc(x.name)}</div><div class="meta">${x.events_12m} alert weeks${x.w ? ` · ${kg1(x.w[1])} kg at the last one (${dS(x.w[0])})` : ''}</div></div><div class="fv num">${mF(x.fish_12m)}</div></div>`).join('')}</div>
+      <div class="note">Source: Fish Health Inspectorate, mortality events reported by the farmers since ${F.meta.first_event.slice(0, 4)} (${F.meta.events.toLocaleString('en-US')} events). A farm reports an event only when its weekly mortality passes the official threshold, so these are the serious weeks, not every death. Reporting became more complete over the years: do not read 2016–2018 against today.</div>`;
+  }
   function render() {
     const m = model(); hero(m);
-    document.getElementById('seg').innerHTML = [['farmers', 'Farmers'], ['rankings', 'Rankings'], ['trend', 'Trend']].map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
-    document.getElementById('page').innerHTML = tab === 'farmers' ? pFarmers(m) : tab === 'rankings' ? pRank(m) : pTrend(m);
+    document.getElementById('seg').innerHTML = [['farmers', 'Farmers'], ['rankings', 'Rankings'], ['trend', 'Trend'], ['history', 'History']].map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
+    document.getElementById('page').innerHTML = tab === 'farmers' ? pFarmers(m) : tab === 'rankings' ? pRank(m) : tab === 'history' ? pHist() : pTrend(m);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-tab],[data-rk]'); if (!b || !D) return; if (b.dataset.tab) tab = b.dataset.tab; if (b.dataset.rk) rk = b.dataset.rk; render(); });
+  fetch('../data/scotland_fhi.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { F = j; if (D) render(); });
   fetch('../data/scotland_mortality.json', { cache: 'no-store' }).then(r => r.json()).then(j => { D = j; render(); })
     .catch(() => { document.getElementById('page').innerHTML = '<div class="empty">Mortality file not available.</div>'; });
 })();
