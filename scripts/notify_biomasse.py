@@ -30,7 +30,23 @@ def totaux(records, year, month):
 def variation(n, n1):
     if not n1:
         return ""
-    return f" ({(n / n1 - 1) * 100:+.1f} % on a year)"
+    return f"  ({(n / n1 - 1) * 100:+.1f} % y/y)"
+
+
+def arrow(n, n1):
+    if not n1:
+        return "•"
+    d = n / n1 - 1
+    return "▲" if d > 0.002 else "▼" if d < -0.002 else "＝"
+
+
+def hdr(t):
+    """En-tete HTTP en UTF-8 (RFC 2047), accepte par ntfy."""
+    import base64
+    try:
+        t.encode("ascii"); return t
+    except UnicodeEncodeError:
+        return "=?UTF-8?B?" + base64.b64encode(t.encode("utf-8")).decode("ascii") + "?="
 
 
 def fmt(x):
@@ -58,9 +74,10 @@ def gen_vs_last_year(year, month):
     if not (a["start"] and b["start"] and b["fish"]):
         return ""
     p = lambda x, y: f"{100 * (x / y - 1):+.0f} %"
-    return (f"\nG{H} vs G{H - 1} at the same stage: fish left {p(a['fish'], b['fish'])}, "
-            f"already harvested {100 * a['h'] / a['start']:.0f} % vs {100 * b['h'] / b['start']:.0f} %, "
-            f"survivors {p(a['start'] - a['dead'], b['start'] - b['dead'])}, kilos produced {p(a['hkg'] + a['bio'], b['hkg'] + b['bio'])}")
+    return (f"\n\nGENERATION G{H} vs G{H - 1}, same stage"
+            f"\n• Fish left {p(a['fish'], b['fish'])}  ·  survivors {p(a['start'] - a['dead'], b['start'] - b['dead'])}"
+            f"\n• Already harvested {100 * a['h'] / a['start']:.0f} % (was {100 * b['h'] / b['start']:.0f} %)"
+            f"\n• Kilos produced {p(a['hkg'] + a['bio'], b['hkg'] + b['bio'])}")
 
 
 def nowcast_next(year, month):
@@ -111,20 +128,21 @@ def main():
     n = totaux(records, year, month)
     n1 = totaux(records, year - 1, month) or {}
 
-    titre = f"Norway biomass register: {MONTHS[month - 1]} {year} figures out"
+    titre = f"Norway register · {MONTHS[month - 1]} {year}"
     if os.environ.get("NTFY_TEST"):
         titre = "[TEST] " + titre
     corps = (
-        f"Harvest: {fmt(n['recolte_t'])} t{variation(n['recolte_t'], n1.get('recolte_t'))}\n"
-        f"Biomass at sea: {fmt(n['biomasse_t'])} t{variation(n['biomasse_t'], n1.get('biomasse_t'))}\n"
-        f"Fish at sea: {n['poissons'] / 1e6:.1f} M{variation(n['poissons'], n1.get('poissons'))}"
+        f"THE MONTH\n"
+        f"{arrow(n['recolte_t'], n1.get('recolte_t'))} Harvest {n['recolte_t'] / 1000:.1f} kt{variation(n['recolte_t'], n1.get('recolte_t'))}\n"
+        f"{arrow(n['biomasse_t'], n1.get('biomasse_t'))} Biomass at sea {n['biomasse_t'] / 1000:.0f} kt{variation(n['biomasse_t'], n1.get('biomasse_t'))}\n"
+        f"{arrow(n['poissons'], n1.get('poissons'))} Fish at sea {n['poissons'] / 1e6:.1f} M{variation(n['poissons'], n1.get('poissons'))}"
     )
 
     # mois suivant estime d'apres les exportations hebdomadaires SSB (meme methode que Supply outlook)
     try:
         nc = nowcast_next(year, month)
         if nc:
-            corps += f"\n{MONTHS[nc['m'] - 1]} harvest estimated from exports: {fmt(nc['t'])} t ({nc['yoy']:+.0f} % on a year)"
+            corps += f"\n\nNEXT MONTH, from exports\n{'▲' if nc['yoy'] > 0 else '▼'} {MONTHS[nc['m'] - 1]} harvest about {nc['t'] / 1000:.0f} kt  ({nc['yoy']:+.0f} % y/y)"
     except Exception as e:
         print(f"Estimation par les exportations impossible : {e}")
 
@@ -138,13 +156,14 @@ def main():
     try:
         C = json.load(open("data/big_fish.json", encoding="utf-8"))["cycles"]
         no = C.get("norway", {})
+        corps += "\n\nCYCLES"
         if no.get("due_2m") is not None:
-            corps += f"\nSites about 2 months from emptying: {no['due_2m']} of {no['active_sites']}"
+            corps += f"\n• {no['due_2m']} of {no['active_sites']} sites about 2 months from emptying"
         acc = [c for c in C["farmers"] if c["po"] == 0 and c.get("accel")]
         acc.sort(key=lambda c: -c["cycles"])
         if acc:
-            corps += "\nCycles getting shorter: " + ", ".join(
-                f"{c['co'].title() if c['co'].isupper() else c['co']} ({c['trend'][0]}->{c['trend'][-1]} months)" for c in acc[:5])
+            corps += "\n• Getting shorter: " + ", ".join(
+                f"{c['co'].title() if c['co'].isupper() else c['co']} ({c['trend'][0]} → {c['trend'][-1]} months)" for c in acc[:5])
     except Exception as e:
         print(f"Cycles non lus : {e}")
 
@@ -152,13 +171,14 @@ def main():
         f"https://ntfy.sh/{topic}",
         data=corps.encode("utf-8"),
         headers={
-            "Title": titre,
+            "Title": hdr(titre),
             "Tags": "fish",
             "Click": PAGE,
             "Actions": f"view, Open the dashboard, {PAGE}",
         },
         method="POST",
     )
+    corps += "\n\nTap to open the dashboard."
     if os.environ.get("NTFY_DRY_RUN"):
         print(titre)
         print(corps)

@@ -172,8 +172,9 @@ def message(e, stage, others):
                  (f"Slaughter boats: {e['slaughter_after']} visits since {day(dt.date.fromisoformat(e['slaughter_first']))}." if e['slaughter_after'] else 'Slaughter boats: none yet.'))
     if others:
         L.append('Same signal in the last 45 days: ' + ', '.join(f"{o['name']} (zone {o['po']})" for o in others[:6]) + '.')
-    L.append('Cause not known from the boats: could be algae, gills, treatment losses or disease.')
-    return title, '\n'.join(L)
+    # mise en forme : ligne d'identite, puis une puce par fait, puis la reserve
+    body = L[0] + '\n\n' + '\n'.join('• ' + x for x in L[1:]) + '\n\nCause not known from the boats: could be algae, gills, treatment losses or disease.\nTap to open the dashboard.'
+    return title, body
 
 
 def send(title, body, test=False):
@@ -184,7 +185,7 @@ def send(title, body, test=False):
         print('---', title); print(body)
         return bool(os.environ.get('NTFY_DRY_RUN'))
     req = urllib.request.Request(f'https://ntfy.sh/{topic}', data=body.encode('utf-8'), method='POST',
-                                 headers={'Title': title.encode('utf-8').decode('latin-1'), 'Tags': 'warning,fish', 'Priority': 'high', 'Click': PAGE,
+                                 headers={'Title': title if title.isascii() else '=?UTF-8?B?' + __import__('base64').b64encode(title.encode('utf-8')).decode('ascii') + '?=', 'Tags': 'warning,fish', 'Priority': 'high', 'Click': PAGE,
                                           'Actions': f'view, Open the dashboard, {PAGE}'})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
