@@ -13,6 +13,7 @@
 "summary": [
 "At the farmers' recent pace, the five main farmers would harvest about 164.1 kt in 2027, -11 % on 2026 (about 184.6 kt). By half year, dated by when farms are emptied (harvest starts some weeks before): first half about 83.4 kt (+12 % on the first half of 2026 measured the same way), second half about 81.2 kt (-26 %).",
 "Next two months: about 24 farms ready for harvest at the five farmers (39.8 kt of licences), against 20 farms (37.6 kt) at the same date last year, +6 %. Last year those two months ended up with 31.4 kt of licences emptied, 2 farms well before their usual time because the fish were sick.",
+"Next two months in tonnes: about 40.3 kt if the ready farms are harvested at the usual pace; about 33.4 kt if mortality and early harvests repeat last year's (fewer farms emptied than ready, fish lost while waiting); the same two months last year gave about 32.2 kt.",
 "Next quarter (Q1 2027): about 39.4 kt from the five farmers, +15 % on Q1 2026 measured the same way (34.1 kt). Mowi 13.7 kt, SSF 6.1 kt, Bakkafrost 7.7 kt, Cooke 7.1 kt, Loch Duart 4.8 kt.",
 "The winter is still ahead. October cost 4.36 % of the fish across the industry (4.78 % a year earlier) and November is one of the three heaviest months: last year 3.52 %. Each extra point of monthly mortality from November to February would take about 4.2 kt off the five farmers' harvest this winter and spring. The November report is the next test; for now the risks lean down, not up.",
 "Mowi is the swing factor. It had the best year in Scotland (13.7 % of fish lost to October, the lowest of the five) and harvested 47.2 kt in the first half of 2026, early, to keep fish out of the summer. At its recent pace its first half of 2027 would be about 28.4 kt; if it brings fish forward again, up to about 18.9 kt could move from the second half into the first. That changes the timing, not the year.",
@@ -96,7 +97,11 @@
 "sick_ready": [],
 "from": "2026-11-09",
 "to": "2027-01-09",
-"ly_from": "2025-11-10"
+"ly_from": "2025-11-10",
+"t_pace": 10330,
+"t_like_ly": 7136,
+"t_ly_actual": 10667,
+"real_ly": 0.71
 },
 "winter": {
 "oct_now": 3.51,
@@ -373,7 +378,11 @@
 ],
 "from": "2026-11-09",
 "to": "2027-01-09",
-"ly_from": "2025-11-10"
+"ly_from": "2025-11-10",
+"t_pace": 10015,
+"t_like_ly": 9709,
+"t_ly_actual": 4304,
+"real_ly": 1.01
 },
 "winter": {
 "oct_now": 5.43,
@@ -614,7 +623,11 @@
 "sick_ready": [],
 "from": "2026-11-09",
 "to": "2027-01-09",
-"ly_from": "2025-11-10"
+"ly_from": "2025-11-10",
+"t_pace": 1870,
+"t_like_ly": 2042,
+"t_ly_actual": 3518,
+"real_ly": 1.11
 },
 "winter": {
 "oct_now": 3.93,
@@ -928,7 +941,11 @@
 ],
 "from": "2026-11-09",
 "to": "2027-01-09",
-"ly_from": "2025-11-10"
+"ly_from": "2025-11-10",
+"t_pace": 13087,
+"t_like_ly": 10155,
+"t_ly_actual": 10400,
+"real_ly": 0.79
 },
 "winter": {
 "oct_now": 3.79,
@@ -1205,7 +1222,11 @@
 "sick_ready": [],
 "from": "2026-11-09",
 "to": "2027-01-09",
-"ly_from": "2025-11-10"
+"ly_from": "2025-11-10",
+"t_pace": 4989,
+"t_like_ly": 4321,
+"t_ly_actual": 3315,
+"real_ly": 0.94
 },
 "winter": {
 "oct_now": 2.77,

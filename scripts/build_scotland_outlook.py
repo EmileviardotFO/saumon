@@ -330,6 +330,17 @@ def main():
         nxt2 = {'now': rn, 'year_ago': ready(c, ly_), 'happened': happened(c, ly_, ly_ + dt.timedelta(days=61)),
                 'wd_now': (wk_(c, lw) or [None, 0, 0])[2], 'wd_ly': (wk_(c, ly_) or [None, 0, 0])[2], 'q4_last': q4ly,
                 'sick_ready': sick, 'from': lw.isoformat(), 'to': (lw + dt.timedelta(days=61)).isoformat(), 'ly_from': ly_.isoformat()}
+        # deux scenarios a 2 mois : au rythme (fermes pretes) / si la mortalite et les abattages precoces sont ceux de l'an dernier
+        #   rythme  : capacite des fermes pretes x tonnes par tonne de capacite x correction de mortalite
+        #   comme l'an dernier : meme taux de realisation qu'alors (capacite videe / capacite prete) et pertes de nov.-dec. de l'an dernier
+        #     sur les poissons en attente (la moitie du stock pret attend en moyenne un mois)
+        rdy, rly, hap = nxt2['now']['cap'], nxt2['year_ago']['cap'], nxt2['happened']['cap']
+        real = min(1.3, hap / rly) if rly else 1.0
+        loss = 1 - 0.5 * (winter['nov_last'] + winter['dec_last']) / 100
+        nxt2['t_pace'] = round(rdy * ratio[c] * f)
+        nxt2['t_like_ly'] = round(rdy * real * ratio[c] * f * loss)
+        nxt2['t_ly_actual'] = round(hap * ratio[c])
+        nxt2['real_ly'] = round(real, 2)
         nq = f"{(lw + dt.timedelta(days=60)).year}Q{((lw + dt.timedelta(days=60)).month - 1) // 3 + 1}"
         nq_ly = f"{int(nq[:4]) - 1}{nq[4:]}"
         res_q = {'q': nq, 't': round(qtr[c].get(nq, 0) * ratio[c] * f), 'ly_t': round(empq[c].get(nq_ly, 0) * ratio[c])}
@@ -429,11 +440,13 @@ def main():
                 f"Each extra point of monthly mortality from November to February would take about {kt(pp)} off the five farmers' harvest this winter and spring. The {nxt_m} report is the next test; for now the risks lean down, not up.")
     rn_now = tot(lambda r: r['next2']['now']['cap']); rn_ly = tot(lambda r: r['next2']['year_ago']['cap']); hp = tot(lambda r: r['next2']['happened']['cap'])
     fn_now = tot(lambda r: r['next2']['now']['farms']); fn_ly = tot(lambda r: r['next2']['year_ago']['farms']); he = tot(lambda r: len(r['next2']['happened']['early']))
+    tp, tl, ta = tot(lambda r: r['next2']['t_pace']), tot(lambda r: r['next2']['t_like_ly']), tot(lambda r: r['next2']['t_ly_actual'])
+    summ.insert(1, f"Next two months in tonnes: about {kt(tp)} if the ready farms are harvested at the usual pace; about {kt(tl)} if mortality and early harvests repeat last year's (fewer farms emptied than ready, fish lost while waiting); the same two months last year gave about {kt(ta)}.")
     summ.insert(1, f"Next two months: about {fn_now:.0f} farms ready for harvest at the five farmers ({kt(rn_now)} of licences), against {fn_ly:.0f} farms ({kt(rn_ly)}) at the same date last year, {100 * (rn_now / rn_ly - 1):+.0f} %. "
                    f"Last year those two months ended up with {kt(hp)} of licences emptied, {he:.0f} farms well before their usual time because the fish were sick.")
     nqk = res['Mowi']['next_q']['q']; qn = tot(lambda r: r['next_q']['t']); ql = tot(lambda r: r['next_q']['ly_t'])
     qlab = f"Q{nqk[-1]} {nqk[:4]}"
-    summ.insert(2, f"Next quarter ({qlab}): about {kt(qn)} from the five farmers, {100 * (qn / ql - 1):+.0f} % on {qlab[:2]} {int(nqk[:4]) - 1} measured the same way ({kt(ql)}). "
+    summ.insert(3, f"Next quarter ({qlab}): about {kt(qn)} from the five farmers, {100 * (qn / ql - 1):+.0f} % on {qlab[:2]} {int(nqk[:4]) - 1} measured the same way ({kt(ql)}). "
                    + ', '.join(f"{ {'Scottish Sea Farms': 'SSF', 'Bakkafrost Scotland': 'Bakkafrost'}.get(c, c)} {kt(res[c]['next_q']['t'])}" for c in COS) + '.')
     mw = res['Mowi']; CPm = json.load(open(os.path.join(D, 'scotland_companies.json'))).get('companies', {}).get('Mowi Scotland', {})
     q3 = (CPm.get('quarters') or {}).get(f'{Y0}Q3'); ytd = (CPm.get('ytd') or {}).get(y0)
