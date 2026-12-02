@@ -756,16 +756,101 @@ def temp_line(code):
     return tile, v['summary'][0]
 
 
+# Rendement en equivalent poisson entier (vide) par forme : entier 1, filets 1/0,58, fume 1/0,5.
+WFE = {0: 1.0, 1: 1.0, 2: 1 / 0.58, 3: 1 / 0.58, 5: 1 / 0.5}
+PRICE_FORM = {'CL': (2, 'fresh fillets'), 'GB': (0, 'fresh whole'), 'FO': (0, 'fresh whole'), 'CA': (0, 'fresh whole'),
+              'IS': (0, 'fresh whole'), 'AU': (0, 'fresh whole')}
+
+
+def _trade_series(origin):
+    """Volumes (t equivalent poisson entier) et prix (EUR/kg de la forme de reference) par mois."""
+    if origin == 'NO':
+        S = load('data.json')['ssb_exports']
+        vol, pv = defaultdict(float), defaultdict(lambda: [0.0, 0.0])
+        wfe = {0: 1.0, 1: 1 / 0.58, 2: 1 / 0.58, 3: 1.0}
+        for ym, hs, iso, kg, nok in S['rows']:
+            vol[ym] += (kg or 0) / 1000 * wfe.get(hs, 1.0)
+            if hs == 0:
+                pv[ym][0] += (kg or 0) / 1000
+                pv[ym][1] += (nok or 0) / 1000
+        price = {m: (v[1] / v[0] if v[0] else None) for m, v in pv.items()}
+        return vol, price, 'NOK/kg', 'fresh whole', 'Norwegian exports (SSB)'
+    N = load('national_trade.json')
+    fform, fname = PRICE_FORM.get(origin, (0, 'fresh whole'))
+    vol, pv = defaultdict(float), defaultdict(lambda: [0.0, 0.0])
+    for ym, o, dest, form, t, kl, keur in N['rows']:
+        if o != origin:
+            continue
+        f = int(form)
+        if f in WFE:
+            vol[ym] += (t or 0) * WFE[f]
+        if f == fform:
+            pv[ym][0] += t or 0
+            pv[ym][1] += keur or 0
+    price = {m: (v[1] / v[0] if v[0] > 5 else None) for m, v in pv.items()}
+    src = {'GB': 'UK exports (HMRC), mostly Scottish salmon', 'CL': 'Chilean exports (customs)',
+           'FO': 'Faroese exports (Hagstova)', 'CA': 'Canadian exports (Statistics Canada)'}.get(origin, 'exports')
+    return vol, price, 'EUR/kg', fname, src
+
+
+def trade_card(origin, country):
+    """Carte principale : evolution du volume exporte sur les 2 derniers mois et depuis janvier, et des prix."""
+    vol, price, punit, pform, src = _trade_series(origin)
+    last = max(m for m, v in vol.items() if v > 0)
+    two = [int(ym_shift(last, -1)), last]
+    y = last // 100
+    ytd = [y * 100 + m for m in range(1, last % 100 + 1)]
+    ly = lambda ms: [m - 100 for m in ms]
+    sv = lambda ms: sum(vol.get(m, 0) for m in ms)
+    def pavg(ms):
+        v = [price.get(m) for m in ms if price.get(m)]
+        return sum(v) / len(v) if v else None
+    v2, v2l, vy, vyl = sv(two), sv(ly(two)), sv(ytd), sv(ly(ytd))
+    p2, p2l, py, pyl = pavg(two), pavg(ly(two)), pavg(ytd), pavg(ly(ytd))
+    d2, dy, dp2, dpy = pct(v2, v2l), pct(vy, vyl), pct(p2, p2l), pct(py, pyl)
+    s2 = f"{MONTHS[two[0] % 100 - 1]}–{MONTHS[two[1] % 100 - 1]} {y}"
+    sy = f"Jan–{MONTHS[last % 100 - 1]} {y}"
+    head = {'label': f'{country} exports, {s2}, change in volume on a year earlier, %',
+            'value': d2, 'signed': True, 'change': None,
+            'cur': None, 'cur_label': None,
+            'extras': [[f'Volume, {sy}', f'{dy:+.0f} %' if dy is not None else '–', f'{fmt(vy / 1000)} kt vs {fmt(vyl / 1000)} kt'],
+                       [f'Price, {s2}', f'{dp2:+.0f} %' if dp2 is not None else '–', f'{fmt(p2, 2)} {punit}, {pform}'],
+                       [f'Price, {sy}', f'{dpy:+.0f} %' if dpy is not None else '–', f'{fmt(py, 2)} {punit}']]}
+    word = lambda d: 'more' if d > 0 else 'less'
+    sent = (f'{country} exported {abs(d2):.0f} % {word(d2)} salmon in {s2} than a year earlier, and {abs(dy):.0f} % '
+            f'{word(dy)} since January' if d2 is not None and dy is not None else '')
+    if sent and dp2 is not None:
+        sent += (f'; the price of {pform} was {abs(dp2):.0f} % ' + ('higher' if dp2 > 0 else 'lower')
+                 + ' than a year earlier.' if abs(dp2) >= 1 else f'; the price of {pform} was about the same as a year earlier.')
+    months = [int(ym_shift(last, -i)) for i in range(11, -1, -1)]
+    chart = {'title': f'{country} exports by month vs a year earlier, thousand tonnes (whole-fish equivalent)',
+             'series': [['a year earlier', LAST], ['this year', CUR]],
+             'groups': [{'label': ym_label(m), 'vals': [r(vol.get(m - 100, 0) / 1000), r(vol.get(m, 0) / 1000)]} for m in months],
+             'dec': 1, 'note': f'{src}. All forms converted to whole fish (fillets ÷ 0.58, smoked ÷ 0.5).'}
+    chart_p = {'title': f'{country} export price, {pform}, by month vs a year earlier, {punit}',
+               'series': [['a year earlier', LAST], ['this year', CUR]],
+               'groups': [{'label': ym_label(m), 'vals': [r(price.get(m - 100), 2), r(price.get(m), 2)]} for m in months],
+               'dec': 2}
+    return head, sent, [chart, chart_p], f'exports to {ym_label(last)}'
+
+
 def situation(code, country, us_origin=None, us_form=0, us_form_name='fresh whole', extra=None):
     tiles, story, charts = [], [], []
     last_data = TODAY
+    head = None
+    try:
+        head, tsent, tch, last_data = trade_card(code, country)
+        if tsent:
+            story.append(tsent)
+        charts += tch
+    except Exception:
+        traceback.print_exc()
     if us_origin:
         t, sent, ch, last = us_block(us_origin, us_form, us_form_name, country)
         tiles += t
         if sent:
             story.append(sent)
         charts += ch
-        last_data = f'US customs to {ym_label(last)}'
     if extra:
         t, sents, ch = extra()
         tiles += t
@@ -775,8 +860,6 @@ def situation(code, country, us_origin=None, us_form=0, us_form_name='fresh whol
     if tt:
         tiles.append(tt)
         story.append(tsent)
-    main = tiles[0] if tiles else ['', '', '']
-    head = None
     return view(f'now_{code.lower()}', f'{country} · Now', 'production.html', TODAY, last_data,
                 'after each data release', head, tiles=tiles[:6], summary=story, charts=charts,
                 links=[[f'{country} on the website', 'production.html']],
