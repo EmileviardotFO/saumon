@@ -176,7 +176,9 @@ def faroe_six(H, FA, intel):
     import math
     T = {int(k): v for k, v in FA['model']['temp'].items()}
     comp = {c['co']: c for c in H['comp']}
-    TAS = {'Bakkafrost': round(comp['Bakkafrost']['tas']), 'Hiddenfjord': round(comp['Hiddenfjord']['tas']), 'Mowi': round(comp['Bakkafrost']['tas'])}
+    # age moyen a l'abattage propre a chaque fermier : jours en mer ponderes par les poissons sortis, cycles termines sur 24 mois
+    MID = {c: comp[c]['tgc']['days'] / 30.44 for c in comp}
+    TAS = {c: round(MID[c] + 1.5) for c in comp}
     TGC = {c: comp[c]['tgc']['tgc'] for c in comp}
     SG = {q['q']: q['sg'] / 1000 for q in H['bk']['quarters'] if q.get('sg')}
     today = dt.date.today(); cur = today.year * 12 + today.month - 1
@@ -218,7 +220,7 @@ def faroe_six(H, FA, intel):
     rows = []
     for x in sites:
         co = x['co']; si = int(x['start'][:4]) * 12 + int(x['start'][5:]) - 1
-        end = si + TAS[co]; h0 = end - 3
+        end = si + TAS[co]; h0 = end - 3; mid = si + round(MID[co])
         forced = (x.get('lice') or 0) >= 2 and cur >= h0 - 1
         def spread(a, b):
             ms = [i for i in range(max(a, cur), b + 1)] or [cur, cur + 1]
@@ -230,12 +232,12 @@ def faroe_six(H, FA, intel):
                 if ym(i) in out[key]:
                     w = weight(co, si, i, TGC[co]); t = x['fish'] / len(ms) * w / 1e6
                     out[key][ym(i)][0] += t; out[key][ym(i)][1] += t * share6(w)
-        wn = weight(co, si, cur, TGC[co]); we = weight(co, si, max(end, cur), TGC[co])
+        wn = weight(co, si, cur, TGC[co]); we = weight(co, si, max(mid, cur), TGC[co])
         rows.append([x['name'].split(',')[0][:18], {'Bakkafrost': 'BF', 'Hiddenfjord': 'HF', 'Mowi': 'Mowi'}[co], str(cur - si), f'{wn:.1f}', f"{MN[max(h0, cur) % 12]}–{MN[(cur + 1 if forced else max(end, cur + 1)) % 12]}" + (' ⚠' if forced else ''),
                      f'{we:.1f}', f'{100 * share6(we):.0f} %', (h0, x)])
     rows.sort(key=lambda r: r[-1][0])
     forced_names = sorted({r[0] for r in rows if '⚠' in r[4]})
-    return {'tot': {k: round(v[0], 1) for k, v in out['now'].items()}, 'months': [ym(i) for i in months], 'now': out['now'], 'planned': out['planned'], 'rows': [r[:-1] for r in rows], 'tgc': TGC, 'tas': TAS, 'forced': forced_names, 'adj': adj}
+    return {'tot': {k: round(v[0], 1) for k, v in out['now'].items()}, 'months': [ym(i) for i in months], 'now': out['now'], 'planned': out['planned'], 'rows': [r[:-1] for r in rows], 'tgc': TGC, 'tas': TAS, 'mid': {c: round(v, 1) for c, v in MID.items()}, 'ncyc': {c: comp[c]['tgc']['n'] for c in comp}, 'forced': forced_names, 'adj': adj}
 
 
 def faroe():
@@ -313,12 +315,12 @@ def faroe():
     lyk = lambda k: f"{int(k[:4]) - 1}{k[4:]}"
     gs = [{'label': MN[int(k[5:]) - 1], 'vals': [mly.get(lyk(k), 0), SX['now'][k][1], SX['planned'][k][1]]} for k in SX['months']]
     six_proj = {'title': '6 kg+ by month, thousand tonnes gutted · projection', 'series': [['a year earlier (actual)', '#c9d6cd'], ['projected at today\'s time at sea', '#0d5a44'], ['if fish stayed two months longer, as before', '#e8a13a']], 'dec': 1, 'groups': gs,
-                'note': f"Each farm grows at its farmer's observed pace (growth per degree-day: Bakkafrost {SX['tgc']['Bakkafrost']:.2f}" + (', set on the 6.2 kg reported at Hov' if 'Bakkafrost' in SX['adj'] else '') + f", Hiddenfjord {SX['tgc']['Hiddenfjord']:.2f}, Mowi {SX['tgc']['Mowi']:.2f}) and is harvested after the farmer's own time at sea ({SX['tas']['Bakkafrost']} months for Bakkafrost and Mowi, {SX['tas']['Hiddenfjord']} for Hiddenfjord). The share of 6 kg+ follows from the average weight. A first version: read the shape more than the level."}
+                'note': f"Each farm grows at its farmer's observed pace (growth per degree-day: Bakkafrost {SX['tgc']['Bakkafrost']:.2f}" + (', set on the 6.2 kg reported at Hov' if 'Bakkafrost' in SX['adj'] else '') + f", Hiddenfjord {SX['tgc']['Hiddenfjord']:.2f}, Mowi {SX['tgc']['Mowi']:.2f}) and is harvested around the farmer's own average age at harvest over its finished cycles: {SX['mid']['Bakkafrost']:.0f} months for Bakkafrost ({SX['ncyc']['Bakkafrost']} cycles), {SX['mid']['Hiddenfjord']:.0f} for Hiddenfjord ({SX['ncyc']['Hiddenfjord']}), {SX['mid']['Mowi']:.0f} for Mowi ({SX['ncyc']['Mowi']} cycles only). Hiddenfjord and Mowi do not publish their harvest weights: their growth is estimated from the national average weight in the months their farms were emptied, so their figures are the weakest. The share of 6 kg+ follows from the average weight. A first version: read the shape more than the level."}
     low = min(SX['months'][1:], key=lambda k: SX['now'][k][1] / max(0.1, mly.get(lyk(k), 0.1)))
     lost = sum(SX['planned'][k][1] - SX['now'][k][1] for k in SX['months'][1:5])
     tot_n = sum(SX['now'][k][1] for k in SX['months'][1:5]); tot_l = sum(mly.get(lyk(k), 0) for k in SX['months'][1:5])
     summary.insert(2, f"The 6 kg+ gap ahead: over {MN[int(SX['months'][1][5:]) - 1]}–{MN[int(SX['months'][4][5:]) - 1]} we project about {tot_n:.1f} kt of 6 kg+ against {tot_l:.1f} kt a year earlier ({sg(pc(tot_n, tot_l))}). The lowest month is {MN[int(low[5:]) - 1]}: {SX['now'][low][1]:.1f} kt against {mly.get(lyk(low), 0):.1f} kt. "
-                      + f"Why: the farms due then were stocked in February–April {Y} and reach only about 5 kg after {SX['tas']['Bakkafrost']} months, the time Bakkafrost now keeps its fish at sea (it was {round(comp['Bakkafrost']['tas_prev'])} months before). Two more months at sea would give {sum(SX['planned'][k][1] for k in SX['months'][1:5]):.1f} kt of 6 kg+ over the same months, but later."
+                      + f"Why: the farms due then were stocked in February–April {Y} and reach only about 5 kg at {SX['mid']['Bakkafrost']:.0f} months, Bakkafrost's average age at harvest over its recent cycles (cycles ended at {round(comp['Bakkafrost']['tas'])} months, against {round(comp['Bakkafrost']['tas_prev'])} before). Two more months at sea would give {sum(SX['planned'][k][1] for k in SX['months'][1:5]):.1f} kt of 6 kg+ over the same months, but later."
                       + (f" {' and '.join(SX['forced'])} are emptied now at about 13 months because of lice: only about a month ahead of Bakkafrost's usual time, so the effect on 6 kg+ is small; the gap comes from the shorter cycles." if SX['forced'] else ''))
     st_rows = [[x['name'].split(',')[0][:20], {'Bakkafrost': 'BF', 'Hiddenfjord': 'HF', 'Mowi': 'Mowi'}[x['co']], f"{x['fish'] / 1e6:.2f}", (MN[int(x['hstart'][5:]) - 1] + ' ' + x['hstart'][2:4]) if x.get('hstart') else '', f"{x['lice']:.2f}" if x.get('lice') is not None else '—', str(x.get('trt') or 0), str(x.get('kd_nomed') or 0)]
                for x in sorted(sites, key=lambda x: (x.get('hstart') or '9'))]
@@ -332,7 +334,7 @@ def faroe():
                        {'title': 'Fish in the sea by farmer, million', 'series': [['a year ago', '#c9d6cd'], ['now', '#0d5a44']], 'dec': 1,
                         'groups': [{'label': c, 'vals': [stock_ly[c], stock[c]]} for c in ('Bakkafrost', 'Hiddenfjord', 'Mowi')]}],
             'last_year': last_year, 'drivers': drivers, 'intel': intel,
-            'sections': [{'title': 'When each farm reaches 6 kg · growth at the observed pace', 'cols': ['Site', '', 'months at sea', 'kg now', 'harvest', 'kg at end', '6 kg+ then'], 'rows': SX['rows'], 'note': 'Gutted weight, estimated. ⚠ = high lice in or near the harvest window: counted as emptied within two months.'}] + secs_wb + [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest', 'lice', 'decl.', 'inf.'], 'note': 'decl. = treatments declared in the current cycle; inf. = treatments inferred from sharp falls in lice with no medicine declared.', 'rows': st_rows}],
+            'sections': [{'title': 'When each farm reaches 6 kg · growth at the observed pace', 'cols': ['Site', '', 'months at sea', 'kg now', 'harvest', 'kg mid-harvest', '6 kg+ then'], 'rows': SX['rows'], 'note': 'Gutted weight, estimated. ⚠ = high lice in or near the harvest window: counted as emptied within two months.'}] + secs_wb + [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest', 'lice', 'decl.', 'inf.'], 'note': 'decl. = treatments declared in the current cycle; inf. = treatments inferred from sharp falls in lice with no medicine declared.', 'rows': st_rows}],
             'links': [['Bakkafrost monthly farm data', 'https://www.bakkafrost.com/en/sustainability/data'], ['Faroe Islands tab', 'production.html#faroe']],
             'method': 'Public data only. Fish per site, lice counts, declared treatments and the weekly harvest by size come from the Faroese food and veterinary authority; Bakkafrost figures from its monthly and quarterly reports. Inferred treatment = a sharp fall in a site\'s lice count between two counts with no medicine declared. Harvest window = usual time at sea of the farmer from the month the site was stocked. No site-by-site tonnage projection: tested over 18 months it was 30 % off at one month.'}
 

@@ -42,7 +42,7 @@
 "summary": [
 "Bakkafrost makes the Faroese market: 19.6 M fish in the sea out of 24.8 M, on 15 sites. Its fish count is flat on a year (19.5 M), and our reading of its smolt releases gives about 103 kt over the four quarters to 2027-Q3 (range 98–109), against 102 kt to 2026-Q4: a flat year after +12 % in 2026.",
 "Whole Faroes, last four weeks published (weeks 44–47): 11.1 kt gutted against 10.1 kt a year earlier (+10 %), average weight 4.96 kg against 5.58 kg. The fish are smaller: 6 kg+ are 22 % of the tonnes against 39 %, and under 4 kg 12 % against 4 %.",
-"The 6 kg+ gap ahead: over Jan–Apr we project about 12.2 kt of 6 kg+ against 18.4 kt a year earlier (-34 %). The lowest month is Mar: 1.9 kt against 4.1 kt. Why: the farms due then were stocked in February–April 2026 and reach only about 5 kg after 14 months, the time Bakkafrost now keeps its fish at sea (it was 16 months before). Two more months at sea would give 14.5 kt of 6 kg+ over the same months, but later. Gøtuvík norðursíða and Gøtuvík suðursíðan are emptied now at about 13 months because of lice: only about a month ahead of Bakkafrost's usual time, so the effect on 6 kg+ is small; the gap comes from the shorter cycles.",
+"The 6 kg+ gap ahead: over Jan–Apr we project about 13.2 kt of 6 kg+ against 18.4 kt a year earlier (-28 %). The lowest month is Mar: 1.9 kt against 4.1 kt. Why: the farms due then were stocked in February–April 2026 and reach only about 5 kg at 13 months, Bakkafrost's average age at harvest over its recent cycles (cycles ended at 14 months, against 16 before). Two more months at sea would give 14.6 kt of 6 kg+ over the same months, but later. Gøtuvík norðursíða and Gøtuvík suðursíðan are emptied now at about 13 months because of lice: only about a month ahead of Bakkafrost's usual time, so the effect on 6 kg+ is small; the gap comes from the shorter cycles.",
 "Focus 6 kg+: 2.5 kt of 6 kg+ harvested in the last four weeks against 4.0 kt a year earlier (-37 %). Fish reach 6 kg after about 14 months at sea: today only Hov is there; Gøtuvík (12–13 months) is being emptied now, before it gets there.",
 "Next two months: 9 sites are in or reaching their harvest window, holding 7.8 M fish (Bakkafrost 6.9 M, Hiddenfjord 0.7 M, Mowi 0.2 M). Last year the following 5 weeks gave 12.1 kt from 2.2 M fish at 5.46 kg.",
 "Lice are the pressure point: 0.81 adult females per fish in week 45 against 0.51 a year earlier. Beyond declared treatments, sudden falls in lice counts with no medicine declared point to mechanical or freshwater treatments: 14 in the last three months against 19 a year earlier; over two years 118 of Bakkafrost's 129 lice knock-downs had no medicine declared.",
@@ -72,8 +72,8 @@
 "label": "Dec",
 "vals": [
 2.986,
-2.932996718484148,
-3.0697048610658353
+2.8294190491450864,
+2.5163520649769375
 ]
 },
 {
@@ -81,7 +81,7 @@
 "vals": [
 4.707,
 4.751972363235652,
-3.6275064298080633
+4.262531811387841
 ]
 },
 {
@@ -89,7 +89,7 @@
 "vals": [
 4.773,
 3.1779141684811782,
-2.595055178732794
+2.134183448420789
 ]
 },
 {
@@ -104,7 +104,7 @@
 "label": "Apr",
 "vals": [
 4.837,
-2.385275022418276,
+3.3791406210436583,
 5.203224333775848
 ]
 },
@@ -112,7 +112,7 @@
 "label": "May",
 "vals": [
 3.949,
-2.9468244244347277,
+2.8829635280830086,
 5.299555348695861
 ]
 },
@@ -121,11 +121,11 @@
 "vals": [
 4.1850000000000005,
 1.9927753164212854,
-5.561579422578834
+7.062307987114887
 ]
 }
 ],
-"note": "Each farm grows at its farmer's observed pace (growth per degree-day: Bakkafrost 2.83, set on the 6.2 kg reported at Hov, Hiddenfjord 3.78, Mowi 2.99) and is harvested after the farmer's own time at sea (14 months for Bakkafrost and Mowi, 12 for Hiddenfjord). The share of 6 kg+ follows from the average weight. A first version: read the shape more than the level."
+"note": "Each farm grows at its farmer's observed pace (growth per degree-day: Bakkafrost 2.83, set on the 6.2 kg reported at Hov, Hiddenfjord 3.78, Mowi 2.99) and is harvested around the farmer's own average age at harvest over its finished cycles: 13 months for Bakkafrost (26 cycles), 10 for Hiddenfjord (9), 13 for Mowi (3 cycles only). Hiddenfjord and Mowi do not publish their harvest weights: their growth is estimated from the national average weight in the months their farms were emptied, so their figures are the weakest. The share of 6 kg+ follows from the average weight. A first version: read the shape more than the level."
 },
 {
 "title": "6 kg+ harvested by week, tonnes gutted",
@@ -348,19 +348,10 @@
 "months at sea",
 "kg now",
 "harvest",
-"kg at end",
+"kg mid-harvest",
 "6 kg+ then"
 ],
 "rows": [
-[
-"Oyndarfjørður inni",
-"Mowi",
-"16",
-"8.4",
-"Dec–Jan",
-"8.4",
-"93 %"
-],
 [
 "Hovsfjørður ytra",
 "BF",
@@ -371,13 +362,22 @@
 "60 %"
 ],
 [
+"Oyndarfjørður inni",
+"Mowi",
+"16",
+"8.4",
+"Dec–Jan",
+"8.4",
+"93 %"
+],
+[
 "Gøtuvík suðursíðan",
 "BF",
 "13",
 "4.9",
 "Dec–Jan ⚠",
-"5.5",
-"41 %"
+"4.9",
+"25 %"
 ],
 [
 "Gøtuvík norðursíða",
@@ -385,8 +385,8 @@
 "13",
 "4.9",
 "Dec–Jan ⚠",
-"5.5",
-"41 %"
+"4.9",
+"25 %"
 ],
 [
 "Hvannasund suður",
@@ -394,8 +394,8 @@
 "12",
 "4.3",
 "Dec–Feb",
-"5.4",
-"37 %"
+"4.8",
+"23 %"
 ],
 [
 "Hvannasund suður",
@@ -403,8 +403,8 @@
 "12",
 "4.3",
 "Dec–Feb",
-"5.4",
-"37 %"
+"4.8",
+"23 %"
 ],
 [
 "Miðvágur",
@@ -412,17 +412,8 @@
 "10",
 "5.5",
 "Dec–Feb",
-"7.1",
-"79 %"
-],
-[
-"Sandsvág",
-"Mowi",
-"11",
-"4.2",
-"Dec–Mar",
-"5.9",
-"52 %"
+"5.5",
+"41 %"
 ],
 [
 "Froðba",
@@ -430,8 +421,8 @@
 "10",
 "3.3",
 "Jan–Apr",
-"5.1",
-"30 %"
+"4.6",
+"17 %"
 ],
 [
 "Hvalba",
@@ -439,8 +430,17 @@
 "10",
 "3.3",
 "Jan–Apr",
-"5.1",
-"30 %"
+"4.6",
+"17 %"
+],
+[
+"Sandsvág",
+"Mowi",
+"11",
+"4.2",
+"Jan–Apr",
+"5.3",
+"36 %"
 ],
 [
 "Funningsfjørður Lí",
@@ -448,8 +448,8 @@
 "9",
 "2.9",
 "Feb–May",
-"5.1",
-"31 %"
+"4.6",
+"17 %"
 ],
 [
 "Sørvágsfjørður ytr",
@@ -457,8 +457,8 @@
 "7",
 "3.6",
 "Feb–May",
-"7.2",
-"80 %"
+"5.6",
+"43 %"
 ],
 [
 "Hvannasund Norður",
@@ -466,8 +466,8 @@
 "8",
 "2.5",
 "Mar–Jun",
-"5.1",
-"31 %"
+"4.5",
+"16 %"
 ],
 [
 "Suðuri í Bug",
@@ -475,8 +475,8 @@
 "5",
 "2.5",
 "Apr–Jul",
-"7.3",
-"83 %"
+"5.3",
+"37 %"
 ],
 [
 "Fuglafjørður",
@@ -484,26 +484,26 @@
 "7",
 "2.2",
 "Apr–Jul",
-"5.3",
-"36 %"
+"4.6",
+"18 %"
 ],
 [
 "Út fyri Haldórsvík",
 "Mowi",
 "7",
 "2.6",
-"Apr–Jul",
-"6.2",
-"61 %"
+"May–Aug",
+"5.4",
+"39 %"
 ],
 [
 "Fossá",
 "Mowi",
 "6",
 "2.2",
-"May–Aug",
-"6.5",
-"67 %"
+"Jun–Sep",
+"5.6",
+"44 %"
 ],
 [
 "Haraldsund Norður",
@@ -511,8 +511,8 @@
 "5",
 "1.6",
 "Jun–Sep",
-"5.8",
-"49 %"
+"5.0",
+"27 %"
 ],
 [
 "Kunoyarnes",
@@ -520,8 +520,8 @@
 "4",
 "1.3",
 "Jul–Oct",
-"5.8",
-"49 %"
+"5.0",
+"28 %"
 ],
 [
 "Selatrað",
@@ -529,8 +529,8 @@
 "4",
 "1.3",
 "Jul–Oct",
-"5.8",
-"49 %"
+"5.0",
+"28 %"
 ],
 [
 "Vestmanna",
@@ -538,8 +538,8 @@
 "2",
 "1.0",
 "Jul–Oct",
-"7.3",
-"82 %"
+"5.0",
+"28 %"
 ],
 [
 "Lambavík",
@@ -547,8 +547,8 @@
 "3",
 "1.0",
 "Aug–Nov",
-"5.6",
-"45 %"
+"5.0",
+"26 %"
 ],
 [
 "Undir Neslandinum",
@@ -556,8 +556,8 @@
 "2",
 "0.8",
 "Sep–Dec",
-"5.5",
-"40 %"
+"4.9",
+"23 %"
 ]
 ],
 "note": "Gutted weight, estimated. ⚠ = high lice in or near the harvest window: counted as emptied within two months."
