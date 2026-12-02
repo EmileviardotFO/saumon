@@ -1,16 +1,22 @@
 {
- "version": 2,
+ "version": 3,
  "built": "2026-12-02",
- "tabs": [
+ "categories": [
   {
-   "id": "world",
-   "title": "World",
-   "icon": "globe.europe.africa.fill",
+   "id": "news",
+   "title": "News",
+   "icon": "newspaper.fill",
    "screens": [
     {
+     "id": "news_all",
+     "title": "This week",
+     "icon": "newspaper.fill",
+     "file": "app/news_all.json"
+    },
+    {
      "id": "global",
-     "title": "Overview",
-     "icon": "globe",
+     "title": "Supply 2027",
+     "icon": "globe.europe.africa.fill",
      "file": "outlook_global.json"
     }
    ]
@@ -35,9 +41,15 @@
     },
     {
      "id": "temp_no",
-     "title": "Sea temperature",
+     "title": "Sea temp.",
      "icon": "thermometer.medium",
      "file": "app/temp_no.json"
+    },
+    {
+     "id": "news_no",
+     "title": "News",
+     "icon": "newspaper.fill",
+     "file": "app/news_no.json"
     }
    ]
   },
@@ -55,20 +67,128 @@
     },
     {
      "id": "temp_cl",
-     "title": "Sea temperature",
+     "title": "Sea temp.",
      "icon": "thermometer.medium",
      "file": "app/temp_cl.json"
+    },
+    {
+     "id": "news_cl",
+     "title": "News",
+     "icon": "newspaper.fill",
+     "file": "app/news_cl.json"
     }
    ]
   },
   {
-   "id": "prices",
-   "title": "Prices",
-   "icon": "dollarsign.circle.fill",
+   "id": "scotland",
+   "title": "Scotland",
+   "icon": "s.circle.fill",
+   "screens": [
+    {
+     "id": "gb",
+     "title": "Outlook",
+     "icon": "chart.bar.fill",
+     "file": "outlook_gb.json",
+     "intro": "How much salmon this country should harvest in the coming months and next year, compared with last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt)."
+    },
+    {
+     "id": "gb_mortality",
+     "title": "Mortality",
+     "icon": "cross.case.fill",
+     "file": "app/gb_mortality.json"
+    },
+    {
+     "id": "gb_stocking",
+     "title": "Stocking",
+     "icon": "arrow.down.to.line",
+     "file": "app/gb_stocking.json"
+    },
+    {
+     "id": "gb_wellboats",
+     "title": "Wellboats",
+     "icon": "ferry.fill",
+     "file": "app/gb_wellboats.json"
+    },
+    {
+     "id": "temp_gb",
+     "title": "Sea temp.",
+     "icon": "thermometer.medium",
+     "file": "app/temp_gb.json"
+    }
+   ]
+  },
+  {
+   "id": "faroe",
+   "title": "Faroe Islands",
+   "icon": "f.circle.fill",
+   "screens": [
+    {
+     "id": "fo",
+     "title": "Outlook",
+     "icon": "chart.bar.fill",
+     "file": "outlook_fo.json",
+     "intro": "How much salmon this country should harvest in the coming months and next year, compared with last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt)."
+    },
+    {
+     "id": "fo_wellboats",
+     "title": "Wellboats",
+     "icon": "ferry.fill",
+     "file": "app/fo_wellboats.json"
+    },
+    {
+     "id": "temp_fo",
+     "title": "Sea temp.",
+     "icon": "thermometer.medium",
+     "file": "app/temp_fo.json"
+    },
+    {
+     "id": "news_fo",
+     "title": "News",
+     "icon": "newspaper.fill",
+     "file": "app/news_fo.json"
+    }
+   ]
+  },
+  {
+   "id": "canada",
+   "title": "Canada",
+   "icon": "leaf.fill",
+   "screens": [
+    {
+     "id": "ca",
+     "title": "Outlook",
+     "icon": "chart.bar.fill",
+     "file": "outlook_ca.json",
+     "intro": "How much salmon this country should harvest in the coming months and next year, compared with last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt)."
+    },
+    {
+     "id": "ca_wellboats",
+     "title": "Wellboats",
+     "icon": "ferry.fill",
+     "file": "app/ca_wellboats.json"
+    },
+    {
+     "id": "temp_ca",
+     "title": "Sea temp.",
+     "icon": "thermometer.medium",
+     "file": "app/temp_ca.json"
+    },
+    {
+     "id": "news_ca",
+     "title": "News",
+     "icon": "newspaper.fill",
+     "file": "app/news_ca.json"
+    }
+   ]
+  },
+  {
+   "id": "markets",
+   "title": "Markets",
+   "icon": "chart.line.uptrend.xyaxis",
    "screens": [
     {
      "id": "no_spot",
-     "title": "Norway spot",
+     "title": "Norway price",
      "icon": "chart.line.uptrend.xyaxis",
      "file": "app/no_spot.json"
     },
@@ -77,82 +197,6 @@
      "title": "US imports",
      "icon": "shippingbox.fill",
      "file": "app/us_prices.json"
-    }
-   ]
-  },
-  {
-   "id": "more",
-   "title": "More",
-   "icon": "square.grid.2x2.fill",
-   "screens": [
-    {
-     "id": "gb",
-     "title": "Scotland · Outlook",
-     "icon": "chart.bar.fill",
-     "file": "outlook_gb.json",
-     "intro": "How much salmon this country should harvest in the coming months and next year, compared with last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt)."
-    },
-    {
-     "id": "gb_mortality",
-     "title": "Scotland · Mortality",
-     "icon": "cross.case.fill",
-     "file": "app/gb_mortality.json"
-    },
-    {
-     "id": "gb_stocking",
-     "title": "Scotland · Stocking",
-     "icon": "arrow.down.to.line",
-     "file": "app/gb_stocking.json"
-    },
-    {
-     "id": "gb_wellboats",
-     "title": "Scotland · Wellboats",
-     "icon": "ferry.fill",
-     "file": "app/gb_wellboats.json"
-    },
-    {
-     "id": "temp_gb",
-     "title": "Scotland · Sea temperature",
-     "icon": "thermometer.medium",
-     "file": "app/temp_gb.json"
-    },
-    {
-     "id": "fo",
-     "title": "Faroe Islands · Outlook",
-     "icon": "chart.bar.fill",
-     "file": "outlook_fo.json",
-     "intro": "How much salmon this country should harvest in the coming months and next year, compared with last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt)."
-    },
-    {
-     "id": "fo_wellboats",
-     "title": "Faroe Islands · Wellboats",
-     "icon": "ferry.fill",
-     "file": "app/fo_wellboats.json"
-    },
-    {
-     "id": "temp_fo",
-     "title": "Faroe Islands · Sea temperature",
-     "icon": "thermometer.medium",
-     "file": "app/temp_fo.json"
-    },
-    {
-     "id": "ca",
-     "title": "Canada · Outlook",
-     "icon": "chart.bar.fill",
-     "file": "outlook_ca.json",
-     "intro": "How much salmon this country should harvest in the coming months and next year, compared with last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt)."
-    },
-    {
-     "id": "ca_wellboats",
-     "title": "Canada · Wellboats",
-     "icon": "ferry.fill",
-     "file": "app/ca_wellboats.json"
-    },
-    {
-     "id": "temp_ca",
-     "title": "Canada · Sea temperature",
-     "icon": "thermometer.medium",
-     "file": "app/temp_ca.json"
     }
    ]
   }

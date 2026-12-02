@@ -565,6 +565,43 @@ def no_health():
                       'must treat the fish, which stresses them, or harvest them early and smaller.')
 
 
+# ---------------------------------------------------------------- actualite
+
+BASIN_NAMES = {'NO': 'Norway', 'CL': 'Chile', 'GB': 'Scotland', 'FO': 'Faroe Islands', 'IS': 'Iceland',
+               'CA': 'Canada', 'AU': 'Australia', 'IE': 'Ireland', 'NZ': 'New Zealand', 'US': 'United States',
+               'global': 'World', 'FEED': 'Feed'}
+
+
+def news_view(basin=None):
+    D = load('stories.json')
+    st = D.get('stories', [])
+    if basin:
+        st = [x for x in st if x.get('basin') == basin]
+    else:
+        top = [t['i'] for t in D.get('top', []) if isinstance(t.get('i'), int) and t['i'] < len(st)]
+        st = [st[i] for i in top] + [x for j, x in enumerate(st) if j not in top]
+    st = st[:12]
+    m = D['meta']
+    f, t = m.get('from', ''), m.get('to', '')
+    links = []
+    for x in st:
+        for a in x.get('arts', [])[:2]:
+            u = a.get('link') or a.get('url')
+            if u:
+                links.append([f"{a.get('source', '')} · {a.get('title', '')}"[:140], u])
+    name = f"{BASIN_NAMES.get(basin, basin)} · News" if basin else 'This week'
+    who = BASIN_NAMES.get(basin, '') if basin else 'the salmon world'
+    return view(f'news_{(basin or "all").lower()}', name, 'production.html', (m.get('generated') or TODAY)[:10],
+                f'{f} to {t}', 'updated several times a day', None,
+                summary=[(f"{BASIN_NAMES.get(x.get('basin'), x.get('basin', ''))}: " if not basin else '') + x['title']
+                         for x in st] or [f'No major {who} salmon news this week.'],
+                links=links[:20],
+                method=f"Headlines from {m.get('headlines', 'many')} articles in the specialist and general press, "
+                       'grouped by subject. Links open the original article.',
+                intro=f'What happened this week in {who}: the main subjects in the salmon press, one line each. '
+                      'Tap a link below to read the original article.')
+
+
 # ---------------------------------------------------------------- manifeste
 
 # Ecrans generes ici : id -> fonction
@@ -577,33 +614,45 @@ BUILDERS = {
     'temp_gb': lambda: temp_view('GB', 'temp_gb', 'Scotland · Sea temperature'),
     'temp_fo': lambda: temp_view('FO', 'temp_fo', 'Faroe Islands · Sea temperature'),
     'temp_ca': lambda: temp_view('CA', 'temp_ca', 'Canada · Sea temperature'),
+    'news_all': news_view,
+    'news_no': lambda: news_view('NO'), 'news_cl': lambda: news_view('CL'), 'news_gb': lambda: news_view('GB'),
+    'news_fo': lambda: news_view('FO'), 'news_ca': lambda: news_view('CA'),
 }
 
 OUTLOOK_INTRO = ('How much salmon this country should harvest in the coming months and next year, compared with '
                  'last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt).')
 
-# Onglets de l'app. Chaque ecran : (id, titre court, icone SF Symbols, fichier). Fichier None = genere ici.
-TABS = [
-    ('world', 'World', 'globe.europe.africa.fill', [('global', 'Overview', 'globe', 'outlook_global.json')]),
-    ('norway', 'Norway', 'n.circle.fill', [('no', 'Outlook', 'chart.bar.fill', 'outlook_no.json'),
+# Categories du menu de gauche (dans l'ordre d'importance) et leurs sections pour la barre du bas (5 au plus).
+# Chaque section : (id, titre court, icone SF Symbols, fichier). Fichier None = ecran genere ici.
+OUTLOOK = 'chart.bar.fill'
+TEMP = 'thermometer.medium'
+NEWS = 'newspaper.fill'
+BOAT = 'ferry.fill'
+CATEGORIES = [
+    ('news', 'News', 'newspaper.fill', [('news_all', 'This week', NEWS, None),
+                                        ('global', 'Supply 2027', 'globe.europe.africa.fill', 'outlook_global.json')]),
+    ('norway', 'Norway', 'n.circle.fill', [('no', 'Outlook', OUTLOOK, 'outlook_no.json'),
                                            ('no_health', 'Fish health', 'cross.case.fill', None),
-                                           ('temp_no', 'Sea temperature', 'thermometer.medium', None)]),
-    ('chile', 'Chile', 'c.circle.fill', [('cl', 'Outlook', 'chart.bar.fill', 'outlook_cl.json'),
-                                         ('temp_cl', 'Sea temperature', 'thermometer.medium', None)]),
-    ('prices', 'Prices', 'dollarsign.circle.fill', [('no_spot', 'Norway spot', 'chart.line.uptrend.xyaxis', None),
-                                                     ('us_prices', 'US imports', 'shippingbox.fill', None)]),
-    ('more', 'More', 'square.grid.2x2.fill', [
-        ('gb', 'Scotland · Outlook', 'chart.bar.fill', 'outlook_gb.json'),
-        ('gb_mortality', 'Scotland · Mortality', 'cross.case.fill', None),
-        ('gb_stocking', 'Scotland · Stocking', 'arrow.down.to.line', None),
-        ('gb_wellboats', 'Scotland · Wellboats', 'ferry.fill', None),
-        ('temp_gb', 'Scotland · Sea temperature', 'thermometer.medium', None),
-        ('fo', 'Faroe Islands · Outlook', 'chart.bar.fill', 'outlook_fo.json'),
-        ('fo_wellboats', 'Faroe Islands · Wellboats', 'ferry.fill', None),
-        ('temp_fo', 'Faroe Islands · Sea temperature', 'thermometer.medium', None),
-        ('ca', 'Canada · Outlook', 'chart.bar.fill', 'outlook_ca.json'),
-        ('ca_wellboats', 'Canada · Wellboats', 'ferry.fill', None),
-        ('temp_ca', 'Canada · Sea temperature', 'thermometer.medium', None)]),
+                                           ('temp_no', 'Sea temp.', TEMP, None),
+                                           ('news_no', 'News', NEWS, None)]),
+    ('chile', 'Chile', 'c.circle.fill', [('cl', 'Outlook', OUTLOOK, 'outlook_cl.json'),
+                                         ('temp_cl', 'Sea temp.', TEMP, None),
+                                         ('news_cl', 'News', NEWS, None)]),
+    ('scotland', 'Scotland', 's.circle.fill', [('gb', 'Outlook', OUTLOOK, 'outlook_gb.json'),
+                                               ('gb_mortality', 'Mortality', 'cross.case.fill', None),
+                                               ('gb_stocking', 'Stocking', 'arrow.down.to.line', None),
+                                               ('gb_wellboats', 'Wellboats', BOAT, None),
+                                               ('temp_gb', 'Sea temp.', TEMP, None)]),
+    ('faroe', 'Faroe Islands', 'f.circle.fill', [('fo', 'Outlook', OUTLOOK, 'outlook_fo.json'),
+                                                 ('fo_wellboats', 'Wellboats', BOAT, None),
+                                                 ('temp_fo', 'Sea temp.', TEMP, None),
+                                                 ('news_fo', 'News', NEWS, None)]),
+    ('canada', 'Canada', 'leaf.fill', [('ca', 'Outlook', OUTLOOK, 'outlook_ca.json'),
+                                       ('ca_wellboats', 'Wellboats', BOAT, None),
+                                       ('temp_ca', 'Sea temp.', TEMP, None),
+                                       ('news_ca', 'News', NEWS, None)]),
+    ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('no_spot', 'Norway price', 'chart.line.uptrend.xyaxis', None),
+                                                         ('us_prices', 'US imports', 'shippingbox.fill', None)]),
 ]
 
 
@@ -624,8 +673,8 @@ def main():
             traceback.print_exc()
             if os.path.exists(path):                 # garder la derniere version
                 built.add(sid)
-    tabs = []
-    for tid, title, icon, screens in TABS:
+    cats = []
+    for tid, title, icon, screens in CATEGORIES:
         items = []
         for sid, stitle, sicon, file in screens:
             if file is None and sid not in built:
@@ -637,11 +686,11 @@ def main():
                 item['intro'] = OUTLOOK_INTRO
             items.append(item)
         if items:
-            tabs.append({'id': tid, 'title': title, 'icon': icon, 'screens': items})
-    manifest = {'version': 2, 'built': TODAY, 'tabs': tabs, 'failed': failed}
+            cats.append({'id': tid, 'title': title, 'icon': icon, 'screens': items[:5]})
+    manifest = {'version': 3, 'built': TODAY, 'categories': cats, 'failed': failed}
     with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
-    print(f"manifest: {len(tabs)} tabs, {sum(len(t['screens']) for t in tabs)} screens, failed: {failed or 'none'}")
+    print(f"manifest: {len(cats)} categories, {sum(len(t['screens']) for t in cats)} screens, failed: {failed or 'none'}")
 
 
 if __name__ == '__main__':
