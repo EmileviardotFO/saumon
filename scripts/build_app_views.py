@@ -572,34 +572,50 @@ BASIN_NAMES = {'NO': 'Norway', 'CL': 'Chile', 'GB': 'Scotland', 'FO': 'Faroe Isl
                'global': 'World', 'FEED': 'Feed'}
 
 
+THEMES = {'market': 'Markets', 'companies': 'Companies', 'biology': 'Fish health', 'regulation': 'Rules & politics',
+          'feed': 'Feed', 'other': 'Other'}
+FLAGS = {'NO': '🇳🇴', 'CL': '🇨🇱', 'GB': '🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'FO': '🇫🇴', 'IS': '🇮🇸', 'CA': '🇨🇦', 'AU': '🇦🇺', 'IE': '🇮🇪',
+         'NZ': '🇳🇿', 'US': '🇺🇸', 'global': '🌍', 'FEED': '🌾'}
+
+
 def news_view(basin=None):
+    """Fil d'actualite : un sujet = un titre, sa source et son lien, avec bassin, themes et langue
+    (l'app traduit sur le telephone les titres qui ne sont pas en anglais)."""
     D = load('stories.json')
     st = D.get('stories', [])
-    if basin:
-        st = [x for x in st if x.get('basin') == basin]
-    else:
-        top = [t['i'] for t in D.get('top', []) if isinstance(t.get('i'), int) and t['i'] < len(st)]
-        st = [st[i] for i in top] + [x for j, x in enumerate(st) if j not in top]
-    st = st[:12]
+    top = [t['i'] for t in D.get('top', []) if isinstance(t.get('i'), int) and t['i'] < len(st)]
+    order = top + [j for j in range(len(st)) if j not in top]
+    items = []
+    for j in order:
+        x = st[j]
+        if basin and x.get('basin') != basin:
+            continue
+        arts = x.get('arts', [])
+        main = next((a for a in arts if a.get('title') == x.get('title')), arts[0] if arts else {})
+        url = main.get('link') or main.get('url') or ''
+        if not url:
+            continue
+        b = x.get('basin', 'global')
+        items.append({'title': x['title'], 'source': main.get('source', ''), 'url': url,
+                      'date': x.get('last') or main.get('date', ''), 'lang': main.get('lang', 'en') if main.get('title') == x.get('title') else 'en',
+                      'basin': BASIN_NAMES.get(b, b), 'flag': FLAGS.get(b, '🌍'),
+                      'themes': [THEMES.get(t, t.capitalize()) for t in x.get('themes', []) if t != 'other'],
+                      'more': len(arts) - 1, 'top': j in top})
+        if len(items) >= (30 if basin else 60):
+            break
     m = D['meta']
     f, t = m.get('from', ''), m.get('to', '')
-    links = []
-    for x in st:
-        for a in x.get('arts', [])[:2]:
-            u = a.get('link') or a.get('url')
-            if u:
-                links.append([f"{a.get('source', '')} · {a.get('title', '')}"[:140], u])
     name = f"{BASIN_NAMES.get(basin, basin)} · News" if basin else 'This week'
     who = BASIN_NAMES.get(basin, '') if basin else 'the salmon world'
-    return view(f'news_{(basin or "all").lower()}', name, 'production.html', (m.get('generated') or TODAY)[:10],
-                f'{f} to {t}', 'updated several times a day', None,
-                summary=[(f"{BASIN_NAMES.get(x.get('basin'), x.get('basin', ''))}: " if not basin else '') + x['title']
-                         for x in st] or [f'No major {who} salmon news this week.'],
-                links=links[:20],
-                method=f"Headlines from {m.get('headlines', 'many')} articles in the specialist and general press, "
-                       'grouped by subject. Links open the original article.',
-                intro=f'What happened this week in {who}: the main subjects in the salmon press, one line each. '
-                      'Tap a link below to read the original article.')
+    v = view(f'news_{(basin or "all").lower()}', name, 'production.html', (m.get('generated') or TODAY)[:10],
+             f'{f} to {t}', 'updated several times a day', None,
+             summary=[] if items else [f'No major {who} salmon news this week.'],
+             method=f"Headlines from {m.get('headlines', 'many')} articles in the specialist and general press, "
+                    'grouped by subject. Titles in other languages are translated on your phone.',
+             intro=f'What happened this week in {who}: one line per subject, with its source. Tap to read the '
+                   'original article. Filter by country or by theme.')
+    v['news'] = items
+    return v
 
 
 # ---------------------------------------------------------------- manifeste
@@ -656,6 +672,13 @@ CATEGORIES = [
 ]
 
 
+# Drapeau et couleurs (debut et fin du degrade de l'en-tete) de chaque categorie.
+LOOK = {'news': ('📰', '#1f9a6d', '#0a4a37'), 'norway': ('🇳🇴', '#BA0C2F', '#00205B'),
+        'chile': ('🇨🇱', '#D52B1E', '#0039A6'), 'scotland': ('🏴󠁧󠁢󠁳󠁣󠁴󠁿', '#1a6fc4', '#002f6c'),
+        'faroe': ('🇫🇴', '#1a73c9', '#c8102e'), 'canada': ('🇨🇦', '#e0242b', '#8a0f14'),
+        'markets': ('💹', '#c9821a', '#6b3f06')}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     built, failed = set(), []
@@ -686,7 +709,9 @@ def main():
                 item['intro'] = OUTLOOK_INTRO
             items.append(item)
         if items:
-            cats.append({'id': tid, 'title': title, 'icon': icon, 'screens': items[:5]})
+            flag, c1, c2 = LOOK.get(tid, ('', '#1f9a6d', '#0a4a37'))
+            cats.append({'id': tid, 'title': title, 'icon': icon, 'flag': flag, 'colors': [c1, c2],
+                         'screens': items[:5]})
     manifest = {'version': 3, 'built': TODAY, 'categories': cats, 'failed': failed}
     with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)

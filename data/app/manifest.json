@@ -6,6 +6,11 @@
    "id": "news",
    "title": "News",
    "icon": "newspaper.fill",
+   "flag": "📰",
+   "colors": [
+    "#1f9a6d",
+    "#0a4a37"
+   ],
    "screens": [
     {
      "id": "news_all",
@@ -25,6 +30,11 @@
    "id": "norway",
    "title": "Norway",
    "icon": "n.circle.fill",
+   "flag": "🇳🇴",
+   "colors": [
+    "#BA0C2F",
+    "#00205B"
+   ],
    "screens": [
     {
      "id": "no",
@@ -57,6 +67,11 @@
    "id": "chile",
    "title": "Chile",
    "icon": "c.circle.fill",
+   "flag": "🇨🇱",
+   "colors": [
+    "#D52B1E",
+    "#0039A6"
+   ],
    "screens": [
     {
      "id": "cl",
@@ -83,6 +98,11 @@
    "id": "scotland",
    "title": "Scotland",
    "icon": "s.circle.fill",
+   "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+   "colors": [
+    "#1a6fc4",
+    "#002f6c"
+   ],
    "screens": [
     {
      "id": "gb",
@@ -121,6 +141,11 @@
    "id": "faroe",
    "title": "Faroe Islands",
    "icon": "f.circle.fill",
+   "flag": "🇫🇴",
+   "colors": [
+    "#1a73c9",
+    "#c8102e"
+   ],
    "screens": [
     {
      "id": "fo",
@@ -153,6 +178,11 @@
    "id": "canada",
    "title": "Canada",
    "icon": "leaf.fill",
+   "flag": "🇨🇦",
+   "colors": [
+    "#e0242b",
+    "#8a0f14"
+   ],
    "screens": [
     {
      "id": "ca",
@@ -185,6 +215,11 @@
    "id": "markets",
    "title": "Markets",
    "icon": "chart.line.uptrend.xyaxis",
+   "flag": "💹",
+   "colors": [
+    "#c9821a",
+    "#6b3f06"
+   ],
    "screens": [
     {
      "id": "no_spot",
