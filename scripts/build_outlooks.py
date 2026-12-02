@@ -169,6 +169,75 @@ def chile():
             'method': 'Official Atlantic salmon harvest (Subpesca) to date, the rest carried at the pace of the last three months. Wellboat trips: Global Fishing Watch port visits, calibrated on official Los Lagos intake (error about 9 % a month). Sizes: customs declarations, scaled up for the share without a declared size. Feed and biomass: Aquabench as quoted by brokers, not an official series.'}
 
 
+def faroe_six(H, FA, intel):
+    """Projection du 6 kg+ feroien par mois : chaque site grossit au rythme observe de son fermier (TGC des cycles termines,
+    poids de smolt de Bakkafrost par trimestre), est abattu selon le temps en mer propre au fermier (Mowi comme Bakkafrost),
+    et la part de 6 kg+ vient du poids moyen (loi log-normale, ecart 0,25, calee sur le tableau hebdomadaire par calibre)."""
+    import math
+    T = {int(k): v for k, v in FA['model']['temp'].items()}
+    comp = {c['co']: c for c in H['comp']}
+    TAS = {'Bakkafrost': round(comp['Bakkafrost']['tas']), 'Hiddenfjord': round(comp['Hiddenfjord']['tas']), 'Mowi': round(comp['Bakkafrost']['tas'])}
+    TGC = {c: comp[c]['tgc']['tgc'] for c in comp}
+    SG = {q['q']: q['sg'] / 1000 for q in H['bk']['quarters'] if q.get('sg')}
+    today = dt.date.today(); cur = today.year * 12 + today.month - 1
+    ym = lambda i: f'{i // 12}-{i % 12 + 1:02d}'
+    phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))
+    share6 = lambda m: phi((math.log(m / 6.0) + 0.25 ** 2 / 2) / 0.25) if m > 0 else 0
+    def weight(co, start_i, at_i, tg):
+        q = f'{start_i // 12}-Q{(start_i % 12) // 3 + 1}'
+        w0 = SG.get(q, 0.45) if co == 'Bakkafrost' else 0.5
+        dd = sum(T[i % 12 + 1] * 30.44 for i in range(start_i, at_i)) + T[at_i % 12 + 1] * 15
+        return (((w0 * 1000) ** (1 / 3) + tg * dd / 1000) ** 3) / 1000 * 0.88       # kg vide
+    # rythme observe : si une info de marche donne le poids d'un site, on cale la croissance du fermier dessus
+    anchors = {}
+    for e in intel:
+        if e.get('site') and e.get('kg'):
+            anchors[e['site']] = (e['kg'], dt.date.fromisoformat(e['date']))
+    sites = [x for x in H['sites'] if x['fish'] > 0 and x.get('start')]
+    adj = {}
+    for x in sites:
+        if x['site'] in anchors:
+            kg, d = anchors[x['site']]; si = int(x['start'][:4]) * 12 + int(x['start'][5:]) - 1; ai = d.year * 12 + d.month - 1
+            lo_, hi_ = 1.5, 5.0
+            for _ in range(40):
+                mid = (lo_ + hi_) / 2
+                if weight(x['co'], si, ai, mid) < kg: lo_ = mid
+                else: hi_ = mid
+            adj[x['co']] = (lo_ + hi_) / 2
+    for c, v in adj.items():
+        TGC[c] = round(v, 2)
+    # poissons deja abattus depuis le dernier comptage par site (tableau hebdomadaire) : retires des sites en cours d'abattage
+    sd = dt.date.fromisoformat(H['meta']['stock_date']); Wk = {x['w']: x for x in H['weekly']}
+    gone = sum((Wk[w].get(str(sd.year)) or {}).get('n', 0) for w in Wk if dt.date.fromisocalendar(sd.year, w, 4) > sd) * 1000
+    inwin = [x for x in sites if int(x['start'][:4]) * 12 + int(x['start'][5:]) - 1 + TAS[x['co']] - 3 <= cur - 1]
+    left = max(0.3, 1 - gone / max(1, sum(x['fish'] for x in inwin)))
+    for x in inwin:
+        x['fish'] = x['fish'] * left
+    months = list(range(cur, cur + 7))
+    out = {k: {ym(i): [0.0, 0.0] for i in months} for k in ('now', 'planned')}
+    rows = []
+    for x in sites:
+        co = x['co']; si = int(x['start'][:4]) * 12 + int(x['start'][5:]) - 1
+        end = si + TAS[co]; h0 = end - 3
+        forced = (x.get('lice') or 0) >= 2 and cur >= h0 - 1
+        def spread(a, b):
+            ms = [i for i in range(max(a, cur), b + 1)] or [cur, cur + 1]
+            return ms
+        ext = 2 if co != 'Hiddenfjord' else 0
+        plan = spread(h0 + ext, end + ext) if not forced else [cur, cur + 1]; now = [cur, cur + 1] if forced else spread(h0, end)
+        for key, ms in (('now', now), ('planned', plan)):
+            for i in ms:
+                if ym(i) in out[key]:
+                    w = weight(co, si, i, TGC[co]); t = x['fish'] / len(ms) * w / 1e6
+                    out[key][ym(i)][0] += t; out[key][ym(i)][1] += t * share6(w)
+        wn = weight(co, si, cur, TGC[co]); we = weight(co, si, max(end, cur), TGC[co])
+        rows.append([x['name'].split(',')[0][:18], {'Bakkafrost': 'BF', 'Hiddenfjord': 'HF', 'Mowi': 'Mowi'}[co], str(cur - si), f'{wn:.1f}', f"{MN[max(h0, cur) % 12]}–{MN[(cur + 1 if forced else max(end, cur + 1)) % 12]}" + (' ⚠' if forced else ''),
+                     f'{we:.1f}', f'{100 * share6(we):.0f} %', (h0, x)])
+    rows.sort(key=lambda r: r[-1][0])
+    forced_names = sorted({r[0] for r in rows if '⚠' in r[4]})
+    return {'tot': {k: round(v[0], 1) for k, v in out['now'].items()}, 'months': [ym(i) for i in months], 'now': out['now'], 'planned': out['planned'], 'rows': [r[:-1] for r in rows], 'tgc': TGC, 'tas': TAS, 'forced': forced_names, 'adj': adj}
+
+
 def faroe():
     H, OWN, FA = L('faroe_hfs.json'), L('own_supply.json')['basins']['FO'], L('faroe.json')
     Y, LW = H['meta']['LY'], H['meta']['LW']
@@ -233,6 +302,24 @@ def faroe():
                     'note': f"Calls of two hours or more by the wellboats Hans á Bakka (Bakkafrost) and Vesthav at a harvest station, from ship positions (Global Fishing Watch), to {WB['meta']['last'][:10]}; positions arrive a few days late, so the latest week is incomplete."}]
         lastw = wks[-2] if len(wks) > 1 else wks[-1]
         summary.append(f"Boats: {WB['weekly'][lastw].get('Glyvrar plant', 0)} wellboat deliveries to Bakkafrost's Glyvrar plant in week {lastw[-2:]}, {WB['weekly'][wks[-1]].get('Glyvrar plant', 0)} so far in week {wks[-1][-2:]} (positions to {WB['meta']['last'][:10]}).")
+    for e in intel:
+        e.setdefault('site', (e.get('sites') or [None])[0])
+    SX = faroe_six(H, FA, intel)
+    mly = collections.defaultdict(float)
+    for w_, x in W.items():
+        for yy in (Y - 1, Y):
+            if x.get(str(yy)):
+                d_ = dt.date.fromisocalendar(yy, w_, 4); mly[f'{yy}-{d_.month:02d}'] += sum(x[str(yy)]['sz'][5:]) / 1000
+    lyk = lambda k: f"{int(k[:4]) - 1}{k[4:]}"
+    gs = [{'label': MN[int(k[5:]) - 1], 'vals': [mly.get(lyk(k), 0), SX['now'][k][1], SX['planned'][k][1]]} for k in SX['months']]
+    six_proj = {'title': '6 kg+ by month, thousand tonnes gutted · projection', 'series': [['a year earlier (actual)', '#c9d6cd'], ['projected at today\'s time at sea', '#0d5a44'], ['if fish stayed two months longer, as before', '#e8a13a']], 'dec': 1, 'groups': gs,
+                'note': f"Each farm grows at its farmer's observed pace (growth per degree-day: Bakkafrost {SX['tgc']['Bakkafrost']:.2f}" + (', set on the 6.2 kg reported at Hov' if 'Bakkafrost' in SX['adj'] else '') + f", Hiddenfjord {SX['tgc']['Hiddenfjord']:.2f}, Mowi {SX['tgc']['Mowi']:.2f}) and is harvested after the farmer's own time at sea ({SX['tas']['Bakkafrost']} months for Bakkafrost and Mowi, {SX['tas']['Hiddenfjord']} for Hiddenfjord). The share of 6 kg+ follows from the average weight. A first version: read the shape more than the level."}
+    low = min(SX['months'][1:], key=lambda k: SX['now'][k][1] / max(0.1, mly.get(lyk(k), 0.1)))
+    lost = sum(SX['planned'][k][1] - SX['now'][k][1] for k in SX['months'][1:5])
+    tot_n = sum(SX['now'][k][1] for k in SX['months'][1:5]); tot_l = sum(mly.get(lyk(k), 0) for k in SX['months'][1:5])
+    summary.insert(2, f"The 6 kg+ gap ahead: over {MN[int(SX['months'][1][5:]) - 1]}–{MN[int(SX['months'][4][5:]) - 1]} we project about {tot_n:.1f} kt of 6 kg+ against {tot_l:.1f} kt a year earlier ({sg(pc(tot_n, tot_l))}). The lowest month is {MN[int(low[5:]) - 1]}: {SX['now'][low][1]:.1f} kt against {mly.get(lyk(low), 0):.1f} kt. "
+                      + f"Why: the farms due then were stocked in February–April {Y} and reach only about 5 kg after {SX['tas']['Bakkafrost']} months, the time Bakkafrost now keeps its fish at sea (it was {round(comp['Bakkafrost']['tas_prev'])} months before). Two more months at sea would give {sum(SX['planned'][k][1] for k in SX['months'][1:5]):.1f} kt of 6 kg+ over the same months, but later."
+                      + (f" {' and '.join(SX['forced'])} are emptied now at about 13 months because of lice: only about a month ahead of Bakkafrost's usual time, so the effect on 6 kg+ is small; the gap comes from the shorter cycles." if SX['forced'] else ''))
     st_rows = [[x['name'].split(',')[0][:20], {'Bakkafrost': 'BF', 'Hiddenfjord': 'HF', 'Mowi': 'Mowi'}[x['co']], f"{x['fish'] / 1e6:.2f}", (MN[int(x['hstart'][5:]) - 1] + ' ' + x['hstart'][2:4]) if x.get('hstart') else '', f"{x['lice']:.2f}" if x.get('lice') is not None else '—', str(x.get('trt') or 0), str(x.get('kd_nomed') or 0)]
                for x in sorted(sites, key=lambda x: (x.get('hstart') or '9'))]
     return {'basin': 'fo', 'name': 'Faroe Islands', 'meta': {'updated': dt.date.today().isoformat(), 'data_to': f"weekly harvest by size to week {LW}, fish per site to {H['meta']['stock_date']}, lice to {H['meta']['lice_last']} (all public, Faroese food and veterinary authority; Bakkafrost reports)", 'next': 'weekly harvest table; Bakkafrost monthly update'},
@@ -240,12 +327,12 @@ def faroe():
             'tiles': [['Average weight, 4 weeks', f"{wavg(r4):.2f} kg", f"{wavg(r4l):.2f} kg a year ago"], ['6 kg+ share', f"{100 * (z_now[3] + z_now[4]) / sum(z_now):.0f} %", f"{100 * (z_ly[3] + z_ly[4]) / sum(z_ly):.0f} % a year ago"],
                       ['Lice, adult females', f"{lice[str(Y)]['m']:.2f}", f"{lice[str(Y - 1)]['m']:.2f} a year ago"], ['Bakkafrost fish in the sea', f"{B['stock']:.1f} M", f"{B['stock_ly']:.1f} M a year ago"]],
             'summary': summary,
-            'charts': [six_chart, {'title': f"Harvest by size, weeks {LW - 3}–{LW}, tonnes gutted", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'dec': 0,
+            'charts': [six_proj, six_chart, {'title': f"Harvest by size, weeks {LW - 3}–{LW}, tonnes gutted", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'dec': 0,
                         'groups': [{'label': l, 'vals': [a, b]} for l, a, b in zip(['under 4 kg', '4–5', '5–6', '6–7', '7 kg+'], z_ly, z_now)]},
                        {'title': 'Fish in the sea by farmer, million', 'series': [['a year ago', '#c9d6cd'], ['now', '#0d5a44']], 'dec': 1,
                         'groups': [{'label': c, 'vals': [stock_ly[c], stock[c]]} for c in ('Bakkafrost', 'Hiddenfjord', 'Mowi')]}],
             'last_year': last_year, 'drivers': drivers, 'intel': intel,
-            'sections': secs_wb + [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest', 'lice', 'decl.', 'inf.'], 'note': 'decl. = treatments declared in the current cycle; inf. = treatments inferred from sharp falls in lice with no medicine declared.', 'rows': st_rows}],
+            'sections': [{'title': 'When each farm reaches 6 kg · growth at the observed pace', 'cols': ['Site', '', 'months at sea', 'kg now', 'harvest', 'kg at end', '6 kg+ then'], 'rows': SX['rows'], 'note': 'Gutted weight, estimated. ⚠ = high lice in or near the harvest window: counted as emptied within two months.'}] + secs_wb + [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest', 'lice', 'decl.', 'inf.'], 'note': 'decl. = treatments declared in the current cycle; inf. = treatments inferred from sharp falls in lice with no medicine declared.', 'rows': st_rows}],
             'links': [['Bakkafrost monthly farm data', 'https://www.bakkafrost.com/en/sustainability/data'], ['Faroe Islands tab', 'production.html#faroe']],
             'method': 'Public data only. Fish per site, lice counts, declared treatments and the weekly harvest by size come from the Faroese food and veterinary authority; Bakkafrost figures from its monthly and quarterly reports. Inferred treatment = a sharp fall in a site\'s lice count between two counts with no medicine declared. Harvest window = usual time at sea of the farmer from the month the site was stocked. No site-by-site tonnage projection: tested over 18 months it was 30 % off at one month.'}
 
