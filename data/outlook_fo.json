@@ -42,12 +42,86 @@
 "summary": [
 "Bakkafrost makes the Faroese market: 19.6 M fish in the sea out of 24.8 M, on 15 sites. Its fish count is flat on a year (19.5 M), and our reading of its smolt releases gives about 103 kt over the four quarters to 2027-Q3 (range 98–109), against 102 kt to 2026-Q4: a flat year after +12 % in 2026.",
 "Whole Faroes, last four weeks published (weeks 44–47): 11.1 kt gutted against 10.1 kt a year earlier (+10 %), average weight 4.96 kg against 5.58 kg. The fish are smaller: 6 kg+ are 22 % of the tonnes against 39 %, and under 4 kg 12 % against 4 %.",
+"Focus 6 kg+: 2.5 kt of 6 kg+ harvested in the last four weeks against 4.0 kt a year earlier (-37 %). Fish reach 6 kg after about 14 months at sea: today only Hov is there; Gøtuvík (12–13 months) is being emptied now, before it gets there.",
 "Next two months: 9 sites are in or reaching their harvest window, holding 7.8 M fish (Bakkafrost 6.9 M, Hiddenfjord 0.7 M, Mowi 0.2 M). Last year the following 5 weeks gave 12.1 kt from 2.2 M fish at 5.46 kg.",
 "Lice are the pressure point: 0.81 adult females per fish in week 45 against 0.51 a year earlier. Beyond declared treatments, sudden falls in lice counts with no medicine declared point to mechanical or freshwater treatments: 14 in the last three months against 19 a year earlier; over two years 118 of Bakkafrost's 129 lice knock-downs had no medicine declared.",
 "Bakkafrost harvest weight fell to 5.0 kg in 2026-Q3 (5.2 kg a year earlier) with 23.1 kt harvested; its smolts go to sea at about 427 g.",
 "Boats: 10 wellboat deliveries to Bakkafrost's Glyvrar plant in week 47, 2 so far in week 48 (positions to 2026-11-27)."
 ],
 "charts": [
+{
+"title": "6 kg+ harvested by week, tonnes gutted",
+"series": [
+[
+"2025",
+"#c9d6cd"
+],
+[
+"2026",
+"#0d5a44"
+]
+],
+"dec": 0,
+"groups": [
+{
+"label": "w40",
+"vals": [
+1049,
+568
+]
+},
+{
+"label": "w41",
+"vals": [
+1242,
+734
+]
+},
+{
+"label": "w42",
+"vals": [
+1160,
+629
+]
+},
+{
+"label": "w43",
+"vals": [
+559,
+492
+]
+},
+{
+"label": "w44",
+"vals": [
+533,
+696
+]
+},
+{
+"label": "w45",
+"vals": [
+1469,
+596
+]
+},
+{
+"label": "w46",
+"vals": [
+785,
+605
+]
+},
+{
+"label": "w47",
+"vals": [
+1171,
+586
+]
+}
+],
+"note": "All Faroese farmers, from the weekly harvest table by size."
+},
 {
 "title": "Harvest by size, weeks 44–47, tonnes gutted",
 "series": [
@@ -191,48 +265,57 @@
 "cols": [
 "Week",
 "Glyvrar plant",
-"Vágur plant (Suðuroy)"
+"Vágur plant",
+"loaded at Gøtuvík"
 ],
 "rows": [
 [
 "2026-W48",
 "2",
+"0",
 "0"
 ],
 [
 "2026-W47",
 "10",
-"0"
+"0",
+"2"
 ],
 [
 "2026-W46",
 "5",
-"3"
+"3",
+"1"
 ],
 [
 "2026-W45",
 "6",
-"1"
+"1",
+"5"
 ],
 [
 "2026-W44",
 "7",
-"3"
+"3",
+"4"
 ],
 [
 "2026-W43",
 "6",
-"1"
+"1",
+"0"
 ],
 [
 "2026-W42",
 "5",
+"0",
 "0"
 ],
 [
 "2026-W41",
 "8",
-"1"
+"1",
+"0"
 ]
 ],
 "note": "Calls of two hours or more by the wellboats Hans á Bakka (Bakkafrost) and Vesthav at a harvest station, from ship positions (Global Fishing Watch), to 2026-11-27; positions arrive a few days late, so the latest week is incomplete."
