@@ -19,20 +19,14 @@ def get(url):
 
 t = get(E1 + 'jplMURSST41.csv?analysed_sst[(last)][(-42.3)][(-73.3)]'); print('last MUR', t and t.splitlines()[-1])
 for name, la, lo in PTS:
-    t = get(E1 + f'jplMURSST41.csv?analysed_sst[(2003-11-23T09:00:00Z):1:(2026-11-29T09:00:00Z)][({la})][({lo})]')
-    if not t: print(name, 'pas de donnees'); continue
-    rows = list(csv.reader(io.StringIO(t)))[2:]
-    by = {}
-    for d, a, b, v in rows:
-        if v in ('', 'NaN'): continue
-        md = d[5:10]
-        if '11-23' <= md <= '11-29':
-            by.setdefault(int(d[:4]), []).append(float(v))
-    m = {y: st.mean(v) for y, v in by.items() if len(v) >= 5}
-    if 2026 not in m: print(name, 'pas 2026', len(rows)); continue
-    n0314 = st.mean(m[y] for y in range(2003, 2015) if y in m); n1625 = st.mean(m[y] for y in range(2016, 2026) if y in m)
-    n9120 = st.mean(m[y] for y in range(2003, 2021) if y in m)
-    print(f'{name:22s} {la},{lo} | 23-29 nov 2026 {m[2026]:.2f} C | vs 2025 {m[2026]-m.get(2025, float("nan")):+.2f} | vs 2003-14 {m[2026]-n0314:+.2f} | vs 2003-20 {m[2026]-n9120:+.2f} | vs 2016-25 {m[2026]-n1625:+.2f}')
+    m = {}
+    for y in range(2016, 2027):
+        t = get(E1 + f'jplMURSST41.csv?analysed_sst[({y}-11-23T09:00:00Z):1:({y}-11-29T09:00:00Z)][({la})][({lo})]')
+        v = [float(r[3]) for r in list(csv.reader(io.StringIO(t or '')))[2:] if len(r) > 3 and r[3] not in ('', 'NaN')]
+        if len(v) >= 5: m[y] = st.mean(v)
+    if 2026 not in m: print(name, 'pas 2026'); continue
+    n1625 = st.mean(m[y] for y in range(2016, 2026) if y in m)
+    print(f'{name:22s} {la},{lo} | 23-29 nov 2026 {m[2026]:.2f} C | vs 2025 {m[2026]-m.get(2025, float("nan")):+.2f} | vs 2016-25 {m[2026]-n1625:+.2f}')
     a = get(E1 + f'jplMURSST41anom1day.csv?sstAnom[(2026-11-23T09:00:00Z):1:(2026-11-29T09:00:00Z)][({la})][({lo})]')
     if a:
         v = [float(r[3]) for r in list(csv.reader(io.StringIO(a)))[2:] if r[3] not in ('', 'NaN')]
