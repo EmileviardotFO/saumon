@@ -408,14 +408,14 @@ def canada():
     trt = [[str(y), str(m['feed']), str(m['bath']), str(m['mech']), str(m['nonmed']), str(m['harvest'])] for y, m in sorted(mit.items())]
     wb_sec = []
     if os.path.exists(os.path.join(D, 'canada_wellboats.json')):
-        WBC = L('canada_wellboats.json'); mm = collections.defaultdict(lambda: [0, 0])
+        WBC = L('canada_wellboats.json'); mm = collections.defaultdict(lambda: [0, 0, 0])
         for k, v in WBC['weekly'].items():
             mth = dt.date.fromisocalendar(int(k[:4]), int(k[6:]), 4).strftime('%Y-%m')
-            mm[mth][0] += v.get('NB|BLACKS HARBOUR', 0); mm[mth][1] += sum(n for st_, n in v.items() if st_.startswith('BC|'))
-        ks = sorted(mm)[-7:]
-        wb_sec = [{'title': 'Wellboat calls by month · first signal before trade data', 'cols': ['Month', 'Blacks Harbour plant (New Brunswick)', 'British Columbia stations'],
-                   'rows': [[f"{MN[int(k[5:]) - 1]} {k[:4]}", str(mm[k][0]), str(mm[k][1])] for k in reversed(ks)],
-                   'note': f"Stops of an hour or more by the wellboats at the Cooke plant of Blacks Harbour and at British Columbia harvest stations (Global Fishing Watch, to {WBC['meta']['last'][:10]}; the latest month is incomplete). Not yet calibrated against tonnes: read the direction. Newfoundland is not covered: no wellboat calls are detected on its south coast."}]
+            mm[mth][0] += v.get('NB|BLACKS HARBOUR', 0); mm[mth][1] += sum(n for st_, n in v.items() if st_.startswith('BC|')); mm[mth][2] += sum(n for st_, n in v.items() if st_.startswith('NL|'))
+        ks = sorted(mm)[-13:]
+        wb_sec = [{'title': 'Wellboat calls by month · first signal before trade data', 'cols': ['Month', 'Blacks Harbour (N.B.)', 'British Columbia', 'Newfoundland'],
+                   'rows': [[f"{MN[int(k[5:]) - 1]} {k[:4]}", str(mm[k][0]), str(mm[k][1]), str(mm[k][2])] for k in reversed(ks)],
+                   'note': f"Stops of an hour or more by the wellboats at the Cooke plant of Blacks Harbour and at British Columbia harvest stations (Global Fishing Watch, to {WBC['meta']['last'][:10]}; the latest month is incomplete). Not yet calibrated against tonnes: read the direction. Newfoundland: only calls at Cashel Cove are detected, during the harvest season (December–May); the rest of the south coast is not covered."}]
     e26 = OWN['e2026']; v27 = OWN['c2027']
     return {'basin': 'ca', 'name': 'Canada', 'meta': {'updated': dt.date.today().isoformat(), 'data_to': f"exports by province to {mname(last)} {Y} (Statistics Canada), US imports to {mname(ul)} (US Census), British Columbia farms to {mname(mo['k'])} (federal fisheries department)", 'next': 'October trade data, early December'},
             'headline': {'label': f'Harvest {Y + 1}, thousand tonnes gutted', 'value': v27, 'change': OWN['chg2027'], 'cur': e26, 'cur_label': f'{Y} estimate', 'range': [e26 * (1 + OWN['lo'] / 100), e26 * (1 + OWN['hi'] / 100)]},

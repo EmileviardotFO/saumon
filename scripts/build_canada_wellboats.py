@@ -4,7 +4,7 @@ data/canada_wellboats.json : livraisons des wellboats aux usines canadiennes dep
 escales detectees a partir de l'AIS, quelques jours de retard).
   Baie de Fundy : Blacks Harbour (usine Cooke, Nouveau-Brunswick), Digby (Nouvelle-Ecosse).
   Colombie-Britannique : Port Hardy (usine Mowi) et mouillages voisins des usines (identifiants GFW gardes tels quels).
-  Terre-Neuve (cote sud) : aucune escale detectee par GFW, pas de suivi possible.
+  Terre-Neuve : escales a Cashel Cove pendant la saison d'abattage (decembre-mai) ; le reste de la cote sud n'est pas couvert.
 
     GGLOBALFISHING_KEY=... python3 scripts/build_canada_wellboats.py
 """
@@ -13,8 +13,9 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'canada_wellboats.json')
 B = 'https://gateway.api.globalfishingwatch.org/v3'
-BOX = {'NB': [-67.3, 44.3, -65.5, 45.4], 'BC': [-128.6, 48.9, -124.5, 51.2]}
-BOATS = {'NB': ('OCEANPROVIDER1', 'RONJA CARRIER', 'COLBY PERCE', 'ROY KRISTIAN', 'AQUA JEWEL'), 'BC': ('RONJA ISLANDER', 'ORCA CHIEF', 'AMARISSA JOYE', 'AQUA TROMOY')}
+BOX = {'NB': [-67.3, 44.3, -65.5, 45.4], 'BC': [-128.6, 48.9, -124.5, 51.2], 'NL': [-59.5, 46.6, -53.0, 48.3]}
+BOATS = {'NB': ('OCEANPROVIDER1', 'RONJA CARRIER', 'COLBY PERCE', 'ROY KRISTIAN', 'AQUA JEWEL'), 'BC': ('RONJA ISLANDER', 'ORCA CHIEF', 'AMARISSA JOYE', 'AQUA TROMOY'),
+         'NL': ('ROY KRISTIAN', 'NORCON TRITON', 'COLBY PERCE', 'RONJA CARRIER', 'OCEANPROVIDER1')}
 
 
 def main():
@@ -52,7 +53,7 @@ def main():
     for v in wk.values():
         tot.update(v)
     out = {'meta': {'built': dt.date.today().isoformat(), 'last': stops[-1][2] if stops else None, 'source': 'Global Fishing Watch port visits (AIS)',
-                    'note': 'A call = a stop of one hour or more by a wellboat at a port or anchorage. Newfoundland south coast: no calls detected, not covered.'},
+                    'note': 'A call = a stop of one hour or more by a wellboat at a port or anchorage. Newfoundland: only calls at Cashel Cove are detected (harvest season December-May).'},
            'stations': {k: {'calls': v, 'pos': pos[k]} for k, v in tot.most_common()},
            'weekly': {k: dict(v) for k, v in sorted(wk.items())}, 'stops': stops[-600:]}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
