@@ -200,7 +200,7 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
       <div class="note">Sea surface temperature at one offshore point near the farms (${p.lat.toFixed(1)}°, ${p.lon.toFixed(1)}°), NOAA satellite analysis. Inside the fjords and at cage depth it can differ.</div>`;
   }
   const mName = k => `${M[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
-  const dTxt = (v, u = '°C') => v == null ? '—' : `<b class="num" style="color:${v > 0 ? 'var(--warm)' : v < 0 ? 'var(--cold)' : 'var(--ink)'}">${sg(v)} ${u}</b>`;
+  const dTxt = (v, u = '°C') => v == null ? '—' : `<b class="num" style="color:${v > 0 ? 'var(--warm)' : v < 0 ? 'var(--cold)' : 'var(--ink)'}">${sg(v, u === '%' ? 0 : 1)} ${u}</b>`;
   function autumn(m) {
     const a = m.autumn; if (!a || !a.dd) return null;
     const ys = Object.keys(a.dd).sort(), cur = ys[ys.length - 1], p5 = ys.slice(-6, -1).map(y => a.dd[y]);
