@@ -793,6 +793,71 @@ def _trade_series(origin):
     return vol, price, 'EUR/kg', fname, src
 
 
+CL_WFE = {'fresh whole': 1.0, 'frozen whole': 1.0, 'fresh fillets': 1 / 0.58, 'frozen fillets': 1 / 0.58,
+          'smoked/salted': 1 / 0.5}
+
+
+def chile_card():
+    """Chili : atlantique et coho separes (douanes chiliennes, declarations d'export)."""
+    C = load('chile_customs.json')
+    M = C['months']
+    def series(sp):
+        vol, pr = {}, {}
+        for k, m in M.items():
+            sf = m.get('species_form', {})
+            vol[int(k)] = sum(v[0] * CL_WFE.get(key.split('|')[1], 0) for key, v in sf.items() if key.startswith(sp + '|'))
+            ref = {'atlantic': 'fresh fillets', 'coho': 'frozen whole'}[sp]
+            t, u = sf.get(f'{sp}|{ref}', [0, 0])
+            pr[int(k)] = u / t if t > 5 else None
+        return vol, pr
+    last = int(C['meta']['last'])
+    y = last // 100
+    two = [int(ym_shift(last, -1)), last]
+    ytd = [y * 100 + m for m in range(1, last % 100 + 1)]
+    ly = lambda ms: [m - 100 for m in ms]
+    out = {}
+    for sp in ('atlantic', 'coho'):
+        vol, pr = series(sp)
+        sv = lambda ms: sum(vol.get(m, 0) for m in ms)
+        def pavg(ms):
+            v = [pr.get(m) for m in ms if pr.get(m)]
+            return sum(v) / len(v) if v else None
+        out[sp] = dict(vol=vol, pr=pr, v2=sv(two), v2l=sv(ly(two)), vy=sv(ytd), vyl=sv(ly(ytd)),
+                       p2=pavg(two), p2l=pavg(ly(two)), py=pavg(ytd), pyl=pavg(ly(ytd)))
+    a, c = out['atlantic'], out['coho']
+    s2 = f"{MONTHS[two[0] % 100 - 1]}–{MONTHS[two[1] % 100 - 1]} {y}"
+    sy = f"Jan–{MONTHS[last % 100 - 1]} {y}"
+    da2, day, dap2 = pct(a['v2'], a['v2l']), pct(a['vy'], a['vyl']), pct(a['p2'], a['p2l'])
+    dc2, dcy, dcp2 = pct(c['v2'], c['v2l']), pct(c['vy'], c['vyl']), pct(c['p2'], c['p2l'])
+    sg = lambda d: f'{d:+.0f} %' if d is not None else '–'
+    head = {'label': f'Chile, Atlantic salmon exports, {s2}, change in volume on a year earlier, %',
+            'value': da2, 'signed': True, 'change': None, 'cur': None, 'cur_label': None,
+            'extras': [[f'Atlantic volume, {sy}', sg(day), f"{fmt(a['vy'] / 1000)} kt vs {fmt(a['vyl'] / 1000)} kt"],
+                       [f'Atlantic price, {s2}', sg(dap2), f"{fmt(a['p2'], 2)} $/kg, fresh fillets"],
+                       [f'Coho volume, {s2}', sg(dc2), f"{fmt(c['v2'] / 1000)} kt"]]}
+    tiles = [[f'Coho exports, {sy}', f"{fmt(c['vy'] / 1000)} kt", f'{sg(dcy)} on a year earlier'],
+             [f'Coho price, {s2}, frozen whole', f"{fmt(c['p2'], 2)} $/kg", f'{sg(dcp2)} on a year earlier'],
+             [f'Atlantic price, {sy}, fresh fillets', f"{fmt(a['py'], 2)} $/kg", f"{sg(pct(a['py'], a['pyl']))} on a year earlier"]]
+    def word(d):
+        return f'{abs(d):.0f} % ' + ('more' if d > 0 else 'less')
+    sents = [f"Atlantic salmon: Chile exported {word(da2)} in {s2} than a year earlier ({word(day)} since January); "
+             f"fresh fillets sold at {fmt(a['p2'], 2)} $/kg ({sg(dap2)}).",
+             f"Coho: {word(dc2)} in {s2} ({word(dcy)} since January); frozen whole coho at {fmt(c['p2'], 2)} $/kg ({sg(dcp2)}). "
+             'Coho is harvested mostly from October to March and sold frozen, mainly to Japan.']
+    months = [int(ym_shift(last, -i)) for i in range(11, -1, -1)]
+    charts = [{'title': 'Chile exports by month: Atlantic vs coho, thousand tonnes (whole-fish equivalent)',
+               'series': [['Atlantic, a year earlier', LAST], ['Atlantic, this year', CUR], ['Coho, this year', ALT]],
+               'groups': [{'label': ym_label(m), 'vals': [r(a['vol'].get(m - 100, 0) / 1000), r(a['vol'].get(m, 0) / 1000),
+                                                          r(c['vol'].get(m, 0) / 1000)]} for m in months], 'dec': 1,
+               'note': 'Chilean customs export declarations; fillets ÷ 0.58, smoked ÷ 0.5. Lines declared only as '
+                       '"salmon" (species not given) are left out.'},
+              {'title': 'Atlantic fresh fillets: export price by month vs a year earlier, $/kg FOB',
+               'series': [['a year earlier', LAST], ['this year', CUR]],
+               'groups': [{'label': ym_label(m), 'vals': [r(a['pr'].get(m - 100), 2), r(a['pr'].get(m), 2)]} for m in months],
+               'dec': 2}]
+    return head, sents, charts, tiles, f'Chilean customs to {ym_label(last)}'
+
+
 def trade_card(origin, country):
     """Carte principale : evolution du volume exporte sur les 2 derniers mois et depuis janvier, et des prix."""
     vol, price, punit, pform, src = _trade_series(origin)
@@ -839,9 +904,14 @@ def situation(code, country, us_origin=None, us_form=0, us_form_name='fresh whol
     last_data = TODAY
     head = None
     try:
-        head, tsent, tch, last_data = trade_card(code, country)
-        if tsent:
-            story.append(tsent)
+        if code == 'CL':
+            head, tsents, tch, ttiles, last_data = chile_card()
+            story += tsents
+            tiles += ttiles
+        else:
+            head, tsent, tch, last_data = trade_card(code, country)
+            if tsent:
+                story.append(tsent)
         charts += tch
     except Exception:
         traceback.print_exc()
@@ -963,7 +1033,7 @@ def _cl_extra():
 
 SITUATIONS = {
     'now_no': lambda: situation('NO', 'Norway', extra=_no_extra),
-    'now_cl': lambda: situation('CL', 'Chile', 'CL', 2, 'fresh fillet', extra=_cl_extra),
+    'now_cl': lambda: situation('CL', 'Chile', extra=_cl_extra),
     'now_gb': lambda: situation('GB', 'Scotland', extra=_gb_extra),
     'now_fo': lambda: situation('FO', 'Faroe Islands', 'FO', 0, 'fresh whole',
                                 extra=_wellboats_extra('faroe_wellboats.json', 'to the slaughter plants')),
