@@ -228,7 +228,7 @@ def faroe():
                        {'title': 'Fish in the sea by farmer, million', 'series': [['a year ago', '#c9d6cd'], ['now', '#0d5a44']], 'dec': 1,
                         'groups': [{'label': c, 'vals': [stock_ly[c], stock[c]]} for c in ('Bakkafrost', 'Hiddenfjord', 'Mowi')]}],
             'last_year': last_year, 'drivers': drivers,
-            'sections': [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest from', 'lice', 'treatments declared', 'inferred'], 'rows': st_rows}],
+            'sections': [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest', 'lice', 'decl.', 'inf.'], 'note': 'decl. = treatments declared in the current cycle; inf. = treatments inferred from sharp falls in lice with no medicine declared.', 'rows': st_rows}],
             'links': [['Faroe Islands tab', 'production.html#faroe']],
             'method': 'Public data only. Fish per site, lice counts, declared treatments and the weekly harvest by size come from the Faroese food and veterinary authority; Bakkafrost figures from its monthly and quarterly reports. Inferred treatment = a sharp fall in a site\'s lice count between two counts with no medicine declared. Harvest window = usual time at sea of the farmer from the month the site was stocked. No site-by-site tonnage projection: tested over 18 months it was 30 % off at one month.'}
 
