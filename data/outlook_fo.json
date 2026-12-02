@@ -3,7 +3,7 @@
 "name": "Faroe Islands",
 "meta": {
 "updated": "2026-12-02",
-"data_to": "weekly harvest by size to week 44, fish per site to 2026-10-31, lice to 2026-11-10 (all public, Faroese food and veterinary authority; Bakkafrost reports)",
+"data_to": "weekly harvest by size to week 47, fish per site to 2026-10-31, lice to 2026-11-10 (all public, Faroese food and veterinary authority; Bakkafrost reports)",
 "next": "weekly harvest table; Bakkafrost monthly update"
 },
 "headline": {
@@ -20,13 +20,13 @@
 "tiles": [
 [
 "Average weight, 4 weeks",
-"5.17 kg",
-"5.38 kg a year ago"
+"4.96 kg",
+"5.58 kg a year ago"
 ],
 [
 "6 kg+ share",
-"24 %",
-"31 % a year ago"
+"22 %",
+"39 % a year ago"
 ],
 [
 "Lice, adult females",
@@ -41,14 +41,15 @@
 ],
 "summary": [
 "Bakkafrost makes the Faroese market: 19.6 M fish in the sea out of 24.8 M, on 15 sites. Its fish count is flat on a year (19.5 M), and our reading of its smolt releases gives about 103 kt over the four quarters to 2027-Q3 (range 98–109), against 102 kt to 2026-Q4: a flat year after +12 % in 2026.",
-"Whole Faroes, last four weeks published (weeks 41–44): 10.8 kt gutted against 11.2 kt a year earlier (-3 %), average weight 5.17 kg against 5.38 kg. The fish are smaller: 6 kg+ are 24 % of the tonnes against 31 %, and under 4 kg 14 % against 5 %.",
-"Next two months: 7 sites are in or reaching their harvest window, holding 5.7 M fish (Bakkafrost 4.8 M, Hiddenfjord 0.7 M, Mowi 0.2 M). Last year the following 8 weeks gave 19.4 kt from 3.5 M fish at 5.60 kg.",
+"Whole Faroes, last four weeks published (weeks 44–47): 11.1 kt gutted against 10.1 kt a year earlier (+10 %), average weight 4.96 kg against 5.58 kg. The fish are smaller: 6 kg+ are 22 % of the tonnes against 39 %, and under 4 kg 12 % against 4 %.",
+"Next two months: 9 sites are in or reaching their harvest window, holding 7.8 M fish (Bakkafrost 6.9 M, Hiddenfjord 0.7 M, Mowi 0.2 M). Last year the following 5 weeks gave 12.1 kt from 2.2 M fish at 5.46 kg.",
 "Lice are the pressure point: 0.81 adult females per fish in week 45 against 0.51 a year earlier. Beyond declared treatments, sudden falls in lice counts with no medicine declared point to mechanical or freshwater treatments: 14 in the last three months against 19 a year earlier; over two years 118 of Bakkafrost's 129 lice knock-downs had no medicine declared.",
-"Bakkafrost harvest weight fell to 5.0 kg in 2026-Q3 (5.2 kg a year earlier) with 23.1 kt harvested; its smolts go to sea at about 427 g."
+"Bakkafrost harvest weight fell to 5.0 kg in 2026-Q3 (5.2 kg a year earlier) with 23.1 kt harvested; its smolts go to sea at about 427 g.",
+"Boats: 10 wellboat deliveries to Bakkafrost's Glyvrar plant in week 47, 2 so far in week 48 (positions to 2026-11-27)."
 ],
 "charts": [
 {
-"title": "Harvest by size, weeks 41–44, tonnes gutted",
+"title": "Harvest by size, weeks 44–47, tonnes gutted",
 "series": [
 [
 "2025",
@@ -64,36 +65,36 @@
 {
 "label": "under 4 kg",
 "vals": [
-545,
-1470
+445,
+1359
 ]
 },
 {
 "label": "4–5",
 "vals": [
-3358,
-3107
+2157,
+3524
 ]
 },
 {
 "label": "5–6",
 "vals": [
-3771,
-3680
+3523,
+3766
 ]
 },
 {
 "label": "6–7",
 "vals": [
-2356,
-1708
+2336,
+1741
 ]
 },
 {
 "label": "7 kg+",
 "vals": [
-1138,
-843
+1622,
+742
 ]
 }
 ]
@@ -137,8 +138,8 @@
 }
 ],
 "last_year": [
-"A year ago: Bakkafrost harvested 23.3 kt in the fourth quarter of 2025 at 5.6 kg, then 25.1 kt in the first quarter of 2026 at 5.8 kg: a winter of big fish. In weeks 41–44 of 2025 the national average was 5.38 kg with 31 % of 6 kg+.",
-"Why this winter looks different: weights are lower now (5.17 kg), lice are higher (0.81 against 0.51) and each treatment stops feeding for days. Sites with high lice in their harvest window are usually emptied rather than treated again, which brings smaller fish forward.",
+"A year ago: Bakkafrost harvested 23.3 kt in the fourth quarter of 2025 at 5.6 kg, then 25.1 kt in the first quarter of 2026 at 5.8 kg: a winter of big fish. In weeks 44–47 of 2025 the national average was 5.58 kg with 39 % of 6 kg+.",
+"Why this winter looks different: weights are lower now (4.96 kg), lice are higher (0.81 against 0.51) and each treatment stops feeding for days. Sites with high lice in their harvest window are usually emptied rather than treated again, which brings smaller fish forward.",
 "Why it could still match last year: the number of fish is the same, sea temperature is close to normal, and Bakkafrost's growth per degree-day over finished cycles improved (3.00 against 2.75)."
 ],
 "drivers": [
@@ -168,7 +169,74 @@
 "Storms delay harvests and treatments from December to February; delayed treatments let lice build up."
 ]
 ],
+"intel": [
+{
+"date": "2026-12-02",
+"fact": "Bakkafrost cancelled two harvests last week (week 48) and moved them to this week (week 49). The fish are bigger than planned, about 6.2 kg, probably from one of its Suðuroy farms.",
+"sites": [
+"A-18"
+],
+"reading": [
+"Which farm: almost certainly Hov (Hovsfjørður). It is Bakkafrost's only Suðuroy farm with fish old enough: stocked in September 2025, in its harvest window since August, 0.76 M fish left at the end of October. Tvøroyri and Hvalba were stocked in February 2026 and are far from 6 kg; Vágur was emptied in October at about 6 kg.",
+"Planned or not: planned. Hov is at the usual age for harvest and its lice are low (0.31), so this is not an emergency harvest. The one-week delay is a matter of timing; the reason is not known (weather or plant schedule are the usual ones).",
+"Confirmed by the boats: Bakkafrost's wellboat Hans á Bakka made 10 deliveries to the Glyvrar plant in week 47, then stayed at the quay from 24 to 27 November with only 2 deliveries in week 48.",
+"Effect: week 48 will look low in the weekly table and week 49 high. If the rest of Hov comes out at 6.2 kg, that is up to about 4.7 kt of big fish, when the Faroese average was 4.9 kg in weeks 45–47. It lifts the share of 6 kg+ for two to three weeks.",
+"After Hov: the next Bakkafrost farms in line are the two Gøtuvík sites (stocked November 2025, lice at 3.0–3.4) and Hvannasund: younger fish, closer to 5 kg. The supply of Faroese 6 kg+ should fall back in January. No change to the yearly projection."
+]
+}
+],
 "sections": [
+{
+"title": "Wellboat deliveries to the harvest stations, by week",
+"cols": [
+"Week",
+"Glyvrar plant",
+"Vágur plant (Suðuroy)"
+],
+"rows": [
+[
+"2026-W48",
+"2",
+"0"
+],
+[
+"2026-W47",
+"10",
+"0"
+],
+[
+"2026-W46",
+"5",
+"3"
+],
+[
+"2026-W45",
+"6",
+"1"
+],
+[
+"2026-W44",
+"7",
+"3"
+],
+[
+"2026-W43",
+"6",
+"1"
+],
+[
+"2026-W42",
+"5",
+"0"
+],
+[
+"2026-W41",
+"8",
+"1"
+]
+],
+"note": "Calls of two hours or more by the wellboats Hans á Bakka (Bakkafrost) and Vesthav at a harvest station, from ship positions (Global Fishing Watch), to 2026-11-27; positions arrive a few days late, so the latest week is incomplete."
+},
 {
 "title": "Sites with fish · harvest window, lice, treatments in the current cycle",
 "cols": [
@@ -393,6 +461,10 @@
 }
 ],
 "links": [
+[
+"Bakkafrost monthly farm data",
+"https://www.bakkafrost.com/en/sustainability/data"
+],
 [
 "Faroe Islands tab",
 "production.html#faroe"

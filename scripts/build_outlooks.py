@@ -184,7 +184,7 @@ def faroe():
     nxt = wk(Y - 1, LW + 1, min(52, LW + 9))                      # ce que l'an dernier a donne sur les ~2 mois suivants
     comp = {c['co']: c for c in H['comp']}; B = comp['Bakkafrost']
     sites = [x for x in H['sites'] if x['fish'] > 0]
-    lim = f"{Y + (1 if LW > 44 else 0)}-{((LW * 12 // 52) + 2 - 1) % 12 + 1:02d}"
+    lim = (dt.date.today() + dt.timedelta(days=60)).strftime('%Y-%m')
     ready = [x for x in sites if x.get('hstart') and x['hstart'] <= lim]
     rb = lambda c: sum(x['fish'] for x in ready if x['co'] == c) / 1e6
     bkq = {q['q']: q for q in H['bk']['quarters']}
@@ -216,6 +216,16 @@ def faroe():
         ['either', 'Monthly Bakkafrost update', "Bakkafrost publishes its harvest, smolt releases and sites each month and quarter: the next one tells whether weights recover."],
         ['down', 'Winter weather', "Storms delay harvests and treatments from December to February; delayed treatments let lice build up."],
     ]
+    intel = L('faroe_intel.json')['entries'] if os.path.exists(os.path.join(D, 'faroe_intel.json')) else []
+    WB = L('faroe_wellboats.json') if os.path.exists(os.path.join(D, 'faroe_wellboats.json')) else None
+    secs_wb = []
+    if WB:
+        wks = sorted(WB['weekly'])[-8:]
+        secs_wb = [{'title': 'Wellboat deliveries to the harvest stations, by week', 'cols': ['Week', 'Glyvrar plant', 'Vágur plant (Suðuroy)'],
+                    'rows': [[k, str(WB['weekly'][k].get('Glyvrar plant', 0)), str(WB['weekly'][k].get('Vágur plant (Suðuroy)', 0))] for k in reversed(wks)],
+                    'note': f"Calls of two hours or more by the wellboats Hans á Bakka (Bakkafrost) and Vesthav at a harvest station, from ship positions (Global Fishing Watch), to {WB['meta']['last'][:10]}; positions arrive a few days late, so the latest week is incomplete."}]
+        lastw = wks[-2] if len(wks) > 1 else wks[-1]
+        summary.append(f"Boats: {WB['weekly'][lastw].get('Glyvrar plant', 0)} wellboat deliveries to Bakkafrost's Glyvrar plant in week {lastw[-2:]}, {WB['weekly'][wks[-1]].get('Glyvrar plant', 0)} so far in week {wks[-1][-2:]} (positions to {WB['meta']['last'][:10]}).")
     st_rows = [[x['name'].split(',')[0][:20], {'Bakkafrost': 'BF', 'Hiddenfjord': 'HF', 'Mowi': 'Mowi'}[x['co']], f"{x['fish'] / 1e6:.2f}", (MN[int(x['hstart'][5:]) - 1] + ' ' + x['hstart'][2:4]) if x.get('hstart') else '', f"{x['lice']:.2f}" if x.get('lice') is not None else '—', str(x.get('trt') or 0), str(x.get('kd_nomed') or 0)]
                for x in sorted(sites, key=lambda x: (x.get('hstart') or '9'))]
     return {'basin': 'fo', 'name': 'Faroe Islands', 'meta': {'updated': dt.date.today().isoformat(), 'data_to': f"weekly harvest by size to week {LW}, fish per site to {H['meta']['stock_date']}, lice to {H['meta']['lice_last']} (all public, Faroese food and veterinary authority; Bakkafrost reports)", 'next': 'weekly harvest table; Bakkafrost monthly update'},
@@ -227,9 +237,9 @@ def faroe():
                         'groups': [{'label': l, 'vals': [a, b]} for l, a, b in zip(['under 4 kg', '4–5', '5–6', '6–7', '7 kg+'], z_ly, z_now)]},
                        {'title': 'Fish in the sea by farmer, million', 'series': [['a year ago', '#c9d6cd'], ['now', '#0d5a44']], 'dec': 1,
                         'groups': [{'label': c, 'vals': [stock_ly[c], stock[c]]} for c in ('Bakkafrost', 'Hiddenfjord', 'Mowi')]}],
-            'last_year': last_year, 'drivers': drivers,
-            'sections': [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest', 'lice', 'decl.', 'inf.'], 'note': 'decl. = treatments declared in the current cycle; inf. = treatments inferred from sharp falls in lice with no medicine declared.', 'rows': st_rows}],
-            'links': [['Faroe Islands tab', 'production.html#faroe']],
+            'last_year': last_year, 'drivers': drivers, 'intel': intel,
+            'sections': secs_wb + [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest', 'lice', 'decl.', 'inf.'], 'note': 'decl. = treatments declared in the current cycle; inf. = treatments inferred from sharp falls in lice with no medicine declared.', 'rows': st_rows}],
+            'links': [['Bakkafrost monthly farm data', 'https://www.bakkafrost.com/en/sustainability/data'], ['Faroe Islands tab', 'production.html#faroe']],
             'method': 'Public data only. Fish per site, lice counts, declared treatments and the weekly harvest by size come from the Faroese food and veterinary authority; Bakkafrost figures from its monthly and quarterly reports. Inferred treatment = a sharp fall in a site\'s lice count between two counts with no medicine declared. Harvest window = usual time at sea of the farmer from the month the site was stocked. No site-by-site tonnage projection: tested over 18 months it was 30 % off at one month.'}
 
 
