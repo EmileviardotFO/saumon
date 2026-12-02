@@ -1,0 +1,495 @@
+{
+"basin": "ca",
+"name": "Canada",
+"meta": {
+"updated": "2026-12-02",
+"data_to": "exports by province to Sep 2026 (Statistics Canada), US imports to Sep (US Census), British Columbia farms to Jun (federal fisheries department)",
+"next": "October trade data, early December"
+},
+"headline": {
+"label": "Harvest 2027, thousand tonnes gutted",
+"value": 74.9,
+"change": 0.1,
+"cur": 74.8,
+"cur_label": "2026 estimate",
+"range": [
+69.6388,
+78.61479999999999
+]
+},
+"tiles": [
+[
+"Exports, Jul–Sep",
+"12.0 kt",
+"-26 %"
+],
+[
+"To the US, Aug–Sep",
+"6.5 kt",
+"-35 %"
+],
+[
+"Price at the US border",
+"10.20 $/kg",
+"+30 %"
+],
+[
+"BC farms stocked",
+"26",
+"30 a year ago"
+]
+],
+"summary": [
+"Canada matters for the US market first. Latest three months of fresh whole exports (Jul–Sep 2026): 12.0 kt against 16.2 kt a year earlier (-26 %). British Columbia 8.5 kt (-19 %), New Brunswick 3.0 kt (-38 %).",
+"The year turned in August. British Columbia shipped 31 kt from February to July against 18 kt a year earlier, then 1.5 kt in Sep against 3.3 kt: the farms were emptied early in the year and little is left for the autumn.",
+"Seen from the US border (Aug–Sep): 6.5 kt of Canadian fresh whole salmon against 9.9 kt a year earlier (-35 %), at 10.20 $/kg against 7.87 $/kg (+30 %). Norwegian whole fish entered at 9.54 $/kg over the same months.",
+"British Columbia, next quarters (our farm-by-farm model): Q4 2026 5.0 kt (+1 %), Q1 2027 7.3 kt (-12 %), Q2 2027 10.4 kt (-27 %), Q3 2027 9.9 kt (+34 %). Low until spring, then a recovery that depends on fish not yet big enough to count on.",
+"On the farms (federal fisheries data, to Jun 2026, five months late): 26 farms stocked against 30 a year earlier; mortality 4.5 % of fish in the month against 1.8 % a year earlier; 9 farms harvesting, 11 with more than 20 % lost since stocking.",
+"East coast: 16 detections of infectious salmon anaemia in New Brunswick in 2026 (10 in 2025); New Brunswick exports are down 34 % since January. Newfoundland harvests from December to May: 6.2 kt in January–May 2026 against 4.0 kt."
+],
+"charts": [
+{
+"title": "Fresh whole exports by province, Jul–Sep, thousand tonnes",
+"series": [
+[
+"2025",
+"#c9d6cd"
+],
+[
+"2026",
+"#0d5a44"
+]
+],
+"groups": [
+{
+"label": "British Columbia",
+"vals": [
+10.435103,
+8.455363
+]
+},
+{
+"label": "New Brunswick",
+"vals": [
+4.807555000000001,
+2.983727
+]
+},
+{
+"label": "Newfoundland",
+"vals": [
+0.284352,
+0.117424
+]
+},
+{
+"label": "Nova Scotia",
+"vals": [
+0.67405,
+0.395675
+]
+}
+],
+"dec": 1
+},
+{
+"title": "British Columbia, harvest by quarter, thousand tonnes",
+"series": [
+[
+"same quarter a year earlier",
+"#c9d6cd"
+],
+[
+"projected from the farms",
+"#0d5a44"
+]
+],
+"groups": [
+{
+"label": "Q4 2026",
+"vals": [
+4.938,
+4.973
+]
+},
+{
+"label": "Q1 2027",
+"vals": [
+8.265,
+7.282
+]
+},
+{
+"label": "Q2 2027",
+"vals": [
+14.318,
+10.397
+]
+},
+{
+"label": "Q3 2027",
+"vals": [
+7.366,
+9.9
+]
+}
+],
+"dec": 1,
+"note": "Projection: farms in the sea by age × the usual tonnes per farm and month of harvest. * = the year-earlier quarter is itself a projection. Tested on past quarters, the model is right on direction and about 20–30 % off on a single quarter."
+}
+],
+"last_year": [
+"A year ago, October–December 2025: British Columbia exported 5.9 kt of fresh whole salmon (only 0.6 kt in December) and Newfoundland started its season in November (3.4 kt from November to January). Canadian fish entered the US at 8.37 $/kg.",
+"What happened then: British Columbia came back strongly from February 2026, harvesting early and heavily until July, which pushed Canadian volume to the US up by more than half in the spring.",
+"Why this winter should be thinner: British Columbia has fewer farms stocked (26 against 30), higher mortality, and our model gives 5.0 kt for Q4 2026 and 7.3 kt for Q1 2027. New Brunswick is held back by the disease. Newfoundland is the unknown: its winter harvest decides whether the US east coast is short of Canadian fish from December to March."
+],
+"drivers": [
+[
+"down",
+"British Columbia mortality",
+"4.5 % in Jun, rising for four months; Cermaq's former Grieg farms at 9.7 %. Farms with heavy losses: Millar Channel (53 %), Shelter Pass (48 %), Noo-la (46 %), Dixon Bay (42 %)."
+],
+[
+"down",
+"Sea lice in British Columbia",
+"8 of 17 farms above the threshold of 2.4 in Sep. Above it, farms must treat or harvest before the wild salmon migration (March–June): early harvests of small fish."
+],
+[
+"down",
+"Infectious salmon anaemia in New Brunswick",
+"16 detections in 2026, the latest on October 20. Affected farms are emptied early."
+],
+[
+"either",
+"Newfoundland winter",
+"Harvest runs December to May. Very cold water (superchill) in February–March has caused mass mortality before; a normal winter brings 1 to 1.7 kt a month to the US east coast."
+],
+[
+"down",
+"Farm licences in British Columbia",
+"The federal government plans to end open-net farming in British Columbia by mid-2029: companies stock fewer farms each year, and the fall in farms stocked is the long trend behind the numbers."
+],
+[
+"timing",
+"Early harvests",
+"As in 2026, heavy harvests in spring leave little for autumn. If the same happens in 2027, volume to the US peaks in March–June and falls from August."
+]
+],
+"sections": [
+{
+"title": "British Columbia · farms with fish",
+"cols": [
+"Farm",
+"",
+"state",
+"months",
+"lost",
+"licence kt"
+],
+"rows": [
+[
+"Millar Channel",
+"Cermaq",
+"harvesting",
+"22",
+"53 %",
+"4.0"
+],
+[
+"Dixon Bay",
+"Cermaq",
+"harvesting",
+"20",
+"42 %",
+"3.3"
+],
+[
+"Mahatta West",
+"Mowi",
+"growing",
+"20",
+"14 %",
+"5.2"
+],
+[
+"Kid Bay",
+"Mowi",
+"growing",
+"20",
+"16 %",
+"4.0"
+],
+[
+"Mahatta East",
+"Mowi",
+"harvesting",
+"19",
+"14 %",
+"5.2"
+],
+[
+"Monday Rocks",
+"Mowi",
+"harvesting",
+"19",
+"9 %",
+"3.2"
+],
+[
+"Ross Pass",
+"Cermaq",
+"harvesting",
+"17",
+"23 %",
+"2.6"
+],
+[
+"Goat Cove",
+"Mowi",
+"growing",
+"16",
+"15 %",
+"2.8"
+],
+[
+"Shelter Pass",
+"Mowi",
+"growing",
+"15",
+"48 %",
+"3.3"
+],
+[
+"Concepcion",
+"Cermaq*",
+"harvesting",
+"14",
+"12 %",
+"4.1"
+],
+[
+"Gore",
+"Cermaq*",
+"harvesting",
+"14",
+"5 %",
+"4.1"
+],
+[
+"Williamson",
+"Cermaq*",
+"harvesting",
+"13",
+"23 %",
+"3.9"
+],
+[
+"Althorpe",
+"Mowi",
+"harvesting",
+"12",
+"4 %",
+"2.5"
+],
+[
+"Rant Point",
+"Cermaq",
+"growing",
+"10",
+"38 %",
+"4.0"
+],
+[
+"Esperanza",
+"Cermaq*",
+"growing",
+"10",
+"37 %",
+"3.6"
+],
+[
+"Marsh Bay",
+"Mowi",
+"growing",
+"9",
+"12 %",
+"4.0"
+],
+[
+"Shelter Bay",
+"Mowi",
+"growing",
+"8",
+"4 %",
+"3.5"
+],
+[
+"Bedwell",
+"Cermaq",
+"growing",
+"8",
+"36 %",
+"4.0"
+],
+[
+"Thorpe Point",
+"Mowi",
+"growing",
+"8",
+"8 %",
+"0.8"
+],
+[
+"Plover Point",
+"Cermaq",
+"growing",
+"7",
+"31 %",
+"3.2"
+],
+[
+"Alexander",
+"Mowi",
+"growing",
+"7",
+"3 %",
+"4.0"
+],
+[
+"Tsa-ya",
+"Cermaq*",
+"growing",
+"6",
+"16 %",
+"3.0"
+],
+[
+"Fortune Channel",
+"Cermaq",
+"growing",
+"5",
+"28 %",
+"3.2"
+],
+[
+"Noo-la",
+"Cermaq*",
+"smolts",
+"4",
+"46 %",
+"4.4"
+],
+[
+"Doyle Island",
+"Mowi",
+"growing",
+"4",
+"16 %",
+"4.0"
+],
+[
+"Sheep Passage",
+"Mowi",
+"growing",
+"4",
+"3 %",
+"4.2"
+],
+[
+"Wanx talis",
+"Mowi",
+"growing",
+"2",
+"3 %",
+"3.5"
+],
+[
+"Lutes Creek",
+"Cermaq*",
+"growing",
+"2",
+"17 %",
+"3.9"
+],
+[
+"Ghi ya",
+"Mowi",
+"growing",
+"1",
+"6 %",
+"3.5"
+]
+],
+"note": "Cermaq* = former Grieg Seafood BC farms. Lost = share of fish lost since stocking. No fish numbers are published per farm."
+},
+{
+"title": "British Columbia · sea-lice treatments by year",
+"cols": [
+"Year",
+"in feed",
+"bath",
+"mechanical",
+"other non-medicinal",
+"harvest"
+],
+"rows": [
+[
+"2021",
+"35",
+"39",
+"71",
+"22",
+"2"
+],
+[
+"2022",
+"25",
+"13",
+"86",
+"26",
+"7"
+],
+[
+"2023",
+"23",
+"15",
+"43",
+"16",
+"5"
+],
+[
+"2024",
+"15",
+"15",
+"44",
+"20",
+"4"
+],
+[
+"2025",
+"31",
+"17",
+"7",
+"13",
+"8"
+],
+[
+"2026",
+"1",
+"18",
+"23",
+"3",
+"7"
+]
+],
+"note": "Events declared to the federal fisheries department; 2026 to 2026-06-25."
+}
+],
+"links": [
+[
+"Canada tab",
+"production.html#canada"
+]
+],
+"method": "Level: Statistics Canada production, carried forward by exports. Short term: exports by province of origin (Statistics Canada) and US imports at the border (US Census), both about five weeks after the month. British Columbia farms: licences, monthly mortality, lice and treatments by farm from the federal fisheries department, five months late. East coast: provincial registers and disease notices; no monthly harvest or mortality by farm is published there, so exports are the only monthly measure."
+}

@@ -339,6 +339,87 @@ def faroe():
             'method': 'Public data only. Fish per site, lice counts, declared treatments and the weekly harvest by size come from the Faroese food and veterinary authority; Bakkafrost figures from its monthly and quarterly reports. Inferred treatment = a sharp fall in a site\'s lice count between two counts with no medicine declared. Harvest window = usual time at sea of the farmer from the month the site was stocked. No site-by-site tonnage projection: tested over 18 months it was 30 % off at one month.'}
 
 
+def canada():
+    T, X, BC, AT, C, OWN, US = L('canada_trade.json'), L('canada_extra.json'), L('canada_bc.json'), L('canada_atl.json'), L('canada.json'), L('own_supply.json')['basins']['CA'], L('us_imports.json')
+    last = T['meta']['last']; Y = last // 100
+    P = collections.defaultdict(float)
+    for r in T['rows']:
+        if r[2] == 0:
+            P[(r[0], r[1])] += r[5] / 1000
+    prev = lambda k, n: (k // 100 * 12 + k % 100 - 1 - n) // 12 * 100 + (k // 100 * 12 + k % 100 - 1 - n) % 12 + 1
+    m3 = [prev(last, 2), prev(last, 1), last]
+    pv = lambda p, ks: sum(P.get((k, p), 0) for k in ks)
+    provs = [('BC', 'British Columbia'), ('NB', 'New Brunswick'), ('NL', 'Newfoundland'), ('NS', 'Nova Scotia')]
+    g1 = [{'label': n, 'vals': [pv(p, [k - 100 for k in m3]), pv(p, m3)]} for p, n in provs]
+    tot3, tot3l = sum(x['vals'][1] for x in g1), sum(x['vals'][0] for x in g1)
+    ytd = [k for k in range(Y * 100 + 1, last + 1)]
+    # Etats-Unis : entier frais canadien, volume et prix a la frontiere
+    U = collections.defaultdict(lambda: [0.0, 0.0]); UN = collections.defaultdict(lambda: [0.0, 0.0])
+    for ym, o, f, t, usd, *_ in US['rows']:
+        if f == 0 and o == 'CA':
+            U[ym][0] += t; U[ym][1] += usd
+        if f == 0 and o == 'NO':
+            UN[ym][0] += t; UN[ym][1] += usd
+    ul = max(U); um = [prev(ul, 1), ul]
+    ut = lambda ks: sum(U[k][0] for k in ks) / 1000; up = lambda ks: sum(U[k][1] for k in ks) / sum(U[k][0] for k in ks)
+    unp = lambda ks: sum(UN[k][1] for k in ks) / max(1, sum(UN[k][0] for k in ks))
+    # Colombie-Britannique : projection par trimestre du modele par ferme, contre le meme trimestre un an plus tot (exports observes)
+    O = X['outlook']; obs = O['observed']
+    qs = [q for q in O['current']['quarters'] if q['q'] > f"{Y}Q{(last % 100 - 1) // 3 + 1}"][:4]
+    g2 = [{'label': q['q'][4:] + ' ' + q['q'][:4], 'vals': [obs.get(f"{int(q['q'][:4]) - 1}{q['q'][4:]}", q['t']) / 1000 if obs.get(f"{int(q['q'][:4]) - 1}{q['q'][4:]}") else 0, q['t'] / 1000]} for q in qs]
+    # le trimestre un an plus tot peut lui-meme etre une projection : le signaler
+    for g, q in zip(g2, qs):
+        k = f"{int(q['q'][:4]) - 1}{q['q'][4:]}"
+        if k not in obs:
+            pq = next((x for x in O['current']['quarters'] if x['q'] == k), None); g['vals'][0] = pq['t'] / 1000 if pq else 0; g['label'] += '*'
+    mo = BC['months'][-1]; mo_ly = next((x for x in BC['months'] if x['k'] == mo['k'] - 100), None)
+    now = BC['now']; harv = [n for n in now if n['st'] == 'harvesting']
+    bad = sorted([n for n in now if n['loss'] >= 20], key=lambda n: -n['loss'])
+    lice = C['lice'][-1]
+    isa = [x for x in AT['isa'] if x['year'] == Y and x['prov'] == 'New Brunswick']; isa_ly = [x for x in AT['isa'] if x['year'] == Y - 1 and x['prov'] == 'New Brunswick']
+    mit = {m['y']: m for m in BC['mitigation']}
+    ssn = BC['stocked_same_month'][-1]; ssl = BC['stocked_same_month'][-2]
+    mname = lambda k: MN[k % 100 - 1]
+    summary = [
+        f"Canada matters for the US market first. Latest three months of fresh whole exports ({mname(m3[0])}–{mname(m3[2])} {Y}): {tot3:.1f} kt against {tot3l:.1f} kt a year earlier ({sg(pc(tot3, tot3l))}). British Columbia {g1[0]['vals'][1]:.1f} kt ({sg(pc(g1[0]['vals'][1], g1[0]['vals'][0]))}), New Brunswick {g1[1]['vals'][1]:.1f} kt ({sg(pc(g1[1]['vals'][1], g1[1]['vals'][0]))}).",
+        f"The year turned in August. British Columbia shipped {pv('BC', [Y * 100 + m for m in range(2, 8)]):.0f} kt from February to July against {pv('BC', [(Y - 1) * 100 + m for m in range(2, 8)]):.0f} kt a year earlier, then {P.get((last, 'BC'), 0):.1f} kt in {mname(last)} against {P.get((last - 100, 'BC'), 0):.1f} kt: the farms were emptied early in the year and little is left for the autumn.",
+        f"Seen from the US border ({mname(um[0])}–{mname(um[1])}): {ut(um):.1f} kt of Canadian fresh whole salmon against {ut([k - 100 for k in um]):.1f} kt a year earlier ({sg(pc(ut(um), ut([k - 100 for k in um])))}), at {up(um):.2f} $/kg against {up([k - 100 for k in um]):.2f} $/kg ({sg(pc(up(um), up([k - 100 for k in um])))}). Norwegian whole fish entered at {unp(um):.2f} $/kg over the same months.",
+        f"British Columbia, next quarters (our farm-by-farm model): " + ', '.join(f"{g['label'].replace('*', '')} {g['vals'][1]:.1f} kt ({sg(pc(g['vals'][1], g['vals'][0]))})" for g in g2 if g['vals'][0]) + ". Low until spring, then a recovery that depends on fish not yet big enough to count on.",
+        f"On the farms (federal fisheries data, to {mname(mo['k'])} {mo['k'] // 100}, five months late): {ssn['sites']} farms stocked against {ssl['sites']} a year earlier; mortality {mo['mort']:.1f} % of fish in the month" + (f" against {mo_ly['mort']:.1f} % a year earlier" if mo_ly else '') + f"; {len(harv)} farms harvesting, {len(bad)} with more than 20 % lost since stocking.",
+        f"East coast: {len(isa)} detections of infectious salmon anaemia in New Brunswick in {Y} ({len(isa_ly)} in {Y - 1}); New Brunswick exports are down {abs(pc(pv('NB', ytd), pv('NB', [k - 100 for k in ytd]))):.0f} % since January. Newfoundland harvests from December to May: {pv('NL', [Y * 100 + m for m in range(1, 6)]):.1f} kt in January–May {Y} against {pv('NL', [(Y - 1) * 100 + m for m in range(1, 6)]):.1f} kt.",
+    ]
+    nl_ly = pv('NL', [(Y - 1) * 100 + 11, (Y - 1) * 100 + 12, Y * 100 + 1]); bc_ly = pv('BC', [(Y - 1) * 100 + 10, (Y - 1) * 100 + 11, (Y - 1) * 100 + 12])
+    last_year = [
+        f"A year ago, October–December {Y - 1}: British Columbia exported {bc_ly:.1f} kt of fresh whole salmon (only {P.get(((Y - 1) * 100 + 12, 'BC'), 0):.1f} kt in December) and Newfoundland started its season in November ({nl_ly:.1f} kt from November to January). Canadian fish entered the US at {up([(Y - 1) * 100 + 10, (Y - 1) * 100 + 11, (Y - 1) * 100 + 12]):.2f} $/kg.",
+        f"What happened then: British Columbia came back strongly from February {Y}, harvesting early and heavily until July, which pushed Canadian volume to the US up by more than half in the spring.",
+        f"Why this winter should be thinner: British Columbia has fewer farms stocked ({ssn['sites']} against {ssl['sites']}), higher mortality, and our model gives {g2[0]['vals'][1]:.1f} kt for {g2[0]['label'].replace('*', '')} and {g2[1]['vals'][1]:.1f} kt for {g2[1]['label'].replace('*', '')}. New Brunswick is held back by the disease. Newfoundland is the unknown: its winter harvest decides whether the US east coast is short of Canadian fish from December to March.",
+    ]
+    drivers = [
+        ['down', 'British Columbia mortality', f"{mo['mort']:.1f} % in {mname(mo['k'])}, rising for four months; Cermaq's former Grieg farms at {mo['co'].get('Grieg (now Cermaq)', 0):.1f} %. Farms with heavy losses: " + ', '.join(f"{n['name']} ({n['loss']:.0f} %)" for n in bad[:4]) + '.'],
+        ['down', 'Sea lice in British Columbia', f"{lice['over']} of {lice['sites']} farms above the threshold of {lice['thr']} in {mname(lice['m'])}. Above it, farms must treat or harvest before the wild salmon migration (March–June): early harvests of small fish."],
+        ['down', 'Infectious salmon anaemia in New Brunswick', f"{len(isa)} detections in {Y}, the latest on {isa[0]['date']}. Affected farms are emptied early."],
+        ['either', 'Newfoundland winter', "Harvest runs December to May. Very cold water (superchill) in February–March has caused mass mortality before; a normal winter brings 1 to 1.7 kt a month to the US east coast."],
+        ['down', 'Farm licences in British Columbia', "The federal government plans to end open-net farming in British Columbia by mid-2029: companies stock fewer farms each year, and the fall in farms stocked is the long trend behind the numbers."],
+        ['timing', 'Early harvests', f"As in {Y}, heavy harvests in spring leave little for autumn. If the same happens in {Y + 1}, volume to the US peaks in March–June and falls from August."],
+    ]
+    rows = [[n['name'], n['co'].replace('Cermaq (ex-Grieg)', 'Cermaq*'), n['st'].replace('grow-out', 'growing').replace('smolt entry', 'smolts'), str(n['mo']), f"{n['loss']:.0f} %", f"{n['mtb'] / 1000:.1f}"] for n in sorted(now, key=lambda n: -n['mo'])]
+    trt = [[str(y), str(m['feed']), str(m['bath']), str(m['mech']), str(m['nonmed']), str(m['harvest'])] for y, m in sorted(mit.items())]
+    e26 = OWN['e2026']; v27 = OWN['c2027']
+    return {'basin': 'ca', 'name': 'Canada', 'meta': {'updated': dt.date.today().isoformat(), 'data_to': f"exports by province to {mname(last)} {Y} (Statistics Canada), US imports to {mname(ul)} (US Census), British Columbia farms to {mname(mo['k'])} (federal fisheries department)", 'next': 'October trade data, early December'},
+            'headline': {'label': f'Harvest {Y + 1}, thousand tonnes gutted', 'value': v27, 'change': OWN['chg2027'], 'cur': e26, 'cur_label': f'{Y} estimate', 'range': [e26 * (1 + OWN['lo'] / 100), e26 * (1 + OWN['hi'] / 100)]},
+            'tiles': [[f'Exports, {mname(m3[0])}–{mname(m3[2])}', f'{tot3:.1f} kt', sg(pc(tot3, tot3l))], [f'To the US, {mname(um[0])}–{mname(um[1])}', f'{ut(um):.1f} kt', sg(pc(ut(um), ut([k - 100 for k in um])))],
+                      ['Price at the US border', f'{up(um):.2f} $/kg', sg(pc(up(um), up([k - 100 for k in um])))], ['BC farms stocked', str(ssn['sites']), f"{ssl['sites']} a year ago"]],
+            'summary': summary,
+            'charts': [{'title': f"Fresh whole exports by province, {mname(m3[0])}–{mname(m3[2])}, thousand tonnes", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'groups': g1, 'dec': 1},
+                       {'title': 'British Columbia, harvest by quarter, thousand tonnes', 'series': [['same quarter a year earlier', '#c9d6cd'], ['projected from the farms', '#0d5a44']], 'groups': g2, 'dec': 1,
+                        'note': 'Projection: farms in the sea by age × the usual tonnes per farm and month of harvest. * = the year-earlier quarter is itself a projection. Tested on past quarters, the model is right on direction and about 20–30 % off on a single quarter.'}],
+            'last_year': last_year, 'drivers': drivers,
+            'sections': [{'title': 'British Columbia · farms with fish', 'cols': ['Farm', '', 'state', 'months', 'lost', 'licence kt'], 'rows': rows, 'note': 'Cermaq* = former Grieg Seafood BC farms. Lost = share of fish lost since stocking. No fish numbers are published per farm.'},
+                         {'title': 'British Columbia · sea-lice treatments by year', 'cols': ['Year', 'in feed', 'bath', 'mechanical', 'other non-medicinal', 'harvest'], 'rows': trt, 'note': f"Events declared to the federal fisheries department; {max(mit)} to {BC['meta']['mit_last']}."}],
+            'links': [['Canada tab', 'production.html#canada']],
+            'method': 'Level: Statistics Canada production, carried forward by exports. Short term: exports by province of origin (Statistics Canada) and US imports at the border (US Census), both about five weeks after the month. British Columbia farms: licences, monthly mortality, lice and treatments by farm from the federal fisheries department, five months late. East coast: provincial registers and disease notices; no monthly harvest or mortality by farm is published there, so exports are the only monthly measure.'}
+
+
 def scotland():
     S = L('scotland_outlook.json'); F = S['farmers']; Y = S['meta']['year']; y0, y1 = str(Y), str(Y + 1)
     t0 = sum(f['rows'][y0]['t_est'] for f in F.values()) / 1000; t1 = sum(f['rows'][y1]['t_est'] for f in F.values()) / 1000
@@ -359,12 +440,12 @@ def scotland():
 
 
 def main():
-    no, cl, gb, fo = norway(), chile(), scotland(), faroe()
+    no, cl, gb, fo, ca = norway(), chile(), scotland(), faroe(), canada()
     OWN = L('own_supply.json')['basins']
     Y = dt.date.today().year
     rows = [['Norway', no['headline']['cur'], no['headline']['value'], 'outlook.html?b=no'], ['Chile (Atlantic)', cl['headline']['cur'], cl['headline']['value'], 'outlook.html?b=cl'],
             ['Scotland', gb['headline']['cur'], gb['headline']['value'], 'scotland-outlook.html'],
-            ['Faroe Islands', OWN['FO']['e2026'], OWN['FO']['c2027'], 'outlook.html?b=fo'], ['Canada', OWN['CA']['e2026'], OWN['CA']['c2027'], 'production.html#canada'],
+            ['Faroe Islands', OWN['FO']['e2026'], OWN['FO']['c2027'], 'outlook.html?b=fo'], ['Canada', OWN['CA']['e2026'], OWN['CA']['c2027'], 'outlook.html?b=ca'],
             ['Tasmania', OWN['AU']['e2026'], OWN['AU']['c2027'], 'production.html#australia'], ['Iceland', OWN['IS']['e2026'], OWN['IS']['c2027'], 'production.html#iceland']]
     t0, t1 = sum(r[1] for r in rows), sum(r[2] for r in rows)
     nq = no['charts'][1]['groups']
@@ -388,7 +469,7 @@ def main():
             'sections': [], 'links': [['Norway outlook', 'outlook.html?b=no'], ['Chile outlook', 'outlook.html?b=cl'], ['Scotland outlook', 'scotland-outlook.html'], ['Faroe Islands outlook', 'outlook.html?b=fo']],
             'method': 'Sum of the basin outlooks. Scotland: our farm-based projection for the five main farmers (not the farmers\' plans). Faroe Islands, Canada, Tasmania and Iceland: the dashboard\'s own estimates until their outlook pages are built.'}
     gb.pop('_two')
-    for o in (no, cl, gb, fo, glob):
+    for o in (no, cl, gb, fo, ca, glob):
         json.dump(o, open(os.path.join(D, f"outlook_{o['basin']}.json"), 'w'), ensure_ascii=False, indent=0)
         print(o['basin'], o['headline']['value'], round(o['headline']['change'], 1))
     for x in glob['summary']:
