@@ -25,11 +25,12 @@ jobs:
           GFW_TOKEN: ${{ secrets.GFW_TOKEN }}
         run: |
           python3 scripts/build_faroe_wellboats.py || true
+          python3 scripts/build_canada_wellboats.py || true
           python3 scripts/build_scotland_gfw.py
       - name: Enregistrer
         run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
-          git add data/scotland_gfw_raw.json data/scotland_gfw.json data/faroe_wellboats.json
+          git add data/scotland_gfw_raw.json data/scotland_gfw.json data/faroe_wellboats.json data/canada_wellboats.json
           if git diff --staged --quiet; then echo "Aucun changement."; else
             git commit -q -m "Ecosse wellboats GFW ($(date -u +%Y-%m-%d))"
             for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done; fi
