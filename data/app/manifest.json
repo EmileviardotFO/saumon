@@ -3,6 +3,24 @@
  "built": "2026-12-02",
  "categories": [
   {
+   "id": "home",
+   "title": "This week",
+   "icon": "sparkles",
+   "flag": "✨",
+   "colors": [
+    "#1f9a6d",
+    "#0a4a37"
+   ],
+   "screens": [
+    {
+     "id": "home",
+     "title": "This week",
+     "icon": "sparkles",
+     "file": "app/home.json"
+    }
+   ]
+  },
+  {
    "id": "news",
    "title": "News",
    "icon": "newspaper.fill",

@@ -844,6 +844,44 @@ SITUATIONS = {
 }
 
 
+# ---------------------------------------------------------------- accueil : cette semaine
+
+def home():
+    """Page d'accueil : ce qui a bouge, en 30 secondes. Un chiffre par bassin, une phrase par bassin,
+    les alertes et les grands titres de la semaine."""
+    picks = [('now_no', '🇳🇴 Norway', 'Fish that died'), ('now_cl', '🇨🇱 Chile', 'Wellboat trips, Atlantic'),
+             ('now_gb', '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland', 'Fish that died'), ('now_fo', '🇫🇴 Faroe Islands', 'US import price'),
+             ('now_ca', '🇨🇦 Canada', 'US import price')]
+    tiles, story = [], []
+    for sid, who, key in picks:
+        try:
+            v = SITUATIONS[sid]()
+        except Exception:
+            continue
+        t = next((t for t in v['tiles'] if t[0].startswith(key)), v['tiles'][0] if v['tiles'] else None)
+        if t:
+            tiles.append([f'{who} · {t[0]}', t[1], t[2]])
+        sents = [x for x in v['summary'] if not x.startswith('The sea at the farms') and not x.startswith('In week')]
+        if sents:
+            story.append(f'{who}: {sents[0]}')
+    T = load('sea_temp.json')
+    for a in T['meta'].get('alerts', []):
+        if a.get('level'):
+            story.append(f"🌡️ Sea alert: {a['label']} is {a['level']} ({a['anom7']:+.1f} °C against normal).")
+    sp = no_spot()
+    n = news_view()
+    v = view('home', 'This week', 'production.html', TODAY, 'latest of each source', 'every 3 hours',
+             sp['headline'], tiles=tiles, summary=story,
+             charts=sp['charts'][:1],
+             links=[['All the news', 'production.html']],
+             method='One figure per basin, taken from its “Now” page (last four months against a year earlier), '
+                    'the Norwegian spot price of the week, sea temperature alerts and the main headlines.',
+             intro='What moved in the salmon world, in thirty seconds: the price of the week, one sign per country, '
+                   'and the news that matters. Open a country from the menu for the details.')
+    v['news'] = n.get('news', [])[:6]
+    return v
+
+
 # ---------------------------------------------------------------- alertes (page ouverte depuis une notification)
 
 def alert_gb_mortality():
@@ -878,6 +916,7 @@ BUILDERS = {
     'alert_gb_mortality': alert_gb_mortality,
     **SITUATIONS,
 }
+BUILDERS['home'] = home
 
 OUTLOOK_INTRO = ('How much salmon this country should harvest in the coming months and next year, compared with '
                  'last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt).')
@@ -890,6 +929,7 @@ NEWS = 'newspaper.fill'
 BOAT = 'ferry.fill'
 NOW = 'waveform.path.ecg'
 CATEGORIES = [
+    ('home', 'This week', 'sparkles', [('home', 'This week', 'sparkles', None)]),
     ('news', 'News', 'newspaper.fill', [('news_all', 'This week', NEWS, None),
                                         ('global', 'Supply 2027', 'globe.europe.africa.fill', 'outlook_global.json')]),
     ('norway', 'Norway', 'n.circle.fill', [('now_no', 'Now', NOW, None),
@@ -922,7 +962,7 @@ CATEGORIES = [
 
 
 # Drapeau et couleurs (debut et fin du degrade de l'en-tete) de chaque categorie.
-LOOK = {'news': ('📰', '#1f9a6d', '#0a4a37'), 'norway': ('🇳🇴', '#BA0C2F', '#00205B'),
+LOOK = {'home': ('✨', '#1f9a6d', '#0a4a37'), 'news': ('📰', '#1f9a6d', '#0a4a37'), 'norway': ('🇳🇴', '#BA0C2F', '#00205B'),
         'chile': ('🇨🇱', '#D52B1E', '#0039A6'), 'scotland': ('🏴󠁧󠁢󠁳󠁣󠁴󠁿', '#1a6fc4', '#002f6c'),
         'faroe': ('🇫🇴', '#1a73c9', '#c8102e'), 'canada': ('🇨🇦', '#e0242b', '#8a0f14'),
         'markets': ('💹', '#c9821a', '#6b3f06')}
