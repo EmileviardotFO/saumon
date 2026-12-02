@@ -618,6 +618,248 @@ def news_view(basin=None):
     return v
 
 
+# ---------------------------------------------------------------- situation : les 4 derniers mois par bassin
+
+SITUATION_INTRO = ('Where things stand now: the last four months compared with the same months a year earlier, '
+                   'for what can be measured (exports, prices, harvest, fish health, the sea). '
+                   'Updated after every new data release.')
+
+
+def _us_monthly(origin, form):
+    U = load('us_imports.json')
+    a = defaultdict(lambda: [0.0, 0.0])
+    for ym, o, f, t, usd, *_ in U['rows']:
+        if o == origin and f == form:
+            a[ym][0] += t or 0
+            a[ym][1] += usd or 0
+    return a, U['meta']['last']
+
+
+def _four(series, last, how='sum'):
+    """(valeur des 4 derniers mois, meme periode un an plus tot, liste des mois)."""
+    months = [int(ym_shift(last, -i)) for i in range(3, -1, -1)]
+    prev = [int(ym_shift(m, -12)) for m in months]
+    def agg(ms):
+        v = [series.get(m) for m in ms if series.get(m) is not None]
+        if not v:
+            return None
+        return sum(v) if how == 'sum' else sum(v) / len(v)
+    return agg(months), agg(prev), months
+
+
+def _span(months):
+    a, b = str(months[0]), str(months[-1])
+    return f"{MONTHS[int(a[4:]) - 1]}–{MONTHS[int(b[4:]) - 1]} {b[:4]}"
+
+
+def _arrow(p):
+    return '' if p is None else ('up' if p > 1 else 'down' if p < -1 else 'flat')
+
+
+def _pctxt(p):
+    return '' if p is None else f'{p:+.0f} % on a year earlier'
+
+
+DEMONYM = {'Canada': 'Canadian', 'Chile': 'Chilean', 'Faroe Islands': 'Faroese', 'Norway': 'Norwegian', 'Scotland': 'Scottish'}
+
+
+def us_block(origin, form, form_name, country):
+    """Tuiles, phrase et graphique sur les importations americaines d'une origine."""
+    a, last = _us_monthly(origin, form)
+    vol = {m: v[0] for m, v in a.items()}
+    price = {m: (v[1] / v[0] if v[0] > 5 else None) for m, v in a.items()}
+    v1, v0, months = _four(vol, last)
+    pr = {m: (sum(a[x][1] for x in [m]) / a[m][0]) if a[m][0] > 5 else None for m in a}
+    p1 = sum(a[m][1] for m in months) / max(1, sum(a[m][0] for m in months)) if v1 else None
+    prev = [int(ym_shift(m, -12)) for m in months]
+    p0 = sum(a[m][1] for m in prev) / max(1, sum(a[m][0] for m in prev)) if v0 else None
+    dv, dp = pct(v1, v0) if v0 else None, pct(p1, p0) if p0 else None
+    span = _span(months)
+    tiles = [[f'US imports from {country}, {form_name}, {span}', f'{fmt((v1 or 0) / 1000)} kt', _pctxt(dv)],
+             [f'US import price, {form_name}, {span}', f'{fmt(p1, 2)} $/kg', _pctxt(dp)]]
+    sentence = None
+    if dv is not None and dp is not None:
+        if dp > 8 and dv < -5:
+            sentence = (f'The US bought {abs(dv):.0f} % less {form_name} salmon from {country} over {span} and paid '
+                        f'{dp:.0f} % more per kilo: a sign that less {DEMONYM.get(country, country)} fish was available.')
+        elif dp > 8:
+            sentence = f'The US paid {dp:.0f} % more per kilo for {form_name} salmon from {country} over {span}, with volumes {dv:+.0f} %.'
+        elif dp < -8:
+            sentence = f'The US paid {abs(dp):.0f} % less per kilo for {form_name} salmon from {country} over {span}, with volumes {dv:+.0f} %.'
+        else:
+            sentence = f'US imports of {form_name} salmon from {country} over {span}: volumes {dv:+.0f} %, price {dp:+.0f} %.'
+    chart_months = [int(ym_shift(last, -i)) for i in range(5, -1, -1)]
+    chart = {'title': f'US import price, {form_name} salmon from {country}, by month vs a year earlier, $/kg',
+             'series': [['a year earlier', LAST], ['this year', CUR]],
+             'groups': [{'label': ym_label(m), 'vals': [r(pr.get(int(ym_shift(m, -12))), 2), r(pr.get(m), 2)]}
+                        for m in chart_months], 'dec': 2}
+    chart_v = {'title': f'US imports, {form_name} salmon from {country}, by month vs a year earlier, tonnes',
+               'series': [['a year earlier', LAST], ['this year', CUR]],
+               'groups': [{'label': ym_label(m), 'vals': [r(vol.get(int(ym_shift(m, -12))), 0), r(vol.get(m), 0)]}
+                          for m in chart_months], 'dec': 0}
+    return tiles, sentence, [chart, chart_v], last
+
+
+def temp_line(code):
+    try:
+        v = temp_view(code, 'x', 'x')
+    except Exception:
+        return None, None
+    h = v['headline']
+    d = (h['value'] or 0) - (h['cur'] or 0)
+    tile = ['Sea at the farms, last 7 days', f"{fmt(h['value'])} °C", f'{d:+.1f} °C on usual']
+    return tile, v['summary'][0]
+
+
+def situation(code, country, us_origin=None, us_form=0, us_form_name='fresh whole', extra=None):
+    tiles, story, charts = [], [], []
+    last_data = TODAY
+    if us_origin:
+        t, sent, ch, last = us_block(us_origin, us_form, us_form_name, country)
+        tiles += t
+        if sent:
+            story.append(sent)
+        charts += ch
+        last_data = f'US customs to {ym_label(last)}'
+    if extra:
+        t, sents, ch = extra()
+        tiles += t
+        story += sents
+        charts += ch
+    tt, tsent = temp_line(code)
+    if tt:
+        tiles.append(tt)
+        story.append(tsent)
+    main = tiles[0] if tiles else ['', '', '']
+    head = None
+    return view(f'now_{code.lower()}', f'{country} · Now', 'production.html', TODAY, last_data,
+                'after each data release', head, tiles=tiles[:6], summary=story, charts=charts,
+                links=[[f'{country} on the website', 'production.html']],
+                method='Last four months with data against the same months a year earlier. US imports: US Census '
+                       'Bureau (customs value per kg). Sea temperature: NOAA OISST, last 7 days against the 2016–2025 average.',
+                intro=SITUATION_INTRO)
+
+
+def _no_extra():
+    D = load('data.json')
+    agg = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for x in D['records']:
+        if 1 <= x['po'] <= 13:
+            a = agg[x['year'] * 100 + x['month']]
+            a[0] += x.get('uttak_kg') or 0
+            a[1] += x.get('dodfisk_stk') or 0
+            a[2] += x.get('behfisk_stk') or 0
+    last = max(agg)
+    harv = {m: v[0] / 1e6 for m, v in agg.items()}
+    mort = {m: (v[1] / v[2] * 100 if v[2] else None) for m, v in agg.items()}
+    h1, h0, months = _four(harv, last)
+    m1, m0, _ = _four(mort, last, 'avg')
+    span = _span(months)
+    dh = pct(h1, h0)
+    tiles = [[f'Fish that died a month, {span}', f'{fmt(m1, 2)} %', f'{fmt(m0, 2)} % a year earlier']]
+    sents = [f'Norwegian farms lost {fmt(m1, 2)} % of their fish a month over {span}, against {fmt(m0, 2)} % a year '
+             'earlier: ' + ('fewer losses, so more fish to sell.' if m1 < m0 - 0.05 else
+                            'more losses, so fewer fish to sell.' if m1 > m0 + 0.05 else 'about the same.')]
+    chart_months = [int(ym_shift(last, -i)) for i in range(5, -1, -1)]
+    ch = [{'title': 'Fish that died each month vs a year earlier, % of fish',
+           'series': [['a year earlier', LAST], ['this year', CUR]],
+           'groups': [{'label': ym_label(m), 'vals': [r(mort.get(int(ym_shift(m, -12))), 2), r(mort.get(m), 2)]}
+                      for m in chart_months], 'dec': 2}]
+    try:
+        sp = no_spot()
+        sents.insert(0, sp['summary'][0])
+        tiles.insert(0, ['Spot price, ' + sp['headline']['label'].split(', ')[1], f"{fmt(sp['headline']['value'], 2)} NOK/kg",
+                         _pctxt(sp['headline']['change'])])
+    except Exception:
+        pass
+    return tiles, sents, ch
+
+
+def _gb_extra():
+    M = load('scotland_mortality.json')
+    ind = {int(k): v for k, v in M['industry'].items()}
+    last = int(M['latest'])
+    m1, m0, months = _four(ind, last, 'avg')
+    span = _span(months)
+    tiles = [[f'Fish that died a month, {span}', f'{fmt(m1, 2)} %', f'{fmt(m0, 2)} % a year earlier']]
+    sents = [f'Scottish farms lost {fmt(m1, 2)} % of their fish a month over {span}, against {fmt(m0, 2)} % a year earlier.']
+    try:
+        st = gb_stocking()['headline']
+        tiles.append(['Licence capacity stocked since January', f"{fmt(st['value'])} kt", _pctxt(st['change'])])
+        sents.append(f"Farmers have stocked {fmt(st['value'])} kt of licence capacity since January ({st['change']:+.0f} %): "
+                     'more salmon to come in late 2027 and 2028.')
+    except Exception:
+        pass
+    try:
+        G = load('scotland_gfw.json')
+        tot = defaultdict(int)
+        for c in G['monthly'].values():
+            for k, v in c.items():
+                tot[int(k.replace('-', ''))] += v
+        last_full = int(ym_shift(dt.datetime.fromisoformat(G['meta']['last']).strftime('%Y%m'), -1))
+        w1, w0, wm = _four(tot, last_full)
+        tiles.append([f'Wellboat visits to farms, {_span(wm)}', str(w1), _pctxt(pct(w1, w0))])
+    except Exception:
+        pass
+    return tiles, sents, []
+
+
+def _wellboats_extra(file, label):
+    def f():
+        W = load(file)
+        weekly = W['weekly']
+        allw = complete_weeks(weekly, W['meta']['last'])
+        weeks, before = allw[-8:], allw[-16:-8]
+        c1 = sum(sum(weekly.get(w, {}).values()) for w in weeks)
+        c0 = sum(sum(weekly.get(w, {}).values()) for w in before)
+        d = pct(c1, c0) if c0 else None
+        tiles = [[f'Wellboat trips ({label}), last 8 weeks', str(c1),
+                  (f'{d:+.0f} % on the 8 weeks before' if d is not None else '')]]
+        sents = []
+        if d is not None and abs(d) > 15:
+            sents.append(f"Wellboats made {c1} trips {label} in the last 8 weeks, {d:+.0f} % on the 8 weeks before: "
+                         + ('harvesting is speeding up.' if d > 0 else 'harvesting is slowing down.'))
+        return tiles, sents, []
+    return f
+
+
+def _cl_extra():
+    o = load('outlook_cl.json')
+    tiles = [t for t in o.get('tiles', []) if 'Wellboat' in t[0]][:2]
+    sents = []
+    if len(tiles) == 2:
+        sents.append(f"Wellboat trips this month: Atlantic salmon {tiles[0][2]}, coho {tiles[1][2]} on the same days a year "
+                     'earlier. Wellboats carry live fish to the slaughter plants, so this is the first sign of the harvest.')
+    return tiles, sents, []
+
+
+SITUATIONS = {
+    'now_no': lambda: situation('NO', 'Norway', extra=_no_extra),
+    'now_cl': lambda: situation('CL', 'Chile', 'CL', 2, 'fresh fillet', extra=_cl_extra),
+    'now_gb': lambda: situation('GB', 'Scotland', extra=_gb_extra),
+    'now_fo': lambda: situation('FO', 'Faroe Islands', 'FO', 0, 'fresh whole',
+                                extra=_wellboats_extra('faroe_wellboats.json', 'to the slaughter plants')),
+    'now_ca': lambda: situation('CA', 'Canada', 'CA', 0, 'fresh whole',
+                                extra=_wellboats_extra('canada_wellboats.json', 'all provinces')),
+}
+
+
+# ---------------------------------------------------------------- alertes (page ouverte depuis une notification)
+
+def alert_gb_mortality():
+    v = gb_mortality()
+    M = load('scotland_mortality.json')
+    L = M['latest']
+    mo = M['months'][L]
+    v['basin'] = 'alert_gb_mortality'
+    v['name'] = f'Scotland · Mortality report, {ym_label(L)}'
+    v['notification'] = {
+        'title': f'Scotland · {ym_label(L)} mortality',
+        'body': f"{fmt(mo.get('industry'), 2)} % of the fish died in the month ({fmt(M['industry'].get(ym_shift(L, -12)), 2)} % a year ago). "
+                f"{mo.get('over5', 0)} farms above 5 %. Tap for the details."}
+    return v
+
+
 # ---------------------------------------------------------------- manifeste
 
 # Ecrans generes ici : id -> fonction
@@ -633,6 +875,8 @@ BUILDERS = {
     'news_all': news_view,
     'news_no': lambda: news_view('NO'), 'news_cl': lambda: news_view('CL'), 'news_gb': lambda: news_view('GB'),
     'news_fo': lambda: news_view('FO'), 'news_ca': lambda: news_view('CA'),
+    'alert_gb_mortality': alert_gb_mortality,
+    **SITUATIONS,
 }
 
 OUTLOOK_INTRO = ('How much salmon this country should harvest in the coming months and next year, compared with '
@@ -644,26 +888,31 @@ OUTLOOK = 'chart.bar.fill'
 TEMP = 'thermometer.medium'
 NEWS = 'newspaper.fill'
 BOAT = 'ferry.fill'
+NOW = 'waveform.path.ecg'
 CATEGORIES = [
     ('news', 'News', 'newspaper.fill', [('news_all', 'This week', NEWS, None),
                                         ('global', 'Supply 2027', 'globe.europe.africa.fill', 'outlook_global.json')]),
-    ('norway', 'Norway', 'n.circle.fill', [('no', 'Outlook', OUTLOOK, 'outlook_no.json'),
+    ('norway', 'Norway', 'n.circle.fill', [('now_no', 'Now', NOW, None),
+                                           ('no', 'Outlook', OUTLOOK, 'outlook_no.json'),
                                            ('no_health', 'Fish health', 'cross.case.fill', None),
                                            ('temp_no', 'Sea temp.', TEMP, None),
                                            ('news_no', 'News', NEWS, None)]),
-    ('chile', 'Chile', 'c.circle.fill', [('cl', 'Outlook', OUTLOOK, 'outlook_cl.json'),
+    ('chile', 'Chile', 'c.circle.fill', [('now_cl', 'Now', NOW, None),
+                                         ('cl', 'Outlook', OUTLOOK, 'outlook_cl.json'),
                                          ('temp_cl', 'Sea temp.', TEMP, None),
                                          ('news_cl', 'News', NEWS, None)]),
-    ('scotland', 'Scotland', 's.circle.fill', [('gb', 'Outlook', OUTLOOK, 'outlook_gb.json'),
+    ('scotland', 'Scotland', 's.circle.fill', [('now_gb', 'Now', NOW, None),
+                                               ('gb', 'Outlook', OUTLOOK, 'outlook_gb.json'),
                                                ('gb_mortality', 'Mortality', 'cross.case.fill', None),
                                                ('gb_stocking', 'Stocking', 'arrow.down.to.line', None),
-                                               ('gb_wellboats', 'Wellboats', BOAT, None),
-                                               ('temp_gb', 'Sea temp.', TEMP, None)]),
-    ('faroe', 'Faroe Islands', 'f.circle.fill', [('fo', 'Outlook', OUTLOOK, 'outlook_fo.json'),
+                                               ('gb_wellboats', 'Wellboats', BOAT, None)]),
+    ('faroe', 'Faroe Islands', 'f.circle.fill', [('now_fo', 'Now', NOW, None),
+                                                 ('fo', 'Outlook', OUTLOOK, 'outlook_fo.json'),
                                                  ('fo_wellboats', 'Wellboats', BOAT, None),
                                                  ('temp_fo', 'Sea temp.', TEMP, None),
                                                  ('news_fo', 'News', NEWS, None)]),
-    ('canada', 'Canada', 'leaf.fill', [('ca', 'Outlook', OUTLOOK, 'outlook_ca.json'),
+    ('canada', 'Canada', 'leaf.fill', [('now_ca', 'Now', NOW, None),
+                                       ('ca', 'Outlook', OUTLOOK, 'outlook_ca.json'),
                                        ('ca_wellboats', 'Wellboats', BOAT, None),
                                        ('temp_ca', 'Sea temp.', TEMP, None),
                                        ('news_ca', 'News', NEWS, None)]),
@@ -712,7 +961,9 @@ def main():
             flag, c1, c2 = LOOK.get(tid, ('', '#1f9a6d', '#0a4a37'))
             cats.append({'id': tid, 'title': title, 'icon': icon, 'flag': flag, 'colors': [c1, c2],
                          'screens': items[:5]})
-    manifest = {'version': 3, 'built': TODAY, 'categories': cats, 'failed': failed}
+    alerts = [{'id': 'alert_gb_mortality', 'title': 'Scotland mortality report', 'icon': 'bell.badge.fill',
+               'file': 'app/alert_gb_mortality.json'}] if 'alert_gb_mortality' in built else []
+    manifest = {'version': 3, 'built': TODAY, 'categories': cats, 'alerts': alerts, 'failed': failed}
     with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
     print(f"manifest: {len(cats)} categories, {sum(len(t['screens']) for t in cats)} screens, failed: {failed or 'none'}")

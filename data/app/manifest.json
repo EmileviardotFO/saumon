@@ -37,6 +37,12 @@
    ],
    "screens": [
     {
+     "id": "now_no",
+     "title": "Now",
+     "icon": "waveform.path.ecg",
+     "file": "app/now_no.json"
+    },
+    {
      "id": "no",
      "title": "Outlook",
      "icon": "chart.bar.fill",
@@ -74,6 +80,12 @@
    ],
    "screens": [
     {
+     "id": "now_cl",
+     "title": "Now",
+     "icon": "waveform.path.ecg",
+     "file": "app/now_cl.json"
+    },
+    {
      "id": "cl",
      "title": "Outlook",
      "icon": "chart.bar.fill",
@@ -105,6 +117,12 @@
    ],
    "screens": [
     {
+     "id": "now_gb",
+     "title": "Now",
+     "icon": "waveform.path.ecg",
+     "file": "app/now_gb.json"
+    },
+    {
      "id": "gb",
      "title": "Outlook",
      "icon": "chart.bar.fill",
@@ -128,12 +146,6 @@
      "title": "Wellboats",
      "icon": "ferry.fill",
      "file": "app/gb_wellboats.json"
-    },
-    {
-     "id": "temp_gb",
-     "title": "Sea temp.",
-     "icon": "thermometer.medium",
-     "file": "app/temp_gb.json"
     }
    ]
   },
@@ -147,6 +159,12 @@
     "#c8102e"
    ],
    "screens": [
+    {
+     "id": "now_fo",
+     "title": "Now",
+     "icon": "waveform.path.ecg",
+     "file": "app/now_fo.json"
+    },
     {
      "id": "fo",
      "title": "Outlook",
@@ -184,6 +202,12 @@
     "#8a0f14"
    ],
    "screens": [
+    {
+     "id": "now_ca",
+     "title": "Now",
+     "icon": "waveform.path.ecg",
+     "file": "app/now_ca.json"
+    },
     {
      "id": "ca",
      "title": "Outlook",
@@ -234,6 +258,14 @@
      "file": "app/us_prices.json"
     }
    ]
+  }
+ ],
+ "alerts": [
+  {
+   "id": "alert_gb_mortality",
+   "title": "Scotland mortality report",
+   "icon": "bell.badge.fill",
+   "file": "app/alert_gb_mortality.json"
   }
  ],
  "failed": []
