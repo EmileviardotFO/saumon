@@ -1,0 +1,401 @@
+{
+"basin": "fo",
+"name": "Faroe Islands",
+"meta": {
+"updated": "2026-12-02",
+"data_to": "weekly harvest by size to week 44, fish per site to 2026-10-31, lice to 2026-11-10 (all public, Faroese food and veterinary authority; Bakkafrost reports)",
+"next": "weekly harvest table; Bakkafrost monthly update"
+},
+"headline": {
+"label": "Harvest 2027, thousand tonnes gutted",
+"value": 128.5,
+"change": 0,
+"cur": 128.5,
+"cur_label": "2026 estimate",
+"range": [
+122.07499999999999,
+134.925
+]
+},
+"tiles": [
+[
+"Average weight, 4 weeks",
+"5.17 kg",
+"5.38 kg a year ago"
+],
+[
+"6 kg+ share",
+"24 %",
+"31 % a year ago"
+],
+[
+"Lice, adult females",
+"0.81",
+"0.51 a year ago"
+],
+[
+"Bakkafrost fish in the sea",
+"19.6 M",
+"19.5 M a year ago"
+]
+],
+"summary": [
+"Bakkafrost makes the Faroese market: 19.6 M fish in the sea out of 24.8 M, on 15 sites. Its fish count is flat on a year (19.5 M), and our reading of its smolt releases gives about 103 kt over the four quarters to 2027-Q3 (range 98–109), against 102 kt to 2026-Q4: a flat year after +12 % in 2026.",
+"Whole Faroes, last four weeks published (weeks 41–44): 10.8 kt gutted against 11.2 kt a year earlier (-3 %), average weight 5.17 kg against 5.38 kg. The fish are smaller: 6 kg+ are 24 % of the tonnes against 31 %, and under 4 kg 14 % against 5 %.",
+"Next two months: 7 sites are in or reaching their harvest window, holding 5.7 M fish (Bakkafrost 4.8 M, Hiddenfjord 0.7 M, Mowi 0.2 M). Last year the following 8 weeks gave 19.4 kt from 3.5 M fish at 5.60 kg.",
+"Lice are the pressure point: 0.81 adult females per fish in week 45 against 0.51 a year earlier. Beyond declared treatments, sudden falls in lice counts with no medicine declared point to mechanical or freshwater treatments: 14 in the last three months against 19 a year earlier; over two years 118 of Bakkafrost's 129 lice knock-downs had no medicine declared.",
+"Bakkafrost harvest weight fell to 5.0 kg in 2026-Q3 (5.2 kg a year earlier) with 23.1 kt harvested; its smolts go to sea at about 427 g."
+],
+"charts": [
+{
+"title": "Harvest by size, weeks 41–44, tonnes gutted",
+"series": [
+[
+"2025",
+"#c9d6cd"
+],
+[
+"2026",
+"#0d5a44"
+]
+],
+"dec": 0,
+"groups": [
+{
+"label": "under 4 kg",
+"vals": [
+545,
+1470
+]
+},
+{
+"label": "4–5",
+"vals": [
+3358,
+3107
+]
+},
+{
+"label": "5–6",
+"vals": [
+3771,
+3680
+]
+},
+{
+"label": "6–7",
+"vals": [
+2356,
+1708
+]
+},
+{
+"label": "7 kg+",
+"vals": [
+1138,
+843
+]
+}
+]
+},
+{
+"title": "Fish in the sea by farmer, million",
+"series": [
+[
+"a year ago",
+"#c9d6cd"
+],
+[
+"now",
+"#0d5a44"
+]
+],
+"dec": 1,
+"groups": [
+{
+"label": "Bakkafrost",
+"vals": [
+19.49,
+19.59
+]
+},
+{
+"label": "Hiddenfjord",
+"vals": [
+2.64,
+3.08
+]
+},
+{
+"label": "Mowi",
+"vals": [
+2.27,
+2.17
+]
+}
+]
+}
+],
+"last_year": [
+"A year ago: Bakkafrost harvested 23.3 kt in the fourth quarter of 2025 at 5.6 kg, then 25.1 kt in the first quarter of 2026 at 5.8 kg: a winter of big fish. In weeks 41–44 of 2025 the national average was 5.38 kg with 31 % of 6 kg+.",
+"Why this winter looks different: weights are lower now (5.17 kg), lice are higher (0.81 against 0.51) and each treatment stops feeding for days. Sites with high lice in their harvest window are usually emptied rather than treated again, which brings smaller fish forward.",
+"Why it could still match last year: the number of fish is the same, sea temperature is close to normal, and Bakkafrost's growth per degree-day over finished cycles improved (3.00 against 2.75)."
+],
+"drivers": [
+[
+"down",
+"Lice and repeated treatments",
+"2 sites with fish are at 1 adult female or more. Each mechanical or freshwater treatment costs days of growth and some fish; the sites concerned are listed below."
+],
+[
+"timing",
+"Sites emptied early",
+"Sites in their harvest window with high lice (Gøtuvík suðursíðan 3.4, Gøtuvík norðursíðan 3.0) are likely to be harvested out fast: more volume now, smaller sizes, less in February–March."
+],
+[
+"up",
+"Bigger smolts",
+"Bakkafrost releases smolts of 400 g and more: shorter time at sea and a steadier flow. If the yield per smolt improves, the top of the range applies."
+],
+[
+"either",
+"Monthly Bakkafrost update",
+"Bakkafrost publishes its harvest, smolt releases and sites each month and quarter: the next one tells whether weights recover."
+],
+[
+"down",
+"Winter weather",
+"Storms delay harvests and treatments from December to February; delayed treatments let lice build up."
+]
+],
+"sections": [
+{
+"title": "Sites with fish · harvest window, lice, treatments in the current cycle",
+"cols": [
+"Site",
+"",
+"fish M",
+"harvest from",
+"lice",
+"treatments declared",
+"inferred"
+],
+"rows": [
+[
+"Hovsfjørður ytra",
+"BF",
+"0.76",
+"Aug 26",
+"0.31",
+"2",
+"4"
+],
+[
+"Oyndarfjørður inni á",
+"Mowi",
+"0.20",
+"Sep 26",
+"0.44",
+"4",
+"2"
+],
+[
+"Gøtuvík suðursíðan",
+"BF",
+"0.79",
+"Oct 26",
+"3.37",
+"0",
+"4"
+],
+[
+"Gøtuvík norðursíðan",
+"BF",
+"0.61",
+"Oct 26",
+"2.96",
+"0",
+"4"
+],
+[
+"Hvannasund suður",
+"BF",
+"1.32",
+"Nov 26",
+"0.69",
+"2",
+"2"
+],
+[
+"Hvannasund suður",
+"BF",
+"1.31",
+"Nov 26",
+"0.12",
+"2",
+"3"
+],
+[
+"Miðvágur",
+"HF",
+"0.75",
+"Nov 26",
+"0.62",
+"1",
+"0"
+],
+[
+"Froðba",
+"BF",
+"0.99",
+"Jan 27",
+"0.88",
+"0",
+"3"
+],
+[
+"Hvalba",
+"BF",
+"1.11",
+"Jan 27",
+"0.55",
+"0",
+"0"
+],
+[
+"Funningsfjørður Líði",
+"BF",
+"2.40",
+"Feb 27",
+"0.60",
+"0",
+"1"
+],
+[
+"Sørvágsfjørður ytra",
+"HF",
+"0.77",
+"Feb 27",
+"0.14",
+"3",
+"0"
+],
+[
+"Sandsvág",
+"Mowi",
+"0.96",
+"Feb 27",
+"0.65",
+"0",
+"0"
+],
+[
+"Hvannasund Norður",
+"BF",
+"1.20",
+"Mar 27",
+"0.69",
+"0",
+"1"
+],
+[
+"Suðuri í Bug",
+"HF",
+"0.61",
+"Apr 27",
+"0.89",
+"1",
+"0"
+],
+[
+"Fuglafjørður",
+"BF",
+"2.47",
+"Apr 27",
+"0.20",
+"1",
+"0"
+],
+[
+"Haraldsund Norður",
+"BF",
+"1.54",
+"Jun 27",
+"0.48",
+"1",
+"0"
+],
+[
+"Út fyri Haldórsvík",
+"Mowi",
+"0.43",
+"Jun 27",
+"0.14",
+"2",
+"0"
+],
+[
+"Kunoyarnes",
+"BF",
+"1.78",
+"Jul 27",
+"0.15",
+"0",
+"0"
+],
+[
+"Fossá",
+"Mowi",
+"0.58",
+"Jul 27",
+"0.03",
+"2",
+"0"
+],
+[
+"Selatrað",
+"BF",
+"0.61",
+"Jul 27",
+"0.30",
+"0",
+"0"
+],
+[
+"Vestmanna",
+"HF",
+"0.95",
+"Jul 27",
+"0.00",
+"0",
+"0"
+],
+[
+"Lambavík",
+"BF",
+"1.67",
+"Aug 27",
+"0.02",
+"0",
+"0"
+],
+[
+"Undir Neslandinum",
+"BF",
+"1.02",
+"Sep 27",
+"0.22",
+"0",
+"0"
+]
+]
+}
+],
+"links": [
+[
+"Faroe Islands tab",
+"production.html#faroe"
+]
+],
+"method": "Public data only. Fish per site, lice counts, declared treatments and the weekly harvest by size come from the Faroese food and veterinary authority; Bakkafrost figures from its monthly and quarterly reports. Inferred treatment = a sharp fall in a site's lice count between two counts with no medicine declared. Harvest window = usual time at sea of the farmer from the month the site was stocked. No site-by-site tonnage projection: tested over 18 months it was 30 % off at one month."
+}

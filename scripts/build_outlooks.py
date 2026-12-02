@@ -169,6 +169,70 @@ def chile():
             'method': 'Official Atlantic salmon harvest (Subpesca) to date, the rest carried at the pace of the last three months. Wellboat trips: Global Fishing Watch port visits, calibrated on official Los Lagos intake (error about 9 % a month). Sizes: customs declarations, scaled up for the share without a declared size. Feed and biomass: Aquabench as quoted by brokers, not an official series.'}
 
 
+def faroe():
+    H, OWN, FA = L('faroe_hfs.json'), L('own_supply.json')['basins']['FO'], L('faroe.json')
+    Y, LW = H['meta']['LY'], H['meta']['LW']
+    W = {x['w']: x for x in H['weekly']}
+    wk = lambda y, a, b: [W[w][str(y)] for w in range(a, b + 1) if W.get(w) and W[w].get(str(y))]
+    r4, r4l = wk(Y, LW - 3, LW), wk(Y - 1, LW - 3, LW)
+    kt = lambda v: sum(x['kt'] for x in v); nn = lambda v: sum(x['n'] for x in v)
+    wavg = lambda v: 1000 * kt(v) / nn(v)
+    def sizes(v):
+        z = [sum(x['sz'][i] for x in v) for i in range(9)]
+        return [sum(z[:3]), z[3], z[4], z[5], sum(z[6:])]
+    z_now, z_ly = sizes(r4), sizes(r4l)
+    nxt = wk(Y - 1, LW + 1, min(52, LW + 9))                      # ce que l'an dernier a donne sur les ~2 mois suivants
+    comp = {c['co']: c for c in H['comp']}; B = comp['Bakkafrost']
+    sites = [x for x in H['sites'] if x['fish'] > 0]
+    lim = f"{Y + (1 if LW > 44 else 0)}-{((LW * 12 // 52) + 2 - 1) % 12 + 1:02d}"
+    ready = [x for x in sites if x.get('hstart') and x['hstart'] <= lim]
+    rb = lambda c: sum(x['fish'] for x in ready if x['co'] == c) / 1e6
+    bkq = {q['q']: q for q in H['bk']['quarters']}
+    fc = H['bk']['forecast']
+    lice = [x for x in H['lice'] if x.get(str(Y)) and x[str(Y)]['n'] >= 10 and x.get(str(Y - 1))][-1]
+    med = {m['k']: m for m in H['med']}
+    mk = sorted(k for k in med if k // 100 == Y)[-3:]
+    kd_now = sum(med[k]['kd'] for k in mk); kd_ly = sum(med[k - 100]['kd'] for k in mk if k - 100 in med)
+    hot = sorted([x for x in sites if (x.get('kd_nomed') or 0) >= 2 or (x.get('lice') or 0) >= 1.5], key=lambda x: -(x.get('kd_nomed') or 0))
+    stock = H['stock'][-1]; stock_ly = H['stock'][-13]
+    q_last = sorted(bkq)[-1]; ql = bkq[q_last]; q_ly = bkq.get(f"{int(q_last[:4]) - 1}{q_last[4:]}", {})
+    q4ly = bkq.get(f'{Y - 1}-Q4', {}); q1 = bkq.get(f'{Y}-Q1', {})
+    summary = [
+        f"Bakkafrost makes the Faroese market: {B['stock']:.1f} M fish in the sea out of {sum(v for k, v in stock.items() if k != 'k'):.1f} M, on {B['sites']} sites. Its fish count is flat on a year ({B['stock_ly']:.1f} M), and our reading of its smolt releases gives about {fc[-1]['mid']:.0f} kt over the four quarters to {fc[-1]['q']} (range {fc[-1]['lo']:.0f}–{fc[-1]['hi']:.0f}), against {fc[0]['mid']:.0f} kt to {fc[0]['q']}: a flat year after +12 % in {Y}.",
+        f"Whole Faroes, last four weeks published (weeks {LW - 3}–{LW}): {kt(r4):.1f} kt gutted against {kt(r4l):.1f} kt a year earlier ({sg(pc(kt(r4), kt(r4l)))}), average weight {wavg(r4):.2f} kg against {wavg(r4l):.2f} kg. The fish are smaller: 6 kg+ are {100 * (z_now[3] + z_now[4]) / sum(z_now):.0f} % of the tonnes against {100 * (z_ly[3] + z_ly[4]) / sum(z_ly):.0f} %, and under 4 kg {100 * z_now[0] / sum(z_now):.0f} % against {100 * z_ly[0] / sum(z_ly):.0f} %.",
+        f"Next two months: {len(ready)} sites are in or reaching their harvest window, holding {sum(x['fish'] for x in ready) / 1e6:.1f} M fish (Bakkafrost {rb('Bakkafrost'):.1f} M, Hiddenfjord {rb('Hiddenfjord'):.1f} M, Mowi {rb('Mowi'):.1f} M). Last year the following {len(nxt)} weeks gave {kt(nxt):.1f} kt from {nn(nxt) / 1000:.1f} M fish at {wavg(nxt):.2f} kg.",
+        f"Lice are the pressure point: {lice[str(Y)]['m']:.2f} adult females per fish in week {lice['w']} against {lice[str(Y - 1)]['m']:.2f} a year earlier. Beyond declared treatments, sudden falls in lice counts with no medicine declared point to mechanical or freshwater treatments: {kd_now} in the last three months against {kd_ly} a year earlier; over two years {B['kd_nomed']} of Bakkafrost's {B['kd']} lice knock-downs had no medicine declared.",
+        f"Bakkafrost harvest weight fell to {ql.get('w')} kg in {q_last} ({q_ly.get('w')} kg a year earlier) with {ql['h'] / 1000:.1f} kt harvested; its smolts go to sea at about {next((bkq[k]['sg'] for k in sorted(bkq, reverse=True) if bkq[k].get('sg')), 0):.0f} g.",
+    ]
+    last_year = [
+        f"A year ago: Bakkafrost harvested {q4ly.get('h', 0) / 1000:.1f} kt in the fourth quarter of {Y - 1} at {q4ly.get('w')} kg, then {q1.get('h', 0) / 1000:.1f} kt in the first quarter of {Y} at {q1.get('w')} kg: a winter of big fish. In weeks {LW - 3}–{LW} of {Y - 1} the national average was {wavg(r4l):.2f} kg with {100 * (z_ly[3] + z_ly[4]) / sum(z_ly):.0f} % of 6 kg+.",
+        f"Why this winter looks different: weights are lower now ({wavg(r4):.2f} kg), lice are higher ({lice[str(Y)]['m']:.2f} against {lice[str(Y - 1)]['m']:.2f}) and each treatment stops feeding for days. Sites with high lice in their harvest window are usually emptied rather than treated again, which brings smaller fish forward.",
+        "Why it could still match last year: the number of fish is the same, sea temperature is close to normal, and Bakkafrost's growth per degree-day over finished cycles improved (" + f"{B['tgc']['tgc']:.2f} against {B['tgc_prev']['tgc']:.2f}).",
+    ]
+    drivers = [
+        ['down', 'Lice and repeated treatments', f"{len([x for x in sites if (x.get('lice') or 0) >= 1])} sites with fish are at 1 adult female or more. Each mechanical or freshwater treatment costs days of growth and some fish; the sites concerned are listed below."],
+        ['timing', 'Sites emptied early', "Sites in their harvest window with high lice (" + ', '.join(f"{x['name']} {x['lice']:.1f}" for x in ready if (x.get('lice') or 0) >= 1.5) + ") are likely to be harvested out fast: more volume now, smaller sizes, less in February–March."],
+        ['up', 'Bigger smolts', "Bakkafrost releases smolts of 400 g and more: shorter time at sea and a steadier flow. If the yield per smolt improves, the top of the range applies."],
+        ['either', 'Monthly Bakkafrost update', "Bakkafrost publishes its harvest, smolt releases and sites each month and quarter: the next one tells whether weights recover."],
+        ['down', 'Winter weather', "Storms delay harvests and treatments from December to February; delayed treatments let lice build up."],
+    ]
+    st_rows = [[x['name'].split(',')[0][:20], {'Bakkafrost': 'BF', 'Hiddenfjord': 'HF', 'Mowi': 'Mowi'}[x['co']], f"{x['fish'] / 1e6:.2f}", (MN[int(x['hstart'][5:]) - 1] + ' ' + x['hstart'][2:4]) if x.get('hstart') else '', f"{x['lice']:.2f}" if x.get('lice') is not None else '—', str(x.get('trt') or 0), str(x.get('kd_nomed') or 0)]
+               for x in sorted(sites, key=lambda x: (x.get('hstart') or '9'))]
+    return {'basin': 'fo', 'name': 'Faroe Islands', 'meta': {'updated': dt.date.today().isoformat(), 'data_to': f"weekly harvest by size to week {LW}, fish per site to {H['meta']['stock_date']}, lice to {H['meta']['lice_last']} (all public, Faroese food and veterinary authority; Bakkafrost reports)", 'next': 'weekly harvest table; Bakkafrost monthly update'},
+            'headline': {'label': f'Harvest {Y + 1}, thousand tonnes gutted', 'value': OWN['c2027'], 'change': OWN['chg2027'], 'cur': OWN['e2026'], 'cur_label': f'{Y} estimate', 'range': [OWN['c2027'] * 0.95, OWN['c2027'] * 1.05]},
+            'tiles': [['Average weight, 4 weeks', f"{wavg(r4):.2f} kg", f"{wavg(r4l):.2f} kg a year ago"], ['6 kg+ share', f"{100 * (z_now[3] + z_now[4]) / sum(z_now):.0f} %", f"{100 * (z_ly[3] + z_ly[4]) / sum(z_ly):.0f} % a year ago"],
+                      ['Lice, adult females', f"{lice[str(Y)]['m']:.2f}", f"{lice[str(Y - 1)]['m']:.2f} a year ago"], ['Bakkafrost fish in the sea', f"{B['stock']:.1f} M", f"{B['stock_ly']:.1f} M a year ago"]],
+            'summary': summary,
+            'charts': [{'title': f"Harvest by size, weeks {LW - 3}–{LW}, tonnes gutted", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'dec': 0,
+                        'groups': [{'label': l, 'vals': [a, b]} for l, a, b in zip(['under 4 kg', '4–5', '5–6', '6–7', '7 kg+'], z_ly, z_now)]},
+                       {'title': 'Fish in the sea by farmer, million', 'series': [['a year ago', '#c9d6cd'], ['now', '#0d5a44']], 'dec': 1,
+                        'groups': [{'label': c, 'vals': [stock_ly[c], stock[c]]} for c in ('Bakkafrost', 'Hiddenfjord', 'Mowi')]}],
+            'last_year': last_year, 'drivers': drivers,
+            'sections': [{'title': 'Sites with fish · harvest window, lice, treatments in the current cycle', 'cols': ['Site', '', 'fish M', 'harvest from', 'lice', 'treatments declared', 'inferred'], 'rows': st_rows}],
+            'links': [['Faroe Islands tab', 'production.html#faroe']],
+            'method': 'Public data only. Fish per site, lice counts, declared treatments and the weekly harvest by size come from the Faroese food and veterinary authority; Bakkafrost figures from its monthly and quarterly reports. Inferred treatment = a sharp fall in a site\'s lice count between two counts with no medicine declared. Harvest window = usual time at sea of the farmer from the month the site was stocked. No site-by-site tonnage projection: tested over 18 months it was 30 % off at one month.'}
+
+
 def scotland():
     S = L('scotland_outlook.json'); F = S['farmers']; Y = S['meta']['year']; y0, y1 = str(Y), str(Y + 1)
     t0 = sum(f['rows'][y0]['t_est'] for f in F.values()) / 1000; t1 = sum(f['rows'][y1]['t_est'] for f in F.values()) / 1000
@@ -189,12 +253,12 @@ def scotland():
 
 
 def main():
-    no, cl, gb = norway(), chile(), scotland()
+    no, cl, gb, fo = norway(), chile(), scotland(), faroe()
     OWN = L('own_supply.json')['basins']
     Y = dt.date.today().year
     rows = [['Norway', no['headline']['cur'], no['headline']['value'], 'outlook.html?b=no'], ['Chile (Atlantic)', cl['headline']['cur'], cl['headline']['value'], 'outlook.html?b=cl'],
             ['Scotland', gb['headline']['cur'], gb['headline']['value'], 'scotland-outlook.html'],
-            ['Faroe Islands', OWN['FO']['e2026'], OWN['FO']['c2027'], 'production.html#faroe'], ['Canada', OWN['CA']['e2026'], OWN['CA']['c2027'], 'production.html#canada'],
+            ['Faroe Islands', OWN['FO']['e2026'], OWN['FO']['c2027'], 'outlook.html?b=fo'], ['Canada', OWN['CA']['e2026'], OWN['CA']['c2027'], 'production.html#canada'],
             ['Tasmania', OWN['AU']['e2026'], OWN['AU']['c2027'], 'production.html#australia'], ['Iceland', OWN['IS']['e2026'], OWN['IS']['c2027'], 'production.html#iceland']]
     t0, t1 = sum(r[1] for r in rows), sum(r[2] for r in rows)
     nq = no['charts'][1]['groups']
@@ -215,10 +279,10 @@ def main():
                        dict(no['charts'][1], title='Norway · ' + no['charts'][1]['title'])],
             'last_year': [], 'drivers': [[d[1], f'{d[0]} · {d[2]}', d[3]] for d in drivers],
             'basins': [{'name': r[0], 'cur': r[1], 'next': r[2], 'href': r[3], 'outlook': r[3].startswith('outlook') or r[3].startswith('scotland')} for r in rows],
-            'sections': [], 'links': [['Norway outlook', 'outlook.html?b=no'], ['Chile outlook', 'outlook.html?b=cl'], ['Scotland outlook', 'scotland-outlook.html']],
+            'sections': [], 'links': [['Norway outlook', 'outlook.html?b=no'], ['Chile outlook', 'outlook.html?b=cl'], ['Scotland outlook', 'scotland-outlook.html'], ['Faroe Islands outlook', 'outlook.html?b=fo']],
             'method': 'Sum of the basin outlooks. Scotland: our farm-based projection for the five main farmers (not the farmers\' plans). Faroe Islands, Canada, Tasmania and Iceland: the dashboard\'s own estimates until their outlook pages are built.'}
     gb.pop('_two')
-    for o in (no, cl, gb, glob):
+    for o in (no, cl, gb, fo, glob):
         json.dump(o, open(os.path.join(D, f"outlook_{o['basin']}.json"), 'w'), ensure_ascii=False, indent=0)
         print(o['basin'], o['headline']['value'], round(o['headline']['change'], 1))
     for x in glob['summary']:
