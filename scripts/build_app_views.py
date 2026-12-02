@@ -526,31 +526,75 @@ def no_health():
         yy = ly + (m - 1) // 12
         months.append((yy, (m - 1) % 12 + 1))
     cur, prev = mort[(ly, lm)], mort.get((ly - 1, lm))
+
+    # semaines BarentsWatch : poux, traitements non medicamenteux, maladies declarees
     B = D['bw_weekly']['rows']
     by = defaultdict(list)
     for x in B:
-        if x.get('lice') is not None:
-            by[(x['y'], x['w'])].append(x)
-    wy, ww = max(by)
-    lice = lambda k: (sum(x['lice'] for x in by[k]) / len(by[k])) if by.get(k) else None
+        by[(x['y'], x['w'])].append(x)
+    weeks = sorted(k for k in by if any(r.get('lice') is not None for r in by[k]))
+    wy, ww = weeks[-1]
+    last4 = weeks[-4:]
+    prev4 = [(y - 1, w) for y, w in last4]
+    def lice(k):
+        v = [r['lice'] for r in by.get(k, []) if r.get('lice') is not None]
+        return sum(v) / len(v) if v else None
+    def trt(ks):        # traitements non medicamenteux (mecaniques, thermiques, eau douce) declares
+        return sum((r.get('trt') or {}).get('IKKE_MEDIKAMENTELL', 0) for k in ks for r in by.get(k, []))
+    def dis(k, code):
+        return sum((r.get('dis') or {}).get(code, 0) for r in by.get(k, []))
     lnow, lprev = lice((wy, ww)), lice((wy - 1, ww))
-    zones_now = {x['po']: x for x in by[(wy, ww)]}
-    zones_prev = {x['po']: x for x in by.get((wy - 1, ww), [])}
+    t1, t0 = trt(last4), trt(prev4)
+    pd1, pd0 = dis((wy, ww), 'PANKREASSYKDOM'), dis((wy - 1, ww), 'PANKREASSYKDOM')
+    ila1, ila0 = dis((wy, ww), 'INFEKSIOES_LAKSEANEMI'), dis((wy - 1, ww), 'INFEKSIOES_LAKSEANEMI')
+    zones_now = {r['po']: r for r in by[(wy, ww)] if r.get('lice') is not None}
+    zones_prev = {r['po']: r for r in by.get((wy - 1, ww), []) if r.get('lice') is not None}
+    span = f'weeks {last4[0][1]}–{last4[-1][1]}'
+
+    # wellboats : visites pour abattage ou transfert (registre AIS BarentsWatch)
+    hv = None
+    try:
+        K = load('wellboats.json')['kinds']['NO']
+        full = sorted(K)[-2]                         # dernier mois complet
+        prevm = f'{int(full[:4]) - 1}{full[4:]}'
+        hv = (full, K[full][0], K.get(prevm, [None])[0])
+    except Exception:
+        pass
+
+    extras = [['Sea lice per fish', fmt(lnow, 2), f'{fmt(lprev, 2)} a year ago · limit 0.5'],
+              [f'Lice treatments, {span}', str(int(t1)), f'{int(t0)} a year ago']]
+    if hv:
+        extras.append([f'Wellboat harvest trips, {ym_label(hv[0])}', str(hv[1]), f'{hv[2]} a year ago' if hv[2] else ''])
+    tiles = [['Farms with pancreas disease (PD)', str(pd1), f'{pd0} a year ago'],
+             ['Farms with salmon anaemia (ILA)', str(ila1), f'{ila0} a year ago'],
+             [f'Lice treatments, {span}', str(int(t1)), _pctxt(pct(t1, t0))]]
+    if hv:
+        tiles.append([f'Wellboat trips to harvest, {ym_label(hv[0])}', str(hv[1]), _pctxt(pct(hv[1], hv[2])) if hv[2] else ''])
+    story = [f'In {MONTHS[lm - 1]} {ly}, {fmt(cur, 2)} % of the salmon in Norwegian sea farms died, against '
+             f'{fmt(prev, 2)} % a year earlier.',
+             f'Sea lice: {fmt(lnow, 2)} adult female lice per fish in week {ww}, against {fmt(lprev, 2)} a year earlier. '
+             'Farms must stay under 0.5 (0.2 in spring), or treat the fish or harvest early.',
+             f'Lice treatments without medicine (warm water, brushing, fresh water) in {span}: {int(t1)}, against '
+             f'{int(t0)} a year earlier. Each treatment stresses the fish and can kill some of them.',
+             f'Farms reporting pancreas disease (PD) in week {ww}: {pd1} ({pd0} a year earlier); salmon anaemia (ILA): '
+             f'{ila1} ({ila0}). Both force farms to harvest early, with smaller fish.']
+    if hv:
+        story.append(f'Wellboats made {hv[1]} trips to collect fish for harvest in {ym_label(hv[0])}'
+                     + (f', against {hv[2]} a year earlier.' if hv[2] else '.'))
     return view('no_health', 'Norway · Fish health', 'production.html', TODAY,
                 f'mortality to {MONTHS[lm - 1]} {ly}, lice to week {ww}', 'monthly register, weekly lice counts',
                 {'label': f'Fish that died in the month, Norway, {MONTHS[lm - 1]} {ly}, % of fish',
-                 'value': r(cur, 2), 'change': None, 'cur': r(prev, 2), 'cur_label': f'{MONTHS[lm - 1]} {ly - 1}'},
-                tiles=[['Sea lice per fish', fmt(lnow, 2), f'week {ww}, limit 0.5'],
-                       ['A year earlier', fmt(lprev, 2), f'week {ww} {wy - 1}']],
-                summary=[f'In {MONTHS[lm - 1]} {ly}, {fmt(cur, 2)} % of the salmon in Norwegian sea farms died, against '
-                         f'{fmt(prev, 2)} % a year earlier.',
-                         f'Sea lice: {fmt(lnow, 2)} adult female lice per fish on average in week {ww}, against '
-                         f'{fmt(lprev, 2)} a year earlier. Farms must stay under 0.5 (0.2 in spring), or treat the '
-                         'fish or harvest early.'],
+                 'value': r(cur, 2), 'change': None, 'cur': r(prev, 2), 'cur_label': f'{MONTHS[lm - 1]} {ly - 1}',
+                 'extras': extras},
+                tiles=tiles, summary=story,
                 charts=[{'title': 'Fish that died each month, Norway, last 12 months vs a year earlier, % of fish',
                          'series': [['a year earlier', LAST], ['this year', CUR]],
                          'groups': [{'label': f'{MONTHS[m - 1]} {y}', 'vals': [r(mort.get((y - 1, m)), 2), r(mort.get((y, m)), 2)]}
                                     for y, m in months], 'dec': 2},
+                        {'title': 'Lice treatments without medicine, by week, last 12 weeks vs a year earlier, number',
+                         'series': [['a year earlier', LAST], ['this year', CUR]],
+                         'groups': [{'label': f'W{w}', 'vals': [trt([(y - 1, w)]), trt([(y, w)])]} for y, w in weeks[-12:]],
+                         'dec': 0},
                         {'title': f'Sea lice by production zone, week {ww}, adult female lice per fish',
                          'series': [['a year earlier', LAST], ['this year', CUR]],
                          'groups': [{'label': f'Zone {po}', 'vals': [r(zones_prev[po]['lice'], 2) if po in zones_prev else None,
@@ -558,11 +602,12 @@ def no_health():
                          'dec': 2, 'note': 'Zones from 1 (south, near Sweden) to 13 (far north, Finnmark).'}],
                 links=[['Fish health on the website', 'production.html']],
                 method='Mortality: dead fish reported in the month divided by fish at sea, all 13 production zones '
-                       '(Fiskeridirektoratet biomass register). Lice: average of the weekly counts reported by the farms '
-                       f"({D['bw_weekly']['meta'].get('source', 'BarentsWatch')}).",
-                intro='Two simple signs of how healthy Norwegian salmon are. Deaths: the share of fish that died during '
-                      'the month. Sea lice: small parasites that stick to the salmon; when there are too many, farms '
-                      'must treat the fish, which stresses them, or harvest them early and smaller.')
+                       '(Fiskeridirektoratet biomass register). Lice, treatments and diseases: weekly reports of the farms '
+                       f"({D['bw_weekly']['meta'].get('source', 'BarentsWatch')}); only treatments without medicine are "
+                       'counted. Wellboat trips: AIS visits at farms classified as harvest or transfer.',
+                intro='How healthy Norwegian salmon are, in four signs. Deaths: the share of fish that died in the month. '
+                      'Sea lice: small parasites on the fish; too many and the farm must treat. Treatments: each one '
+                      'stresses the fish. Diseases (PD, ILA) and wellboat harvest trips: they show farms emptied early.')
 
 
 # ---------------------------------------------------------------- actualite
