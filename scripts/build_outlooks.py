@@ -182,6 +182,12 @@ def faroe():
         return [sum(z[:3]), z[3], z[4], z[5], sum(z[6:])]
     z_now, z_ly = sizes(r4), sizes(r4l)
     nxt = wk(Y - 1, LW + 1, min(52, LW + 9))                      # ce que l'an dernier a donne sur les ~2 mois suivants
+    w8 = [w for w in range(LW - 7, LW + 1) if W.get(w) and W[w].get(str(Y)) and W[w].get(str(Y - 1))]
+    six = lambda x: sum(x['sz'][5:])
+    six_chart = {'title': f"6 kg+ harvested by week, tonnes gutted", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'dec': 0,
+                 'groups': [{'label': f'w{w}', 'vals': [six(W[w][str(Y - 1)]), six(W[w][str(Y)])]} for w in w8],
+                 'note': 'All Faroese farmers, from the weekly harvest table by size.'}
+    s6n, s6l = sum(six(W[w][str(Y)]) for w in w8[-4:]), sum(six(W[w][str(Y - 1)]) for w in w8[-4:])
     comp = {c['co']: c for c in H['comp']}; B = comp['Bakkafrost']
     sites = [x for x in H['sites'] if x['fish'] > 0]
     lim = (dt.date.today() + dt.timedelta(days=60)).strftime('%Y-%m')
@@ -200,6 +206,7 @@ def faroe():
     summary = [
         f"Bakkafrost makes the Faroese market: {B['stock']:.1f} M fish in the sea out of {sum(v for k, v in stock.items() if k != 'k'):.1f} M, on {B['sites']} sites. Its fish count is flat on a year ({B['stock_ly']:.1f} M), and our reading of its smolt releases gives about {fc[-1]['mid']:.0f} kt over the four quarters to {fc[-1]['q']} (range {fc[-1]['lo']:.0f}–{fc[-1]['hi']:.0f}), against {fc[0]['mid']:.0f} kt to {fc[0]['q']}: a flat year after +12 % in {Y}.",
         f"Whole Faroes, last four weeks published (weeks {LW - 3}–{LW}): {kt(r4):.1f} kt gutted against {kt(r4l):.1f} kt a year earlier ({sg(pc(kt(r4), kt(r4l)))}), average weight {wavg(r4):.2f} kg against {wavg(r4l):.2f} kg. The fish are smaller: 6 kg+ are {100 * (z_now[3] + z_now[4]) / sum(z_now):.0f} % of the tonnes against {100 * (z_ly[3] + z_ly[4]) / sum(z_ly):.0f} %, and under 4 kg {100 * z_now[0] / sum(z_now):.0f} % against {100 * z_ly[0] / sum(z_ly):.0f} %.",
+        f"Focus 6 kg+: {s6n / 1000:.1f} kt of 6 kg+ harvested in the last four weeks against {s6l / 1000:.1f} kt a year earlier ({sg(pc(s6n, s6l))}). Fish reach 6 kg after about 14 months at sea: today only Hov is there; Gøtuvík (12–13 months) is being emptied now, before it gets there.",
         f"Next two months: {len(ready)} sites are in or reaching their harvest window, holding {sum(x['fish'] for x in ready) / 1e6:.1f} M fish (Bakkafrost {rb('Bakkafrost'):.1f} M, Hiddenfjord {rb('Hiddenfjord'):.1f} M, Mowi {rb('Mowi'):.1f} M). Last year the following {len(nxt)} weeks gave {kt(nxt):.1f} kt from {nn(nxt) / 1000:.1f} M fish at {wavg(nxt):.2f} kg.",
         f"Lice are the pressure point: {lice[str(Y)]['m']:.2f} adult females per fish in week {lice['w']} against {lice[str(Y - 1)]['m']:.2f} a year earlier. Beyond declared treatments, sudden falls in lice counts with no medicine declared point to mechanical or freshwater treatments: {kd_now} in the last three months against {kd_ly} a year earlier; over two years {B['kd_nomed']} of Bakkafrost's {B['kd']} lice knock-downs had no medicine declared.",
         f"Bakkafrost harvest weight fell to {ql.get('w')} kg in {q_last} ({q_ly.get('w')} kg a year earlier) with {ql['h'] / 1000:.1f} kt harvested; its smolts go to sea at about {next((bkq[k]['sg'] for k in sorted(bkq, reverse=True) if bkq[k].get('sg')), 0):.0f} g.",
@@ -221,8 +228,8 @@ def faroe():
     secs_wb = []
     if WB:
         wks = sorted(WB['weekly'])[-8:]
-        secs_wb = [{'title': 'Wellboat deliveries to the harvest stations, by week', 'cols': ['Week', 'Glyvrar plant', 'Vágur plant (Suðuroy)'],
-                    'rows': [[k, str(WB['weekly'][k].get('Glyvrar plant', 0)), str(WB['weekly'][k].get('Vágur plant (Suðuroy)', 0))] for k in reversed(wks)],
+        secs_wb = [{'title': 'Wellboat deliveries to the harvest stations, by week', 'cols': ['Week', 'Glyvrar plant', 'Vágur plant', 'loaded at Gøtuvík'],
+                    'rows': [[k, str(WB['weekly'][k].get('Glyvrar plant', 0)), str(WB['weekly'][k].get('Vágur plant (Suðuroy)', 0)), str((WB.get('loadings') or {}).get(k, {}).get('Gøtuvík', 0))] for k in reversed(wks)],
                     'note': f"Calls of two hours or more by the wellboats Hans á Bakka (Bakkafrost) and Vesthav at a harvest station, from ship positions (Global Fishing Watch), to {WB['meta']['last'][:10]}; positions arrive a few days late, so the latest week is incomplete."}]
         lastw = wks[-2] if len(wks) > 1 else wks[-1]
         summary.append(f"Boats: {WB['weekly'][lastw].get('Glyvrar plant', 0)} wellboat deliveries to Bakkafrost's Glyvrar plant in week {lastw[-2:]}, {WB['weekly'][wks[-1]].get('Glyvrar plant', 0)} so far in week {wks[-1][-2:]} (positions to {WB['meta']['last'][:10]}).")
@@ -233,7 +240,7 @@ def faroe():
             'tiles': [['Average weight, 4 weeks', f"{wavg(r4):.2f} kg", f"{wavg(r4l):.2f} kg a year ago"], ['6 kg+ share', f"{100 * (z_now[3] + z_now[4]) / sum(z_now):.0f} %", f"{100 * (z_ly[3] + z_ly[4]) / sum(z_ly):.0f} % a year ago"],
                       ['Lice, adult females', f"{lice[str(Y)]['m']:.2f}", f"{lice[str(Y - 1)]['m']:.2f} a year ago"], ['Bakkafrost fish in the sea', f"{B['stock']:.1f} M", f"{B['stock_ly']:.1f} M a year ago"]],
             'summary': summary,
-            'charts': [{'title': f"Harvest by size, weeks {LW - 3}–{LW}, tonnes gutted", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'dec': 0,
+            'charts': [six_chart, {'title': f"Harvest by size, weeks {LW - 3}–{LW}, tonnes gutted", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'dec': 0,
                         'groups': [{'label': l, 'vals': [a, b]} for l, a, b in zip(['under 4 kg', '4–5', '5–6', '6–7', '7 kg+'], z_ly, z_now)]},
                        {'title': 'Fish in the sea by farmer, million', 'series': [['a year ago', '#c9d6cd'], ['now', '#0d5a44']], 'dec': 1,
                         'groups': [{'label': c, 'vals': [stock_ly[c], stock[c]]} for c in ('Bakkafrost', 'Hiddenfjord', 'Mowi')]}],

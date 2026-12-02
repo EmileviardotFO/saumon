@@ -47,10 +47,16 @@ def main():
         d = dt.date.fromisoformat(s[:10]); y, w, _ = d.isocalendar()
         if BOATS[n][1] == 'wellboat' and an in PLANT and h >= 2:
             wk[f'{y}-W{w:02d}'][PLANT[an]] += 1
+    # chargements : escale courte (moins de 10 h) d'un wellboat dans un port voisin d'une ferme, avant de livrer
+    LOAD = {'LEIRVIK': 'Gøtuvík'}
+    ld = collections.defaultdict(lambda: collections.Counter())
+    for n, s, e, an, h, la, lo in stops:
+        if BOATS[n][1] == 'wellboat' and an in LOAD and h < 10:
+            d = dt.date.fromisoformat(s[:10]); y, w, _ = d.isocalendar(); ld[f'{y}-W{w:02d}'][LOAD[an]] += 1
     out = {'meta': {'built': dt.date.today().isoformat(), 'last': stops[-1][1] if stops else None, 'source': 'Global Fishing Watch port visits (AIS)',
                     'note': 'A delivery = a call of 2 hours or more by a wellboat at a harvest station. Positions arrive a few days late.'},
            'boats': {k: {'co': v[0], 'kind': v[1]} for k, v in BOATS.items()},
-           'weekly': {k: dict(v) for k, v in sorted(wk.items())}, 'stops': stops[-400:]}
+           'weekly': {k: dict(v) for k, v in sorted(wk.items())}, 'loadings': {k: dict(v) for k, v in sorted(ld.items())}, 'stops': stops[-400:]}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
     print('Ecrit', OUT, len(stops), 'escales ;', dict(list(out['weekly'].items())[-6:]))
 
