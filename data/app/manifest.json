@@ -1,0 +1,81 @@
+{
+ "version": 1,
+ "built": "2026-12-02",
+ "home": {
+  "id": "global",
+  "title": "World",
+  "file": "outlook_global.json"
+ },
+ "basins": [
+  {
+   "id": "no",
+   "title": "Norway",
+   "file": "outlook_no.json"
+  },
+  {
+   "id": "cl",
+   "title": "Chile",
+   "file": "outlook_cl.json"
+  },
+  {
+   "id": "gb",
+   "title": "Scotland",
+   "file": "outlook_gb.json"
+  },
+  {
+   "id": "fo",
+   "title": "Faroe Islands",
+   "file": "outlook_fo.json"
+  },
+  {
+   "id": "ca",
+   "title": "Canada",
+   "file": "outlook_ca.json"
+  }
+ ],
+ "more": [
+  {
+   "id": "gb_mortality",
+   "section": "Scotland",
+   "title": "Mortality",
+   "icon": "cross.case",
+   "file": "app/gb_mortality.json"
+  },
+  {
+   "id": "gb_stocking",
+   "section": "Scotland",
+   "title": "Stocking",
+   "icon": "arrow.down.to.line",
+   "file": "app/gb_stocking.json"
+  },
+  {
+   "id": "gb_wellboats",
+   "section": "Scotland",
+   "title": "Wellboats",
+   "icon": "ferry",
+   "file": "app/gb_wellboats.json"
+  },
+  {
+   "id": "fo_wellboats",
+   "section": "Faroe Islands",
+   "title": "Wellboats",
+   "icon": "ferry",
+   "file": "app/fo_wellboats.json"
+  },
+  {
+   "id": "ca_wellboats",
+   "section": "Canada",
+   "title": "Wellboats",
+   "icon": "ferry",
+   "file": "app/ca_wellboats.json"
+  },
+  {
+   "id": "us_prices",
+   "section": "United States",
+   "title": "Import prices",
+   "icon": "dollarsign.circle",
+   "file": "app/us_prices.json"
+  }
+ ],
+ "failed": []
+}

@@ -1,0 +1,33 @@
+# Vues de l'app iPhone (depot EmileviardotFO/saumonios) : data/app/manifest.json et un fichier par ecran,
+# au meme format que data/outlook_<bassin>.json. Lit seulement data/ (deja public), Python standard.
+# Toutes les 3 heures, apres les autres mises a jour ; meme groupe de concurrence pour ne pas se marcher dessus.
+name: App iPhone — vues
+on:
+  schedule:
+  - cron: 40 */3 * * *
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: maj-donnees
+  cancel-in-progress: false
+jobs:
+  vues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - name: Construire les vues
+      run: python3 scripts/build_app_views.py
+    - name: Publier
+      run: |
+        git config user.name "github-actions"; git config user.email "actions@github.com"
+        git add data/app/
+        if git diff --staged --quiet; then echo "Aucun changement."; else
+          git commit -m "App iPhone : vues ($(date -u +%Y-%m-%d))"
+          git pull --rebase; git push; fi
