@@ -105,7 +105,7 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
   const doy = d => { const x = new Date(d + 'T00:00:00Z'); return Math.min(365, Math.round((x - Date.UTC(x.getUTCFullYear(), 0, 0)) / 864e5)); };
   const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
   const wide = () => matchMedia('(min-width:960px)').matches;
-  let D = null, Z = [], tab = 'alerts', zone = null;
+  let D = null, MU = null, Z = [], tab = 'alerts', zone = null;
   const q = new URLSearchParams(location.search); if (q.get('v') === 'basins') tab = 'basins';
 
   // petite carte du bassin : trait de cote (data/coast_hd.json), un point par zone, meme code couleur
@@ -127,6 +127,16 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
       const [b, z] = p.label.split(' · ');
       return { id: p.id, basin: p.basin, bname: D.meta.basins[p.basin] || b, zname: z || b, p, an, a7, t7, n7: t7 - a7, ch: a7 != null && a30 != null ? a7 - a30 : null, hot7, last: ds[ds.length - 1] };
     });
+    // Chili : zones d'elevage a 1 km (MUR-NASA, meme source qu'Innovex) a la place des points OISST au large
+    if (MU && MU.zones && MU.zones.length) {
+      const mz = MU.zones.map(m => {
+        const an = m.days.filter(x => x[2] != null).map(x => [x[0], x[1], x[2]]), ly = m.days.filter(x => x[3] != null).map(x => [x[0], x[1] - x[3]]);
+        const a7 = avg(an.slice(-7).map(x => x[2])), a30 = avg(an.slice(-37, -30).map(x => x[2])), t7 = avg(an.slice(-7).map(x => x[1]));
+        return { id: m.id, basin: 'CL', bname: 'Chile', zname: m.name, region: m.region, mur: true, p: { lat: m.cell[0], lon: m.cell[1] }, an, ly, a7, t7, n7: t7 - a7,
+          vly: m.w.vs_ly, ch: a7 != null && a30 != null ? a7 - a30 : null, hot7: an.slice(-7).filter(x => x[1] > 16.5).length, last: an.length ? an[an.length - 1][0] : m.days[m.days.length - 1][0] };
+      }).filter(z => z.an.length >= 7);
+      if (mz.length) Z = Z.filter(z => z.basin !== 'CL').concat(mz);
+    }
   }
   const spark = z => { const mx = Math.max(1.5, ...z.an.map(x => Math.abs(x[2]))); return `<div class="spark">${z.an.map(x => `<i style="height:${Math.max(4, 100 * Math.abs(x[2]) / mx)}%;background:${col(x[2])};opacity:${Math.abs(x[2]) < .5 ? .45 : 1}"></i>`).join('')}</div>`; };
   const alCard = (z, why) => `<button class="card al${zone === z.id ? ' sel' : ''}" style="border-left-color:${col(z.a7)}" data-z="${z.id}">
@@ -144,6 +154,7 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
       ${hot.length ? `<div class="grid2">${hot.map(z => alCard(z, chTxt(z) + (z.hot7 ? ` · <b style="color:var(--hot)">${z.hot7} of 7 days above 16.5 °C</b>` : ''))).join('')}</div>` : '<div class="card empty">No zone is 1 °C or more above its normal.</div>'}
       ${rising.length ? `<div class="sec">Warming fast against normal · last 30 days</div><div class="grid2">${rising.map(z => alCard(z, chTxt(z))).join('')}</div>` : ''}
       ${cold.length ? `<div class="sec">Colder than normal</div><div class="grid2">${cold.map(z => alCard(z, chTxt(z))).join('')}</div>` : ''}
+      ${MU && MU.regions && Object.keys(MU.regions).length ? `<div class="sec">Chile · farming areas at 1 km (same satellite source as the Innovex bulletin)</div><div class="card" style="padding:6px 0">${Object.entries(MU.regions).map(([r, x]) => `<div class="row" style="padding:10px 16px;border-bottom:1px solid var(--line,#e5ece7)"><div><div style="font-size:15px;font-weight:800">${esc(r)}</div><div style="font-size:11.5px;color:var(--mu);margin-top:2px">${x.n} areas · ${x.t.toFixed(1)} °C now · up to ${sg(x.max)} °C</div></div><div style="text-align:right"><div class="num" style="font-size:20px;font-weight:800;color:${col(x.anom)}">${sg(x.anom)} °C</div><div style="font-size:10.5px;color:var(--mu)">vs normal · <b style="color:${x.vs_ly > 0 ? 'var(--warm)' : 'var(--cold)'}">${sg(x.vs_ly)} °C</b> vs last year</div></div></div>`).join('')}<div style="font-size:11.5px;color:var(--mu);padding:8px 16px 4px;line-height:1.45">7-day averages to ${dS(MU.meta.to)}. “Normal” is NASA's MUR climatology for the day, as in the Innovex bulletin; “last year” is the same days of ${+MU.meta.to.slice(0, 4) - 1}. A large gap to normal with a small gap to last year means last year was already warm.</div></div>` : ''}
       ${n ? `<div class="sec">Pacific background</div><div class="card" style="padding:14px 16px"><div class="row"><div><div style="font-size:15px;font-weight:800">${esc(e.status || 'ENSO')}</div><div style="font-size:12px;color:var(--mu);margin-top:2px">Equatorial Pacific (Niño 3.4), week of ${dS(n[0])}</div></div><div class="num" style="font-size:24px;font-weight:800;white-space:nowrap;color:${col(n[2])}">${sg(n[2])} °C</div></div><div style="font-size:12.5px;color:var(--mu);margin-top:8px;line-height:1.45">${esc(e.synopsis || '')}</div></div>` : ''}
       <div class="note">Tap a zone to see its own history. Normal = average of the same days, ${esc(D.meta.normal)}. Above 16.5 °C the risk of losses rises (growth optimum 12–16 °C).</div>`;
   }
@@ -156,10 +167,11 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
         <div style="font-size:12px;color:var(--mu);margin-top:3px">${zs.length > 1 ? (sp >= .7 ? `<b style="color:${col(top.a7)}">${esc(top.zname)}</b> stands out: ${sg(top.a7)} °C, ${sp.toFixed(1)} °C apart from the least affected zone` : 'all zones move together') : word(zs[0].a7)}</div></div><div style="display:flex;gap:6px">${mapSvg(b, zone, wide() ? 120 : 96)}</div></div>
         <div style="display:grid;grid-template-columns:minmax(0,1.5fr) 42px minmax(0,1.2fr) 44px;gap:8px;padding:0 14px 4px 16px;font-size:9.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em"><span>${zs.length > 1 ? 'north → south' : ''}</span><span style="text-align:right">now</span><span style="display:flex;justify-content:space-between"><span>colder</span><span>warmer</span></span><span style="text-align:right">gap</span></div>
         ${zs.map(z => `<button class="zr${zone === z.id ? ' sel' : ''}" data-z="${z.id}"><span class="n">${esc(z.zname.replace(/^zone /, ''))}</span><span class="t num">${z.t7.toFixed(1)}°</span>${dvBar(z.a7, lim)}<span class="v num" style="color:${col(z.a7)}">${sg(z.a7)}</span></button>`).join('')}</div>`; }).join('')
-      + `<div class="note">Each bar is the zone's sea surface temperature against its own normal for these days (${esc(D.meta.normal)}). Tap a zone for its history.</div>`;
+      + `<div class="note">Each bar is the zone's sea surface temperature against its own normal for these days (${esc(D.meta.normal)}${MU ? '; Chile: farming areas at 1 km against NASA MUR normal' : ''}). Tap a zone for its history.</div>`;
   }
   function pZone() {
     const z = Z.find(x => x.id === zone); if (!z) return '';
+    if (z.mur) return pMur(z);
     const p = z.p, ks = Object.keys(p.anomaly).sort(), k24 = ks.slice(-24), mx = Math.max(1.5, ...k24.map(k => Math.abs(p.anomaly[k])));
     const k12 = ks.slice(-12), prev = k => `${+k.slice(0, 4) - 1}${k.slice(4)}`, vals = k12.flatMap(k => [p.monthly[k], p.monthly[prev(k)], p.normal[String(+k.slice(5))]]).filter(v => v != null), lo = Math.floor(Math.min(...vals) - 1.5), hi = Math.max(...vals) + .6;
     const h = v => v == null ? 0 : 100 * (v - lo) / (hi - lo);
@@ -186,6 +198,18 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
       ${hy.length ? `<div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Days above 16.5 °C</b><span style="font-size:12px;color:var(--mu)">per ${south ? 'season (Jul–Jun)' : 'year'}</span></div><div class="bars" style="height:110px;margin-top:22px;gap:6px">${hy.map((y, i) => `<div class="g"><i style="height:${100 * (hd[y] || 0) / hmx / 1.15}%;background:${i === 7 ? 'var(--warm)' : '#f0b9a6'}"></i><span class="num" style="position:absolute;left:0;right:0;text-align:center;bottom:calc(${100 * (hd[y] || 0) / hmx / 1.15}% + 3px);font-size:10px;font-weight:700">${hd[y] || 0}</span></div>`).join('')}</div><div class="lab" style="gap:6px">${hy.map(y => `<span>${south ? String(y).slice(2) + '/' + String(y + 1).slice(2) : y}</span>`).join('')}</div></div>` : ''}
       <div class="note">Sea surface temperature at one offshore point near the farms (${p.lat.toFixed(1)}°, ${p.lon.toFixed(1)}°), NOAA satellite analysis. Inside the fjords and at cage depth it can differ.</div>`;
   }
+  function pMur(z) {
+    const dmx = Math.max(1.5, ...z.an.map(x => Math.abs(x[2]))), lmx = Math.max(1, ...z.ly.map(x => Math.abs(x[1])));
+    const bars = (arr, mx) => { const pos = arr.every(x => x[1] >= 0), neg = arr.every(x => x[1] <= 0), one = pos || neg, base = one ? (pos ? 'bottom:0' : 'top:0') : null, k = one ? 88 : 46;
+      return `<div class="dvb" style="margin-top:14px;height:${one ? 90 : 120}px;gap:1.5px">${arr.map(x => `<div class="g"><i style="${base || (x[1] >= 0 ? 'bottom:50%' : 'top:50%')};height:${k * Math.abs(x[1]) / mx}%;background:${col(x[1])}"></i></div>`).join('')}<div style="position:absolute;left:0;right:0;${one ? (pos ? 'bottom:0' : 'top:0') : 'top:50%'};border-top:1px solid #b9c6bd"></div></div>`; };
+    return `<button class="back" id="back">‹ All zones</button>
+      <div class="card" style="padding:18px;border-left:5px solid ${col(z.a7)}"><div class="row" style="align-items:flex-start"><div style="min-width:0"><div class="kick" style="color:var(--mu)">Chile · ${esc(z.region)}</div><div style="font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15">${esc(z.zname)}</div><span class="tag" style="background:${col(z.a7)};color:#fff;margin-top:8px">${word(z.a7)}</span></div><div style="display:flex;gap:6px">${mapSvg(z.basin, z.id, wide() ? 170 : 132)}</div></div>
+        <div class="row" style="margin-top:14px;align-items:stretch"><div class="kp"><small>now, 7-day average</small><b class="num">${z.t7.toFixed(1)} °C</b></div><div class="kp" style="background:#fff;border:2px solid ${col(z.a7)}"><small>vs normal</small><b class="num" style="color:${col(z.a7)}">${sg(z.a7)} °C</b></div><div class="kp"><small>vs last year</small><b class="num" style="color:${z.vly > 0 ? 'var(--warm)' : 'var(--cold)'}">${sg(z.vly)} °C</b></div></div>
+        <div style="font-size:12.5px;color:var(--mu);margin-top:10px">${chTxt(z) || ''}${z.hot7 ? ` · ${z.hot7} of the last 7 days above 16.5 °C` : ''}</div></div>
+      <div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Day by day, gap to normal</b><span style="font-size:12px;color:var(--mu)">°C</span></div>${bars(z.an.map(x => [x[0], x[2]]), dmx)}<div class="row" style="font-size:9.5px;color:var(--mu);margin-top:4px"><span>${dS(z.an[0][0])}</span><span>${dS(z.last)}</span></div></div>
+      ${z.ly.length ? `<div class="card" style="padding:16px"><div class="row"><b style="font-size:14px">Day by day, gap to last year</b><span style="font-size:12px;color:var(--mu)">°C</span></div>${bars(z.ly, lmx)}<div class="row" style="font-size:9.5px;color:var(--mu);margin-top:4px"><span>${dS(z.ly[0][0])}</span><span>${dS(z.ly[z.ly.length - 1][0])}</span></div></div>` : ''}
+      <div class="note">Sea surface temperature on the 1 km sea cell nearest the farms (${z.p.lat.toFixed(2)}°, ${z.p.lon.toFixed(2)}°), NASA JPL MUR analysis: the source of the Innovex climate bulletin. Normal = MUR daily climatology. At cage depth it can differ.</div>`;
+  }
   function render() {
     const hot = Z.filter(z => z.a7 >= 1).sort((a, b) => b.a7 - a.a7), top = Z.slice().sort((a, b) => b.a7 - a.a7)[0], last = Z.map(z => z.last).sort().pop();
     if (wide() && !zone) zone = top.id;
@@ -204,7 +228,7 @@ body.zone #main{display:none}body.zone #detail{display:block}body.zone .back{dis
     else if (b) { zone = null; render(); }
   });
   fetch('../data/coast_hd.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { C = j; if (D) render(); });
-  fetch('../data/sea_temp.json', { cache: 'no-store' }).then(r => r.json()).then(j => { D = j; prep(); if (q.get('z') && Z.find(z => z.id === q.get('z'))) zone = q.get('z'); render(); })
+  Promise.all([fetch('../data/sea_temp.json', { cache: 'no-store' }).then(r => r.json()), fetch('../data/chile_sst_mur.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([j, m]) => { D = j; MU = m; prep(); if (q.get('z') && Z.find(z => z.id === q.get('z'))) zone = q.get('z'); render(); })
     .catch(() => { document.getElementById('page').innerHTML = '<div class="empty">Data not available.</div>'; });
 })();
 </script>

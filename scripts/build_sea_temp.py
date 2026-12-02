@@ -246,7 +246,13 @@ def ncei_fichiers(d0, d1):
     out = {}
     ms = sorted({(d0 + dt.timedelta(days=i)).strftime('%Y%m') for i in range((d1 - d0).days + 1)})
     for ym in ms:
-        st, raw = http(NCEI.format(ym=ym))
+        try:
+            st, raw = http(NCEI.format(ym=ym))
+        except RuntimeError as e:
+            if 'HTTP Error 404' in str(e) and ym == ms[-1]:    # debut de mois : le dossier du mois n'existe pas encore
+                print('   ', ym, 'pas encore publie', flush=True)
+                continue
+            raise
         for nom in set(re.findall(r'oisst-avhrr-v02r01\.(\d{8})(_preliminary)?\.nc', raw.decode('utf-8', 'replace'))):
             d = dt.date(int(nom[0][:4]), int(nom[0][4:6]), int(nom[0][6:]))
             if d0 <= d <= d1 and (d.isoformat() not in out or not nom[1]):

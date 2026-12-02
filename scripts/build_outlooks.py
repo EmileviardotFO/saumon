@@ -101,6 +101,19 @@ def norway():
             'method': 'Zone-by-generation simulation from the biomass register (growth = usual growth per degree-day at that weight and month × the generation\'s own advance × expected temperature; harvest = usual share of the stock at that weight). Run from this month and from the same month a year earlier; the ratio is applied to last year\'s actual harvest.'}
 
 
+
+def mur_txt():
+    """Phrase sur la temperature des zones d'elevage chiliennes (MUR-NASA a 1 km), si les donnees existent."""
+    p = os.path.join(ROOT, 'data', 'chile_sst_mur.json')
+    if not os.path.exists(p):
+        return ''
+    R = json.load(open(p)).get('regions') or {}
+    if not R:
+        return ''
+    sg2 = lambda v: ('+' if v >= 0 else '−') + f'{abs(v):.1f}'
+    parts = [f"{r} {sg2(x['anom'])} °C" + (f" ({sg2(x['vs_ly'])} vs last year)" if x.get('vs_ly') is not None else '') for r, x in R.items()]
+    return ' Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: ' + ', '.join(parts) + '.'
+
 def chile():
     W, OWN, CU, FE = L('chile_wellboats.json'), L('own_supply.json')['basins']['CL'], L('chile_customs.json'), L('chile_feed.json')['months']
     SD = W['species_same_days']; P = W['ll_projection']; mon = P['month']; Y = int(mon[:4]); m = int(mon[5:])
@@ -147,7 +160,7 @@ def chile():
         "Why it could still weigh: the US tariff (12.5 % since July 2026) pushes Chilean fish towards Brazil and Asia, where it meets Norwegian big fish; and coho is abundant this season.",
     ]
     drivers = [
-        ['down', 'Algae and El Niño, January to March', "The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points)."],
+        ['down', 'Algae and El Niño, January to March', "The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points)." + mur_txt()],
         ['down', 'Less biomass in the sea', f"Aquabench biomass {fv['biomass_yoy_pct']:+.1f} % on a year: fewer fish to harvest through the first half of {Y + 1}, unless they are harvested heavier."],
         ['either', 'Caligus and SRS', f"{cv['new']} farms added to Sernapesca's high-caligus list in the latest update ({cv['version'][:4]}-{cv['version'][4:6]}-{cv['version'][6:]}). Treatments slow growth; early harvests bring volume forward."],
         ['timing', 'US tariff', "12.5 % on Chilean salmon since 24 July 2026, exclusions under negotiation. A cut would pull fish back to the US and away from Brazil and Asia."],
