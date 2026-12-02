@@ -104,15 +104,22 @@ def norway():
 
 def mur_txt():
     """Phrase sur la temperature des zones d'elevage chiliennes (MUR-NASA a 1 km), si les donnees existent."""
-    p = os.path.join(ROOT, 'data', 'chile_sst_mur.json')
+    p = os.path.join(ROOT, 'data', 'sst_mur.json')
     if not os.path.exists(p):
         return ''
-    R = json.load(open(p)).get('regions') or {}
-    if not R:
+    zs = [z for z in json.load(open(p)).get('zones', []) if z.get('basin') == 'CL' and z.get('w', {}).get('anom') is not None]
+    if not zs:
         return ''
     sg2 = lambda v: ('+' if v >= 0 else '−') + f'{abs(v):.1f}'
-    parts = [f"{r} {sg2(x['anom'])} °C" + (f" ({sg2(x['vs_ly'])} vs last year)" if x.get('vs_ly') is not None else '') for r, x in R.items()]
+    parts = []
+    for z in zs:
+        t = f"{z['label'].split(' · ')[1]} {sg2(z['w']['anom'])} °C"
+        mo = z.get('month') or {}
+        if mo.get('ly') is not None and mo.get('avg5') is not None:
+            t += f" ({sg2(mo['t'] - mo['ly'])} on {mo['k'][:4] and int(mo['k'][:4]) - 1}, {sg2(mo['t'] - mo['avg5'])} on the five years before)"
+        parts.append(t)
     return ' Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: ' + ', '.join(parts) + '.'
+
 
 def chile():
     W, OWN, CU, FE = L('chile_wellboats.json'), L('own_supply.json')['basins']['CL'], L('chile_customs.json'), L('chile_feed.json')['months']
