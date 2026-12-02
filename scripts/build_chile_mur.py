@@ -88,7 +88,8 @@ def sea_cell(la, lo, day):
 
 
 def series(ds, var, la, lo, d0, d1):
-    rows = get(f'{ds}.csv?{var}[({d0}T09:00:00Z):1:({d1}T09:00:00Z)][({la})][({lo})]')
+    end = 'last' if d1 == 'last' else f'{d1}T09:00:00Z'
+    rows = get(f'{ds}.csv?{var}[({d0}T09:00:00Z):1:({end})][({la})][({lo})]')
     return {r[0][:10]: fl(r[3]) for r in rows or [] if fl(r[3]) is not None}
 
 
@@ -115,7 +116,7 @@ def main():
         if not c:
             errs.append(f'{name}: no sea cell'); print(name, 'pas de maille de mer'); continue
         t = series('jplMURSST41', 'analysed_sst', c[0], c[1], d0.isoformat(), d1.isoformat())
-        a = series('jplMURSST41anom1day', 'sstAnom', c[0], c[1], d0.isoformat(), d1.isoformat())
+        a = series('jplMURSST41anom1day', 'sstAnom', c[0], c[1], d0.isoformat(), 'last')     # l'anomalie a un jour de retard
         p = series('jplMURSST41', 'analysed_sst', c[0], c[1], ly(d0).isoformat(), ly(d1).isoformat())
         if not t:
             errs.append(f'{name}: no data'); continue
@@ -124,7 +125,7 @@ def main():
             d = d0 + dt.timedelta(days=i); k = d.isoformat()
             if k in t:
                 days.append([k, round(t[k], 2), None if a.get(k) is None else round(a[k], 2), None if p.get(ly(d).isoformat()) is None else round(p[ly(d).isoformat()], 2)])
-        w = days[-7:]
+        w = [x for x in days if x[2] is not None][-7:] or days[-7:]
         f = lambda j: round(st.mean(x[j] for x in w if x[j] is not None), 2) if any(x[j] is not None for x in w) else None
         out.append({'id': zid, 'region': reg, 'name': name, 'lat': la, 'lon': lo, 'cell': c, 'days': days,
                     'w': {'t': f(1), 'anom': f(2), 'ly': f(3), 'vs_ly': round(f(1) - f(3), 2) if f(3) is not None else None,
@@ -138,7 +139,7 @@ def main():
                       'vs_ly': round(st.mean(z['vs_ly'] for z in zs if z['vs_ly'] is not None), 2) if any(z['vs_ly'] is not None for z in zs) else None,
                       't': round(st.mean(z['t'] for z in zs), 2), 'n': len(zs)}
     json.dump({'meta': {'built': dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes'), 'to': d1.isoformat(),
-                        'source': 'NASA JPL MUR SST v4.1 (multi-satellite analysis, 0.01° ≈ 1 km, daily), via NOAA ERDDAP; anomaly = jplMURSST41anom1day (gap to the MUR daily climatology)',
+                        'source': 'NASA JPL MUR SST v4.1 (multi-satellite analysis, 0.01° ≈ 1 km, daily), via NOAA ERDDAP; anomaly = jplMURSST41anom1day (gap to the MUR daily climatology 2003-2014)',
                         'note': 'Same satellite product as the Innovex climate bulletin. One sea cell per farming area; 7-day averages. Last year = same days 52 weeks earlier.',
                         'errors': errs},
                'regions': reg, 'zones': out}, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False, allow_nan=False)
