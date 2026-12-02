@@ -60,7 +60,8 @@ def fmt(x, d=1):
 
 
 def view(basin, name, page, updated, data_to, nxt, headline, **kw):
-    out = {'basin': basin, 'name': name, 'page': page,
+    # 'intro' = two or three plain sentences: what is measured and why it matters, for any reader.
+    out = {'basin': basin, 'name': name, 'page': page, 'intro': '',
            'meta': {'updated': updated, 'data_to': data_to, 'next': nxt},
            'headline': headline, 'tiles': [], 'summary': [], 'charts': [], 'last_year': [],
            'drivers': [], 'sections': [], 'links': [], 'method': ''}
@@ -119,7 +120,10 @@ def gb_mortality():
                        ['Emptied / stocked', f"{mo.get('emptied', 0)} / {mo.get('stocked', 0)}", 'farms this month']],
                 summary=summary, charts=charts, sections=sections,
                 links=[['Mortality by farm', 'scotland-mortality.html'], ['Scotland outlook', 'scotland-outlook.html']],
-                method=f"{M['meta'].get('note', '')} Source: {M['meta'].get('source', '')}.")
+                method=f"{M['meta'].get('note', '')} Source: {M['meta'].get('source', '')}.",
+                intro='Each month, every Scottish farm reports the share of its fish that died. Above about 2 % in a '
+                      'month is a bad month; above 5 % a farm is in serious trouble. Fewer fish surviving means less '
+                      'salmon to sell a few months later.')
 
 
 # ---------------------------------------------------------------- Ecosse : mises a l'eau
@@ -168,7 +172,10 @@ def gb_stocking():
                                     for e in ev],
                            'note': 'Smolts: SEPA tonnes where published, otherwise estimated (~) from licence capacity.'}],
                 links=[['Stocking and cycles', 'scotland-cycles.html'], ['Scotland outlook', 'scotland-outlook.html']],
-                method=S['meta'].get('note', ''))
+                method=S['meta'].get('note', ''),
+                intro='Young salmon (smolts) are put into sea farms, then grow for about 18 to 24 months before '
+                      'harvest. Counting the farms stocked today tells how much salmon Scotland can sell in one to two '
+                      "years. 'Licence capacity' is the maximum weight of fish the farm is allowed to hold.")
 
 
 # ---------------------------------------------------------------- wellboats (utilitaires)
@@ -215,9 +222,8 @@ def wellboat_view(basin, name, page, W, group_of, unit_word, group_title):
     if groups:
         summary.append('By ' + group_title.lower() + ': ' +
                        ', '.join(f'{g} {gc.get(g, 0)}' for g in groups[:5]) + '.')
-    summary.append('Wellboat calls are an early signal, seen before trade data, not a measure of tonnes: '
-                   f'boat size and loads differ. The weekly series starts in {week_label(sorted(weekly)[0])}; '
-                   'a year-earlier figure is shown only where the series already existed.')
+    summary.append(f'The weekly count starts in {week_label(sorted(weekly)[0])}; a year-earlier figure is shown '
+                   'only where the count already existed.')
     last12 = weeks[-12:]
     charts = [{'title': f'{unit_word.capitalize()} by week, last 12 weeks vs a year earlier, number',
                'series': [['a year earlier', LAST], ['this year', CUR]],
@@ -235,7 +241,14 @@ def wellboat_view(basin, name, page, W, group_of, unit_word, group_title):
                  'value': cur, 'change': pct(cur, prev) if has_prev else None,
                  'cur': prev if has_prev else None, 'cur_label': 'same weeks a year earlier'},
                 tiles=[[week_label(w), str(sum(weekly.get(w, {}).values())), unit_word] for w in last4[-2:]],
-                summary=summary, charts=charts, method=f"{W['meta'].get('note', '')} Source: {W['meta'].get('source', '')}.")
+                summary=summary, charts=charts, method=f"{W['meta'].get('note', '')} Source: {W['meta'].get('source', '')}.",
+                intro=WELLBOAT_INTRO)
+
+
+WELLBOAT_INTRO = ('A wellboat is a ship with seawater tanks that carries live salmon from the farm to the slaughter '
+                  'plant. Every trip it makes is picked up by its position signal (AIS). More trips usually means '
+                  'more fish being harvested, weeks before the official figures. It counts trips, not tonnes: '
+                  'boats and loads differ in size.')
 
 
 def _group(weekly, weeks, group_of):
@@ -249,7 +262,7 @@ def _group(weekly, weeks, group_of):
 def fo_wellboats():
     W = load('faroe_wellboats.json')
     v = wellboat_view('fo_wellboats', 'Faroe Islands · Wellboats', 'production.html#faroe', W,
-                      lambda k: k, 'deliveries to harvest plants', 'Harvest plant')
+                      lambda k: k, 'wellboat trips to the slaughter plants', 'Slaughter plant')
     v['links'] = [['Faroe Islands outlook', 'outlook.html?b=fo']]
     return v
 
@@ -258,7 +271,7 @@ def ca_wellboats():
     W = load('canada_wellboats.json')
     prov = {'BC': 'British Columbia', 'NB': 'New Brunswick', 'NL': 'Newfoundland', 'NS': 'Nova Scotia'}
     v = wellboat_view('ca_wellboats', 'Canada · Wellboats', 'outlook.html?b=ca', W,
-                      lambda k: prov.get(k.split('|')[0], k.split('|')[0]), 'wellboat calls', 'Province')
+                      lambda k: prov.get(k.split('|')[0], k.split('|')[0]), 'wellboat trips', 'Province')
     v['links'] = [['Canada outlook', 'outlook.html?b=ca']]
     return v
 
@@ -281,17 +294,19 @@ def gb_wellboats():
     cos = [c for c in cos if monthly[c].get(full, 0) or monthly[c].get(ago(full), 0)]
     return view('gb_wellboats', 'Scotland · Wellboats', 'scotland.html', G['meta'].get('built', TODAY),
                 f"positions to {G['meta']['last'][:10]}", 'daily AIS update',
-                {'label': f'Wellboat stops at sea farms, {ym_label(full)}, number',
+                {'label': f'Wellboat visits to salmon farms, {ym_label(full)}, number of visits',
                  'value': cur, 'change': pct(cur, prev), 'cur': prev, 'cur_label': ym_label(ago(full))},
                 tiles=[[f'{ym_label(last.strftime("%Y-%m"))} so far', str(tot(last.strftime('%Y-%m'))),
                         f'to {last.day} {MONTHS[last.month - 1]}']],
-                summary=[f'{cur} wellboat stops at sea farms in {ym_label(full)}, against {prev} a year earlier.',
-                         'A stop is a boat visit within 1.5 km of a farm (AIS). It shows activity at the farms '
-                         '(harvest, stocking, treatment), not tonnes.'],
-                charts=[{'title': 'Wellboat stops at farms by month, last 12 months vs a year earlier, number',
+                summary=[f'{cur} wellboat visits to salmon farms in {ym_label(full)}, against {prev} a year earlier.',
+                         'A visit means the boat stopped next to a farm (less than 1.5 km away). It can be to collect '
+                         'fish for slaughter, to bring young fish, or to treat fish: it shows how busy the farms are, '
+                         'not how many tonnes left.'],
+                intro=WELLBOAT_INTRO,
+                charts=[{'title': 'Wellboat visits to farms by month, last 12 months vs a year earlier, number of visits',
                          'series': [['a year earlier', LAST], ['this year', CUR]],
                          'groups': [{'label': ym_label(k), 'vals': [tot(ago(k)), tot(k)]} for k in months], 'dec': 0},
-                        {'title': f'Wellboat stops by farmer, {ym_label(full)} vs a year earlier, number',
+                        {'title': f'Wellboat visits by farming company, {ym_label(full)} vs a year earlier, number of visits',
                          'series': [['a year earlier', LAST], [ym_label(full), CUR]],
                          'groups': [{'label': c, 'vals': [monthly[c].get(ago(full), 0), monthly[c].get(full, 0)]}
                                     for c in cos], 'dec': 0}],
@@ -361,48 +376,272 @@ def us_prices():
                            'cols': ['Month'] + [COUNTRY.get(o, o) for o in main] + ['All origins'], 'rows': tbl,
                            'note': 'Customs value divided by tonnes. A month with under 5 t from an origin is left blank.'}],
                 links=[['Markets and prices', 'production.html']],
+                intro='What the United States paid, per kilo, for the salmon it imported, by country of origin, from '
+                      'official US customs records. It is the declared price at departure, before transport and duty: '
+                      'good to compare countries and months, not the price in a US shop.',
                 method=f"{U['meta'].get('source', '')}. Forms: HTS10 codes for fresh whole and fresh fillets of "
                        'Atlantic salmon. Prices are customs values per kg (FAS), in US dollars.')
 
 
+# ---------------------------------------------------------------- temperature de la mer
+
+TEMP_INTRO = ('Sea surface temperature where the salmon farms are, from satellites (NOAA). Salmon grow best '
+              'between about 12 and 16 °C. Colder water slows growth, so fish reach harvest size later; '
+              'above about 17 to 18 °C the fish get stressed and more of them can die.')
+
+
+def temp_view(code, sid, name):
+    T = load('sea_temp.json')
+    pts = [p for p in T['points'] if p['basin'] == code and p.get('recent')]
+    if not pts:
+        raise ValueError(f'no points for {code}')
+    def last7(p):
+        days = sorted(p['recent'])[-7:]
+        return sum(p['recent'][d] for d in days) / len(days), days[-1]
+    def normal7(p, last_day):
+        d = dt.date.fromisoformat(last_day)
+        doy = [str(min(365, (d - dt.timedelta(days=i)).timetuple().tm_yday)) for i in range(7)]
+        vals = [p['clim'][k] for k in doy if k in p['clim']]
+        return sum(vals) / len(vals) if vals else None
+    rows = []
+    for p in pts:
+        v, day = last7(p)
+        n = normal7(p, day)
+        rows.append((p['label'].split(' · ', 1)[-1], v, n, day, p))
+    avg = sum(x[1] for x in rows) / len(rows)
+    navg = sum(x[2] for x in rows if x[2] is not None) / max(1, len([x for x in rows if x[2] is not None]))
+    diff = avg - navg
+    day = max(x[3] for x in rows)
+    dd = dt.date.fromisoformat(day)
+    word = 'warmer' if diff > 0.3 else 'colder' if diff < -0.3 else 'about as warm'
+    first = (f'The sea at the farms is {fmt(avg)} °C on average over the last 7 days, '
+             + (f'{fmt(abs(diff))} °C {word} than usual for the time of year ({fmt(navg)} °C).' if word != 'about as warm'
+                else f'about normal for the time of year ({fmt(navg)} °C).'))
+    summary = [first]
+    hot = [x for x in rows if x[1] >= 16.5]
+    if hot:
+        summary.append('Above 16.5 °C, a level where salmon start to suffer: ' + ', '.join(x[0] for x in hot) + '.')
+    if diff > 0.3:
+        summary.append('Warmer water in winter usually means faster growth; in summer it raises the risk of disease and deaths.')
+    elif diff < -0.3:
+        summary.append('Colder water slows growth: fish take longer to reach harvest size.')
+    alerts = [a for a in T['meta'].get('alerts', []) if a.get('basin') == code and a.get('level')]
+    for a in alerts:
+        summary.append(f"Alert: {a['label'].split(' · ', 1)[-1]} is {a['level']} ({a['anom7']:+.1f} °C against normal).")
+    # 12 derniers mois, moyenne des points, contre la normale
+    months = sorted({m for p in pts for m in p.get('monthly', {})})[-12:]
+    def mavg(m):
+        v = [p['monthly'][m] for p in pts if m in p.get('monthly', {})]
+        return sum(v) / len(v) if v else None
+    def mnorm(m):
+        k = str(int(m[5:7]))
+        v = [p['normal'][k] for p in pts if k in p.get('normal', {})]
+        return sum(v) / len(v) if v else None
+    out = view(sid, name, 'sea-temperature.html', T['meta'].get('generated', TODAY)[:10],
+               f'satellite data to {dd.day} {MONTHS[dd.month - 1]}', 'daily',
+               {'label': f'Sea temperature at the farms, last 7 days to {dd.day} {MONTHS[dd.month - 1]}, °C',
+                'value': r(avg), 'change': None, 'cur': r(navg), 'cur_label': 'usual for the time of year'},
+               tiles=[[x[0][:28], f'{fmt(x[1])} °C', (f'{x[1] - x[2]:+.1f} °C vs usual' if x[2] is not None else '')]
+                      for x in rows[:6]],
+               summary=summary,
+               charts=[{'title': 'Sea temperature by farming area, last 7 days vs usual, °C',
+                        'series': [['usual for the time of year', LAST], ['last 7 days', CUR]],
+                        'groups': [{'label': x[0], 'vals': [r(x[2]), r(x[1])]} for x in rows], 'dec': 1},
+                       {'title': 'Sea temperature by month, last 12 months vs usual, °C',
+                        'series': [['usual (2016–2025 average)', LAST], ['this year', CUR]],
+                        'groups': [{'label': ym_label(m), 'vals': [r(mnorm(m)), r(mavg(m))]} for m in months], 'dec': 1}],
+               links=[['Sea temperature and algae', 'sea-temperature.html']],
+               method=f"{T['meta'].get('source', '')}. Usual = average of {T['meta'].get('normal', '2016-2025')} "
+                      f"for the same days. {T['meta'].get('note', '')}",
+               intro=TEMP_INTRO)
+    if code == 'CL':
+        e = T.get('enso', {})
+        if e.get('status'):
+            out['summary'].append(f"El Niño: {e['status']} (US weather agency, {e.get('issued', '')}). "
+                                  'El Niño warms the Chilean sea and raises the risk of toxic algae and mass deaths '
+                                  'in the southern summer (January to March).')
+    return out
+
+
+# ---------------------------------------------------------------- prix spot norvegien
+
+def no_spot():
+    D = load('data.json')
+    W = [w for w in D.get('weekly', []) if w.get('p_avg') and w.get('price_week')]
+    def year_of(w):
+        pw, rw, ry = w['price_week'], w['report_week'], w['report_year']
+        return ry - 1 if pw > rw + 10 else ry + 1 if rw > pw + 40 else ry
+    S = {}
+    for w in W:
+        S[(year_of(w), w['price_week'])] = w
+    keys = sorted(S)
+    y, wk = keys[-1]
+    cur = S[(y, wk)]
+    prev = S.get((y - 1, wk))
+    sizes = ['1-2', '2-3', '3-4', '4-5', '5-6', '6-7', '7-8', '8-9', '9+']
+    last12 = keys[-12:]
+    return view('no_spot', 'Norway · Salmon price', 'production.html', TODAY, f'week {wk} {y}',
+                'every week (Sitagri index)',
+                {'label': f'Norwegian salmon spot price, week {wk} {y}, all sizes, NOK/kg',
+                 'value': r(cur['p_avg'], 2), 'change': pct(cur['p_avg'], prev['p_avg']) if prev else None,
+                 'cur': r(prev['p_avg'], 2) if prev else None, 'cur_label': f'week {wk} {y - 1}'},
+                tiles=[['Price, 3–4 kg fish', f"{fmt(cur.get('p_3-4'), 2)} NOK/kg", ''],
+                       ['Price, 6–7 kg fish', f"{fmt(cur.get('p_6-7'), 2)} NOK/kg", ''],
+                       ['Fish of 5 kg and more', f"{fmt(cur.get('sh_5plus'), 0)} %", 'of the fish sold']],
+                summary=[f"In week {wk} {y}, fresh whole Norwegian salmon sold at {fmt(cur['p_avg'], 2)} NOK per kilo "
+                         'on average' + (f", against {fmt(prev['p_avg'], 2)} NOK a year earlier." if prev else '.'),
+                         'Bigger fish usually fetch a higher price per kilo; when many big fish arrive at once, '
+                         'the premium shrinks.'],
+                charts=[{'title': 'Spot price by week, last 12 weeks vs a year earlier, NOK/kg',
+                         'series': [['a year earlier', LAST], ['this year', CUR]],
+                         'groups': [{'label': f'W{k[1]}', 'vals': [r(S[(k[0] - 1, k[1])]['p_avg'], 2) if (k[0] - 1, k[1]) in S else None,
+                                                                   r(S[k]['p_avg'], 2)]} for k in last12], 'dec': 1},
+                        {'title': f'Spot price by fish size, week {wk} {y} vs a year earlier, NOK/kg',
+                         'series': [['a year earlier', LAST], ['this week', CUR]],
+                         'groups': [{'label': f'{z} kg', 'vals': [r(prev.get('p_' + z), 2) if prev else None, r(cur.get('p_' + z), 2)]}
+                                    for z in sizes], 'dec': 1}],
+                links=[['Prices on the website', 'production.html']],
+                method=f"Weekly Norwegian salmon price index ({cur.get('src', 'Sitagri, Sjømat Norge')}), fresh head-on gutted "
+                       'salmon, free on truck Oslo, by size class. Price week = the week the fish was sold.',
+                intro='The price Norwegian farmers got for one kilo of fresh salmon (head on, gutted) during the week, '
+                      'in Norwegian kroner. Norway sells over half of the world\'s farmed salmon, so its weekly price '
+                      'sets the tone for the whole market.')
+
+
+# ---------------------------------------------------------------- Norvege : sante des poissons
+
+def no_health():
+    D = load('data.json')
+    rec = [x for x in D['records'] if 1 <= x['po'] <= 13]
+    agg = defaultdict(lambda: [0.0, 0.0])
+    for x in rec:
+        a = agg[(x['year'], x['month'])]
+        a[0] += x.get('dodfisk_stk') or 0
+        a[1] += x.get('behfisk_stk') or 0
+    mort = {k: (v[0] / v[1] * 100 if v[1] else None) for k, v in agg.items()}
+    ly, lm = max(mort)
+    months = []
+    for i in range(11, -1, -1):
+        m = lm - i
+        yy = ly + (m - 1) // 12
+        months.append((yy, (m - 1) % 12 + 1))
+    cur, prev = mort[(ly, lm)], mort.get((ly - 1, lm))
+    B = D['bw_weekly']['rows']
+    by = defaultdict(list)
+    for x in B:
+        if x.get('lice') is not None:
+            by[(x['y'], x['w'])].append(x)
+    wy, ww = max(by)
+    lice = lambda k: (sum(x['lice'] for x in by[k]) / len(by[k])) if by.get(k) else None
+    lnow, lprev = lice((wy, ww)), lice((wy - 1, ww))
+    zones_now = {x['po']: x for x in by[(wy, ww)]}
+    zones_prev = {x['po']: x for x in by.get((wy - 1, ww), [])}
+    return view('no_health', 'Norway · Fish health', 'production.html', TODAY,
+                f'mortality to {MONTHS[lm - 1]} {ly}, lice to week {ww}', 'monthly register, weekly lice counts',
+                {'label': f'Fish that died in the month, Norway, {MONTHS[lm - 1]} {ly}, % of fish',
+                 'value': r(cur, 2), 'change': None, 'cur': r(prev, 2), 'cur_label': f'{MONTHS[lm - 1]} {ly - 1}'},
+                tiles=[['Sea lice per fish', fmt(lnow, 2), f'week {ww}, limit 0.5'],
+                       ['A year earlier', fmt(lprev, 2), f'week {ww} {wy - 1}']],
+                summary=[f'In {MONTHS[lm - 1]} {ly}, {fmt(cur, 2)} % of the salmon in Norwegian sea farms died, against '
+                         f'{fmt(prev, 2)} % a year earlier.',
+                         f'Sea lice: {fmt(lnow, 2)} adult female lice per fish on average in week {ww}, against '
+                         f'{fmt(lprev, 2)} a year earlier. Farms must stay under 0.5 (0.2 in spring), or treat the '
+                         'fish or harvest early.'],
+                charts=[{'title': 'Fish that died each month, Norway, last 12 months vs a year earlier, % of fish',
+                         'series': [['a year earlier', LAST], ['this year', CUR]],
+                         'groups': [{'label': f'{MONTHS[m - 1]} {y}', 'vals': [r(mort.get((y - 1, m)), 2), r(mort.get((y, m)), 2)]}
+                                    for y, m in months], 'dec': 2},
+                        {'title': f'Sea lice by production zone, week {ww}, adult female lice per fish',
+                         'series': [['a year earlier', LAST], ['this year', CUR]],
+                         'groups': [{'label': f'Zone {po}', 'vals': [r(zones_prev[po]['lice'], 2) if po in zones_prev else None,
+                                                                     r(zones_now[po]['lice'], 2)]} for po in sorted(zones_now)],
+                         'dec': 2, 'note': 'Zones from 1 (south, near Sweden) to 13 (far north, Finnmark).'}],
+                links=[['Fish health on the website', 'production.html']],
+                method='Mortality: dead fish reported in the month divided by fish at sea, all 13 production zones '
+                       '(Fiskeridirektoratet biomass register). Lice: average of the weekly counts reported by the farms '
+                       f"({D['bw_weekly']['meta'].get('source', 'BarentsWatch')}).",
+                intro='Two simple signs of how healthy Norwegian salmon are. Deaths: the share of fish that died during '
+                      'the month. Sea lice: small parasites that stick to the salmon; when there are too many, farms '
+                      'must treat the fish, which stresses them, or harvest them early and smaller.')
+
+
 # ---------------------------------------------------------------- manifeste
 
-SCREENS = [
-    ('Scotland', 'gb_mortality', 'Mortality', 'cross.case', gb_mortality),
-    ('Scotland', 'gb_stocking', 'Stocking', 'arrow.down.to.line', gb_stocking),
-    ('Scotland', 'gb_wellboats', 'Wellboats', 'ferry', gb_wellboats),
-    ('Faroe Islands', 'fo_wellboats', 'Wellboats', 'ferry', fo_wellboats),
-    ('Canada', 'ca_wellboats', 'Wellboats', 'ferry', ca_wellboats),
-    ('United States', 'us_prices', 'Import prices', 'dollarsign.circle', us_prices),
-]
+# Ecrans generes ici : id -> fonction
+BUILDERS = {
+    'gb_mortality': gb_mortality, 'gb_stocking': gb_stocking, 'gb_wellboats': gb_wellboats,
+    'fo_wellboats': fo_wellboats, 'ca_wellboats': ca_wellboats, 'us_prices': us_prices,
+    'no_spot': no_spot, 'no_health': no_health,
+    'temp_no': lambda: temp_view('NO', 'temp_no', 'Norway · Sea temperature'),
+    'temp_cl': lambda: temp_view('CL', 'temp_cl', 'Chile · Sea temperature'),
+    'temp_gb': lambda: temp_view('GB', 'temp_gb', 'Scotland · Sea temperature'),
+    'temp_fo': lambda: temp_view('FO', 'temp_fo', 'Faroe Islands · Sea temperature'),
+    'temp_ca': lambda: temp_view('CA', 'temp_ca', 'Canada · Sea temperature'),
+}
 
-BASINS = [('no', 'Norway'), ('cl', 'Chile'), ('gb', 'Scotland'), ('fo', 'Faroe Islands'), ('ca', 'Canada')]
+OUTLOOK_INTRO = ('How much salmon this country should harvest in the coming months and next year, compared with '
+                 'last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt).')
+
+# Onglets de l'app. Chaque ecran : (id, titre court, icone SF Symbols, fichier). Fichier None = genere ici.
+TABS = [
+    ('world', 'World', 'globe.europe.africa.fill', [('global', 'Overview', 'globe', 'outlook_global.json')]),
+    ('norway', 'Norway', 'n.circle.fill', [('no', 'Outlook', 'chart.bar.fill', 'outlook_no.json'),
+                                           ('no_health', 'Fish health', 'cross.case.fill', None),
+                                           ('temp_no', 'Sea temperature', 'thermometer.medium', None)]),
+    ('chile', 'Chile', 'c.circle.fill', [('cl', 'Outlook', 'chart.bar.fill', 'outlook_cl.json'),
+                                         ('temp_cl', 'Sea temperature', 'thermometer.medium', None)]),
+    ('prices', 'Prices', 'dollarsign.circle.fill', [('no_spot', 'Norway spot', 'chart.line.uptrend.xyaxis', None),
+                                                     ('us_prices', 'US imports', 'shippingbox.fill', None)]),
+    ('more', 'More', 'square.grid.2x2.fill', [
+        ('gb', 'Scotland · Outlook', 'chart.bar.fill', 'outlook_gb.json'),
+        ('gb_mortality', 'Scotland · Mortality', 'cross.case.fill', None),
+        ('gb_stocking', 'Scotland · Stocking', 'arrow.down.to.line', None),
+        ('gb_wellboats', 'Scotland · Wellboats', 'ferry.fill', None),
+        ('temp_gb', 'Scotland · Sea temperature', 'thermometer.medium', None),
+        ('fo', 'Faroe Islands · Outlook', 'chart.bar.fill', 'outlook_fo.json'),
+        ('fo_wellboats', 'Faroe Islands · Wellboats', 'ferry.fill', None),
+        ('temp_fo', 'Faroe Islands · Sea temperature', 'thermometer.medium', None),
+        ('ca', 'Canada · Outlook', 'chart.bar.fill', 'outlook_ca.json'),
+        ('ca_wellboats', 'Canada · Wellboats', 'ferry.fill', None),
+        ('temp_ca', 'Canada · Sea temperature', 'thermometer.medium', None)]),
+]
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    more, failed = [], []
-    for section, sid, title, icon, fn in SCREENS:
+    built, failed = set(), []
+    for sid, fn in BUILDERS.items():
+        path = os.path.join(OUT, sid + '.json')
         try:
             v = fn()
-            with open(os.path.join(OUT, sid + '.json'), 'w', encoding='utf-8') as f:
+            with open(path, 'w', encoding='utf-8') as f:
                 json.dump(v, f, ensure_ascii=False, separators=(',', ':'))
-            more.append({'id': sid, 'section': section, 'title': title, 'icon': icon, 'file': f'app/{sid}.json'})
+            built.add(sid)
             print(f'ok  {sid}')
         except Exception:
             failed.append(sid)
             print(f'ERR {sid}', file=sys.stderr)
             traceback.print_exc()
-            if os.path.exists(os.path.join(OUT, sid + '.json')):        # garder la derniere version
-                more.append({'id': sid, 'section': section, 'title': title, 'icon': icon, 'file': f'app/{sid}.json'})
-    manifest = {'version': 1, 'built': TODAY,
-                'home': {'id': 'global', 'title': 'World', 'file': 'outlook_global.json'},
-                'basins': [{'id': b, 'title': t, 'file': f'outlook_{b}.json'}
-                           for b, t in BASINS if os.path.exists(os.path.join(DATA, f'outlook_{b}.json'))],
-                'more': more, 'failed': failed}
+            if os.path.exists(path):                 # garder la derniere version
+                built.add(sid)
+    tabs = []
+    for tid, title, icon, screens in TABS:
+        items = []
+        for sid, stitle, sicon, file in screens:
+            if file is None and sid not in built:
+                continue
+            if file and not os.path.exists(os.path.join(DATA, file)):
+                continue
+            item = {'id': sid, 'title': stitle, 'icon': sicon, 'file': file or f'app/{sid}.json'}
+            if file and file.startswith('outlook_') and sid != 'global':
+                item['intro'] = OUTLOOK_INTRO
+            items.append(item)
+        if items:
+            tabs.append({'id': tid, 'title': title, 'icon': icon, 'screens': items})
+    manifest = {'version': 2, 'built': TODAY, 'tabs': tabs, 'failed': failed}
     with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
-    print(f"manifest: {len(manifest['basins'])} basins, {len(more)} screens, failed: {failed or 'none'}")
+    print(f"manifest: {len(tabs)} tabs, {sum(len(t['screens']) for t in tabs)} screens, failed: {failed or 'none'}")
 
 
 if __name__ == '__main__':
