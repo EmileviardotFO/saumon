@@ -964,7 +964,7 @@ def news_view(basin=None):
             except Exception:  # noqa: BLE001
                 pass
             if pts:
-                v['intro'] = ' '.join(pts)
+                v['intro'] = '\n'.join(pts)
                 v['intro_title'] = f"{BASIN_NAMES.get(basin, basin)}, where things stand"
                 v['keep_intro'] = True
         except Exception:  # noqa: BLE001
