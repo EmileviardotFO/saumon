@@ -951,7 +951,64 @@ def news_view(basin=None):
              intro=f'What happened this week in {who}: one line per subject, with its source. Tap to read the '
                    'original article. Filter by country or by theme.')
     v['news'] = items
+    if basin:
+        try:
+            pts = basin_news_brief(basin)
+            if pts:
+                v['intro'] = ' '.join(pts)
+                v['intro_title'] = f"{BASIN_NAMES.get(basin, basin)}, where things stand"
+                v['keep_intro'] = True
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
     return v
+
+
+OUTLOOK_NAME = {'NO': 'Norway', 'CL': 'Chile (Atlantic)', 'GB': 'Scotland', 'FO': 'Faroe Islands', 'CA': 'Canada',
+                'AU': 'Tasmania', 'IS': 'Iceland'}
+
+
+def basin_news_brief(basin):
+    """Le point sur un bassin, en tete de son onglet News : la prevision d'offre, les episodes de mortalite recents,
+    les grands sujets de la semaine, et ce qui est arrive apres la derniere prevision (pas encore pris en compte)."""
+    out = []
+    G = load('outlook_global.json')
+    upd = (G.get('meta') or {}).get('updated', '')
+    row = next((b for b in G.get('basins', []) if b['name'] == OUTLOOK_NAME.get(basin)), None)
+    if row and row.get('cur') and row.get('next'):
+        y = dt.date.today().year
+        out.append(f"Outlook: harvest {fmt(row['cur'], 1)} kt in {y}, {fmt(row['next'], 1)} kt expected in {y + 1} "
+                   f"({spc(pct(row['next'], row['cur']))}).")
+    E = load('events.json')
+    cut = (dt.date.today() - dt.timedelta(days=75)).strftime('%Y-%m')
+    evs = [e for e in (E.get('auto') or []) + (E.get('manual') or []) if e.get('basin') == basin and (e.get('date') or '') >= cut]
+    evs.sort(key=lambda e: e.get('date', ''), reverse=True)
+    seen = set()
+    for e in evs[:4]:
+        n = _en_note(e.get('note') or '')
+        if n in seen or any(c in n for c in 'øæåþðÞØÆÅñ'):
+            continue
+        seen.add(n)
+        when = ym_label(e['date'].replace('-', '')[:6]) if len(e.get('date', '')) >= 7 else ''
+        out.append(f"Mortality, {when}: {n.rstrip('.')}.")
+    D = load('stories.json')
+    st = D.get('stories', [])
+    plain = lambda t: t and all(ord(c) < 128 or c in '–—’‘“”€°' for c in t)
+    mine = [x for x in st if x.get('basin') == basin]
+    mine.sort(key=lambda x: -len(x.get('arts', [])))
+    k = 0
+    for x in mine:
+        t = next((a['title'] for a in x.get('arts', []) if a.get('lang') == 'en' and plain(a.get('title'))), None)
+        if not t:
+            continue
+        t = t[7:] if t.startswith('News - ') else t
+        if any(t[:40] in o for o in out):
+            continue
+        na = len(x.get('arts', []))
+        out.append(f"News: {t.rstrip('.')} ({na} article{'s' if na > 1 else ''}).")
+        k += 1
+        if k >= 4:
+            break
+    return out
 
 
 # ---------------------------------------------------------------- situation : les 4 derniers mois par bassin
@@ -2954,7 +3011,8 @@ CATEGORIES = [
                                                ('gb_mortality', 'Mortality', 'cross.case.fill', None),
                                                ('gb_stocking', 'Stocking', 'arrow.down.to.line', None),
                                                ('gb_wellboats', 'Wellboats', BOAT, None),
-                                               ('temp_gb', 'Sea temp.', TEMP, None)]),
+                                               ('temp_gb', 'Sea temp.', TEMP, None),
+                                               ('news_gb', 'News', NEWS, None)]),
     ('faroe', 'Faroe Islands', 'f.circle.fill', [('now_fo', 'Now', NOW, None),
                                                  ('fo', 'Outlook', OUTLOOK, 'outlook_fo.json'),
                                                  ('fo_wellboats', 'Wellboats', BOAT, None),
@@ -3099,7 +3157,7 @@ def main():
         if items:
             flag, c1, c2 = LOOK.get(tid, ('', '#1f9a6d', '#0a4a37'))
             cats.append({'id': tid, 'title': title, 'icon': icon, 'flag': flag, 'colors': [c1, c2],
-                         'screens': items[:6]})
+                         'screens': items[:7]})
     alerts = [{'id': 'alert_gb_mortality', 'title': 'Scotland mortality report', 'icon': 'bell.badge.fill',
                'file': 'app/alert_gb_mortality.json'}] if 'alert_gb_mortality' in built else []
     manifest = {'version': 3, 'built': TODAY, 'categories': cats, 'alerts': alerts, 'failed': failed}
