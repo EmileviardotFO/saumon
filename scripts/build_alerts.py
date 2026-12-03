@@ -48,7 +48,8 @@ biomass), cuts or raises of harvest volume or guidance, large biological events 
 storm, low oxygen) at farms, or a regulation that directly changes volumes. Ignore results, deals, people, markets,
 opinion, minor incidents and anything already in "already_alerted".
 Several headlines about the same event make ONE alert. Use only facts in the headlines; never invent a figure.
-Answer with a JSON array only, maybe empty: [{"items": [k, ...], "basin": "NO|CL|GB|FO|IS|CA|AU|IE|NZ|US",
+Most headlines are not alerts: answer with very few items, usually zero to three.
+Answer with a JSON array only, no comment, maybe empty: [{"items": [k, ...], "basin": "NO|CL|GB|FO|IS|CA|AU|IE|NZ|US",
 "title": "English, under 75 characters, starts with the company or place", "body": "English, one sentence under 140
 characters, what happened and why it matters for supply"}]"""
 
@@ -101,7 +102,7 @@ def ask_claude(items, already, key):
     payload = {'headlines': [{'k': k, 'title': c['title'], 'basin_guess': c.get('basin'), 'source': c.get('source'),
                               'date': c['date'], 'articles': c['n']} for k, c in items],
                'already_alerted': already}
-    body = {'model': MODEL, 'max_tokens': 1500, 'system': PROMPT,
+    body = {'model': MODEL, 'max_tokens': 4000, 'system': PROMPT,
             'messages': [{'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}]}
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode('utf-8'),
                                  headers={'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
@@ -115,8 +116,14 @@ def ask_claude(items, already, key):
         raise RuntimeError(f'HTTP {e.code}: {msg[:200]}') from None
     claude_budget.record('alerts', MODEL, rep.get('usage'))
     txt = ''.join(b.get('text', '') for b in rep.get('content', []) if b.get('type') == 'text').strip()
+    txt = re.sub(r'^```(json)?|```$', '', txt.strip()).strip()
     a, b = txt.find('['), txt.rfind(']')
-    return json.loads(txt[a:b + 1]) if a >= 0 and b > a else []
+    try:
+        out = json.loads(txt[a:b + 1]) if a >= 0 and b > a else []
+    except ValueError:
+        raise RuntimeError(f'unreadable answer ({rep.get("stop_reason")}): {txt[:300]}') from None
+    print(f'  Claude: {len(items)} headlines -> {len(out)} alert(s), stop {rep.get("stop_reason")}')
+    return out
 
 
 def by_rules(items):
@@ -138,16 +145,18 @@ def supply_alerts(state, recent_titles):
     key = os.environ.get('ANTHROPIC_API_KEY')
     method = 'rules'
     picks = []
+    batch = new[:160]
     if key and claude_budget.allowed():
         try:
-            picks = ask_claude(new[:60], recent_titles, key)
+            for i in range(0, len(batch), 40):   # 40 titres par appel : reponse courte, jamais coupee
+                picks += ask_claude(batch[i:i + 40], recent_titles + [p.get('title', '') for p in picks], key)
             method = MODEL
         except Exception as ex:  # noqa: BLE001
             print('Claude failed, rules instead:', ex)
-            picks = by_rules(new)
+            picks = by_rules(batch)
     else:
-        picks = by_rules(new)
-    state['judged'] = (state.get('judged', []) + [k for k, _ in new[:60]])[-400:]
+        picks = by_rules(batch)
+    state['judged'] = (state.get('judged', []) + [k for k, _ in batch])[-600:]
     out = []
     for p in picks:
         ks = [k for k in p.get('items', []) if k in cand]

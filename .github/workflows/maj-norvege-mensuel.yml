@@ -75,6 +75,13 @@ jobs:
       continue-on-error: true
       timeout-minutes: 5
       run: python3 scripts/build_six_stock.py
+    - name: Norvege - 5 kg+ avec la meme regle (page Generations de l'app)
+      continue-on-error: true
+      timeout-minutes: 5
+      env:
+        SIX_TARGET_KG: '5'
+        SIX_OUT: data/five_stock.json
+      run: python3 scripts/build_six_stock.py
     - name: Norvege - onglet Generations (verdict, generation en recolte, suivante, facteurs)
       continue-on-error: true
       timeout-minutes: 5

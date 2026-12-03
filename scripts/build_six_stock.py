@@ -31,11 +31,13 @@ from statistics import NormalDist
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data', 'data.json')
-OUT = os.path.join(ROOT, 'data', 'six_stock.json')
+# Meme regle pour le 5 kg+ : SIX_TARGET_KG=5 SIX_OUT=data/five_stock.json (page Generations de l'app)
+OUT = os.path.join(ROOT, os.environ.get('SIX_OUT', os.path.join('data', 'six_stock.json')))
 PHI = NormalDist().cdf
 GUT, CV = 0.888, 0.27
-TARGET = 6 / GUT                      # 6 kg vide en vif
-HOR = [((1, 2, 3), 'next 3 months'), ((4, 5, 6), 'months 4-6')]
+TARGET = float(os.environ.get('SIX_TARGET_KG', '6')) / GUT   # 6 kg vide en vif
+HOR = [((1, 2, 3), 'next 3 months'), ((4, 5, 6), 'months 4-6'), ((7, 8, 9), 'months 7-9')]
+N_MAIN = 2   # 'forecast' garde les deux premiers horizons (site) ; le troisieme va dans 'forecast_ext' (app)
 MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 days = lambda k: calendar.monthrange(k // 100, k % 100)[1]
 
@@ -270,7 +272,7 @@ def main():
     old = json.load(io.open(OUT, encoding='utf-8')) if os.path.exists(OUT) else {}
     live = {e['made_from']: e for e in old.get('live', []) if e.get('rule') == 'dd'}
     if last not in live:
-        live[last] = {'made_from': last, 'made': dt.date.today().isoformat(), 'rule': 'dd', 'forecasts': [{x: f[x] for x in ('label', 'span', 'fcst', 'lo', 'hi', 'ly', 'fcst_if_anomaly_persists')} for f in fc]}
+        live[last] = {'made_from': last, 'made': dt.date.today().isoformat(), 'rule': 'dd', 'forecasts': [{x: f[x] for x in ('label', 'span', 'fcst', 'lo', 'hi', 'ly', 'fcst_if_anomaly_persists')} for f in fc[:N_MAIN]]}
     for e in live.values():
         for f, (js, lab) in zip(e['forecasts'], HOR):
             act = H(e['made_from'], js)
@@ -282,7 +284,7 @@ def main():
     out = {'meta': {'generated': dt.date.today().isoformat(), 'register': last, 'register_label': ml(last), 'rule': 'dd',
                     'method': 'Stock of fish that can reach 6 kg gutted within the horizon (threshold from normal seasonal growth, TGC, and normal degree-days; Biomasseregisteret, zone x generation, '
                               'lognormal size spread CV 0.27) x the average ratio of past years for the same month. Range = lowest and highest past ratio. Estimates from average weights, not weighings.'},
-           'forecast': fc, 'tests': tests, 'alerts': alerts, 'spot': spot, 'spot_retro': retro, 'out_of_history': out_hist,
+           'forecast': fc[:N_MAIN], 'forecast_ext': fc[N_MAIN:], 'target_kg': float(os.environ.get('SIX_TARGET_KG', '6')), 'tests': tests, 'alerts': alerts, 'spot': spot, 'spot_retro': retro, 'out_of_history': out_hist,
            'live': sorted(live.values(), key=lambda e: e['made_from']), 'stocks': stocks}
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     for f in fc:
