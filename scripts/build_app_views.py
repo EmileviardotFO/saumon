@@ -3026,12 +3026,31 @@ TEMP = 'thermometer.medium'
 NEWS = 'newspaper.fill'
 BOAT = 'ferry.fill'
 NOW = 'waveform.path.ecg'
+def no_generations():
+    """Norvege, page Generations : bloc 'gen' dessine par l'app (scripts/app_generations.py)."""
+    import app_generations
+    g = app_generations.main_blocks()
+    six = (g.get('six') or {}).get('groups') or []
+    nxt = next((x for x in six if x['forecast']), None)
+    head = {'label': f"6 kg+ expected in {nxt['label']}, kt gutted (estimated from the register)", 'value': nxt['vals'][3],
+            'change': pct(nxt['vals'][3], nxt['vals'][2]), 'cur': nxt['vals'][2], 'cur_label': 'same quarter a year earlier'} if nxt else None
+    G = load('generations.json')
+    return view('NO', 'Norway', 'production.html', G['meta'].get('generated'), f"register to {g['register']}",
+                'after each monthly register', None, gen=g, intro='', key_figure=head,
+                method=('Biomass register (Fiskeridirektoratet), zone x generation x month; BarentsWatch sea temperature; '
+                        'Mattilsynet grades; SSB and spot prices for the checks. Sizes are estimated from average weights.'))
+
+
+BUILDERS['no_gen'] = no_generations
+
+
 CATEGORIES = [
     ('home', 'This week', 'sparkles', [('home', 'This week', 'sparkles', None)]),
     ('news', 'News', 'newspaper.fill', [('news_all', 'This week', NEWS, None),
                                         ('global', 'Supply 2027', 'globe.europe.africa.fill', 'outlook_global.json')]),
     ('norway', 'Norway', 'n.circle.fill', [('now_no', 'Now', NOW, None),
                                            ('no', 'Outlook', OUTLOOK, 'outlook_no.json'),
+                                           ('no_gen', 'Generations', 'fish.fill', None),
                                            ('no_health', 'Fish health', 'cross.case.fill', None),
                                            ('temp_no', 'Sea temp.', TEMP, None),
                                            ('news_no', 'News', NEWS, None)]),
