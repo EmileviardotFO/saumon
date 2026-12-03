@@ -2364,6 +2364,27 @@ def bio_lice_rows():
     except Exception:  # noqa: BLE001
         traceback.print_exc()
     try:
+        I = load('iceland_mast.json')
+        L_ = (I.get('lice') or {}).get('LiceCount_InPeriod.FemaleLiceCountPerFish') or {}
+        N_ = (I.get('lice') or {}).get('LiceCount_InPeriod.FemaleLiceCountPerFish · sites') or {}
+        if L_:
+            lm = max(L_)
+            ly = f'{int(lm[:4]) - 1}{lm[4:]}'
+            months = [ym_shift(lm.replace('-', ''), -i) for i in range(11, -1, -1)]
+            key = lambda k: f'{k[:4]}-{k[4:]}'
+            v_, v0_ = L_.get(lm), L_.get(ly)
+            # far fewer farms counted than a year earlier: the change would mislead, so none is given
+            comparable = N_.get(lm, 0) >= 0.5 * N_.get(ly, 0)
+            rows.append(_row('Iceland', 'IS', f'{fmt(v_, 2)} lice/fish', pct(v_, v0_) if v0_ and comparable else None,
+                             f"{ym_label(lm.replace('-', ''))}: adult female lice per fish, average of the {N_.get(lm, '?')} farms "
+                             f"that reported (MAST)" + (f' · {fmt(v0_, 2)} a year earlier, {N_.get(ly, "?")} farms' if v0_ is not None else '')
+                             + ('' if comparable else ' · too few farms reported to compare'),
+                             charts=[_yy_chart('Iceland: adult female lice per fish, by month, vs a year earlier',
+                                               [ym_label(m) for m in months],
+                                               [L_.get(key(ym_shift(m, -12))) for m in months], [L_.get(key(m)) for m in months])]))
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:
         C = load('chile_caligus.json')
         vers = C['versions']
         n = vers[-1]['rows']
@@ -2545,7 +2566,7 @@ def bio_by_basin():
     add('Faroe Islands', 'FO', [lpart('FO'), fo, temp_part('FO')], scr('temp_fo', 'Faroe Islands · Sea temp.'))
     add('Canada', 'CA', [mpart('CA', 'Mortality, British Columbia'), dpart('Canada · New Brunswick'), temp_part('CA')],
         scr('temp_ca', 'Canada · Sea temp.'))
-    add('Iceland', 'IS', [mpart('IS'), temp_part('IS')], scr('is_bio', 'Iceland · Biology'))
+    add('Iceland', 'IS', [mpart('IS'), lpart('IS'), temp_part('IS')], scr('is_bio', 'Iceland · Biology'))
     add('Tasmania', 'AU', [mpart('AU', 'Dead fish disposed of'), temp_part('AU')], scr('au_bio', 'Tasmania · Biology'))
     better = [b['label'] for b in basins if b['verdict'] == 'Better']
     worse = [b['label'] for b in basins if b['verdict'] == 'Worse']
@@ -2573,6 +2594,8 @@ def basin_bio(code, name):
     row = next(x for x in m_rows if x['code'] == code)
     t_rows, _ = bio_temp_rows()
     trow = next((x for x in t_rows if x['code'] == code), None)
+    l_rows, *_ = bio_lice_rows()
+    lrow = next((x for x in l_rows if x['code'] == code), None)
     head = {'label': f"{name}: {'dead fish disposed of' if code == 'AU' else 'fish that died'}, {row['sub'].split(' · ')[0]}"
                      + (', tonnes' if code == 'AU' else ', % of the biomass'),
             'value': float(row['value'].split(' ')[0].replace('\u202f', '').replace(' ', '')), 'change': row['change'],
@@ -2582,7 +2605,8 @@ def basin_bio(code, name):
         sents.append(f"Sea at the farms: {trow['value']}, {trow['sub'].split(' against')[0]} against normal.")
     return view(f'{code.lower()}_bio', f'{name} · Biology', 'production.html', TODAY, row['sub'].split(' · ')[0], 'every month',
                 head, summary=sents, charts=row.get('charts') or [],
-                rankings=[{'title': 'Mortality and sea', 'icon': 'heart.text.square.fill', 'rows': [dict(row, charts=None)] + ([trow] if trow else [])}],
+                rankings=[{'title': 'Mortality, lice and sea', 'icon': 'heart.text.square.fill',
+                           'rows': [dict(row, charts=None)] + ([lrow] if lrow else []) + ([trow] if trow else [])}],
                 method=row['sub'])
 
 
