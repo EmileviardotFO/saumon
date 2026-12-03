@@ -1369,6 +1369,493 @@ def alert_gb_mortality():
     return v
 
 
+# ---------------------------------------------------------------- Marches : exportations des pays producteurs et importations par marche
+# Statistiques miroir : les importations d'un marche = ce que les pays producteurs declarent y avoir exporte
+# (Norvege SSB, Chili, Royaume-Uni, Feroe, Islande, Canada, Australie). Pas les douanes du pays importateur.
+
+def spc(v):
+    return '–' if v is None else '0 %' if round(v) == 0 else f'{v:+.0f} %'
+
+
+EXTRA_VIEWS = {}           # ecrans supplementaires (un par marche), ecrits avec les autres
+EU27 = {'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU',
+        'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'}
+PRODUCERS = ['NO', 'CL', 'GB', 'FO', 'IS', 'CA', 'AU']
+PRODUCER_LABEL = {'GB': 'Scotland (UK)'}
+PRODUCER_SCREEN = {'NO': ('now_no', 'Norway · Now'), 'CL': ('now_cl', 'Chile · Now'), 'GB': ('now_gb', 'Scotland · Now'),
+                   'FO': ('now_fo', 'Faroe Islands · Now'), 'CA': ('now_ca', 'Canada · Now')}
+FORM_NAME = {0: 'fresh whole', 1: 'frozen whole', 2: 'fresh fillets', 3: 'frozen fillets', 5: 'smoked', 6: 'prepared',
+             7: 'coho / Pacific, frozen whole', 8: 'Pacific salmon, fresh whole'}
+NO_FORM = {0: 0, 1: 2, 2: 3, 3: 1}      # index produit SSB -> forme commune
+MAIN_MARKETS = [('EU', 'European Union'), ('US', 'United States'), ('CN', 'China and Hong Kong'),
+                ('BR', 'Brazil'), ('JP', 'Japan'), ('GB', 'United Kingdom'), ('KR', 'South Korea'), ('IL', 'Israel')]
+
+
+def flag_of(iso):
+    if iso == 'EU':
+        return '🇪🇺'
+    if iso == 'GB_SCOT':
+        return '🏴󠁧󠁢󠁳󠁣󠁴󠁿'
+    if len(iso) != 2 or not iso.isalpha():
+        return '🌐'
+    return ''.join(chr(0x1F1E6 + ord(c) - 65) for c in iso.upper())
+
+
+def trade_records():
+    """[(ym, origine, destination, forme, tonnes, k_eur)] pour tous les pays producteurs suivis."""
+    N = load('national_trade.json')
+    out = [(ym, o, d, int(f), t or 0, ke or 0) for ym, o, d, f, t, kl, ke in N['rows'] if o != 'NO']
+    fx = N['meta']['fx'].get('NOK') or {}
+    S = load('data.json')['ssb_exports']
+    for ym, hs, iso, kg, nok in S['rows']:
+        rate = fx.get(str(ym)) or fx.get(max(fx)) if fx else None
+        out.append((ym, 'NO', iso, NO_FORM.get(hs, 0), (kg or 0) / 1000, (nok or 0) / 1000 / rate if rate else 0))
+    names = {k: v['name'] for k, v in S['meta']['countries'].items()}
+    names.update(COUNTRY)
+    names.update({'US': 'United States', 'KR': 'South Korea', 'HK': 'Hong Kong', 'TW': 'Taiwan', 'BR': 'Brazil',
+                  'IL': 'Israel', 'MX': 'Mexico', 'AE': 'United Arab Emirates', 'SG': 'Singapore', 'CO': 'Colombia',
+                  'PE': 'Peru', 'AR': 'Argentina', 'EC': 'Ecuador', 'CA': 'Canada', 'OTHER': 'Other origins'})
+    last = {}
+    for ym, o, *_ in out:
+        last[o] = max(last.get(o, 0), ym)
+    return out, names, last
+
+
+ISO3 = {'JPN': 'JP', 'BRA': 'BR', 'GBR': 'GB', 'CHE': 'CH', 'CZE': 'CZ', 'AUS': 'AU', 'IDN': 'ID', 'EST': 'EE',
+        'KOR': 'KR', 'ISR': 'IL', 'THA': 'TH', 'CAN': 'CA', 'MEX': 'MX', 'PHL': 'PH', 'SGP': 'SG', 'TUR': 'TR'}
+ISO3_TO_2 = {'NOR': 'NO', 'FRO': 'FO', 'GBR': 'GB', 'ISL': 'IS', 'USA': 'US', 'RUS': 'RU', 'CHL': 'CL', 'CAN': 'CA',
+             'AUS': 'AU', 'CHN': 'CN', 'DNK': 'DK', 'SWE': 'SE', 'NLD': 'NL', 'POL': 'PL', 'DEU': 'DE', 'FRA': 'FR',
+             'VNM': 'VN', 'THA': 'TH', 'NZL': 'NZ', 'JPN': 'JP', 'KOR': 'KR', 'TWN': 'TW', 'ESP': 'ES', 'ITA': 'IT'}
+HS_FORM = {'030214': 0, '030313': 1, '030441': 2, '030481': 3, '030541': 5, '030312': 7, '030213': 8}
+NAT_FORM = {0: 0, 1: 1, 2: 2, 3: 3, 5: 5, 6: 6}
+COHO_FORMS = (7, 8)          # Pacific salmon (mostly coho): shown on their own lines, kept out of the totals
+
+
+def _fx_month(cur, ym):
+    """Unites de la devise pour 1 EUR, au mois donne (national_trade.json) ; DKK par l'arrimage."""
+    if cur == 'EUR':
+        return 1.0
+    if cur == 'DKK':
+        return EUR_DKK
+    fx = load('national_trade.json')['meta']['fx'].get(cur) or {}
+    if not fx:
+        return None
+    return fx.get(str(ym)) or fx[max(k for k in fx if int(k) <= ym)] if any(int(k) <= ym for k in fx) else None
+
+
+def importer_records(key):
+    """Donnees d'importation declarees par le pays importateur, toutes origines, si elles existent.
+    Retourne (records [(ym, origine, cle, forme, tonnes, valeur)], dernier mois, unite de prix, source) ou None."""
+    if key == 'US':
+        U = load('us_imports.json')
+        return ([(r_[0], r_[1], 'US', int(r_[2]), r_[3] or 0, r_[4] or 0) for r_ in U['rows']], U['meta']['last'], '$/kg',
+                'US customs (Census Bureau), all origins; customs value before duty and freight')
+    N = load('national_imports.json')
+    cur = (N['meta'].get('currency') or {}).get(key)
+    if key in ('FR', 'DK', 'GB', 'DE', 'BE', 'ES') and cur:
+        recs = []
+        for ym, rep, partner, prod, flow, t, kl in N['rows']:
+            if rep != key or flow != 1 or prod not in NAT_FORM:
+                continue
+            rate = _fx_month(cur, ym)
+            recs.append((ym, partner, key, NAT_FORM[prod], t or 0, (kl or 0) / rate if rate else 0))
+        if recs:
+            name = {'FR': 'French customs', 'DK': 'Statistics Denmark', 'GB': 'UK customs (HMRC)', 'DE': 'Destatis',
+                    'BE': 'Belgian statistics', 'ES': 'Spanish customs'}[key]
+            return recs, max(x[0] for x in recs), '€/kg', f'{name}, imports by country of origin, all origins; value converted to euros'
+    W = load('world_imports.json')
+    rep3 = next((k for k, v in ISO3.items() if v == key), None)
+    if rep3:
+        rows = [x for x in W['rows'] if x[1] == rep3 and x[2] in HS_FORM]
+        if rows:
+            recs = []
+            byw = defaultdict(lambda: [0.0, 0.0])
+            known = defaultdict(lambda: [0.0, 0.0])
+            for ym, rep, hs, partner, kg, usd in rows:
+                f = HS_FORM[hs]
+                if partner == 'W':
+                    byw[(ym, f)][0] += (kg or 0) / 1000
+                    byw[(ym, f)][1] += (usd or 0) / 1000
+                else:
+                    recs.append((ym, ISO3_TO_2.get(partner, partner), key, f, (kg or 0) / 1000, (usd or 0) / 1000))
+                    known[(ym, f)][0] += (kg or 0) / 1000
+                    known[(ym, f)][1] += (usd or 0) / 1000
+            for (ym, f), (t, v) in byw.items():          # le reste du monde = total - origines detaillees
+                rt, rv = t - known[(ym, f)][0], v - known[(ym, f)][1]
+                if rt > 0.5:
+                    recs.append((ym, 'OTHER', key, f, rt, max(rv, 0)))
+            return (recs, max(x[0] for x in rows), '$/kg',
+                    'customs of the importing country (via UN Comtrade), all origins; value CIF (freight and insurance included)')
+    return None
+
+
+def us_census_records(value='eur'):
+    """Importations americaines (douanes US, Census), toutes origines : [(ym, origine, 'US', forme, tonnes, valeur)].
+    value='eur' : k EUR ; 'usd' : k USD (valeur en douane)."""
+    U = load('us_imports.json')
+    i = 5 if value == 'eur' else 4
+    return [(row[0], row[1], 'US', int(row[2]), row[3] or 0, row[i] or 0) for row in U['rows']], U['meta']['last']
+
+
+def chile_species_monthly():
+    """Douanes chiliennes : {ym: {'atlantic': [t eq. poisson entier, t filets frais, k USD filets frais], 'coho': [...]}}."""
+    C = load('chile_customs.json')
+    out = {}
+    for k, m in C['months'].items():
+        sf = m.get('species_form', {})
+        d = {}
+        for sp, ref in (('atlantic', 'fresh fillets'), ('coho', 'frozen whole')):
+            v = sum(x[0] * CL_WFE.get(key.split('|')[1], 0) for key, x in sf.items() if key.startswith(sp + '|'))
+            t, u = sf.get(f'{sp}|{ref}', [0, 0])
+            d[sp] = [v, t, u]
+        out[int(k)] = d
+    return out
+
+
+def market_key(dest):
+    if dest in EU27:
+        return 'EU'
+    if dest in ('CN', 'HK'):
+        return 'CN'
+    return dest
+
+
+def _agg(recs, keyf, months):
+    """{cle: [tonnes eq. poisson entier, tonnes produit fresh whole, k_eur fresh whole]} sur les mois donnes."""
+    a = defaultdict(lambda: [0.0, 0.0, 0.0])
+    ms = set(months)
+    for ym, o, d, f, t, ke in recs:
+        if ym in ms and f not in COHO_FORMS:
+            x = a[keyf(ym, o, d, f)]
+            x[0] += t * WFE.get(f, 1.0)
+            if f == 0:
+                x[1] += t
+                x[2] += ke
+    return a
+
+
+def markets_view():
+    recs, names, last = trade_records()
+    core = ['NO', 'CL', 'GB', 'FO']
+    M = min(last[o] for o in core)                         # dernier mois complet pour les grands producteurs
+    counted = [o for o in PRODUCERS if last.get(o, 0) >= M]
+    late = [o for o in PRODUCERS if o in last and last[o] < M]
+    recs_m = [x for x in recs if x[1] in counted]
+    y, mo = M // 100, M % 100
+    L = M - 100
+    ytd = [y * 100 + m for m in range(1, mo + 1)]
+    ytd0 = [m - 100 for m in ytd]
+    mon = ym_label(M)
+    sy = f'Jan–{MONTHS[mo - 1]} {y}'
+    pname = lambda o: PRODUCER_LABEL.get(o, names.get(o, o))
+
+    # --- exportations par pays producteur
+    by_o = _agg(recs, lambda ym, o, d, f: (ym, o), [M, L] + ytd + ytd0 + [late_m for o in late for late_m in (last[o], last[o] - 100)])
+    cs = chile_species_monthly()        # Chili : douanes chiliennes, atlantique seul (le coho a sa propre ligne)
+    for m_, d_ in cs.items():
+        rate = _fx_month('USD', m_)
+        at = d_['atlantic']
+        by_o[(m_, 'CL')] = [at[0], at[1], at[2] / rate if rate else 0]
+    def o_stats(o, m):
+        cur, prev = by_o.get((m, o)), by_o.get((m - 100, o))
+        v, v0 = (cur or [0])[0], (prev or [0])[0]
+        p = cur[2] / cur[1] if cur and cur[1] > 5 else None
+        p0 = prev[2] / prev[1] if prev and prev[1] > 5 else None
+        return v, v0, p, p0
+    tot = tot0 = 0
+    exp_rows = []
+    for o in PRODUCERS:
+        if o not in last:
+            continue
+        m = M if o in counted else last[o]
+        v, v0, p, p0 = o_stats(o, m)
+        if o in counted:
+            tot += v
+            tot0 += v0
+        scr = PRODUCER_SCREEN.get(o)
+        form = 'Atlantic only · fresh fillets' if o == 'CL' else 'Fresh whole'
+        sub = (f'{form} {fmt(p, 2)} €/kg, price {spc(pct(p, p0))}' if p and p0 else '')
+        if o not in counted:
+            sub += f' · {ym_label(m)} (latest published), not in the total'
+        exp_rows.append({'label': pname(o), 'flag': flag_of('GB_SCOT' if o == 'GB' else o), 'value': f'{fmt(v / 1000, 1)} kt',
+                         'sub': sub, 'change': pct(v, v0), 'kt': v / 1000,
+                         'screen': {'id': scr[0], 'title': scr[1], 'file': f'app/{scr[0]}.json'} if scr else None})
+    exp_rows.sort(key=lambda x: -x['kt'])
+    if M in cs and M - 100 in cs:
+        c1, c0 = cs[M]['coho'], cs[M - 100]['coho']
+        r1, r0 = _fx_month('USD', M), _fx_month('USD', M - 100)
+        pc = c1[2] / c1[1] / r1 if c1[1] > 5 and r1 else None
+        pc0 = c0[2] / c0[1] / r0 if c0[1] > 5 and r0 else None
+        exp_rows.append({'label': 'Chile · coho', 'flag': flag_of('CL'), 'value': f'{fmt(c1[0] / 1000, 1)} kt',
+                         'sub': 'Pacific salmon, kept out of the total' + (f' · frozen whole {fmt(pc, 2)} €/kg, price {spc(pct(pc, pc0))}' if pc and pc0 else ''),
+                         'change': pct(c1[0], c0[0]), 'kt': 0, 'screen': {'id': 'now_cl', 'title': 'Chile · Now', 'file': 'app/now_cl.json'}})
+    ytd_v = sum(by_o.get((m, o), [0])[0] for m in ytd for o in counted)
+    ytd_v0 = sum(by_o.get((m, o), [0])[0] for m in ytd0 for o in counted)
+
+    # --- importations par marche (miroir)
+    by_mk = _agg(recs_m, lambda ym, o, d, f: (ym, market_key(d)), [M, L] + ytd + ytd0)
+    for d_, v_ in _agg(recs_m, lambda ym, o, d, f: (ym, d), [M, L] + ytd + ytd0).items():
+        if d_[1] in EU27:                     # chaque pays de l'UE a aussi sa propre ligne
+            by_mk[d_] = v_
+    imp_src, suspect = {}, {}
+    for key in ('US', 'JP', 'BR', 'GB', 'FR', 'DE', 'DK', 'ES', 'BE'):
+        try:
+            got = importer_records(key)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+            got = None
+        if not got or got[1] < M:
+            continue
+        recs_i, _, unit, src = got
+        if unit == '$/kg':
+            recs_e = [(ym, o, d, f, t, v / (_fx_month('USD', ym) or 1)) for ym, o, d, f, t, v in recs_i]
+        else:
+            recs_e = recs_i
+        imp = _agg(recs_e, lambda ym, o, d, f, key=key: (ym, key), [M, L] + ytd + ytd0)
+        # pic ou trou dans la serie de l'importateur (le mois, ou le meme mois un an plus tot, tres loin de ses voisins) :
+        # on garde alors les chiffres des exportateurs
+        around = [int(ym_shift(c, k)) for c in (M, L) for k in (-2, -1, 1, 2)]
+        ser = _agg(recs_e, lambda ym, o, d, f: ym, [M, L, L - 100] + around)
+        ok = lambda a, b: b <= 0 or 0.55 < a / b < 1.8
+        bad = None
+        for c in (M, L):
+            nb = sorted(ser.get(int(ym_shift(c, k)), [0])[0] for k in (-2, -1, 1, 2) if int(ym_shift(c, k)) <= M)
+            med = nb[len(nb) // 2] if nb else 0
+            if not ok(ser.get(c, [0])[0], med):
+                bad = c
+        # le meme mois, trois annees de suite : celui d'il y a un an tres au-dessus ou au-dessous des deux autres
+        lv, mv, pv = ser.get(L, [0])[0], ser.get(M, [0])[0], ser.get(L - 100, [0])[0]
+        if mv and pv and not ok(lv, mv) and not ok(lv, pv):
+            bad = L
+        if bad or not imp.get((M, key)):
+            suspect[key] = bad
+            continue
+        for k in [k for k in by_mk if k[1] == key]:
+            del by_mk[k]
+        by_mk.update(imp)
+        imp_src[key] = got
+    def mk_row(key, label, m=M):
+        cur, prev = by_mk.get((m, key), [0, 0, 0]), by_mk.get((m - 100, key), [0, 0, 0])
+        p = cur[2] / cur[1] if cur[1] > 5 else None
+        p0 = prev[2] / prev[1] if prev[1] > 5 else None
+        return cur[0], prev[0], p, p0
+    def screen_for(key, label):
+        return {'id': f'market_{key.lower()}', 'title': label, 'file': f'app/market_{key.lower()}.json'}
+    imp_rows = []
+    for key, label in MAIN_MARKETS:
+        v, v0, p, p0 = mk_row(key, label)
+        sub = ("Importer's customs" if key in imp_src else 'Declared by exporters') + \
+              (f' · fresh whole {fmt(p, 2)} €/kg, price {spc(pct(p, p0))}' if p and p0 else '')
+        imp_rows.append({'label': label, 'flag': flag_of(key), 'value': f'{fmt(v / 1000, 1)} kt', 'sub': sub,
+                         'change': pct(v, v0), 'kt': v / 1000, 'screen': screen_for(key, label)})
+    imp_rows.sort(key=lambda x: -x['kt'])
+    # tous les marches (pour choisir un pays)
+    all_keys = sorted({k for (m, k) in by_mk if m == M}, key=lambda k: -by_mk[(M, k)][0])
+    all_rows = []
+    for key in all_keys:
+        v, v0, p, p0 = mk_row(key, '')
+        if v < 50:
+            continue
+        label = dict(MAIN_MARKETS).get(key) or names.get(key, key)
+        all_rows.append({'label': label, 'flag': flag_of(key), 'value': f'{fmt(v / 1000, 1)} kt',
+                         'sub': "Importer's customs" if key in imp_src else None, 'change': pct(v, v0), 'kt': v / 1000, 'screen': screen_for(key, label)})
+
+    # --- ecran de chaque marche
+    for row in all_rows:
+        key = row['screen']['id'].split('_', 1)[1].upper()
+        try:
+            if key in imp_src:
+                recs_i, _, unit, src = imp_src[key]
+                EXTRA_VIEWS[row['screen']['id']] = market_view(key, row['label'], recs_i, names, M, [], [], last,
+                                                               unit=unit, src=src)
+                continue
+            EXTRA_VIEWS[row['screen']['id']] = market_view(key, row['label'], recs_m, names, M, counted, late, last)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+
+    up = [x for x in exp_rows if (x['change'] or 0) > 1 and x['label'] and 'not in the total' not in (x['sub'] or '')]
+    down = [x for x in exp_rows if (x['change'] or 0) < -1 and 'not in the total' not in (x['sub'] or '')]
+    mup = [x for x in imp_rows if (x['change'] or 0) > 1]
+    mdown = [x for x in imp_rows if (x['change'] or 0) < -1]
+    lst = lambda xs: ', '.join(f"{x['label']} ({x['change']:+.0f} %)" for x in xs)
+    story = [f"In {mon}, the main producing countries exported {fmt(tot / 1000, 0)} thousand tonnes of salmon "
+             f"(whole-fish equivalent), {pct(tot, tot0):+.0f} % on a year earlier; {pct(ytd_v, ytd_v0):+.0f} % since January."]
+    if up:
+        story.append('Up: ' + lst(up) + '.')
+    if down:
+        story.append('Down: ' + lst(down) + '.')
+    if mup or mdown:
+        story.append('Markets: ' + '; '.join(p for p in ('more to ' + lst(mup) if mup else '', 'less to ' + lst(mdown) if mdown else '') if p) + '.')
+    if late:
+        story.append(', '.join(pname(o) for o in late) + ' not yet published for ' + mon + ': shown with its latest month, left out of the totals.')
+
+    yy = [['a year earlier', LAST], ['this year', CUR]]
+    head = {'label': f'Salmon exports of the main producing countries, {mon}, change in volume on a year earlier, %',
+            'value': pct(tot, tot0), 'signed': True, 'change': None, 'cur': None, 'cur_label': None,
+            'extras': [[f'Volume, {mon}', f'{fmt(tot / 1000, 0)} kt', f'vs {fmt(tot0 / 1000, 0)} kt, whole fish'],
+                       [f'Volume, {sy}', spc(pct(ytd_v, ytd_v0)), f'{fmt(ytd_v / 1000, 0)} kt vs {fmt(ytd_v0 / 1000, 0)} kt'],
+                       ['Countries counted', str(len(counted)), ', '.join(counted)]]}
+    rankings = [{'title': f'Exports by producing country, {mon}', 'icon': 'arrow.up.forward.circle',
+                 'note': 'Thousand tonnes, whole-fish equivalent (fillets ÷ 0.58, smoked ÷ 0.5). Change on the same month a year earlier. '
+                         'Price: fresh whole salmon, € per kg, as declared at export. Chile: Atlantic salmon whole fish, but fillets '
+                         'of all salmon species (coho included) in the market pages, because the international customs codes '
+                         'do not separate them. Here, Chile comes from the Chilean customs: Atlantic salmon only, coho on its own line.',
+                 'rows': exp_rows},
+                {'title': f'Imports by market, {mon}', 'icon': 'arrow.down.forward.circle',
+                 'note': "Where the importing country publishes its own customs figures for the month (" +
+                         ', '.join(names.get(k, k) if k != 'US' else 'United States' for k in imp_src) +
+                         "), they are used: all origins, as received. Elsewhere, what the producing countries above declare they "
+                         "shipped there. The European Union as a whole stays on the exporters' figures: adding up its members' "
+                         "imports would count twice the salmon resold from one EU country to another. Coho and other Pacific "
+                         "salmon are left out of the volumes. "
+                         + (''.join(f"{names.get(k, k)}: its own figures show an odd jump in {ym_label(b) if b else 'this month'} "
+                                    "(most likely a gap or a correction in the statistics), so the exporters' figures are used. "
+                                    for k, b in suspect.items()))
+                         + "Tap a market for the detail.",
+                 'rows': imp_rows},
+                {'title': 'Choose a market', 'icon': 'magnifyingglass', 'collapsed': True, 'searchable': True,
+                 'note': f'All markets above 50 tonnes in {mon}.', 'rows': all_rows}]
+    for rk in rankings:
+        for x in rk['rows']:
+            x.pop('kt', None)
+    months = [int(ym_shift(M, -i)) for i in range(11, -1, -1)]
+    by_month = _agg(recs_m, lambda ym, o, d, f: ym, months + [m - 100 for m in months])
+    charts = [{'title': f'Exports by producing country, {mon} vs a year earlier, thousand tonnes (whole fish)',
+               'series': yy, 'groups': [{'label': x['label'], 'vals': [r(by_o.get((M - 100, o), [0])[0] / 1000, 1), r(by_o.get((M, o), [0])[0] / 1000, 1)]}
+                                        for o in counted for x in exp_rows if x['label'] == pname(o)], 'dec': 1},
+              {'title': f'Imports by market, {mon} vs a year earlier, thousand tonnes (whole fish)',
+               'series': yy, 'groups': [{'label': x['label'], 'vals': [r(by_mk.get((L, k), [0])[0] / 1000, 1), r(by_mk.get((M, k), [0])[0] / 1000, 1)]}
+                                        for k, lab in MAIN_MARKETS for x in imp_rows if x['label'] == lab], 'dec': 1},
+              {'title': 'Exports of the main producing countries by month, thousand tonnes (whole fish), vs a year earlier',
+               'series': yy, 'groups': [{'label': ym_label(m), 'vals': [r(by_month.get(m - 100, [0])[0] / 1000, 0), r(by_month.get(m, [0])[0] / 1000, 0)]}
+                                        for m in months], 'dec': 0}]
+    v = view('markets', 'Markets · World trade', 'production.html', TODAY, f'exports to {mon}', 'every month, with each customs release',
+             head, summary=story, charts=charts, rankings=rankings,
+             method='Exports declared by the producing countries: Norway (SSB), Chile (customs via UN Comtrade), United Kingdom (HMRC; '
+                    'farmed salmon is Scottish), Faroe Islands (Hagstova), Iceland (Statistics Iceland), Canada and Australia '
+                    '(UN Comtrade). Imports by market are the same figures read by destination, not the customs of the importing '
+                    'country. Volumes in whole-fish equivalent; prices in euros per kg of fresh whole salmon (Norwegian kroner '
+                    'converted at the monthly rate). Coho and trout are not included.',
+             intro='Where the world\'s farmed salmon went last month: how much each producing country exported, and which markets '
+                   'bought more or less than a year earlier. Tap a country or a market for the detail.')
+    v['details'] = {'hero': charts[2:3] + charts[:1]}
+    return v
+
+
+def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', src=None):
+    census = src is not None
+    """Detail d'un marche : par pays d'origine et par produit, volume et prix, sur le mois et depuis janvier."""
+    inmk = (lambda d: d in EU27) if key == 'EU' else (lambda d: d in ('CN', 'HK')) if key == 'CN' else (lambda d: d == key)
+    R = [x for x in recs if inmk(x[2])]
+    y, mo = M // 100, M % 100
+    mon = ym_label(M)
+    ytd = [y * 100 + m for m in range(1, mo + 1)]
+    pname = lambda o: PRODUCER_LABEL.get(o, names.get(o, o))
+    a = defaultdict(lambda: [0.0, 0.0])           # (ym, origine, forme) -> [tonnes produit, k_eur]
+    w = defaultdict(float)                        # (ym, origine) -> tonnes eq. poisson entier
+    wd = defaultdict(float)                       # (ym, destination) -> idem (UE)
+    for ym, o, d, f, t, ke in R:
+        a[(ym, o, f)][0] += t
+        a[(ym, o, f)][1] += ke
+        if f in COHO_FORMS:
+            continue
+        w[(ym, o)] += t * WFE.get(f, 1.0)
+        wd[(ym, d)] += t * WFE.get(f, 1.0)
+    tot = sum(v for (m, o), v in w.items() if m == M)
+    tot0 = sum(v for (m, o), v in w.items() if m == M - 100)
+    ty = sum(v for (m, o), v in w.items() if m in ytd)
+    ty0 = sum(v for (m, o), v in w.items() if m - 100 in ytd and m < M - 100 + 1 and m // 100 == y - 1)
+    def fw_price(ms):
+        t = sum(v[0] for (m, o, f), v in a.items() if m in ms and f == 0)
+        e = sum(v[1] for (m, o, f), v in a.items() if m in ms and f == 0)
+        return e / t if t > 5 else None
+    p, p0 = fw_price({M}), fw_price({M - 100})
+    origins = sorted({o for (m, o) in w if m in (M, M - 100)}, key=lambda o: -w.get((M, o), 0))
+    tiles = []
+    for o in [o for o in origins if w.get((M, o), 0) >= 50][:4]:
+        v, v0 = w.get((M, o), 0), w.get((M - 100, o), 0)
+        tiles.append([f'{flag_of("GB_SCOT" if o == "GB" else o)} From {pname(o)}, {mon}', f'{fmt(v / 1000, 1)} kt',
+                      (f'{pct(v, v0):+.0f} % on a year earlier' if v0 else 'new on a year earlier')])
+    rows = []
+    for (m, o, f), (t, ke) in sorted(a.items(), key=lambda kv: -kv[1][0]):
+        if m != M or t < 1:
+            continue
+        t0, ke0 = a.get((M - 100, o, f), [0, 0])
+        pp = ke / t if t > 0.5 else None
+        pp0 = ke0 / t0 if t0 > 0.5 else None
+        rows.append([f'{pname(o)}', FORM_NAME.get(f, '?'), fmt(t, 0), (spc(pct(t, t0)) if t0 > 0.5 else 'new'),
+                     fmt(pp, 2), (spc(pct(pp, pp0)) if pp and pp0 else '–')])
+    sections = [{'title': f'By origin and product, {mon}',
+                 'cols': ['Origin', 'Product', 'Tonnes', 'vs a year', unit, 'vs a year'],
+                 'rows': rows[:30],
+                 'note': (f'Tonnes of product (not whole-fish equivalent). Price: declared value divided by the tonnes, in {unit}. '
+                          + ('Atlantic salmon only, except smoked (all species). ' if key == 'US' else
+                             'Fillets and smoked can include Pacific salmon: the customs codes do not separate the species. ')
+                          + f'Source: {src}.' if census else
+                          'Tonnes of product (not whole-fish equivalent). Price: value declared at export divided by the tonnes, '
+                          'in euros per kg. A price change can also come from a different mix of sizes and buyers. Chilean fillets '
+                          'include coho: the international customs codes do not separate the species.')}]
+    if key == 'EU':
+        ds = sorted({d for (m, d) in wd if m == M}, key=lambda d: -wd.get((M, d), 0))
+        sections.append({'title': f'By EU country, {mon}', 'cols': ['Country', 'kt (whole fish)', 'vs a year'],
+                         'rows': [[f'{flag_of(d)} {names.get(d, d)}', fmt(wd[(M, d)] / 1000, 1),
+                                   spc(pct(wd[(M, d)], wd.get((M - 100, d), 0))) if wd.get((M - 100, d)) else 'new']
+                                  for d in ds if wd[(M, d)] >= 50][:20], 'note': None})
+    months = [int(ym_shift(M, -i)) for i in range(11, -1, -1)]
+    yy = [['a year earlier', LAST], ['this year', CUR]]
+    charts = [{'title': f'{label}: imports by origin, {mon} vs a year earlier, thousand tonnes (whole fish)', 'series': yy,
+               'groups': [{'label': pname(o), 'vals': [r(w.get((M - 100, o), 0) / 1000, 1), r(w.get((M, o), 0) / 1000, 1)]} for o in origins[:8]],
+               'dec': 1},
+              {'title': f'{label}: imports by month, thousand tonnes (whole fish), vs a year earlier', 'series': yy,
+               'groups': [{'label': ym_label(m), 'vals': [r(sum(v for (mm, o), v in w.items() if mm == m - 100) / 1000, 1),
+                                                          r(sum(v for (mm, o), v in w.items() if mm == m) / 1000, 1)]} for m in months],
+               'dec': 1}]
+    fx_m = defaultdict(lambda: [0.0, 0.0])
+    for (m, o, f), (t, ke) in a.items():
+        if f == 0:
+            fx_m[m][0] += t
+            fx_m[m][1] += ke
+    charts.append({'title': f'{label}: price of fresh whole salmon by month, {unit}, vs a year earlier', 'series': yy,
+                   'groups': [{'label': ym_label(m), 'vals': [r(fx_m[m - 100][1] / fx_m[m - 100][0], 2) if fx_m[m - 100][0] > 5 else None,
+                                                              r(fx_m[m][1] / fx_m[m][0], 2) if fx_m[m][0] > 5 else None]} for m in months],
+                   'dec': 2})
+    sents = [f'In {mon}, {label} ' + ('imported' if census else 'received') + f' {fmt(tot / 1000, 1)} thousand tonnes of salmon (whole-fish equivalent) '
+             + ("from all origins, by its own customs figures" if census else 'from the main producing countries')
+             + (f', {spc(pct(tot, tot0))} on a year earlier.' if tot0 else '.')]
+    coho = sum(t for (m, o, f), (t, ke) in a.items() if m == M and f in COHO_FORMS)
+    coho0 = sum(t for (m, o, f), (t, ke) in a.items() if m == M - 100 and f in COHO_FORMS)
+    if coho >= 1:
+        sents.append(f'Coho and other Pacific salmon, counted apart: {fmt(coho, 0)} tonnes'
+                     + (f' ({spc(pct(coho, coho0))} on a year earlier).' if coho0 > 0.5 else '.'))
+        tiles.append([f'🐟 Coho / Pacific salmon, {mon}', f'{fmt(coho / 1000, 1)} kt',
+                      f'{spc(pct(coho, coho0))} on a year earlier, not in the total' if coho0 > 0.5 else 'not in the total'])
+    if origins:
+        sents.append('Main origins: ' + ', '.join(f'{pname(o)} {fmt(w.get((M, o), 0) / 1000, 1)} kt' for o in origins[:3]) + '.')
+    if late:
+        sents.append(', '.join(pname(o) for o in late) + f' has not yet published {mon}: not included.')
+    ty0 = sum(v for (m, o), v in w.items() if m in [x - 100 for x in ytd])
+    head = {'label': (f'{label}: salmon imports, all origins (its own customs), {mon}, change in volume on a year earlier, %' if census
+                      else f'{label}: salmon imports from the main producers, {mon}, change in volume on a year earlier, %'),
+            'value': pct(tot, tot0), 'signed': True, 'change': None, 'cur': None, 'cur_label': None,
+            'extras': [[f'Volume, {mon}', f'{fmt(tot / 1000, 1)} kt', 'whole fish'],
+                       [f'Jan–{MONTHS[mo - 1]} {y}', spc(pct(ty, ty0)) if ty0 else '–', f'{fmt(ty / 1000, 0)} kt vs {fmt(ty0 / 1000, 0)} kt'],
+                       ['Fresh whole price', spc(pct(p, p0)) if p and p0 else '–', f'{fmt(p, 2)} {unit}' if p else '']]}
+    v = view(f'market_{key.lower()}', f'Markets · {label}', 'production.html', TODAY,
+             f'imports to {mon}' if census else f'exports to {mon}', 'every month',
+             head, tiles=tiles, summary=sents, charts=charts, sections=sections,
+             method=(f'Imports declared by {label} itself: {src}. Volumes in whole-fish equivalent (fillets ÷ 0.58, '
+                     'smoked ÷ 0.5); coho and other Pacific salmon counted apart, not in the totals. '
+                     'Figures can differ from what the producing countries declare (timing, transit through another country, '
+                     'value with or without freight).' if census else
+                     'Mirror statistics: what Norway, Chile, the United Kingdom, the Faroe Islands, Iceland, Canada and Australia '
+                     'declare they exported to this market. Not the customs of the importing country; re-exports and other '
+                     'origins are not counted.'),
+             intro=f'Where {label} buys its salmon: each producing country and each product (whole fish, fillets, smoked), '
+                   'with the change in volume and price on a year earlier.')
+    v['details'] = {'hero': charts[1:3]}
+    return v
+
+
 # ---------------------------------------------------------------- manifeste
 
 # Ecrans generes ici : id -> fonction
@@ -1388,6 +1875,7 @@ BUILDERS = {
     **SITUATIONS,
 }
 BUILDERS['home'] = home
+BUILDERS['markets'] = markets_view
 
 OUTLOOK_INTRO = ('How much salmon this country should harvest in the coming months and next year, compared with '
                  'last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt).')
@@ -1427,7 +1915,8 @@ CATEGORIES = [
                                        ('ca_wellboats', 'Wellboats', BOAT, None),
                                        ('temp_ca', 'Sea temp.', TEMP, None),
                                        ('news_ca', 'News', NEWS, None)]),
-    ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('no_spot', 'Norway price', 'chart.line.uptrend.xyaxis', None),
+    ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('markets', 'World trade', 'globe.americas.fill', None),
+                                                         ('no_spot', 'Norway price', 'chart.line.uptrend.xyaxis', None),
                                                          ('us_prices', 'US imports', 'shippingbox.fill', None)]),
 ]
 
@@ -1512,6 +2001,7 @@ def main():
             traceback.print_exc()
             if os.path.exists(path):                 # garder la derniere version
                 built.add(sid)
+    views.update(EXTRA_VIEWS)
     try:
         add_details(views)
     except Exception:  # noqa: BLE001

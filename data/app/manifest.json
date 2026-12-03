@@ -264,6 +264,12 @@
    ],
    "screens": [
     {
+     "id": "markets",
+     "title": "World trade",
+     "icon": "globe.americas.fill",
+     "file": "app/markets.json"
+    },
+    {
      "id": "no_spot",
      "title": "Norway price",
      "icon": "chart.line.uptrend.xyaxis",
