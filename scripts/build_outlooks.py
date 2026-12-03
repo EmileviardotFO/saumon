@@ -127,14 +127,36 @@ def barrios_cl():
             f"Cycles closing {ml_(P['months'][0])}–{ml_(P['months'][1])}: the barrios on that two-year rhythm closed {n6:.0f} kt two years ago against {yb:.0f} kt for the ones a year before ({(n6 / yb - 1) * 100:+.0f} %)"
             + (f"; applied to the past, this two-year rule was off by {min(err):.0f} to {max(err):.0f} % per half-year, so it gives a direction, not a volume." if err else '.'))
     drv = ['timing', 'Barrios due for their rest', f"{len(due)} farming areas have to be emptied in the next six months for a compulsory three-month rest; their last cycle weighed {tot:.0f} kt. Volume is certain to come out before each date: high temperatures or algae can only bring it forward."]
-    rows = [[f"{d['id']}", d['region'], f"{ml_(d['rest'][0])}", f"{d['last_t'] / 1000:.1f}", ml_(d['last_end']) if d.get('last_end') else '—', ', '.join(d['holders'][:2])] for d in due]
-    sec = {'title': 'Barrios to be emptied in the next six months · official fallowing calendar', 'cols': ['Barrio', 'Region', 'rest starts', 'last cycle kt', 'closed', 'main holders'], 'rows': rows,
-           'note': f"Atlantic salmon, tonnes of the barrio's last closed cycles (Sernapesca, per farm, to {ml_(B['meta']['cycles_to'])}): an order of magnitude for the fish to come out, not a forecast. Barrios under 1 kt left out."}
+    T = {}
+    pt = os.path.join(ROOT, 'data', 'chile_barrio_sst.json')
+    TS = json.load(open(pt)) if os.path.exists(pt) else None
+    if TS:
+        T = {z['id']: z for z in TS['acs']}
+    sg1 = lambda v: '—' if v is None else ('+' if v >= 0 else '−') + f'{abs(v):.1f}'
+    RG = {'Los Lagos': 'LL', 'Aysén': 'Ay', 'Magallanes': 'Mag'}
+    rows = [[f"{d['id']} · {RG[d['region']]}", ml_(d['rest'][0]), f"{d['last_t'] / 1000:.1f}", f"{d['stock']['fish'] / 1e6:.1f}" if (d.get('stock') or {}).get('fish') else '—',
+             sg1((T.get(d['id']) or {}).get('anom')), sg1((T.get(d['id']) or {}).get('vs_ly')), (d['holders'] or ['—'])[0]] for d in due]
+    st_fish = sum((d.get('stock') or {}).get('fish') or 0 for d in due)
+    sec = {'title': 'Barrios to be emptied in the next six months · official fallowing calendar', 'cols': ['Barrio', 'rest starts', 'last cycle kt', 'fish allowed M', 'sea vs normal °C', 'vs last yr', 'main holder'], 'rows': rows,
+           'note': (f"Atlantic salmon. Last cycle = tonnes of the barrio's last closed cycles (Sernapesca, per farm, to {ml_(B['meta']['cycles_to'])}). Fish allowed = the ceiling Subpesca authorised for the cycle now at sea "
+                    f"({st_fish / 1e6:.0f} M fish in these barrios): a maximum, not the number actually stocked. Sea = last seven days, satellite at 1 km inside the barrio's official outline. Barrios under 1 kt left out.")}
+    extra = []
+    if TS:
+        R_ = TS['regions']; top = TS['acs'][:5]
+        hot_due = [d['id'] for d in due if (T.get(d['id']) or {}).get('anom', 0) >= 2]
+        summ += (f" Sea temperature inside the {len(TS['acs'])} barrios, week to {TS['meta']['to'][8:]} {MN_[int(TS['meta']['to'][5:7]) - 1]} (the Innovex method): "
+                 + ', '.join(f"{r} {sg1(x['anom'])} °C on normal and {sg1(x['vs_ly'])} °C on last year" for r, x in R_.items())
+                 + f"; {sum(x['over2'] for x in R_.values())} barrios are 2 °C or more above normal, led by {', '.join(z['id'] for z in top)}."
+                 + (f" Among the barrios due to be emptied, those 2 °C or more above normal ({', '.join(hot_due)}) are the most likely to be harvested early." if hot_due else ''))
+        extra = [{'title': 'Warmest barrios against normal · last seven days', 'cols': ['Barrio', 'region', 'sea °C', 'vs normal', 'vs last yr', 'rest starts'],
+                  'rows': [[z['id'], z['region'], f"{z['t']:.1f}" if z.get('t') is not None else '—', sg1(z['anom']), sg1(z.get('vs_ly')),
+                            next((ml_(a['next_rest'][0]) for a in B['acs'] if a['id'] == z['id'] and a.get('next_rest')), '—')] for z in TS['acs'][:15]],
+                  'note': TS['meta']['note']}]
     S = B.get('stats') or {}
     rows2 = [[y, r, str(x['n']), f"{x['t'] / 1000:.0f}", f"{x['months']:.1f}", f"{x['t_per_centre'] / 1000:.1f}", f"{x['dead_per_t']:.0f}"] for y in sorted(S) for r, x in S[y].items()]
     sec2 = {'title': 'Closed cycles of Atlantic salmon by region · per farm', 'cols': ['Year closed', 'Region', 'farms', 'kt', 'months at sea', 'kt per farm', 'dead fish per t'], 'rows': rows2,
             'note': 'Sernapesca transparency files (Law 21.532), published by semester. Dead fish per tonne harvested: the lower the better.'}
-    return summ, drv, [sec, sec2]
+    return summ, drv, [sec] + extra + [sec2]
 
 
 def mur_txt():
