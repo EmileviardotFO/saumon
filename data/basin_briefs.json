@@ -1,22 +1,81 @@
 {
  "meta": {
-  "generated": "2026-12-03T17:35+00:00",
+  "generated": "2026-12-03T17:42+00:00",
   "model": "claude-sonnet-5-5",
   "usage": {
-   "input_tokens": 16604,
-   "output_tokens": 7884,
-   "cost_usd": 0.112
+   "input_tokens": 17267,
+   "output_tokens": 6307,
+   "cost_usd": 0.0976
   }
  },
  "basins": {
+  "NO": {
+   "points": [
+    "Outlook: Harvest is forecast at 1,645.5 kt for 2026 and 1,679.5 kt for 2027 (+2%). The facts given do not say whether recent guidance changes are included, so treat the forecast as a baseline, not a final number.",
+    "Prices: The week 48 2026 export price was 77.17 NOK/kg, 6% below a year earlier in kroner (+3% in euros, -2% in dollars). Spot prices rose by almost NOK 5/kg the previous week, to the highest since April, per press reports.",
+    "Volumes: Norway exported 13.1% more salmon by volume in Sep–Oct 2026 than a year earlier, and 8% more in Jan–Oct (1,362.8 kt vs 1,261.4 kt). Fresh whole rose 17% in volume while its price fell 4% to 72.88 NOK/kg, so more supply came with lower prices.",
+    "Biology: Monthly mortality was 0.84% over Jul–Oct 2026 against 1.07% a year earlier, and sea lice were 0.18 per fish in week 48 (-14.8%). Sea temperature is 8.5 °C, 0.2 °C below usual, so conditions support harvest. PD fell to 15 farms (-58.3%); ILA is unchanged at 11 farms. Some Sep 2026 local losses ran well above usual.",
+    "News: Reports of financial strain among smaller players: a Mowi-backed producer seeks a €16.7 million equity injection to meet debt covenants, Proximar got more time to repay loans, and trader Saga Seafood went bankrupt. Norway is also tightening reporting rules for fish losses; the effect on supply is not stated."
+   ],
+   "date": "2026-12-03"
+  },
+  "CL": {
+   "points": [
+    "Outlook: Harvest forecast is 729.6 kt for 2026 and 687.2 kt for 2027, about 6% lower. Rabobank says coho expansion is coming at the expense of Atlantic supply, and Norwegian press cites LAKS saying Chilean biomass fell 7.3% in October year on year.",
+    "Exports: Atlantic volume rose only 0.9% in Sep–Oct 2026 on a year earlier, after +11% in Jan–Oct (528.5 kt vs 478.0 kt). Prices were firm: fresh fillets 10.84 $/kg (+16%), fresh whole 7.42 $/kg (+26%).",
+    "Harvest: Wellboat trips on Nov 1–26 were down 10% for Atlantic and up 21% for coho year on year, pointing to less Atlantic and more coho harvest. Coho exports rose 16% to 51.2 kt in Sep–Oct, though frozen whole coho fell 27% in volume.",
+    "Biology: Algae killed 917.79 t of fish in Oct 2026 (Multiexport, per Sernapesca), and early harvest was authorised. 328 farms were on the high-lice list of 26 Nov, and the sea is 11.9 °C, 0.8 °C above usual. Whether the 2027 forecast reflects these losses is not stated.",
+    "News: Blumar's sale is likely to close in Q2 2027, and AquaChile, Blumar and Multi X reported positive Q3 results, while Camanchaca reported lower harvest and profit. Chile is also seeking wider market access as India trade talks near conclusion."
+   ],
+   "date": "2026-12-03"
+  },
+  "GB": {
+   "points": [
+    "Supply: Forecast harvest is 184.6 kt in 2026 and 164.1 kt in 2027 (-11%). Scottish Sea Farms cut its 2026 guidance by 3,000 t in November after mortality problems; the data don't show whether the 184.6 kt forecast already includes this cut.",
+    "Biology: An algae incident killed about 1,000 t of fish in Oct 2026 (press report). Mortality was 4.36% in Oct 2026, but the Jul–Oct average of 2.52% a month matches last year's 2.51%, so losses are not high overall.",
+    "Trade: Exports rose 13.7% in volume in Aug–Sep 2026 against a year earlier, yet are still 22% lower over Jan–Sep (84.7 kt vs 108.0 kt). Fresh whole fetched 8.64 EUR/kg in Aug–Sep, up 9%.",
+    "Outlook: Farmers stocked 161.5 kt of licence capacity since January (+22%), pointing to more fish in late 2027 and 2028. That sits oddly beside the forecast 11% fall in 2027 harvest, which we cannot explain from these data. Sea temperature of 10.8 °C is normal.",
+    "News: Holyrood censured Salmon Scotland on 3 Dec for failing to register an MSP meeting under lobbying rules. Separately, an unnamed Scottish farmer began a strategic review after breaching a bond covenant (Undercurrent News, 1 Dec); details are thin."
+   ],
+   "date": "2026-12-03"
+  },
   "FO": {
    "points": [
-    "Supply: Faroe Islands exports of salmon fell 23.9% in volume in Aug–Sep 2026 versus a year earlier, driven by fresh whole fish (13.6 kt, -32%). Year to date (Jan–Sep 2026) volume is still up 12%, at 93.9 kt versus 83.7 kt.",
-    "Prices: Fresh whole averaged 7.46 EUR/kg in Aug–Sep 2026, about 22–23% above a year earlier, consistent with the tighter volume. Over Jan–Sep 2026 the average price was 7.05 EUR/kg, essentially flat (+0%), so the price rise is recent.",
-    "Outlook: The supply forecast is 128.5 kt for 2026 and the same 128.5 kt for 2027 (0% change), so no growth is expected. There is no guidance change in the data, and the flat forecast gives no sign of one being reflected.",
-    "Biology: Sea lice stood at 0.89 per fish in week 47, up 107% on the comparison period, and the average harvest weight over the last 8 weeks was 5.05 kg, down 9.3%. Smaller fish and higher lice levels can both limit volume. The data do not say whether lice caused the lower weights. The sea is 8.8 °C at the farms, about normal (+0.1 °C), so temperature is not an obvious driver.",
-    "News: In Nov 2026 Kaldvik said it targets 30,000 t of salmon in 2028 and aims to reduce future jellyfish losses, a press statement and not a measured loss. It is for 2028, beyond the forecast shown, which only covers 2026 and 2027.",
-    "Markets: US imports of fresh whole salmon from the Faroe Islands were 6.8 kt in Jun–Sep 2026 (+16%) at 9.86 USD/kg (+25%), so demand held up despite higher prices. Fresh fillets rose 32% in volume in Aug–Sep 2026 (1.7 kt) at 11.31 EUR/kg (+21%)."
+    "Supply: Faroe Islands salmon exports fell 23.9% in volume in Aug–Sep 2026 versus a year earlier, led by fresh whole (13.6 kt, -32%). Jan–Sep 2026 is still up 12% (93.9 kt vs 83.7 kt).",
+    "Prices: Fresh whole averaged 7.46 EUR/kg in Aug–Sep 2026, about 22–23% above a year earlier. Jan–Sep 2026 averaged 7.05 EUR/kg, flat, so the rise is recent and fits the tighter volume.",
+    "Outlook: The supply forecast is 128.5 kt for 2026 and 128.5 kt for 2027, so no growth is expected. The data show no guidance change, so none is reflected in the forecast.",
+    "Biology: Sea lice were 0.89 per fish in week 47, up 107% on the comparison period, and average harvest weight over the last 8 weeks was 5.05 kg, down 9.3%. Smaller fish mean less volume per harvest; the data do not show whether lice caused this. Sea temperature (8.8 °C, +0.1 °C on usual) is not an obvious driver.",
+    "News: In Nov 2026 Kaldvik said it targets 30,000 t of salmon in 2028 and aims to cut future jellyfish losses. This is a press statement, not a measured loss, and falls beyond the 2026–2027 forecast shown."
+   ],
+   "date": "2026-12-03"
+  },
+  "CA": {
+   "points": [
+    "Outlook: Harvest forecast is 74.8 kt for 2026 and 74.9 kt for 2027, essentially flat (0 %). No guidance change is given in the data, so nothing here suggests the forecast has been revised.",
+    "Trade: Canadian exports were up 25 % in Jan–Aug 2026 (65.0 kt vs 52.0 kt) but 4.6 % lower in Jul–Aug on a year earlier. Fresh whole fell 19 % to 8.7 kt, while fresh fillets rose 72 % to 1.4 kt.",
+    "Prices: Fresh whole export price in Jul–Aug 2026 was about 8.5–8.7 EUR/kg, up 24–25 % (the two sources differ slightly). US imports of Canadian fresh whole fell 16 % to 18.7 kt in Jun–Sep 2026 at 9.38 USD/kg, up 18 %, which fits tighter availability.",
+    "Biology: British Columbia mortality was 4.54 % in Jun 2026, shown as up 159.4 % on the comparison period (base not stated). New Brunswick has 16 ISA cases, unchanged. Sea temperature of 9.1 °C is 0.3 °C above usual, so no unusual heat stress. No mortality events are reported.",
+    "News: Policy headlines focus on the British Columbia net-pen ban. First Nations warn of costs to taxpayers, and an industry report says the sector has \"largely frozen\" on sustainability. Wellboat trips are up 48 % to 200 in the last 8 weeks, so harvesting is busy."
+   ],
+   "date": "2026-12-03"
+  },
+  "IS": {
+   "points": [
+    "Outlook: Kaldvík cut its 2028 harvest guidance by 5,000 tonnes after smolt deaths. The supply forecast shown covers only 2026 (65.1 kt) and 2027 (60.3 kt, -7%), so it cannot reflect this 2028 change.",
+    "Supply: Exports were 49.6 kt in Jan–Oct 2026 against 35.2 kt a year earlier (+41%), and Sep–Oct volume was 23.1% higher. The forecast fall in 2027 would end this run of growth, but it is an estimate.",
+    "Biology: September deaths were 1,607 t against a usual 480 t, with jellyfish at Kaldvík sites the main cause named. October mortality was 1.92%, well above its comparison (+175.7%, base not stated), while lice (0.03 per fish) and sea temperature (5.7 °C, normal) are not the problem.",
+    "Prices: Fresh whole averaged about 7.2 EUR/kg in Sep–Oct 2026, up 12–13% on a year earlier, on 9.4 kt (+25%). Jan–Oct is 6.97 EUR/kg (+4%), so the rise is recent.",
+    "News: Arctic Fish aims to raise almost €17m to strengthen its balance sheet, and another Icelandic farmer is raising equity. The minister says the aquaculture bill will pass, and a new import gateway has opened in southern China."
+   ],
+   "date": "2026-12-03"
+  },
+  "AU": {
+   "points": [
+    "Exports: Tasmania shipped 48% more salmon by volume in Aug–Sep 2026 than a year earlier, and 22% more in Jan–Sep (15.3 kt vs 12.6 kt). Fresh whole volume rose 46% to 4.0 kt in Aug–Sep.",
+    "Prices: Fresh whole averaged 8.97 EUR/kg in Aug–Sep 2026, 22% above a year earlier. Over Jan–Sep the price is only 1% higher at 9.52 EUR/kg, so the recent rise comes from a weaker comparison period.",
+    "Outlook: Supply is forecast at 74.2 kt for 2026 and 78.0 kt for 2027 (+5%). The facts give no guidance change, so nothing here suggests the forecast has been revised.",
+    "Biology: Sea at the farms averaged 16.2 °C over the last 7 days, 1.7 °C above the usual 14.5 °C, which raises the risk of algae and deaths. September 2026 dead fish disposed of were 401 t (1% lower); Macquarie Harbour lost 1,907 t over 15 months to Nov 2026, and no new mortality events are listed.",
+    "News: Huon (JBS-owned) is advancing a further €13.5 million land-based salmon investment in Tasmania. Doctors are urging caution over antibiotic use on Tasmanian farms; the articles give no supply effect."
    ],
    "date": "2026-12-03"
   }
