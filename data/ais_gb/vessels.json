@@ -10,8 +10,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-02T12:23",
-"last_pos": "2026-12-02T12:23"
+"last_seen": "2026-12-03T15:42",
+"last_pos": "2026-12-03T15:42"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -23,8 +23,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-02T12:23",
-"last_pos": "2026-12-02T12:23"
+"last_seen": "2026-12-03T15:42",
+"last_pos": "2026-12-03T15:42"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -50,11 +50,37 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-01T13:35",
-"last_pos": "2026-12-02T12:23"
+"last_pos": "2026-12-03T15:42"
+},
+"258044000": {
+"name": "HORDAFOR III",
+"cs": "LLVC",
+"type": 70,
+"dest": "FISHFARMS",
+"imo": 6721034,
+"len": 50,
+"flag": "NO",
+"why": "destination",
+"first_seen": "2026-12-03T15:42",
+"last_seen": "2026-12-03T15:42",
+"last_pos": "2026-12-03T15:42"
+},
+"235040075": {
+"name": "MARGARET SINCLAIR",
+"cs": "MPLU2",
+"type": 70,
+"dest": "FISHFARM",
+"imo": null,
+"len": 21,
+"flag": "GB",
+"why": "destination",
+"first_seen": "2026-12-03T15:42",
+"last_seen": "2026-12-03T15:42",
+"last_pos": "2026-12-03T15:42"
 }
 },
-"updated": "2026-12-02T12:23",
-"runs": 2,
+"updated": "2026-12-03T15:42",
+"runs": 3,
 "log": [
 [
 "2026-12-01T13:35",
@@ -75,6 +101,16 @@
 0,
 6,
 3
+],
+[
+"2026-12-03T15:42",
+1500,
+1276,
+105,
+6,
+2,
+23,
+5
 ]
 ]
 }
