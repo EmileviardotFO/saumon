@@ -150,13 +150,13 @@ def main():
     for c in cyc:
         if c['atl']:
             monthly[c['end']][region(c['acs']) if c['acs'] else '?'] += c['t']
-    # par barrio : vagues de cycles atlantiques (fins a moins de 7 mois les unes des autres)
+    # par barrio : vagues de cycles atlantiques (fins dans les 9 mois suivant la premiere)
     A = {}
     for a in sorted(set(cen) | set(R) | set(by_acs), key=lambda x: (int(re.match(r'\d+', x).group(0)) if re.match(r'\d+', x) else 99, x)):
         cs = sorted([c for c in cyc if c['acs'] == a and c['atl']], key=lambda c: c['end'])
         waves = []
         for c in cs:
-            if waves and (int(c['end'][:4]) * 12 + int(c['end'][5:])) - (int(waves[-1]['end'][:4]) * 12 + int(waves[-1]['end'][5:])) <= 7:
+            if waves and (int(c['end'][:4]) * 12 + int(c['end'][5:])) - (int(waves[-1]['first'][:4]) * 12 + int(waves[-1]['first'][5:])) <= 9:
                 w = waves[-1]
             else:
                 w = {'t': 0, 'n': 0, 'mort': 0, 'co': collections.Counter(), 'first': c['end'], 'months': []}; waves.append(w)

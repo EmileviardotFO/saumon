@@ -102,6 +102,41 @@ def norway():
 
 
 
+def barrios_cl():
+    """Chili par barrio (data/chile_barrios.json) : phrase de resume, facteur, tableaux. None si absent."""
+    p = os.path.join(ROOT, 'data', 'chile_barrios.json')
+    if not os.path.exists(p):
+        return None
+    B = json.load(open(p))
+    MN_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    ml_ = lambda k: f"{MN_[int(k[5:]) - 1]} {k[:4]}"
+    due = [d for d in B.get('due', []) if d['months_to_rest'] <= 6 and (d.get('last_t') or 0) >= 1000]
+    if not due:
+        return None
+    tot = sum(d['last_t'] for d in due) / 1000
+    reg = {}
+    for d in due:
+        reg[d['region']] = reg.get(d['region'], 0) + d['last_t'] / 1000
+    big = sorted(due, key=lambda d: -d['last_t'])[:3]
+    P = B['projection']; n6, yb = sum(P['next6'].values()) / 1000, sum(P['year_before'].values()) / 1000
+    bt = B.get('backtest') or []
+    err = [abs(sum(x['pred'].values()) / sum(x['real'].values()) - 1) * 100 for x in bt if sum(x['real'].values())]
+    summ = (f"Barrio by barrio (official fallowing calendar): {len(due)} farming areas must be empty before a sanitary rest that starts between {ml_(due[0]['rest'][0])} and {ml_(due[-1]['rest'][0])}. "
+            f"Their last closed cycle gave {tot:.0f} kt of Atlantic salmon ({', '.join(f'{r} {v:.0f}' for r, v in sorted(reg.items(), key=lambda x: -x[1]))}). "
+            f"The largest: {', '.join('barrio %s (%.0f kt, %s)' % (d['id'], d['last_t'] / 1000, (d['holders'] or ['?'])[0]) for d in big)}. "
+            f"Cycles closing {ml_(P['months'][0])}–{ml_(P['months'][1])}: the barrios on that two-year rhythm closed {n6:.0f} kt two years ago against {yb:.0f} kt for the ones a year before ({(n6 / yb - 1) * 100:+.0f} %)"
+            + (f"; applied to the past, this two-year rule was off by {min(err):.0f} to {max(err):.0f} % per half-year, so it gives a direction, not a volume." if err else '.'))
+    drv = ['timing', 'Barrios due for their rest', f"{len(due)} farming areas have to be emptied in the next six months for a compulsory three-month rest; their last cycle weighed {tot:.0f} kt. Volume is certain to come out before each date: high temperatures or algae can only bring it forward."]
+    rows = [[f"{d['id']}", d['region'], f"{ml_(d['rest'][0])}", f"{d['last_t'] / 1000:.1f}", ml_(d['last_end']) if d.get('last_end') else '—', ', '.join(d['holders'][:2])] for d in due]
+    sec = {'title': 'Barrios to be emptied in the next six months · official fallowing calendar', 'cols': ['Barrio', 'Region', 'rest starts', 'last cycle kt', 'closed', 'main holders'], 'rows': rows,
+           'note': f"Atlantic salmon, tonnes of the barrio's last closed cycles (Sernapesca, per farm, to {ml_(B['meta']['cycles_to'])}): an order of magnitude for the fish to come out, not a forecast. Barrios under 1 kt left out."}
+    S = B.get('stats') or {}
+    rows2 = [[y, r, str(x['n']), f"{x['t'] / 1000:.0f}", f"{x['months']:.1f}", f"{x['t_per_centre'] / 1000:.1f}", f"{x['dead_per_t']:.0f}"] for y in sorted(S) for r, x in S[y].items()]
+    sec2 = {'title': 'Closed cycles of Atlantic salmon by region · per farm', 'cols': ['Year closed', 'Region', 'farms', 'kt', 'months at sea', 'kt per farm', 'dead fish per t'], 'rows': rows2,
+            'note': 'Sernapesca transparency files (Law 21.532), published by semester. Dead fish per tonne harvested: the lower the better.'}
+    return summ, drv, [sec, sec2]
+
+
 def mur_txt():
     """Phrase sur la temperature des zones d'elevage chiliennes (MUR-NASA a 1 km), si les donnees existent."""
     p = os.path.join(ROOT, 'data', 'sst_mur.json')
@@ -174,6 +209,9 @@ def chile():
         ['up', 'Heavier harvest weights', "With fewer fish, farmers can let them grow: more 5 kg+ and 6 kg+ per tonne harvested. Watch the size mix in customs data each month."],
         ['either', 'Coho season', f"Coho takes plant capacity from October to February ({100 * ll_c / (ll_a + ll_c):.0f} % of Los Lagos intake at this time last year). It does not compete with us, but it hides the Atlantic trend in total figures."],
     ]
+    BR = barrios_cl()
+    if BR:
+        summary.append(BR[0]); drivers.insert(1, BR[1])
     return {'basin': 'cl', 'name': 'Chile', 'meta': {'updated': W['meta']['built'], 'data_to': f"wellboats to {W['meta']['last'][:10]}, customs to {ml(kc)}, official harvest to {OWN['ytd']['to']}", 'next': 'customs mid-month; Aquabench around the 25th'},
             'headline': {'label': f'Atlantic salmon harvest {Y + 1}, thousand tonnes gutted', 'value': v27, 'change': OWN['chg2027'], 'cur': OWN['e2026'], 'cur_label': f'{Y} estimate',
                          'range': [OWN['e2026'] * (1 + OWN['lo'] / 100), OWN['e2026'] * (1 + OWN['hi'] / 100)]},
@@ -186,7 +224,7 @@ def chile():
                         'note': 'Aysén and Magallanes farm Atlantic salmon almost only. Trips are attributed to a species by the farm visited.'},
                        {'title': f"Next two months · Los Lagos plant intake {MN[m - 1]}–{MN[m % 12]}, thousand tonnes", 'series': [['same period last year (official)', '#c9d6cd'], ['at this month\'s wellboat pace', '#0d5a44'], ['at the last three months\' harvest pace', '#e8a13a']], 'groups': g2,
                         'note': 'Official intake by species is published two months late; the green bar applies this month\'s change in trips to last year\'s tonnes.'}],
-            'last_year': last_year, 'drivers': drivers, 'sections': [],
+            'last_year': last_year, 'drivers': drivers, 'sections': BR[2] if BR else [],
             'links': [['Wellboats by farm and species', 'production.html#chile'], ['Exports by size and market', 'production.html#chile'], ['Caligus list', 'production.html#chile']],
             'method': 'Official Atlantic salmon harvest (Subpesca) to date, the rest carried at the pace of the last three months. Wellboat trips: Global Fishing Watch port visits, calibrated on official Los Lagos intake (error about 9 % a month). Sizes: customs declarations, scaled up for the share without a declared size. Feed and biomass: Aquabench as quoted by brokers, not an official series.'}
 
