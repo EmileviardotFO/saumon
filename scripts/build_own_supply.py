@@ -149,7 +149,10 @@ def scotland():
 
 
 def iceland():
-    I = D('iceland_outlook.json')['year']; A = I['actual_quarters']; S = I['scenarios']
+    I = D('iceland_outlook.json')['year']
+    # MAST publie la recolte en poids vif (les exportations, presque toutes en poisson entier vide, en font 0,83 a 0,88
+    # de 2024 a 2026) : on la ramene en poids vide comme les autres bassins.
+    A = {k: v * GUT for k, v in I['actual_quarters'].items()}; S = {sc: {k: v * GUT for k, v in q.items()} for sc, q in I['scenarios'].items()}
     yr = lambda y: sum(v for k, v in A.items() if k.startswith(str(y)))
     v25 = yr(2025)
     ytd_q = [k for k in A if k.startswith('2026')]
@@ -159,7 +162,7 @@ def iceland():
     c = t27['central']
     return {'v2025': kt(v25), 'ytd': {'to': f'Q{len(ytd_q)} 2026', 'kt': kt(ytd), 'chg': pc(ytd, ytd_ly)}, 'e2026': kt(e26), 'chg2026': pc(e26, v25),
             'c2027': kt(c), 'chg2027': pc(c, e26), 'lo': min(pc(v, e26) for v in t27.values()), 'hi': max(max(pc(v, e26) for v in t27.values()), pc(c, e26) + 5),
-            'source': 'MAST monthly farm reports (fish, weights, harvest by site)',
+            'source': 'MAST monthly farm reports (fish, weights, harvest by site; live weight × 0.888)',
             'method': 'Harvest to date from MAST; Q4 2026 and 2027 from our farm-by-farm simulation (growth, harvest weights, mortality) in three scenarios. The simulation has run high in past tests, so read the direction (down after a record 2026, with 30 % fewer fish over 4 kg at sea) more than the level.',
             'tab': 'iceland'}
 

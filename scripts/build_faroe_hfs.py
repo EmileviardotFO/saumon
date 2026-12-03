@@ -227,8 +227,14 @@ tgc_real=[dict(y=y, n=len([o for o in cy if o[0]==y]), tgc=round(S.median(o[1] f
 BK=dict(quarters=qtab, yield_=yl, lag=LAG, forecast=fc, yield_recent=[round(ylo,2),round(ylast,2),round(yhi,2)], monthly=mon, tgc=tgc_real,
         corr=dict(vol=corr([sum(Q[j]['h'] for j in range(i-3,i+1)) for i in range(LAG+3,len(Q))],[sum(Q[j-LAG]['sm'] for j in range(i-3,i+1)) for i in range(LAG+3,len(Q))]),
                   weight=corr([r['w'] for r in Q[4:]],[Q[i-4]['sg'] for i in range(4,len(Q))]), months=corr([o[2] for o in cy],[o[3] for o in cy]), nat=corr([m['bw'] for m in mon],[m['nw'] for m in mon])))
+# ---- recolte par trimestre et par calibre, toutes les annees du classeur (onglet Big fish de l'app) : kt vides,
+# dont 5 kg+ et 6 kg+ (classes HFS 5-6, 6-7, 7-8, 8-9, 9+). Trimestres de 13 semaines (S1-13, 14-26, 27-39, 40-53).
+QZ=collections.defaultdict(lambda:[0.0,0.0,0.0,0.0,0])
+for (y_,wk_),v_ in W.items():
+    z_=QZ[f'{y_}Q{min(4,(wk_-1)//13+1)}']; z_[0]+=v_['kg']; z_[1]+=sum(v_['s'][4:]); z_[2]+=sum(v_['s'][5:]); z_[3]+=v_['n']; z_[4]+=1
+size_quarters=[dict(q=q_,kt=round(z_[0]/1e6,2),t5=round(z_[1]/1e6,2),t6=round(z_[2]/1e6,2),w=round(z_[0]/z_[3],2) if z_[3] else None,weeks=z_[4]) for q_,z_ in sorted(QZ.items()) if q_>='2019']
 out=dict(meta=dict(last_week=f'{LY}-W{LW:02d}', LY=LY, LW=LW, stock_date=last.isoformat(), lice_last=max(l['d'] for l in L).isoformat(), med_last=med_last),
-         weekly=weekly, years=years, stock=stock[-37:], comp=comp, sites=sites, flows=flows[-24:], lice=lice, med=med, subst=[[k[0],k[1],v] for k,v in subst.most_common()], cycles=cyc,
+         weekly=weekly, size_quarters=size_quarters, years=years, stock=stock[-37:], comp=comp, sites=sites, flows=flows[-24:], lice=lice, med=med, subst=[[k[0],k[1],v] for k,v in subst.most_common()], cycles=cyc,
          bk=BK, tgc=dict(year={str(y):v for y,v in tg_year.items()}, all=round(S.median(c['tgc'] for c in ALL),2), n=len(ALL)))
 json.dump(out,open(R+'data/faroe_hfs.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(f"faroe_hfs.json : recolte jusqu'a {out['meta']['last_week']}, stock au {out['meta']['stock_date']}, {len(sites)} sites, {len(cyc)} cycles fermes sur 24 mois, rendement Bakkafrost {BK['yield_recent']} kg par smolt")

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-11-30",
+  "built": "2026-12-03",
   "unit": "thousand tonnes gutted weight (GWT) or whole-fish equivalent",
   "note": "Built only from primary data (official registers, monthly harvest, exports, our own models). Analysts (Kontali, banks) appear only as a comparison."
  },
@@ -87,19 +87,19 @@
    "tab": "faroe"
   },
   "IS": {
-   "v2025": 54.5,
+   "v2025": 48.4,
    "ytd": {
     "to": "Q4 2026",
-    "kt": 56.3,
-    "chg": 3.2
+    "kt": 50.2,
+    "chg": 3.6
    },
-   "e2026": 65.1,
-   "chg2026": 19.3,
-   "c2027": 60.3,
-   "chg2027": -7.4,
-   "lo": -14.4,
-   "hi": -2.4000000000000004,
-   "source": "MAST monthly farm reports (fish, weights, harvest by site)",
+   "e2026": 58.0,
+   "chg2026": 19.8,
+   "c2027": 54.1,
+   "chg2027": -6.7,
+   "lo": -14.0,
+   "hi": -1.7000000000000002,
+   "source": "MAST monthly farm reports (fish, weights, harvest by site; live weight × 0.888)",
    "method": "Harvest to date from MAST; Q4 2026 and 2027 from our farm-by-farm simulation (growth, harvest weights, mortality) in three scenarios. The simulation has run high in past tests, so read the direction (down after a record 2026, with 30 % fewer fish over 4 kg at sea) more than the level.",
    "tab": "iceland"
   },
@@ -144,13 +144,13 @@
   }
  },
  "tracked": {
-  "v2025": 2739.7,
-  "e2026": 2899.7,
+  "v2025": 2733.6,
+  "e2026": 2892.6,
   "chg2026": 5.8,
-  "c2027": 2898.0,
-  "chg2027": -0.1,
+  "c2027": 2891.8,
+  "chg2027": -0.0,
   "lo": -5.4,
-  "hi": 2.8,
+  "hi": 2.9,
   "note": "Sum of the seven basins we follow (about 95 % of farmed Atlantic salmon). Ireland, the United States, Russia, New Zealand and other small producers are not tracked."
  }
 }

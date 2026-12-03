@@ -68,15 +68,20 @@ def quarters(stock_file, last):
     if not X:
         return None
     H = {s['k']: s['h6'] for s in X.get('stocks', []) if s.get('h6') is not None}
-    F = {}
+    # Prevision centrale : le stock de gros poissons d'aujourd'hui x ce que le meme stock a donne la saison derniere
+    # (la Norvege ne suit plus le rythme 2019-2024 : generations en avance, pas de creux de printemps depuis deux saisons).
+    # F_old garde l'ancienne regle (moyenne de toutes les annees passees), citee comme le cas « retour a l'ancien rythme ».
+    F, F_old = {}, {}
     for f in (X.get('forecast') or []) + (X.get('forecast_ext') or []):
         for m in f.get('months', []):
             if m.get('fcst') is not None:
-                F[m['k']] = m['fcst']
+                F_old[m['k']] = m['fcst']
+                F[m['k']] = m.get('fcst_last_season') if m.get('fcst_last_season') is not None else m['fcst']
 
-    def q(y, n):
+    def q(y, n, src=None):
+        src = F if src is None else src
         ks = [y * 100 + m for m in range(3 * n - 2, 3 * n + 1)]
-        v = [H.get(k) if k <= last else F.get(k) for k in ks]
+        v = [H.get(k) if k <= last else src.get(k) for k in ks]
         if any(x is None for x in v):
             return None, False
         return round(sum(v), 1), any(k > last for k in ks)
@@ -88,12 +93,19 @@ def quarters(stock_file, last):
         cur, fc = q(y, n)
         if cur is None:
             continue
-        groups.append({'label': f'Q{n} {str(y)[2:]}', 'vals': vals + [cur], 'years': [y - 3, y - 2, y - 1, y], 'forecast': fc})
-    errs = []
+        g = {'label': f'Q{n} {str(y)[2:]}', 'vals': vals + [cur], 'years': [y - 3, y - 2, y - 1, y], 'forecast': fc}
+        if fc:
+            g['old_pattern'] = q(y, n, F_old)[0]
+        groups.append(g)
+    errs, recent = [], []
     for lab, t in (X.get('tests') or {}).items():
-        if t.get('mape') is not None:
-            errs.append(f"{t['mape']:.0f} % {lab.replace('next ', 'at ').replace('months', 'at months') if lab != 'next 3 months' else 'at 3 months'}")
-    return {'groups': groups, 'errors': errs, 'tests': X.get('tests') or {}}
+        nm = 'at 3 months' if lab == 'next 3 months' else lab.replace('months', 'at months')
+        if t.get('mape_last_season') is not None:
+            errs.append(f"{t['mape_last_season']:.0f} % {nm}")
+        r = t.get('recent12') or {}
+        if r.get('bias_last_season') is not None:
+            recent.append(f"{nm}: {r['bias_last_season']:+.0f} % (old rule {r['bias']:+.0f} %)")
+    return {'groups': groups, 'errors': errs, 'recent': recent, 'tests': X.get('tests') or {}}
 
 
 def main_blocks():
@@ -269,7 +281,7 @@ def main_blocks():
     # --- pourquoi le modele s'est trompe : plus grand ecart des 18 derniers mois, de chaque signe
     misses = []
     rows6 = ((load('six_stock.json').get('tests') or {}).get('next 3 months') or {}).get('rows', [])
-    rows6 = [x for x in rows6 if x.get('actual') and x['k'] >= sh(last, -20)]
+    rows6 = [{**x, 'fcst': x.get('last_season', x['fcst'])} for x in rows6 if x.get('actual') and x['k'] >= sh(last, -20)]   # methode affichee : derniere saison
     hw = {k: v.get('harvest_w_gutted') for k, v in SX.items()}
     natm = lambda k: mort([k])
     for sign in (-1, 1):
@@ -331,8 +343,13 @@ def main_blocks():
             if len(fc) > 2:
                 z = fc[-1]
                 ch = pct(z['vals'][3], z['vals'][2])
-                pts.append(f"Then: {z['label']} " + ('falls back' if ch < 0 else 'stays high') + f", {z['vals'][3]:.0f} kt of 6 kg+ "
-                           f"({z['vals'][2]:.0f} kt a year earlier). This far ahead the forecast is rough.")
+                pts.append(f"Then: {fc[1]['label']} {fc[1]['vals'][3]:.0f} kt ({fc[1]['vals'][2]:.0f} kt a year earlier) and {z['label']} "
+                           f"{z['vals'][3]:.0f} kt ({z['vals'][2]:.0f} kt): " + ('no spring gap in sight.' if ch >= 0 else 'a dip in spring.'))
+            pts.append("Method: today's stock of big fish times what the same stock gave last season. Norway no longer follows its "
+                       "2019–2024 pattern (generations ahead, no spring gap for two seasons), so the forecast is not tied to those years.")
+            if all(g.get('old_pattern') for g in fc):
+                pts.append('If the old pattern came back: ' + ', '.join(f"{g['label']} {g['old_pattern']:.0f} kt" for g in fc)
+                           + ' of 6 kg+, with a dip in spring. Each new register says which path we are on.')
     t3 = G.get('tgc', {})
     nat = zones[0] if zones and zones[0]['po'] == 0 else None
     why = f"Why: G{old} weighs {st['w']:.2f} kg against {oly['w']:.2f} kg"
@@ -399,6 +416,9 @@ def main_blocks():
         rel.append('6 kg+: average error ' + ', '.join(six['errors']) + '.')
     if five:
         rel.append('5 kg+: ' + ', '.join(five['errors']) + '.')
+    if six and six.get('recent'):
+        rel.append('Over the last 12 forecasts this method ran ' + ', '.join(six['recent'])
+                   + ': closer than the old rule built on the 2019–2024 average, still a little low.')
     return {
         'register': G['meta'].get('register_label'), 'old': old, 'new': new, 'span_recent': span3,
         'insight': {'title': f"Where things stand · {G['meta'].get('register_label')} register", 'points': pts},

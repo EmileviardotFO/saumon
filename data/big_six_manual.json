@@ -128,5 +128,61 @@
  "scotland": {
   "text": "Scottish farmers harvested early in 2026 because of gill disease and mortality (Scottish Sea Farms cut its 2026 harvest guidance by 3,000 t; Bakkafrost Scotland ended external smolt sourcing after biological setbacks). Bakkafrost Scotland harvest weight: 6.4 kg in Q1 2026, 5.2 kg in Q2 (4.4 kg in June). No national size statistics.",
   "url": "https://www.salmonbusiness.com/bakkafrost-faroese-success-dampened-by-another-heavy-scottish-loss/"
+ },
+ "scotland_survey": {
+  "source": "Scottish Fish Farm Production Survey (Marine Directorate): tonnes live weight and mean weight (kg live) by growth stage at harvest",
+  "url": "https://www.gov.scot/publications/scottish-fish-farm-production-survey-2025/pages/5/",
+  "note": "Rows: [stage, tonnes live, mean kg live]. Pre-salmon tonnes = year 1 total minus grilse. Entered by hand each September from the new survey.",
+  "years": {
+   "2024": [
+    [
+     "year 0",
+     174,
+     3.4
+    ],
+    [
+     "grilse",
+     66995,
+     5.3
+    ],
+    [
+     "pre-salmon",
+     46144,
+     5.2
+    ],
+    [
+     "year 2",
+     78687,
+     5.9
+    ]
+   ],
+   "2025": [
+    [
+     "year 0",
+     1306,
+     2.2
+    ],
+    [
+     "grilse",
+     82407,
+     5.5
+    ],
+    [
+     "pre-salmon",
+     32908,
+     4.9
+    ],
+    [
+     "year 2",
+     81215,
+     6.7
+    ]
+   ]
+  },
+  "total_live_t": {
+   "2023": 150949,
+   "2024": 192000,
+   "2025": 197836
+  }
  }
 }

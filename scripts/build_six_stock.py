@@ -167,6 +167,7 @@ def main():
     tests = {}
     for js, lab in HOR:
         rows, e_dd, e_fx, e_ly, inr = [], [], [], [], []
+        sg_dd, sg_ls = [], []      # erreurs signees : regle (moyenne des annees passees) et « derniere saison » (rapport de l'an dernier seul)
         for k in K:
             a = H(k, js)
             if a is None or k < 202001:
@@ -177,15 +178,21 @@ def main():
                 continue
             f, fx = S.mean(R) * b, S.mean(Rf) * stock_above(k, 4 / GUT)
             ly = H(sh(k, -12), js)
+            fl = R[-1] * b          # meme stock, rapport de la derniere saison seulement (R est range du plus ancien au plus recent)
+            sg_dd.append(f / a - 1)
+            sg_ls.append(fl / a - 1)
             e_dd.append(abs(f / a - 1))
             e_fx.append(abs(fx / a - 1))
             if ly:
                 e_ly.append(abs(ly / a - 1))
             lo, hi = min(R) * b, max(R) * b
             inr.append(lo <= a <= hi)
-            rows.append({'k': k, 'fcst': round(f, 1), 'lo': round(lo, 1), 'hi': round(hi, 1), 'fixed4': round(fx, 1), 'actual': round(a, 1), 'ly': round(ly, 1) if ly else None})
+            rows.append({'k': k, 'fcst': round(f, 1), 'last_season': round(fl, 1), 'lo': round(lo, 1), 'hi': round(hi, 1), 'fixed4': round(fx, 1), 'actual': round(a, 1), 'ly': round(ly, 1) if ly else None})
         tests[lab] = {'n': len(rows), 'mape': round(100 * S.mean(e_dd), 1), 'mape_fixed4': round(100 * S.mean(e_fx), 1), 'naive_mape': round(100 * S.mean(e_ly), 1),
-                      'inside_range': round(100 * S.mean(inr)), 'rows': rows}
+                      'inside_range': round(100 * S.mean(inr)), 'rows': rows,
+                      'mape_last_season': round(100 * S.mean(abs(x) for x in sg_ls), 1),
+                      'recent12': {'mape': round(100 * S.mean(abs(x) for x in sg_dd[-12:]), 1), 'bias': round(100 * S.mean(sg_dd[-12:]), 1),
+                                   'mape_last_season': round(100 * S.mean(abs(x) for x in sg_ls[-12:]), 1), 'bias_last_season': round(100 * S.mean(sg_ls[-12:]), 1)}}
 
     # ---- prevision du dernier registre ----
     fc = []
@@ -199,10 +206,11 @@ def main():
         months = []
         for j in js:
             Rj = [hv[sh(p, j)] / basis(p, js)[0] for p in K if p % 100 == last % 100 and p < last and p >= 201901 and sh(p, j) <= last and basis(p, js)[0] and hvol[sh(p, j)] > 0]
-            months.append({'k': sh(last, j), 'fcst': round(S.mean(Rj) * b, 1) if Rj else None, 'ly': round(hv[sh(last, j - 12)], 1) if hvol[sh(last, j - 12)] else None})
+            months.append({'k': sh(last, j), 'fcst': round(S.mean(Rj) * b, 1) if Rj else None, 'fcst_last_season': round(Rj[-1] * b, 1) if Rj else None,
+                           'ly': round(hv[sh(last, j - 12)], 1) if hvol[sh(last, j - 12)] else None})
         fc.append({'label': lab, 'span': f'{ml(sh(last, js[0]))} – {ml(sh(last, js[-1]))}', 'threshold_live_kg': [round(w, 2) for w in ws], 'threshold_gutted_kg': [round(w * GUT, 2) for w in ws],
                    'basis_kt': round(b, 1), 'basis_ly_kt': round(basis(sh(last, -12), js)[0] or 0, 1),
-                   'fcst': round(f, 1), 'lo': round(min(R) * b, 1), 'hi': round(max(R) * b, 1), 'ly': round(ly, 1) if ly else None, 'chg': round(100 * (f / ly - 1), 1) if ly else None,
+                   'fcst': round(f, 1), 'fcst_last_season': round(R[-1] * b, 1), 'lo': round(min(R) * b, 1), 'hi': round(max(R) * b, 1), 'ly': round(ly, 1) if ly else None, 'chg': round(100 * (f / ly - 1), 1) if ly else None,
                    'fcst_if_anomaly_persists': round(S.mean(Rd) * bd, 1) if Rd and bd else None, 'temp_anomaly_c': round(anomaly(last), 2),
                    'years': len(R), 'months': months, 'mape': tests[lab]['mape'], 'mape_fixed4': tests[lab]['mape_fixed4'], 'naive_mape': tests[lab]['naive_mape']})
 

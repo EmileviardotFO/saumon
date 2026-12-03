@@ -25,13 +25,24 @@ jobs:
       env:
         ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       run: python3 scripts/build_basin_briefs.py
+    - name: Gros poissons par pays (5 et 6 kg+) - chiffres
+      continue-on-error: true
+      run: python3 scripts/build_big_fish_global.py
+    - name: Gros poissons par pays - raisonnement par pays ecrit par Claude
+      continue-on-error: true
+      env:
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      run: python3 scripts/build_big_fish_brief.py
+    - name: Gros poissons par pays - fichier final avec le texte de Claude
+      continue-on-error: true
+      run: python3 scripts/build_big_fish_global.py
     - name: Vues de l'app
       run: python3 scripts/build_app_views.py
     - name: Publier
       run: |
         git config user.name "github-actions"
         git config user.email "actions@github.com"
-        git add data/basin_briefs.json data/app/ data/claude_usage/
+        git add data/basin_briefs.json data/big_fish_global.json data/big_fish_briefs.json data/app/ data/claude_usage/
         if git diff --staged --quiet; then echo "Aucun changement."; else
           git commit -m "Point de la semaine par bassin ($(date -u +%Y-%m-%d))"
           git pull --rebase; git push; fi

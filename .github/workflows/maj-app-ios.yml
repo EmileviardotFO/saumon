@@ -22,6 +22,9 @@ jobs:
     - uses: actions/setup-python@v5
       with:
         python-version: '3.11'
+    - name: Gros poissons par pays (5 et 6 kg+), pour l'onglet Big fish
+      continue-on-error: true
+      run: python3 scripts/build_big_fish_global.py
     - name: Construire les vues
       run: python3 scripts/build_app_views.py
     - name: Alertes des notifications (data/alerts.json ; Claude Haiku trie les titres nouveaux, plafond 8 $/mois)
@@ -32,7 +35,7 @@ jobs:
     - name: Publier
       run: |
         git config user.name "github-actions"; git config user.email "actions@github.com"
-        git add data/app/ data/alerts.json data/claude_usage/
+        git add data/app/ data/alerts.json data/big_fish_global.json data/claude_usage/
         if git diff --staged --quiet; then echo "Aucun changement."; else
           git commit -m "App iPhone : vues ($(date -u +%Y-%m-%d))"
           git pull --rebase; git push; fi

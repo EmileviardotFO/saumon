@@ -3044,10 +3044,30 @@ def no_generations():
 BUILDERS['no_gen'] = no_generations
 
 
+def big_fish_view():
+    """Monde, page Big fish : 5 et 6 kg+ par pays et par trimestre (data/big_fish_global.json), bloc 'big' dessine par l'app."""
+    B = load('big_fish_global.json')
+    cs = []
+    for c in B['countries']:
+        cs.append({k: c.get(k) for k in ('id', 'name', 'color', 'quality', 'method', 'years6', 'years5', 'groups6', 'groups5',
+                                         'brief', 'brief_by', 'brief_date', 'whole')})
+    big = {'year': B['meta']['year'], 'note': B['meta']['note'], 'insight': B['insight'], 'years': B['years'],
+           'forecast_years': B['forecast_years'], 'estimate_years': B['estimate_years'], 'total': B['total'], 'countries': cs}
+    return view('global', 'World', 'production.html', B['meta']['built'], 'latest of each source', 'with each new register or customs month',
+                None, big=big, intro='',
+                method=('Thousand tonnes gutted. Faroe Islands: measured (weekly harvest by size, HFS). Norway: biomass register. '
+                        'Chile: Subpesca harvest and customs calibres. Iceland: MAST farm reports. Scotland: official yearly survey, rough. '
+                        'Forecasts run to the second quarter of next year; the second half is carried at the same rate.'))
+
+
+BUILDERS['big6'] = big_fish_view
+
+
 CATEGORIES = [
     ('home', 'This week', 'sparkles', [('home', 'This week', 'sparkles', None)]),
     ('news', 'News', 'newspaper.fill', [('news_all', 'This week', NEWS, None),
-                                        ('global', 'Supply 2027', 'globe.europe.africa.fill', 'outlook_global.json')]),
+                                        ('global', 'Supply 2027', 'globe.europe.africa.fill', 'outlook_global.json'),
+                                        ('big6', 'Big fish', 'fish.fill', None)]),
     ('norway', 'Norway', 'n.circle.fill', [('now_no', 'Now', NOW, None),
                                            ('no', 'Outlook', OUTLOOK, 'outlook_no.json'),
                                            ('no_gen', 'Generations', 'fish.fill', None),
