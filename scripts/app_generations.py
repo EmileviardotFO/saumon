@@ -356,6 +356,44 @@ def main_blocks():
         pts.append(f"Risk: the last miss of the 6 kg+ forecast was {m0[1]} ({m0[0]}). Growth is now "
                    f"{100 * (oh['tgc_vs_normal'] - 1):+.0f} % against normal, near the top of past years.")
 
+    # --- fermiers : recolte attendue des deux prochains mois et part de gros poissons (big_fish.json)
+    BF = load('big_fish.json')
+    farmers = None
+    if BF.get('ranking'):
+        R = BF['ranking']
+        cyc = {(c['po'], c['co']): c for c in (BF.get('cycles') or {}).get('farmers', [])}
+        cap = {(z['po'], c['co']): c.get('cap') for z in BF.get('zones', []) for c in z.get('companies', [])}
+
+        def row(co, x, po):
+            t5 = (x.get('t56') or 0) + (x.get('t6') or 0)
+            c = cyc.get((po, co)) or {}
+            mtb = cap.get((po, co))
+            if co.isupper():
+                co = ' '.join(w.capitalize() for w in co.replace(' AS', '').replace(' ASA', '').split())
+            return {'co': co, 'harvest_t': x.get('harvest_t'), 't5': t5, 't6': x.get('t6'),
+                    's5': round(100 * t5 / x['harvest_t']) if x.get('harvest_t') else None,
+                    'sites': x.get('sites'), 'age': c.get('active_age'), 'cycle': c.get('median'), 'due': c.get('due_2m'),
+                    'mtb': mtb, 'pd': x.get('pd_sites') or 0, 'ila': x.get('ila_sites') or 0}
+        by = {'0': [row(f['co'], f, 0) for f in R.get('farmers', [])]}
+        for f in R.get('farmers', []):
+            for z in f.get('zones', []):
+                by.setdefault(str(z['po']), []).append(row(f['co'], z, z['po']))
+        for k in by:
+            by[k] = sorted([x for x in by[k] if x['harvest_t']], key=lambda x: -x['t5'])[:15]
+        ms = R.get('months') or []
+        span = f"{MON[ms[0] % 100 - 1]}–{MON[ms[-1] % 100 - 1]} {ms[-1] // 100}" if ms else ''
+        nor = R.get('norway') or []
+        tot = {k: sum(m.get(k) or 0 for m in nor) for k in ('harvest_t', 't56', 't6', 'ly_harvest_t', 'ly_t56', 'ly_t6')}
+        farmers = {'span': span, 'by_zone': by,
+                   'norway': {'harvest_t': tot['harvest_t'], 't5': tot['t56'] + tot['t6'], 't6': tot['t6'],
+                              'ly_t5': tot['ly_t56'] + tot['ly_t6'], 'ly_t6': tot['ly_t6']},
+                   'note': ('Expected harvest of the next two months and its size mix, site by site: age of each site from its '
+                            'fallow history (BarentsWatch), zone growth curve, measured harvest chance by age, size spread. '
+                            'Stock per site is not public: tonnes are model estimates. Time at sea: average age of the active '
+                            'sites, in months. Cycle: median length of completed cycles since 2023. This site model and the '
+                            'register estimate above do not give the same totals: read it for who harvests big fish, '
+                            'not for how much in all.')}
+
     rel = []
     if six:
         rel.append('6 kg+: average error ' + ', '.join(six['errors']) + '.')
@@ -370,7 +408,7 @@ def main_blocks():
         'what_is_6kg': ("Not weighed: each month's harvest by zone and generation, at its average weight, spread over sizes "
                         "with a usual spread (lognormal, CV 0.27). The share of 6 kg+ in spot sales is the check."),
         'grades': grades, 'smolt': smolt, 'tgc': tgcm, 'growth': growth,
-        'map': load('no_zones_map.json'), 'zones': zones, 'factors': factors,
+        'map': load('no_zones_map.json'), 'zones': zones, 'factors': factors, 'farmers': farmers,
     }
 
 
