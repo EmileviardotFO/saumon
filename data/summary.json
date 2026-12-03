@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-03T09:26+00:00",
+  "built": "2026-12-03T11:19+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −0.1 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in UK, Brazil, Japan; USA and Israel are flat or down.",
@@ -71,11 +71,11 @@
   {
    "basin": "Market",
    "title": "Norwegian export price below last year",
-   "value": "76.2 NOK/kg",
-   "text": "fresh salmon, week 47 (84.5 a year earlier, −10 %); export volume since January +13 %.",
+   "value": "77.2 NOK/kg",
+   "text": "fresh salmon, week 48 (82.5 a year earlier, −6 %); export volume since January +13 %.",
    "effect": "price",
    "tab": "prices",
-   "score": 0.75
+   "score": 0.58
   }
  ],
  "supply": {
@@ -263,57 +263,53 @@
  "prices": {
   "eu_spot": {
    "year": 2026,
-   "week": 47,
+   "week": 48,
    "src": "Sitagri Salmon index, Sjømat Norge",
    "unit": "NOK/kg",
    "avg": [
+    76.99,
     74.74,
-    69.26,
-    82.14
+    79.38
    ],
    "sizes": [
     [
      "2-3",
+     73.46,
      69.6,
-     64.84,
-     74.0
+     72.02
     ],
     [
      "3-4",
+     78.02,
      74.54,
-     68.67,
-     82.14
+     80.15
     ],
     [
      "4-5",
+     78.39,
      75.4,
-     69.84,
-     84.26
+     81.54
     ],
     [
      "5-6",
+     77.95,
      75.8,
-     70.5,
-     84.99
+     80.95
     ],
     [
      "6-7",
+     75.51,
      75.08,
-     71.15,
-     83.59
+     80.01
     ],
     [
      "7-8",
+     75.01,
      75.95,
-     75.41,
-     83.18
+     78.17
     ]
    ],
    "hist": [
-    [
-     202619,
-     77.94
-    ],
     [
      202620,
      72.56
@@ -417,17 +413,21 @@
     [
      202647,
      74.74
+    ],
+    [
+     202648,
+     76.99
     ]
    ]
   },
   "ssb": {
-   "yw": 202647,
+   "yw": 202648,
    "unit": "NOK/kg",
-   "now": 76.15,
-   "prev": 73.41,
-   "ly": 84.54,
-   "tonnes": 25761,
-   "tonnes_ly": 24038,
+   "now": 77.17,
+   "prev": 76.15,
+   "ly": 82.5,
+   "tonnes": 26372,
+   "tonnes_ly": 24188,
    "src": "Statistics Norway, weekly exports of fresh farmed salmon (table 03024)"
   }
  },
@@ -551,13 +551,6 @@
  "week": {
   "ssb": [
    {
-    "yw": 202642,
-    "t": 27689,
-    "t_ly": 26448,
-    "p": 74.05,
-    "p_ly": 73.74
-   },
-   {
     "yw": 202643,
     "t": 28518,
     "t_ly": 25886,
@@ -591,30 +584,37 @@
     "t_ly": 24038,
     "p": 76.15,
     "p_ly": 84.54
+   },
+   {
+    "yw": 202648,
+    "t": 26372,
+    "t_ly": 24188,
+    "p": 77.17,
+    "p_ly": 82.5
    }
   ],
   "spot": {
-   "yw": 202647,
+   "yw": 202648,
    "now": {
+    "p_avg": 76.99,
+    "sh_6plus": 25.0,
+    "sh_5plus": 52.0,
+    "p_6-7": 75.51,
+    "p_4-5": 78.39
+   },
+   "prev": {
     "p_avg": 74.74,
     "sh_6plus": 19.0,
     "sh_5plus": 45.0,
     "p_6-7": 75.08,
     "p_4-5": 75.4
    },
-   "prev": {
-    "p_avg": null,
-    "sh_6plus": null,
-    "sh_5plus": null,
-    "p_6-7": null,
-    "p_4-5": null
-   },
    "ly": {
-    "p_avg": 82.14,
-    "sh_6plus": 16.0,
-    "sh_5plus": 38.0,
-    "p_6-7": 83.59,
-    "p_4-5": 84.26
+    "p_avg": 79.38,
+    "sh_6plus": 18.0,
+    "sh_5plus": 42.0,
+    "p_6-7": 80.01,
+    "p_4-5": 81.54
    }
   },
   "bw": {
