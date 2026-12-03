@@ -1,29 +1,29 @@
 {
  "meta": {
-  "generated": "2026-12-02",
+  "generated": "2026-12-03",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "ok 174 articles, 4 kept",
-   "www.fishfarmingexpert.com": "ok 66 articles, 2 kept",
+   "www.kyst.no": "ok 176 articles, 4 kept",
+   "www.fishfarmingexpert.com": "ok 67 articles, 2 kept",
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 59 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 2 kept",
-   "news.google.com (NO no #1)": "ok 17 articles, 9 kept",
+   "news.google.com (NO no #1)": "ok 9 articles, 7 kept",
    "news.google.com (NO no #2)": "ok 9 articles, 1 kept",
-   "news.google.com (CL es #3)": "ok 28 articles, 12 kept",
-   "news.google.com (CL es #4)": "ok 6 articles, 2 kept",
+   "news.google.com (CL es #3)": "ok 24 articles, 14 kept",
+   "news.google.com (CL es #4)": "ok 5 articles, 2 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 8 articles, 3 kept",
-   "news.google.com (GB en #7)": "ok 63 articles, 12 kept",
+   "news.google.com (IS en #6)": "ok 34 articles, 11 kept",
+   "news.google.com (GB en #7)": "ok 22 articles, 9 kept",
    "news.google.com (FO en #8)": "ok 8 articles, 2 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 5 articles, 0 kept",
-   "news.google.com (multi en #11)": "ok 49 articles, 8 kept",
-   "news.google.com (CA en #12)": "ok 11 articles, 7 kept",
+   "news.google.com (CA en #10)": "ok 39 articles, 7 kept",
+   "news.google.com (multi en #11)": "error: HTTPError: HTTP Error 429: Too Many Requests",
+   "news.google.com (CA en #12)": "error: HTTPError: HTTP Error 429: Too Many Requests",
    "news.google.com (CA en #13)": "ok 3 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 4 articles, 0 kept",
-   "news.google.com (multi en #15)": "ok 64 articles, 10 kept",
-   "gov.scot FHI": "ok 6824 reports, last 2026-10-14"
+   "news.google.com (multi en #15)": "ok 65 articles, 10 kept",
+   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -309,6 +309,20 @@
     "NO"
    ],
    "id": "5fa5b53b7c76"
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Gigante Salmon plans post-smolt sales as mortality hits 2026 generation",
+   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQOGhJQ0Y0RzNURzdZU3JHSkMydWUySnRrRzFCRU1RQXRlMmJBdko0VXVPazE2bXZfcFQwLUtlVnB2NUZ4LUFsZy1RZHMyNkRtd21KSkR1YXV5M3lXS3RRNGtKNmlKU0dVRkFSTXVwMm9mVzRpYzlJRTdrcFhoZjRvTUNHYjl2ZHRHV0ZiX21rbHJGckMtTTQ0UDFmcEthb1gxVks0VWRkbHY4UTZmV2hBa0NlOXkzcUE?oc=5",
+   "source": "Undercurrent News",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "CA"
+   ],
+   "id": "40eea88649f4"
   },
   {
    "date": "2026-11-27",
@@ -983,6 +997,20 @@
     "NO"
    ],
    "id": "81983a5ec2c6"
+  },
+  {
+   "date": "2026-10-22",
+   "title": "Aysén refuerza preparación ante posibles mortalidades de salmones asociadas a El Niño",
+   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNSnpPY1BqNUlPd0I0RVhJdkdLTEljMFFMcnpVc1QyQnVSak95MldDLWtqRGJ0RTF6REIwWnhqU3N4eHJwMk96UnJycXlzNDEyLVgwZkdIbXlJWWdOakhwSFc2Z0xJbW91d3hqWFhjdFBWRHFxWjkxUnY4ZWc2ZGU3bjJSS1pPX2lmZnEzUDU5UzhxaHdiQncxZjNjOVlFZ0hrUUhLOUU4VVFKOHRPeG5WX3dYZVVPczU5eUVj?oc=5",
+   "source": "Mundoacuicola",
+   "lang": "es",
+   "causes": [
+    "temperature"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "ad2ccd44032c"
   },
   {
    "date": "2026-10-19",
@@ -2042,7 +2070,7 @@
   }
  ],
  "scotland_fhi": {
-  "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BSeptember%2B2026.xlsx",
+  "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
    "2023-11": {
     "reports": 61,
@@ -2377,16 +2405,1522 @@
     }
    },
    "2026-10": {
-    "reports": 41,
+    "reports": 116,
     "causes": {
-     "gill": 32,
-     "unspecified": 5,
-     "disease": 9,
-     "jellyfish": 1
+     "gill": 87,
+     "unspecified": 12,
+     "disease": 26,
+     "jellyfish": 5,
+     "treatment": 1
+    }
+   },
+   "2026-11": {
+    "reports": 59,
+    "causes": {
+     "gill": 50,
+     "treatment": 7,
+     "unspecified": 1,
+     "jellyfish": 1,
+     "disease": 12
     }
    }
   },
   "reports": [
+   {
+    "date": "2026-11-09",
+    "site": "Maragay Mor",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Bloom",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 12.16
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Maaey",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Bloom",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.57
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Quarry Point",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Handling",
+    "causes": [
+     "gill",
+     "treatment"
+    ],
+    "n": null,
+    "pct": 1.96
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Ardcastle",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.01
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Strondoir Bay",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Handling",
+    "causes": [
+     "gill",
+     "treatment"
+    ],
+    "n": null,
+    "pct": 2.27
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Ardgaddan",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.43
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Gob a Bharra",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.93
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Applecross Smolt Unit 2",
+    "company": "Bakkafrost Scotland",
+    "cause": "Physical Damage, Handling",
+    "causes": [
+     "treatment"
+    ],
+    "n": null,
+    "pct": 2.1
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Bastaness",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related/Viral Disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.11
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Chalmers Hope",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 9
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Skelwick Skerry",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.68
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Bow of Hascosay",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related/Viral Disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.4
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Mill Bay",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.31
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Ouseness",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.48
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Turness",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.2
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Loch Snizort East",
+    "company": "Loch Duart Plc",
+    "cause": "AGD/CGD/Environmental",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 5.57
+   },
+   {
+    "date": "2026-11-09",
+    "site": "Sound of Harris",
+    "company": "Loch Duart Plc",
+    "cause": "AGD/Complex Gill challenge. ",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.3
+   },
+   {
+    "date": "2026-11-05",
+    "site": "Olna South",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.3
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Nevis A",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill Health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Nevis B",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.7
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Cole Deep",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Caligus post input",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 2.2
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Olna South",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Caligus post input",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 1.8
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Shapinsay",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill Health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.5
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Puldrite",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill Health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.9
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Swining Voe 3",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD) ",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.4
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Slocka Ronas Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD) ",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.5
+   },
+   {
+    "date": "2026-11-04",
+    "site": "Swarta Skerry, Dury Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); Viral disease (HSMI)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.8
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Bastaness",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related/Viral Disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.38
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Wick of Belmont",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.543
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Chalmers Hope",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 7.67
+   },
+   {
+    "date": "2026-11-03",
+    "site": "East Moclett",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.76
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Bow of Hascosay",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related/Viral Disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.67
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Mill Bay",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.39
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Ouseness",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 4.1
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Scalpay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Gill health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.67
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Bagh Dail Nan Cean",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria and PD",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 1.35
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Poll Na Gille",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria and gill health",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 1.66
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Shuna SW (Rubh'an Trilleachain)",
+    "company": "Kames Fish Farming Ltd",
+    "cause": "Bacteria and gill health",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 3.95
+   },
+   {
+    "date": "2026-11-03",
+    "site": "North Kilbrannan",
+    "company": "Mowi Scotland Ltd",
+    "cause": "CMS and treatment mortality",
+    "causes": [
+     "disease",
+     "treatment"
+    ],
+    "n": null,
+    "pct": 1.16
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Groatay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Gill health and AGD",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.68
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Marulaig Bay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Gill health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.27
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Soay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria and AGD",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 2.57
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Scalpay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Gill health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.62
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Bagh Dail Nan Cean",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria and PD",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 2.39
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Poll Na Gille",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria and gill health",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 2.18
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Shuna SW (Rubh'an Trilleachain)",
+    "company": "Kames Fish Farming Ltd",
+    "cause": "Bacteria and gill health",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 4.49
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Groatay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "CMS and treatment mortality",
+    "causes": [
+     "disease",
+     "treatment"
+    ],
+    "n": null,
+    "pct": 2.78
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Marulaig Bay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Gill health and AGD",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.39
+   },
+   {
+    "date": "2026-11-03",
+    "site": "An Camus",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Gill health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.27
+   },
+   {
+    "date": "2026-11-03",
+    "site": "Soay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria and AGD",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 1.59
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Ardifuir",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Complex Gill Disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.59
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Maragay Mor",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Bloom",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 12.43
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Maaey",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Bloom",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.31
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Quarry Point",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Handling",
+    "causes": [
+     "gill",
+     "treatment"
+    ],
+    "n": null,
+    "pct": 2.08
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Ardcastle",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.12
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Strondoir Bay",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Handling",
+    "causes": [
+     "gill",
+     "treatment"
+    ],
+    "n": null,
+    "pct": 1.64
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Applecross Smolt Unit 2",
+    "company": "Bakkafrost Scotland",
+    "cause": "Vaccination, Lesions",
+    "causes": [
+     "unspecified"
+    ],
+    "n": null,
+    "pct": 2.33
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Loch Snizort East",
+    "company": "Loch Duart Plc",
+    "cause": "AGD/CGD/Environmental",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.63
+   },
+   {
+    "date": "2026-11-02",
+    "site": "Gob Na Hoe",
+    "company": "Loch Duart Plc",
+    "cause": "Barb wire Jellyfish arrived on site. ",
+    "causes": [
+     "jellyfish"
+    ],
+    "n": null,
+    "pct": 1.27
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Bight of Foraness",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); viral disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.3
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Poseidon",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); viral disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.4
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Cole Deep",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Caligus post input",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 4.3
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Vidlin North",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); Environmental",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 6.8
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Holms Geo",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (AGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.3
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Olna South",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Caligus post input",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 2.5
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Shapinsay",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill Health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.1
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Slocka Ronas Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD) ",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.2
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Bight of Bellister, Dury Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); Viral disease (HSMI)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.6
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Westerbister",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Caligus post input",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 4.3
+   },
+   {
+    "date": "2026-10-28",
+    "site": "Swarta Skerry, Dury Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); Viral disease (HSMI)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.5
+   },
+   {
+    "date": "2026-10-27",
+    "site": "Ardifuir",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Complex Gill Disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.77
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Scadabay",
+    "company": "Bakkafrost Scotland",
+    "cause": "Viral disease (CMS)",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 2.6
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Maragay Mor",
+    "company": "Bakkafrost Scotland",
+    "cause": "Handling (post-fw treatment)",
+    "causes": [
+     "treatment"
+    ],
+    "n": null,
+    "pct": 1.88
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Portree",
+    "company": "Bakkafrost Scotland",
+    "cause": "Physical (Lesions)",
+    "causes": [
+     "unspecified"
+    ],
+    "n": null,
+    "pct": 1.69
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Quarry Point",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill health related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.56
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Ardcastle",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill health related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.97
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Scadabay",
+    "company": "Bakkafrost Scotland",
+    "cause": "CMS, Gill Health",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 7.29
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Portree",
+    "company": "Bakkafrost Scotland",
+    "cause": "Physical Damage, Bloom",
+    "causes": [
+     "unspecified"
+    ],
+    "n": null,
+    "pct": 2.29
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Ardcastle",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.11
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Ardgaddan",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.92
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Tarbert South",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.39
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Maragay Mor",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.1
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Ardcastle",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.4
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Ardgaddan",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.88
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Strondoir Bay",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.54
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Tarbert South",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.99
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Maragay Mor",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health, Bloom",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 8.64
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Ardcastle",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.89
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Ardgaddan",
+    "company": "Bakkafrost Scotland",
+    "cause": "Gill Health",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.56
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Loch Snizort East",
+    "company": "Loch Duart Plc",
+    "cause": "AGD/CGD/Environmental",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.48
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Geisgeil (Tank Site)",
+    "company": "Loch Duart Plc",
+    "cause": "Furunc",
+    "causes": [
+     "unspecified"
+    ],
+    "n": null,
+    "pct": 1.21
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Gob na Hoe",
+    "company": "Loch Duart Plc",
+    "cause": "Scarred Gill tissue from Jellyfish",
+    "causes": [
+     "jellyfish",
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.48
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Bay of Vady",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.22
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Bay of Holland",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "gill health related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.15
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Mill Bay",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.24
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Chalmers Hope",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Jellyfish Plankton/Gill Health Related",
+    "causes": [
+     "jellyfish",
+     "gill"
+    ],
+    "n": null,
+    "pct": 16.57
+   },
+   {
+    "date": "2026-10-26",
+    "site": "Sandwick",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related/Viral Disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.16
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Bight of Foraness",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); viral disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.2
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Poseidon",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); viral disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.6
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Nevis A",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Bacterial disease (Pasturella)",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 1.2
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Cole Deep",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Sea lice related; caligus",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 6.2
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Olna South",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Sea lice related; caligus",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 4.3
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Shapinsay",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill Health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.3
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Slocka Ronas Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD) ",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 4.2
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Bight of Bellister, Dury Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.7
+   },
+   {
+    "date": "2026-10-21",
+    "site": "Westerbister",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Sea lice related; caligus",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 11.8
+   },
+   {
+    "date": "2026-10-20",
+    "site": "Loch Snizort East",
+    "company": "Loch Duart Plc",
+    "cause": "AGD/CGD/Environmental",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.96
+   },
+   {
+    "date": "2026-10-20",
+    "site": "Geisgeil (Tank Site)",
+    "company": "Loch Duart Plc",
+    "cause": "Furunculosis",
+    "causes": [
+     "unspecified"
+    ],
+    "n": null,
+    "pct": 1.04
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Loch Greshornish",
+    "company": "Mowi Scotland Ltd",
+    "cause": "AGD and Transport mortality",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.08
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Scalpay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Gill health ",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.96
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Bagh Dail Nan Cean",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria, gill health and poor performers",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 1.06
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Poll Na Gille",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria and gill health",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 4.72
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Shuna SW (Rubh'an Trilleachain)",
+    "company": "Kames Fish Farming Ltd",
+    "cause": "Bacteria and gill health",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 7.45
+   },
+   {
+    "date": "2026-10-19",
+    "site": "North Kilbrannan",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Bacteria and gill health",
+    "causes": [
+     "gill",
+     "disease"
+    ],
+    "n": null,
+    "pct": 1.19
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Groatay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Complex gill disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.27
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Hellisay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Transport mortality",
+    "causes": [
+     "unspecified"
+    ],
+    "n": null,
+    "pct": 4.92
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Soay",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Maturation and bacteria",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 2.55
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Corry Farm",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Treatment Mortalities",
+    "causes": [
+     "unspecified"
+    ],
+    "n": null,
+    "pct": 3.31
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Seaforth",
+    "company": "Mowi Scotland Ltd",
+    "cause": "SW transfer",
+    "causes": [
+     "unspecified"
+    ],
+    "n": null,
+    "pct": 1.53
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Chalmers Hope",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Jellyfish Plankton/Gill Health Related",
+    "causes": [
+     "jellyfish",
+     "gill"
+    ],
+    "n": null,
+    "pct": 5.29
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Bay of Vady",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.64
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Bay of Holland",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.05
+   },
+   {
+    "date": "2026-10-19",
+    "site": "Mill Bay",
+    "company": "Cooke Aquaculture Scotland Ltd",
+    "cause": "Gill Health Related",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.46
+   },
+   {
+    "date": "2026-10-18",
+    "site": "Ardifuir",
+    "company": "Mowi Scotland Ltd",
+    "cause": "Complex Gill Disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.19
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Poseidon",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD); viral disease",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 8.8
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Cole Deep",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Sea lice related; caligus",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 6.3
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Olna South",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Sea lice related; caligus",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 2
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Shapinsay",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill Health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Puldrite",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 3.9
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Slocka Ronas Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD) post jellyfish bloom",
+    "causes": [
+     "jellyfish",
+     "gill"
+    ],
+    "n": null,
+    "pct": 2.2
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Setterness North (Bomlo)",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Gill health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.4
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Bight of Bellister, Dury Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Environmental (low DO); Gill health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 4.4
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Westerbister",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Sea lice related; caligus",
+    "causes": [
+     "disease"
+    ],
+    "n": null,
+    "pct": 11.3
+   },
+   {
+    "date": "2026-10-15",
+    "site": "Swarta Skerry, Dury Voe",
+    "company": "Scottish Sea Farms Ltd",
+    "cause": "Environmental (low DO); Gill health related (CGD)",
+    "causes": [
+     "gill"
+    ],
+    "n": null,
+    "pct": 1.2
+   },
    {
     "date": "2026-10-14",
     "site": "Scalpay",
@@ -2545,7 +4079,7 @@
    },
    {
     "date": "2026-10-12",
-    "site": "East Mochlett",
+    "site": "East Moclett",
     "company": "Cooke Aquaculture Scotland Ltd",
     "cause": "Gill Health Related",
     "causes": [
@@ -2556,7 +4090,7 @@
    },
    {
     "date": "2026-10-12",
-    "site": "East Skelwick",
+    "site": "Skelwick Skerry",
     "company": "Cooke Aquaculture Scotland Ltd",
     "cause": "Gill Health Related",
     "causes": [
