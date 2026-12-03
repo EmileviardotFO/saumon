@@ -1430,8 +1430,73 @@ def home():
                     'the Norwegian export price of the week (SSB) and the spot price by size (Sitagri), sea temperature alerts and the main headlines.',
              intro='What moved in the salmon world, in thirty seconds: the price of the week, one sign per country, '
                    'and the news that matters. Open a country from the menu for the details.')
-    v['news'] = n.get('news', [])[:6]
+    v['news'] = n.get('news', [])
+    try:
+        v['intro'] = ' '.join(week_brief(sp))
+        v['intro_title'] = 'The week in brief'
+        v['keep_intro'] = True
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
     return v
+
+
+def week_brief(sp):
+    """Le resume de la semaine : prix, offre, signaux principaux (biologie, mer, recolte), grands sujets de l'actualite.
+    Une phrase par point, chacune commence par son theme. Recalcule a chaque nouvelle donnee."""
+    out = []
+    h = sp['headline']
+    ex = {e[0]: e for e in h.get('extras') or []}
+    wk = h['label'].split(', ')[1] if ', ' in h['label'] else ''
+    eur = ex.get('In EUR and DKK, on a year')
+    vol = ex.get('Volume exported, on a year')
+    out.append(f"Price: Norwegian salmon sold at {fmt(h['value'], 2)} NOK/kg in {wk}, {spc(h['change'])} on a year in kroner"
+               + (f", {eur[1]} in euros" if eur else '') + (f"; {vol[2]} exported ({vol[1]})." if vol else '.'))
+    try:
+        S = load('summary.json')
+        lead = (S.get('lead') or '').split('. ')
+        if lead and lead[0]:
+            l0 = lead[0].rstrip('.')
+            l0 = l0[len('Supply '):] if l0.startswith('Supply ') else l0
+            out.append('Supply: ' + l0 + '.')
+        for g in (S.get('signals') or [])[:4]:
+            t = g.get('title', '').rstrip('.')
+            val = f" ({g['value']})" if g.get('value') else ''
+            out.append(f"{g.get('basin', '').split(' · ')[0]}: {t}{val}.")
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:
+        _, synth = bio_by_basin()
+        out += ['Biology: ' + x[0].lower() + x[1:] if not x.startswith('To watch') else x for x in synth[:2]]
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    T = load('sea_temp.json')
+    al = [a for a in T['meta'].get('alerts', []) if a.get('level')]
+    if al:
+        out.append('Sea alerts: ' + '; '.join(f"{a['label']} {a['anom7']:+.1f} °C" for a in al[:4]) + '.')
+    try:
+        D = load('stories.json')
+        st = D.get('stories', [])
+        top = [t['i'] for t in D.get('top', []) if isinstance(t.get('i'), int) and t['i'] < len(st)][:12]
+        seen = []
+        plain = lambda t: t and all(ord(c) < 128 or c in '–—’‘“”€°' for c in t)
+        for i in top:
+            x = st[i]
+            # an English headline only (the brief is not translated on the phone)
+            title = next((a['title'] for a in x.get('arts', []) if a.get('lang') == 'en' and plain(a.get('title'))), None) or ''
+            title = title.strip().rstrip('.')
+            if title.startswith('News - '):
+                title = title[7:]
+            if sum(1 for o in out if o.startswith('News')) >= 5:
+                break
+            words = {w.lower() for w in title.split() if len(w) > 4}
+            if not title or any(len(words & s_) >= 3 for s_ in seen):
+                continue
+            seen.append(words)
+            who = BASIN_NAMES.get(x.get('basin'), '') if x.get('basin') not in ('global', 'FEED') else ''
+            out.append(f"News{' · ' + who if who else ''}: {title} ({len(x.get('arts', []))} articles).")
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    return out
 
 
 # ---------------------------------------------------------------- alertes (page ouverte depuis une notification)
@@ -2326,9 +2391,120 @@ def bio_temp_rows():
         sents.append('Warmer than normal: ' + ', '.join(warm) + '.')
     if cold:
         sents.append('Colder than normal: ' + ', '.join(cold) + '.')
+    global TEMP_ANOM
+    TEMP_ANOM = {x['code'] if x['code'] != 'SCO' else 'GB': x.get('anom') for x in rows}
     for x in rows:
         x.pop('anom', None)
     return rows, sents
+
+
+TEMP_ANOM = {}
+
+def _status(change, bad_when_up=True, threshold=5):
+    if change is None or abs(change) < threshold:
+        return 's:flat'
+    return 's:bad' if (change > 0) == bad_when_up else 's:good'
+
+
+def bio_by_basin():
+    """Une ligne par bassin : ses propres indicateurs (mortalite, poux, maladies, croissance, mer), chacun avec un
+    signe positif, negatif ou neutre. Chaque bassin contre lui-meme un an plus tot, pas les uns contre les autres."""
+    m_rows, _ = bio_mortality_rows()
+    l_rows, _, by, last = bio_lice_rows()
+    d_rows, _ = bio_disease_rows(by, last)
+    bio_temp_rows()
+    M = {x['code']: x for x in m_rows}
+    L = {x['code']: x for x in l_rows}
+    south = {'CL', 'AU'}
+    summer_south = dt.date.today().month in (11, 12, 1, 2, 3)
+
+    def temp_part(code):
+        a = TEMP_ANOM.get(code)
+        if a is None:
+            return None
+        if a >= 0.5:
+            st = 's:bad' if code in south and summer_south else 's:flat'
+            why = 'warm water in summer: risk of algae and deaths' if st == 's:bad' else 'warmer than normal: faster growth'
+        elif a <= -0.5:
+            st, why = 's:flat', 'colder than normal: slower growth'
+        else:
+            st, why = 's:flat', 'normal for the season'
+        return {'label': f'Sea at the farms: {why}', 'icon': st, 'value': f'{a:+.1f} °C', 'change': None}
+
+    def mpart(code, label='Mortality'):
+        x = M.get(code)
+        if not x:
+            return None
+        return {'label': f"{label}, {x['sub'].split(' · ')[0]}", 'icon': _status(x['change']), 'value': x['value'], 'change': x['change']}
+
+    def lpart(code):
+        x = L.get(code)
+        if not x:
+            return None
+        lab = 'Sea lice per fish' if code != 'CL' else 'Farms with high lice loads'
+        when = x['sub'].split(':')[0]
+        return {'label': f'{lab}, {when}', 'icon': _status(x['change']), 'value': x['value'].replace(' lice/fish', ''), 'change': x['change']}
+
+    def dpart(label_start):
+        x = next((d for d in d_rows if d['label'].startswith(label_start)), None)
+        if not x:
+            return None
+        return {'label': x['label'].split(' · ', 1)[-1], 'icon': _status(x['change']), 'value': x['value'], 'change': x['change']}
+
+    basins = []
+
+    def add(name, code, parts, screen):
+        parts = [p_ for p_ in parts if p_]
+        bad = sum(1 for p_ in parts if p_['icon'] == 's:bad')
+        good = sum(1 for p_ in parts if p_['icon'] == 's:good')
+        verdict = 'Better' if good > bad else 'Worse' if bad > good else 'Mixed'
+        basins.append({'label': name, 'code': code, 'value': verdict, 'change': None,
+                       'sub': f'{good} better, {bad} worse than a year earlier', 'parts': parts,
+                       'screen': screen, 'verdict': verdict})
+
+    scr = lambda i, t: {'id': i, 'title': t, 'file': f'app/{i}.json'}
+    add('Norway', 'NO', [mpart('NO'), lpart('NO'), dpart('Norway · pancreas'), dpart('Norway · salmon anaemia'), temp_part('NO')],
+        scr('no_health', 'Norway · Fish health'))
+    add('Chile', 'CL', [lpart('CL'), temp_part('CL')], scr('temp_cl', 'Chile · Sea temp.'))
+    add('Scotland', 'SCO', [mpart('SCO'), temp_part('GB')], scr('gb_mortality', 'Scotland · Mortality'))
+    fo = None
+    try:
+        F = load('faroe_hfs.json')
+        LW, LY = F['meta']['LW'], F['meta']['LY']
+        wk = {x['w']: x for x in F['weekly']}
+
+        def avgw(y):
+            vals = [wk[w].get(str(y), {}).get('w') for w in range(max(1, LW - 7), LW + 1) if w in wk]
+            vals = [v for v in vals if v]
+            return sum(vals) / len(vals) if vals else None
+        a_, b_ = avgw(LY), avgw(LY - 1)
+        fo = {'label': 'Growth: average harvest weight, last 8 weeks', 'icon': _status(pct(a_, b_), bad_when_up=False, threshold=3),
+              'value': f'{fmt(a_, 2)} kg', 'change': pct(a_, b_)}
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    add('Faroe Islands', 'FO', [lpart('FO'), fo, temp_part('FO')], scr('temp_fo', 'Faroe Islands · Sea temp.'))
+    add('Canada', 'CA', [mpart('CA', 'Mortality, British Columbia'), dpart('Canada · New Brunswick'), temp_part('CA')],
+        scr('temp_ca', 'Canada · Sea temp.'))
+    add('Iceland', 'IS', [mpart('IS'), temp_part('IS')], scr('is_bio', 'Iceland · Biology'))
+    add('Tasmania', 'AU', [mpart('AU', 'Dead fish disposed of'), temp_part('AU')], scr('au_bio', 'Tasmania · Biology'))
+    better = [b['label'] for b in basins if b['verdict'] == 'Better']
+    worse = [b['label'] for b in basins if b['verdict'] == 'Worse']
+    synth = []
+    if better:
+        synth.append('Better than a year ago: ' + ', '.join(better) + '.')
+    if worse:
+        synth.append('Worse than a year ago: ' + ', '.join(worse) + '.')
+    flags = []
+    for b in basins:
+        for p_ in b['parts']:
+            if p_['icon'] == 's:bad':
+                flags.append(f"{b['label']}, {p_['label'].split(',')[0].split(':')[0].lower()} "
+                             + (spc(p_['change']) if p_.get('change') is not None else p_['value']))
+    if flags:
+        synth.append('To watch: ' + '; '.join(flags[:6]) + '.')
+    for b in basins:
+        b.pop('verdict', None)
+    return basins, synth
 
 
 def basin_bio(code, name):
@@ -2364,13 +2540,15 @@ def biology_views():
               'Iceland weighs them against the biomass, Tasmania only gives the tonnes disposed of. Figures are shown as '
               'published, with their period; compare the changes rather than the levels across basins.')
     V = {}
-    V['bio'] = view('bio', 'Biology · Overview', 'production.html', TODAY, 'latest of each source', 'every day',
-                    head, summary=m_sents[:1] + l_sents[:1] + d_sents[:1] + t_sents[:1] + m_sents[1:] + t_sents[1:],
-                    rankings=[{'title': 'Mortality', 'icon': 'cross.case.fill', 'rows': [dict(x, parts=[]) for x in m_rows],
-                               'note': 'Latest month published in each basin, against the same month a year earlier.'},
-                              {'title': 'Sea lice', 'icon': 'ladybug.fill', 'rows': [dict(x, parts=[]) for x in l_rows]},
-                              {'title': 'Sea temperature', 'icon': 'thermometer.medium', 'rows': [dict(x, parts=[]) for x in t_rows]}],
+    basins, synth = bio_by_basin()
+    V['bio'] = view('bio', 'Biology · By basin', 'production.html', TODAY, 'latest of each source', 'every day',
+                    None, summary=synth,
+                    rankings=[{'title': 'By basin', 'icon': 'heart.text.square.fill', 'rows': basins,
+                               'note': 'Each basin against itself a year earlier, with the measures it publishes: green when it '
+                                       'is better, red when it is worse, grey when it barely moved or depends on the season. '
+                                       'Tap a basin for its details. ' + method}],
                     method=method)
+    V['bio']['intro_title'] = 'Biology, where we stand'
     V['bio_mortality'] = view('bio_mortality', 'Biology · Mortality', 'production.html', TODAY, 'latest month of each basin',
                               'every month', head, summary=m_sents or ['Mortality by basin, latest month published.'],
                               rankings=[{'title': 'Fish that died, latest month', 'icon': 'cross.case.fill', 'rows': m_rows,
@@ -2481,9 +2659,7 @@ CATEGORIES = [
                                                ('au_bio', 'Biology', 'heart.text.square.fill', None),
                                                ('temp_au', 'Sea temp.', TEMP, None),
                                                ('news_au', 'News', NEWS, None)]),
-    ('biology', 'Biology', 'leaf.fill', [('bio', 'Overview', 'heart.text.square.fill', None),
-                                         ('bio_mortality', 'Mortality', 'cross.case.fill', None),
-                                         ('bio_lice', 'Lice', 'ladybug.fill', None),
+    ('biology', 'Biology', 'leaf.fill', [('bio', 'By basin', 'heart.text.square.fill', None),
                                          ('bio_disease', 'Disease', 'microbe.fill', None),
                                          ('bio_temp', 'Sea temp.', TEMP, None)]),
     ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('markets', 'World trade', 'globe.americas.fill', None),
@@ -2537,7 +2713,7 @@ def add_details(views):
         if not isinstance(v, dict):
             continue
         summ = [x for x in v.get('summary') or [] if x]
-        if summ and not sid.startswith('news'):
+        if summ and not sid.startswith('news') and not v.get('keep_intro'):
             about = v.get('intro') or ''
             v['intro'] = ' '.join(summ[:2])
             v['summary'] = summ[2:]
