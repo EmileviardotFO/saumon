@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-02T04:59+00:00",
+  "built": "2026-12-03T09:26+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −0.1 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in UK, Brazil, Japan; USA and Israel are flat or down.",
@@ -36,7 +36,7 @@
    "basin": "Norway",
    "title": "Fewer 6 kg+ than last year in Nov",
    "value": "15.4 %",
-   "text": "of the harvest in 6 kg+ (16.9 % a year earlier), adjusted with harvest-boat visits: zone 11 27 → 23 %, zone 8 5 → 9 %.",
+   "text": "of the harvest in 6 kg+ (16.9 % a year earlier), adjusted with harvest-boat visits: zone 11 27 → 23 %, zone 8 5 → 8 %.",
    "effect": "supports",
    "tab": "genmap",
    "score": 1.75
@@ -461,6 +461,49 @@
    "lang": "es"
   },
   {
+   "date": "2026-12-02",
+   "title": "Venta de Salmones Blumar al holding Agrosuper se concretaría el segundo trimestre de 2027",
+   "url": "https://www.salmonexpert.cl/adquisicion-agrosuper-aranceles/venta-de-salmones-blumar-al-holding-agrosuper-se-concretaria-el-segundo-trimestre-de-2027/2218915",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "es"
+  },
+  {
+   "date": "2026-12-02",
+   "title": "Lo que los últimos casos de virus ISA están enseñando a la salmonicultura chilena",
+   "url": "https://www.salmonexpert.cl/adl-adl-diagnostic-chile-aquachile/lo-que-los-ultimos-casos-de-virus-isa-estan-ensenando-a-la-salmonicultura-chilena/2219128",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "biology"
+   ],
+   "lang": "es"
+  },
+  {
+   "date": "2026-12-02",
+   "title": "Oceana’s US fish oil business locks in prices up to 200% higher as Peru supply crisis deepens",
+   "url": "https://www.undercurrentnews.com/2026/12/02/oceanas-us-fish-oil-business-locks-in-prices-up-to-200-higher-as-peru-supply-crisis-deepens/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
+   "basins": [
+    "global"
+   ],
+   "themes": [
+    "market",
+    "feed"
+   ],
+   "lang": "en"
+  },
+  {
    "date": "2026-12-01",
    "title": "Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after smolt deaths",
    "url": "https://www.fishfarmingexpert.com/harvest-guidance-iceland-kaldvik/kaldvik-cuts-2028-harvest-guidance-by-5000-tonnes-after-smolt-deaths/2218609",
@@ -477,32 +520,17 @@
   },
   {
    "date": "2026-12-01",
-   "title": "Bienestar animal: plantean desafíos regulatorios para la salmonicultura chilena frente a Noruega y Escocia",
-   "url": "https://www.salmonexpert.cl/bienestar-bienestar-animal-chile/bienestar-animal-plantean-desafios-regulatorios-para-la-salmonicultura-chilena-frente-a-noruega-y-escocia/2217828",
-   "source": "salmonexpert.cl",
+   "title": "Japan’s Hokkaido chum salmon roe output falls below 10% of 2022 levels as import reliance grows",
+   "url": "https://www.undercurrentnews.com/2026/12/01/japans-hokkaido-chum-salmon-roe-output-falls-below-10-of-2022-levels-as-import-reliance-grows/",
+   "source": "undercurrentnews.com",
    "n_sources": 2,
    "basins": [
-    "CL"
+    "global"
    ],
    "themes": [
-    "biology",
-    "regulation"
+    "market"
    ],
-   "lang": "es"
-  },
-  {
-   "date": "2026-12-01",
-   "title": "Buscan censurar a la salmonicultura en el Parlamento por infracción a Ley de Lobby",
-   "url": "https://www.salmonexpert.cl/escocia-gremio-infracciones/buscan-censurar-a-la-salmonicultura-en-el-parlamento-por-infraccion-a-ley-de-lobby/2217625",
-   "source": "salmonexpert.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "regulation"
-   ],
-   "lang": "es"
+   "lang": "en"
   },
   {
    "date": "2026-11-27",
@@ -516,35 +544,6 @@
    ],
    "themes": [
     "companies"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-11-27",
-   "title": "Brazil farmed tilapia prices edge lower as retailers shift focus to other proteins",
-   "url": "https://www.undercurrentnews.com/2026/11/27/brazil-farmed-tilapia-prices-edge-lower-as-retailers-shift-focus-to-other-proteins/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "global"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-11-27",
-   "title": "China’s imported fishmeal stocks sink below 90,000t, lowest since 2021",
-   "url": "https://www.undercurrentnews.com/2026/11/27/chinas-imported-fishmeal-stocks-sink-below-90000t-lowest-since-2021/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "global"
-   ],
-   "themes": [
-    "market",
-    "feed"
    ],
    "lang": "en"
   }
@@ -619,20 +618,20 @@
    }
   },
   "bw": {
-   "yw": 202647,
+   "yw": 202648,
    "now": {
-    "lice": 0.148,
-    "t": 9.27,
+    "lice": 0.156,
+    "t": 8.91,
     "over_limit": 6.5
    },
    "prev": {
-    "lice": 0.155,
-    "t": 9.96,
+    "lice": 0.147,
+    "t": 9.28,
     "over_limit": 6.5
    },
    "ly": {
     "lice": 0.171,
-    "t": 9.42,
+    "t": 8.98,
     "over_limit": 6.5
    }
   },
@@ -657,7 +656,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202439": 11.7052,
+   "202439": 11.71,
    "202440": 11.7145,
    "202441": 11.7321,
    "202442": 11.7998,
@@ -771,39 +770,39 @@
    "202646": 10.579,
    "202647": 10.6239,
    "202648": 10.7289,
-   "202649": 10.6999
+   "202649": 10.6946
   }
  },
  "mainnews": [
   {
    "kind": "story",
-   "title": "Blumar aporta 390 kilos de salmón a las SalmoJornadas en Magallanes",
-   "text": "11 articles since 11-25; latest: Blumar informa resultados al tercer trimestre de 2026 (mundoacuicola.cl).",
-   "src": "11 articles · 11-30",
-   "url": "https://www.mundoacuicola.cl/new/blumar-informa-resultados-al-tercer-trimestre-de-2026/",
+   "title": "Salmones Blumar sale likely to be finalised in Q2 next year",
+   "text": "12 articles since 11-26; latest: Blumar: earnings recover amid sale negotiations (Salmon Business).",
+   "src": "12 articles · 12-02",
+   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQUmhQaTBEc1Z2RS13bnh0V3pFSmllUVgwbzNrejFNMXl1eWlqMGNNYjRaMy1ibjE0WTM1OXBqR09MemRBNWNpUFZUeFRkc3Nkek5sNEJEYVdIcE9vSllYQlc5ZUNKdGdqLXc2WXhrR2F3WUtoTlR2TzN6ZXFIT0QzQ1JoSGs?oc=5",
    "basin": "CL",
    "who": "Blumar",
-   "n": 11
+   "n": 12
   },
   {
    "kind": "story",
    "title": "Mowi-backed producer seeks €16.7 million equity injection to meet debt covenants",
-   "text": "9 articles since 11-24; latest: Mowi gets license for new China salmon plant (IntraFish).",
-   "src": "9 articles · 12-01",
-   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOaVduUVIyR1RFQWkwc2o1R3V6TU1GMjBWWG5VYVktTndYZHZhQnBpZ2o0MU5HMEE4UzFmd29ENFFiWFoyWF9pSjRFazVYSlpoS0x0MGo4aVJ3MUxBdncwSHpjRTNyWFdQcEl1MUszVTdTaGZIWkFwTVhlTDZYd2VobkRuWUgxcmNPTTdteUhwRGxHODQ?oc=5",
+   "text": "8 articles since 11-27; latest: Mowi topper igjen listen selskapet egentlig ikke liker (+) (Intrafish).",
+   "src": "8 articles · 12-02",
+   "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNTjVJZjdjN0MxZVdOSEpnOXJza2hDdHMxZ09qRVhxX3pTTnFSV1BIazBuZGpmalNzM1FobThfcS1Sc1FET0dwRmdta2JjYXBzektfLW1RdjFzY1hpM2lJU3ZHZHFHc2NzUHFybFNmam5jWTVlWGg1NmZfLXRZRUp0Ul9hTHpEbm03SnlBcmwxb1BGT0pSMzhmZGxuY0Q2TkFr?oc=5",
    "basin": "NO",
    "who": "Mowi",
-   "n": 9
+   "n": 8
   },
   {
    "kind": "story",
-   "title": "Grieg Seafood: nominates AKVA group chief executive as chairman",
-   "text": "6 articles since 11-24; latest: Fjerner oppkjøpspremie fra Grieg Seafood (ilaks.no).",
-   "src": "6 articles · 11-25",
-   "url": "https://ilaks.no/fjerner-oppkjopspremie-fra-grieg-seafood/?mtm_campaign=feed_click&mtm_kwd=fjerner-oppkjopspremie-fra-grieg-seafood&mtm_source=RSS2&mtm_medium=feed",
-   "basin": "NO",
-   "who": "Grieg",
-   "n": 6
+   "title": "Síldarvinnslan hf. - Þátttaka í fyrirhugaðri hlutafjáraukningu í Arctic Fish Holding AS",
+   "text": "4 articles since 11-27; latest: News - Arctic Fish aims to raise almost €17m to strengthen balance sheet (Fish Farmer).",
+   "src": "4 articles · 11-30",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOUFg4cGtaNDBNTi04dEJfTkdEcFQzUUN6eVJ0Yl9OcXlGQ1RfbndvVzBzQlZqcHZSYXVqRG45UU96ZDExbmNxM3dHRnF6RDRxS09LMVFQcWM4aW5KV2lVS0Z4c3pTWVB6OGcwcWtsbjNGUWhwMnFkNVdSWlZTNlJNQklyT0NvOEpfWV9iWlZLdlJLV1hUSEVlZWs0Z1YtTHhVU0NzSE1Mbw?oc=5",
+   "basin": "IS",
+   "who": "Arctic Fish",
+   "n": 4
   }
  ],
  "monthly": [

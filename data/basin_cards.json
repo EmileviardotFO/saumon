@@ -729,12 +729,12 @@
     {
      "id": "harvest_recent",
      "label": "Harvest so far this year",
-     "value": 56282,
+     "value": 56530,
      "unit": "tonnes (slaughtered biomass)",
      "period": "Jan–Oct 2026",
      "asof": "2026-10-31",
      "age_days": 33,
-     "cmp": 35.3,
+     "cmp": 35.9,
      "cmp_kind": "pct",
      "cmp_label": "vs Jan–Oct 2025",
      "good": "up",
@@ -744,7 +744,7 @@
      "freq": "monthly",
      "status": "ok",
      "why_missing": null,
-     "note": "Oct 2026 alone: 5,040 t (−21.4 % vs Oct 2025)."
+     "note": "Oct 2026 alone: 5,288 t (−17.6 % vs Oct 2025)."
     },
     {
      "id": "stock",
@@ -774,7 +774,7 @@
      "period": "Oct 2026",
      "asof": "2026-10-31",
      "age_days": 33,
-     "cmp": 1.22,
+     "cmp": 1.23,
      "cmp_kind": "pts",
      "cmp_label": "vs Oct 2025",
      "good": "down",
@@ -809,12 +809,12 @@
     {
      "id": "weight",
      "label": "Average harvest weight",
-     "value": 4.92,
+     "value": 4.98,
      "unit": "kg (slaughtered biomass per fish)",
      "period": "Oct 2026",
      "asof": "2026-10-31",
      "age_days": 33,
-     "cmp": -7.1,
+     "cmp": -6.0,
      "cmp_kind": "pct",
      "cmp_label": "vs Oct 2025",
      "good": "up",
