@@ -1817,6 +1817,10 @@ def markets_view():
     return v
 
 
+FORM_ICON = {0: 'fish', 1: 'snowflake', 2: 'square.split.2x1', 3: 'square.split.2x1.fill', 5: 'flame', 6: 'fork.knife',
+             7: 'fish.circle', 8: 'fish.circle'}
+
+
 def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', src=None):
     census = src is not None
     """Detail d'un marche : par pays d'origine et par produit, volume et prix, sur le mois et depuis janvier."""
@@ -1857,11 +1861,24 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
         pr = lambda m, f=mf: (a[(m, o, f)][1] / a[(m, o, f)][0]) if (m, o, f) in a and a[(m, o, f)][0] > 0.5 else None
         pp, pp0 = pr(M), pr(M - 100)
         nm = pname(o)
+        tot_o = sum(tv[0] for tv in forms.values())
+        parts = []
+        for f in sorted(forms, key=lambda f: -forms[f][0]):
+            t, ke = forms[f]
+            if tot_o and t / tot_o < 0.05 or t < 20:
+                continue
+            t0_, ke0_ = a.get((M - 100, o, f), [0, 0])
+            q, q0 = ke / t if t > 0.5 else None, ke0_ / t0_ if t0_ > 0.5 else None
+            parts.append({'label': FORM_NAME.get(f, '?').capitalize(), 'icon': FORM_ICON.get(f),
+                          'value': f'{fmt(t / 1000, 1)} kt', 'change': pct(t, t0_) if t0_ > 0.5 else None,
+                          'price': f'{fmt(q, 2)} {unit}' if q else None, 'price_change': pct(q, q0) if q and q0 else None})
         orig_rows.append({'label': nm, 'code': 'SCO' if o == 'GB' else o, 'value': f'{fmt(v / 1000, 1)} kt',
                           'change': pct(v, v0) if v0 else None,
-                          'price': f'{fmt(pp, 2)} {unit}' if pp else None,
-                          'price_change': pct(pp, pp0) if pp and pp0 else None,
-                          'sub': f'Price of {FORM_NAME.get(mf, "")}' + ('' if v0 else ' · new on a year earlier'),
+                          'price': None if parts else (f'{fmt(pp, 2)} {unit}' if pp else None),
+                          'price_change': None if parts else (pct(pp, pp0) if pp and pp0 else None),
+                          'parts': parts[:4],
+                          'sub': ('Whole fish equivalent, all products' if parts else f'Price of {FORM_NAME.get(mf, "")}')
+                                 + ('' if v0 else ' · new on a year earlier'),
                           'charts': [{'title': f'{label}: imports from {nm} by month, thousand tonnes (whole fish), vs a year earlier',
                                       'series': yy_, 'dec': 1,
                                       'groups': [{'label': ym_label(m), 'vals': [r(w.get((m - 100, o), 0) / 1000, 1), r(w.get((m, o), 0) / 1000, 1)]}
@@ -1974,12 +1991,27 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
         t, t0 = prods[(M, f)][0], prods.get((M - 100, f), [0, 0])[0]
         pp, pp0 = pprice(M, f), pprice(M - 100, f)
         oo = sorted({o for (m, o, ff) in a if m == M and ff == f}, key=lambda o: -a[(M, o, f)][0])
-        prod_rows.append({'label': FORM_NAME.get(f, '?').capitalize(), 'code': None,
+        parts = []
+        for o in oo[:5]:
+            ot, ok_ = a[(M, o, f)]
+            if ot < 20:
+                continue
+            ot0, ok0 = a.get((M - 100, o, f), [0, 0])
+            q, q0 = ok_ / ot if ot > 0.5 else None, ok0 / ot0 if ot0 > 0.5 else None
+            parts.append({'label': pname(o), 'code': 'SCO' if o == 'GB' else (o if o != 'OTHER' else None),
+                          'value': f'{fmt(ot / 1000, 1)} kt', 'change': pct(ot, ot0) if ot0 > 0.5 else None,
+                          'price': f'{fmt(q, 2)} {unit}' if q else None, 'price_change': pct(q, q0) if q and q0 else None})
+        by_po = lambda ms, f=f, oo=oo: [{'label': pname(o), 'vals': [r(sum(a.get((m_ - 100, o, f), [0, 0])[0] for m_ in ms), 0),
+                                                                     r(sum(a.get((m_, o, f), [0, 0])[0] for m_ in ms), 0)]} for o in oo[:6]]
+        prod_rows.append({'label': FORM_NAME.get(f, '?').capitalize(), 'code': None, 'icon': FORM_ICON.get(f),
                           'value': f'{fmt(t / 1000, 1)} kt', 'change': pct(t, t0) if t0 > 0.5 else None,
                           'price': f'{fmt(pp, 2)} {unit}' if pp else None, 'price_change': pct(pp, pp0) if pp and pp0 else None,
-                          'sub': ('Kept out of the total · ' if f in COHO_FORMS else '') + 'From ' +
-                                 ', '.join(f'{pname(o)} {fmt(a[(M, o, f)][0] / t * 100, 0)} %' for o in oo[:3] if t),
-                          'charts': [{'title': f'{label}: {FORM_NAME.get(f, "")} imported by month, tonnes of product, vs a year earlier',
+                          'sub': ('Kept out of the total · ' if f in COHO_FORMS else '') + 'Tonnes of product, by origin:',
+                          'parts': parts,
+                          'charts': [{'title': f'{label}: {FORM_NAME.get(f, "")} by origin vs a year earlier, tonnes of product',
+                                      'series': yy_, 'dec': 0, 'groups': by_po([M]),
+                                      'periods': [{'label': mon, 'groups': by_po([M])},
+                                                  {'label': f'Jan–{MONTHS[mo - 1]} {y}', 'groups': by_po(ytd)}]},{'title': f'{label}: {FORM_NAME.get(f, "")} imported by month, tonnes of product, vs a year earlier',
                                       'series': yy_, 'dec': 0,
                                       'groups': [{'label': ym_label(m), 'vals': [r(prods.get((m - 100, f), [0, 0])[0], 0), r(prods.get((m, f), [0, 0])[0], 0)]}
                                                  for m in months12]},
