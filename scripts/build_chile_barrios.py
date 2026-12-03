@@ -107,12 +107,79 @@ def xlsx(url, need):
     return rows
 
 
+def rings_of(g):
+    return g['coordinates'] if g['type'] == 'Polygon' else [r for p in g['coordinates'] for r in p]
+
+
+def inside(lon, lat, rings):
+    """point dans un polygone (regle pair-impair sur tous les anneaux)"""
+    c = False
+    for r in rings:
+        j = len(r) - 1
+        for i in range(len(r)):
+            xi, yi, xj, yj = r[i][0], r[i][1], r[j][0], r[j][1]
+            if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+                c = not c
+            j = i
+    return c
+
+
+def stocking(A, now):
+    """poissons autorises a la mise a l'eau par barrio pour le cycle en cours (resolutions de densite Subpesca, par centre).
+    Cycle en cours = resolutions datees depuis 5 mois avant la fin du dernier repos du barrio ; derniere resolution de chaque centre."""
+    p = os.path.join(ROOT, 'data', 'chile_subpesca.json')
+    if not os.path.exists(p):
+        return
+    rows = []
+    for r in json.load(open(p)).get('resolutions', []):
+        if r.get('date') and r.get('rows'):
+            rows += [(r['date'], str(x.get('centre')), norm(x.get('acs')), x.get('sp'), x.get('fish') or 0) for x in r['rows']]
+    for a, z in A.items():
+        lr = z.get('last_rest')
+        since = add(lr[1], -5) if lr else add(now, -24)
+        last = {}
+        for d, c, k, sp, n in sorted(rows):
+            if k == a and d[:7] >= since:
+                last[c] = (sp, n, d)
+        sal = [v for v in last.values() if v[0] == 'salar' and v[1]]
+        oth = [v for v in last.values() if v[0] != 'salar' and v[1]]
+        if sal or oth:
+            z['stock'] = {'fish': sum(v[1] for v in sal), 'farms': len(sal), 'other_fish': sum(v[1] for v in oth), 'since': since,
+                          'last_res': max(v[2] for v in last.values())}
+
+
+def boats(A, polys, today):
+    """escales de wellboats (AIS, Global Fishing Watch) dans chaque barrio : 30 derniers jours et memes jours un an plus tot"""
+    p = os.path.join(ROOT, 'data', 'chile_wellboats_raw.json')
+    if not os.path.exists(p):
+        return None
+    W = json.load(open(p)); last = max(e[1] for m in W['months'].values() for e in m)[:10]
+    d1 = dt.date.fromisoformat(last); d0 = d1 - dt.timedelta(days=29)
+    box = {a: (min(q[0] for r in rg for q in r), max(q[0] for r in rg for q in r), min(q[1] for r in rg for q in r), max(q[1] for r in rg for q in r)) for a, rg in polys.items()}
+    cnt = collections.defaultdict(lambda: [0, 0])
+    for k, ev in W['months'].items():
+        for e in ev:
+            d = dt.date.fromisoformat(e[1][:10])
+            i = 0 if d0 <= d <= d1 else 1 if d0 - dt.timedelta(days=364) <= d <= d1 - dt.timedelta(days=364) else None
+            if i is None or (W['vessels'].get(e[0]) or {}).get('type') not in (None, 'carrier'):
+                continue
+            la, lo = e[3], e[4]
+            for a, (x0, x1, y0, y1) in box.items():
+                if x0 <= lo <= x1 and y0 <= la <= y1 and inside(lo, la, polys[a]):
+                    cnt[a][i] += 1; break
+    for a, z in A.items():
+        if a in polys:
+            z['boats'] = {'d30': cnt[a][0], 'ly': cnt[a][1]}
+    return {'from': d0.isoformat(), 'to': d1.isoformat(), 'in_barrios': sum(v[0] for v in cnt.values())}
+
+
 def main():
     today = dt.date.today(); now = ym(today)
     # 1. geoportail : ACS et concessions
     acs_geo = get(G + '/7/query', params={'where': '1=1', 'outFields': '*', 'outSR': 4326, 'geometryPrecision': 3, 'f': 'geojson'}).json()['features']
-    cen = {}
+    cen, polys = {}, {}
     for f in acs_geo:
+        polys[norm(f['properties']['AGRUPCONCESIONESID'])] = rings_of(f['geometry'])
         g = f['geometry']; rings = g['coordinates'] if g['type'] == 'Polygon' else [r for p in g['coordinates'] for r in p]
         pts = [p for r in rings for p in r]
         cen[norm(f['properties']['AGRUPCONCESIONESID'])] = [round(st.mean(p[1] for p in pts), 3), round(st.mean(p[0] for p in pts), 3)]
@@ -173,6 +240,10 @@ def main():
         A[a] = {'id': a, 'region': region(a), 'pos': cen.get(a), 'n_conc': len(by_acs.get(a, [])), 'holders': [k for k, _ in hold.most_common(4)],
                 'rests': rs, 'next_rest': nxt, 'in_rest': bool(nxt and nxt[0] <= now), 'last_rest': prev[-1] if prev else None,
                 'waves': waves, 't_other': other}
+    stocking(A, now)
+    bmeta = boats(A, polys, today)
+    json.dump({'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {'id': norm(f['properties']['AGRUPCONCESIONESID'])}, 'geometry': f['geometry']} for f in acs_geo]},
+              open(os.path.join(ROOT, 'data', 'chile_acs.geojson'), 'w'), separators=(',', ':'))
     # barrios a vider dans les 12 mois : repos qui commence dans (maintenant, +12 mois]
     due = []
     for a, z in A.items():
@@ -181,6 +252,7 @@ def main():
             continue
         w = z['waves'][-1] if z['waves'] else None
         due.append({'id': a, 'region': z['region'], 'rest': n, 'by': add(n[0], -1), 'n_conc': z['n_conc'], 'holders': z['holders'][:3],
+                    'stock': z.get('stock'), 'boats': z.get('boats'), 'pos': z.get('pos'),
                     'last_t': w['t'] if w else None, 'last_end': w['end'] if w else None, 'last_n': w['n'] if w else None,
                     'months_to_rest': (int(n[0][:4]) * 12 + int(n[0][5:])) - (int(now[:4]) * 12 + int(now[5:]))})
     due.sort(key=lambda d: (d['rest'][0], d['id']))
@@ -207,7 +279,7 @@ def main():
             if v:
                 stats.setdefault(y, {})[r] = {'n': len(v), 't': round(sum(c['t'] for c in v)), 'months': round(st.median(c['months'] for c in v if c['months']), 1),
                                               't_per_centre': round(st.median(c['t'] for c in v)), 'dead_per_t': round(sum(c['mort'] for c in v) / max(1, sum(c['t'] for c in v)), 1)}
-    out = {'meta': {'built': today.isoformat(), 'cycles_to': last_end, 'n_cycles': len(cyc), 'n_atlantic': sum(1 for c in cyc if c['atl']),
+    out = {'meta': {'built': today.isoformat(), 'boats': bmeta, 'cycles_to': last_end, 'n_cycles': len(cyc), 'n_atlantic': sum(1 for c in cyc if c['atl']),
                     'matched': sum(1 for c in cyc if c['acs']), 'unmatched_by_company': dict(miss.most_common(8)), 'rest_pdf': rest_url, 'harvest_xlsx': u_cos,
                     'sources': ['Subpesca geoportal (ACS polygons, salmonid concessions)', 'Sernapesca coordinated fallowing calendar by ACS',
                                 'Sernapesca transparency files, Law 21.532 (harvest and mortality per farm and closed cycle)'],
@@ -219,7 +291,8 @@ def main():
     json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
     print('Ecrit', OUT, '|', len(A), 'ACS |', len(R), 'avec calendrier |', len(cyc), 'cycles dont', out['meta']['n_atlantic'], 'atlantique, rattaches', out['meta']['matched'], '| fin', last_end)
     print('non rattaches', dict(miss.most_common(6)))
-    print('a vider', [(d['id'], d['rest'][0], d['last_t']) for d in due])
+    print('a vider', [(d['id'], d['rest'][0], d['last_t'], (d.get('stock') or {}).get('fish'), d.get('boats')) for d in due])
+    print('bateaux', bmeta, '| barrios avec mise a l eau', sum(1 for z in A.values() if z.get('stock')))
     print('projection', proj); print('controle', back); print('stats', stats)
 
 
