@@ -954,6 +954,15 @@ def news_view(basin=None):
     if basin:
         try:
             pts = basin_news_brief(basin)
+            # point ecrit par Claude cette semaine (workflow maj-briefs), s'il existe et date de moins de 9 jours
+            try:
+                bb = (load('basin_briefs.json').get('basins') or {}).get(basin)
+                if bb and (dt.date.today() - dt.date.fromisoformat(bb['date'])).days <= 9:
+                    d_ = dt.date.fromisoformat(bb['date'])
+                    pts = list(bb['points']) + [f'Analysis: written by Claude on {d_.day} {MONTHS[d_.month - 1]} from the figures '
+                                                'and news in this app; check the details below.']
+            except Exception:  # noqa: BLE001
+                pass
             if pts:
                 v['intro'] = ' '.join(pts)
                 v['intro_title'] = f"{BASIN_NAMES.get(basin, basin)}, where things stand"

@@ -166,6 +166,20 @@ headlines add no fact). For the other new headlines, output full story lines as 
 without new ids."""
 
 
+
+def _post(req):
+    """Appel a l'API ; en cas d'erreur, garde le message renvoye par l'API (credit epuise, modele inconnu...)."""
+    import urllib.error
+    try:
+        return json.loads(urllib.request.urlopen(req, timeout=600).read().decode('utf-8'))
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.loads(e.read().decode('utf-8')).get('error', {}).get('message', '')
+        except Exception:  # noqa: BLE001
+            msg = ''
+        raise RuntimeError(f'HTTP {e.code}: {msg[:200]}') from None
+
+
 def claude_incr(new, existing, cle):
     lignes = [{'id': n['id'], 'date': n['date'], 'source': n['source'], 'title': n['title'], 'basins': n.get('basins'),
                **({'desc': n['desc']} if n.get('desc') else {})} for n in new]
@@ -174,7 +188,7 @@ def claude_incr(new, existing, cle):
             'messages': [{'role': 'user', 'content': json.dumps({'existing': ex, 'headlines': lignes}, ensure_ascii=False)}]}
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode('utf-8'),
                                  headers={'x-api-key': cle, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
-    rep = json.loads(urllib.request.urlopen(req, timeout=600).read().decode('utf-8'))
+    rep = _post(req)
     txt = ''.join(b.get('text', '') for b in rep.get('content', []) if b.get('type') == 'text')
     adds, nouvelles = [], []
     for ligne in txt.splitlines():
@@ -210,7 +224,7 @@ def claude_lot(items, cle):
             'messages': [{'role': 'user', 'content': json.dumps(lignes, ensure_ascii=False)}]}
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode('utf-8'),
                                  headers={'x-api-key': cle, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
-    rep = json.loads(urllib.request.urlopen(req, timeout=600).read().decode('utf-8'))
+    rep = _post(req)
     txt = ''.join(b.get('text', '') for b in rep.get('content', []) if b.get('type') == 'text')
     out, bad = [], 0
     for ligne in txt.splitlines():                                  # une ligne = un sujet : une ligne abimee ne perd qu'un sujet
@@ -252,7 +266,7 @@ def top5(stories, cle):
     body = {'model': MODEL, 'max_tokens': 4000, 'system': TOP_PROMPT, 'messages': [{'role': 'user', 'content': json.dumps(liste, ensure_ascii=False)}]}
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode('utf-8'),
                                  headers={'x-api-key': cle, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
-    rep = json.loads(urllib.request.urlopen(req, timeout=300).read().decode('utf-8'))
+    rep = _post(req)
     txt = ''.join(b.get('text', '') for b in rep.get('content', []) if b.get('type') == 'text')
     out, par_bassin = [], defaultdict(int)
     for ligne in txt.splitlines():

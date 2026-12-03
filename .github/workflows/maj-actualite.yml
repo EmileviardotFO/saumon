@@ -54,6 +54,8 @@ jobs:
         # API payante : seulement au passage planifie du matin, comme avant (le passage de l'apres-midi et les lancements
         # manuels regroupent les titres par regles, sans resume)
         ANTHROPIC_API_KEY: ${{ github.event.schedule == '41 4 * * *' && secrets.ANTHROPIC_API_KEY || '' }}
+        # Haiku 5.5 : regroupement, titres anglais et ligne « why it matters » chaque matin, environ 0,15 $ par mois
+        CLAUDE_MODEL: claude-haiku-5-5
       run: python3 scripts/build_stories.py
     - name: Archive des titres et sujets (recherche de l'onglet News)
       id: newsarchive

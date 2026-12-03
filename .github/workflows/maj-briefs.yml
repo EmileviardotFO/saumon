@@ -1,0 +1,37 @@
+# Le point de la semaine par bassin, ecrit par Claude (Sonnet 5.5), le lundi matin : environ 0,15 $ par semaine.
+# Lit les vues de l'app deja calculees, ecrit data/basin_briefs.json, puis refait les vues de l'app.
+name: App iPhone — point de la semaine par bassin (Claude)
+on:
+  schedule:
+  - cron: 23 5 * * 1
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: maj-briefs
+  cancel-in-progress: false
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - name: Point de la semaine par bassin
+      env:
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      run: python3 scripts/build_basin_briefs.py
+    - name: Vues de l'app
+      run: python3 scripts/build_app_views.py
+    - name: Publier
+      run: |
+        git config user.name "github-actions"
+        git config user.email "actions@github.com"
+        git add data/basin_briefs.json data/app/
+        if git diff --staged --quiet; then echo "Aucun changement."; else
+          git commit -m "Point de la semaine par bassin ($(date -u +%Y-%m-%d))"
+          git pull --rebase; git push; fi
