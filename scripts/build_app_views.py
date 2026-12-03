@@ -1835,8 +1835,16 @@ def markets_view():
     return v
 
 
-FORM_ICON = {0: 'fish', 1: 'snowflake', 2: 'square.split.2x1', 3: 'square.split.2x1.fill', 5: 'flame', 6: 'fork.knife',
-             7: 'fish.circle', 8: 'fish.circle'}
+FORM_ICON = {0: 'p:fresh_whole', 1: 'p:frozen_whole', 2: 'p:fresh_fillet', 3: 'p:frozen_fillet', 5: 'p:smoked',
+             6: 'p:prepared', 7: 'p:coho_frozen', 8: 'p:coho'}
+
+
+def _light(hex_):
+    """Version tres claire d'une couleur (pour "un an plus tot")."""
+    h = hex_.lstrip('#')
+    rr, gg, bb = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    mix = lambda c: int(c + (255 - c) * 0.72)
+    return f'#{mix(rr):02x}{mix(gg):02x}{mix(bb):02x}'
 
 
 def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', src=None):
@@ -1883,7 +1891,7 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
         parts = []
         for f in sorted(forms, key=lambda f: -forms[f][0]):
             t, ke = forms[f]
-            if tot_o and t / tot_o < 0.05 or t < 20:
+            if t < 20:
                 continue
             t0_, ke0_ = a.get((M - 100, o, f), [0, 0])
             q, q0 = ke / t if t > 0.5 else None, ke0_ / t0_ if t0_ > 0.5 else None
@@ -1894,7 +1902,7 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
                           'change': pct(v, v0) if v0 else None,
                           'price': None if parts else (f'{fmt(pp, 2)} {unit}' if pp else None),
                           'price_change': None if parts else (pct(pp, pp0) if pp and pp0 else None),
-                          'parts': parts[:4],
+                          'parts': parts,
                           'sub': ('Whole fish equivalent, all products' if parts else f'Price of {FORM_NAME.get(mf, "")}')
                                  + ('' if v0 else ' · new on a year earlier'),
                           'charts': [{'title': f'{label}: imports from {nm} by month, thousand tonnes (whole fish), vs a year earlier',
@@ -2078,8 +2086,18 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
               head, summary=orig_sents or sents[:1], rankings=rankings_o, charts=charts[:1], **common)
     vo['details'] = {'hero': charts[:1]}
     vp = view(base + '_products', f'Markets · {label} · By product', 'production.html', TODAY, data_to, 'every month',
-              head, summary=prod_sents or sents[:1], rankings=rankings_p, charts=[prod_chart], sections=sections, **common)
+              head, summary=prod_sents or sents[:1], rankings=rankings_p, charts=[prod_chart], **common)
     vp['details'] = {'hero': [prod_chart]}
+    c1 = look['colors'][0]
+    for vv in (v, vo, vp):
+        for ch in vv.get('charts', []) + [c for rk in vv.get('rankings', []) for row in rk['rows'] for c in row.get('charts') or []]:
+            if len(ch.get('series', [])) == 2:
+                ch['series'] = [[ch['series'][0][0], _light(c1)], [ch['series'][1][0], c1]]
+            for g in ch.get('groups', []):
+                g['label'] = g['label'][:1].upper() + g['label'][1:]
+            for pr in ch.get('periods', []):
+                for g in pr['groups']:
+                    g['label'] = g['label'][:1].upper() + g['label'][1:]
     EXTRA_VIEWS[base + '_origins'] = vo
     EXTRA_VIEWS[base + '_products'] = vp
     return v
