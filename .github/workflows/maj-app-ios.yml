@@ -24,10 +24,15 @@ jobs:
         python-version: '3.11'
     - name: Construire les vues
       run: python3 scripts/build_app_views.py
+    - name: Alertes des notifications (data/alerts.json ; Claude Haiku trie les titres nouveaux, plafond 8 $/mois)
+      continue-on-error: true
+      env:
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      run: python3 scripts/build_alerts.py
     - name: Publier
       run: |
         git config user.name "github-actions"; git config user.email "actions@github.com"
-        git add data/app/
+        git add data/app/ data/alerts.json data/claude_usage/
         if git diff --staged --quiet; then echo "Aucun changement."; else
           git commit -m "App iPhone : vues ($(date -u +%Y-%m-%d))"
           git pull --rebase; git push; fi

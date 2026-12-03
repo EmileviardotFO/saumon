@@ -20,6 +20,9 @@ import sys
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claude_budget  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'data', 'app')
 OUT = os.path.join(ROOT, 'data', 'basin_briefs.json')
@@ -95,6 +98,7 @@ def call(f, key):
     a, b = txt.find('['), txt.rfind(']')
     points = json.loads(txt[a:b + 1]) if a >= 0 and b > a else []
     u = rep.get('usage') or {}
+    claude_budget.record('basin_briefs', MODEL, u)
     return [str(p).strip() for p in points if str(p).strip()][:6], u.get('input_tokens', 0), u.get('output_tokens', 0)
 
 
@@ -102,6 +106,8 @@ def main():
     key = os.environ.get('ANTHROPIC_API_KEY')
     if not key:
         print('no ANTHROPIC_API_KEY: nothing written')
+        return
+    if not claude_budget.allowed():
         return
     out = {'meta': {'generated': dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes'), 'model': MODEL},
            'basins': {}, 'errors': {}}

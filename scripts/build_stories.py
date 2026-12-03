@@ -171,7 +171,13 @@ def _post(req):
     """Appel a l'API ; en cas d'erreur, garde le message renvoye par l'API (credit epuise, modele inconnu...)."""
     import urllib.error
     try:
-        return json.loads(urllib.request.urlopen(req, timeout=600).read().decode('utf-8'))
+        rep = json.loads(urllib.request.urlopen(req, timeout=600).read().decode('utf-8'))
+        try:
+            import claude_budget
+            claude_budget.record('stories', rep.get('model') or os.environ.get('CLAUDE_MODEL'), rep.get('usage'))
+        except Exception:  # noqa: BLE001
+            pass
+        return rep
     except urllib.error.HTTPError as e:
         try:
             msg = json.loads(e.read().decode('utf-8')).get('error', {}).get('message', '')
@@ -330,6 +336,10 @@ def main():
             n['desc'] = og_description(n.get('link') or n['url'])
     method, note, stories = 'rules', '', []
     cle = os.environ.get('ANTHROPIC_API_KEY')
+    if cle:
+        import claude_budget
+        if not claude_budget.allowed():
+            cle = None   # plafond mensuel atteint : regroupement par regles
     prev = anciennes(by_id) if cle else None
     changed = True
     if cle and items and prev:
