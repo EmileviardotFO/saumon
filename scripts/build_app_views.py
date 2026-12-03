@@ -2644,13 +2644,29 @@ def chg_lice_fo():
                'groups': [{'label': f'W{w}', 'vals': [g(w, LY - 2, 'm'), g(w, LY - 1, 'm'), g(w, LY, 'm')]} for w in weeks]},
               {'title': f'Share of the farms above 0.5 lice per fish, by week, %, {LY - 1} vs {LY}', 'series': [[str(LY - 1), LAST], [str(LY), CUR]],
                'dec': 0, 'groups': [{'label': f'W{w}', 'vals': [g(w, LY - 1, 'hi'), g(w, LY, 'hi')]} for w in weeks]}]
+    med = {x['k']: x for x in F.get('med', [])}
+    if med:
+        lm = max(med)
+        months = [int(ym_shift(lm, -i)) for i in range(11, -1, -1)]
+        tm = lambda k: (med.get(k, {}).get('bath', 0) + med.get(k, {}).get('feed', 0)) if k in med else None
+        tn = lambda k: med.get(k, {}).get('kd') if k in med else None
+        yy_ = [['a year earlier', LAST], ['this year', CUR]]
+        charts += [{'title': 'Lice treatments with medicine (baths and in-feed), by month, vs a year earlier', 'series': yy_, 'dec': 0,
+                    'groups': [{'label': ym_label(k), 'vals': [tm(k - 100), tm(k)]} for k in months]},
+                   {'title': 'Lice treatments without medicine (warm water, flushing), by month, vs a year earlier', 'series': yy_, 'dec': 0,
+                    'groups': [{'label': ym_label(k), 'vals': [tn(k - 100), tn(k)]} for k in months]}]
+        s3 = lambda f_, ks: sum((f_(k) or 0) for k in ks)
+        l3 = months[-3:]
+        p3 = [k - 100 for k in l3]
+        head['extras'].append([f'Treatments, {ym_label(l3[0])[:3]}–{ym_label(l3[-1])}',
+                               f'{s3(tm, l3)} + {s3(tn, l3)}', f'with + without medicine ({s3(tm, p3)} + {s3(tn, p3)} a year earlier)'])
     summ = [f'Faroese farms counted {fmt(v, 2)} adult female lice per fish in week {LW}, against {fmt(v0, 2)} a year earlier.',
             f"{g(LW, LY, 'hi')} % of the farms counted were above 0.5 lice per fish ({g(LW, LY - 1, 'hi')} % a year earlier).",
             'More lice means more treatments; each one stops feeding for days and can push farms to harvest early, at smaller sizes.']
     return view('chg_lice_fo', 'Faroe Islands · Sea lice', 'production.html', TODAY, f'week {LW} {LY}', 'every week',
                 head, summary=summ, charts=charts,
-                method='Food and veterinary agency of the Faroe Islands (HFS), lice counts per farm. Average of the farms that counted '
-                       'that week. Treatments are not shown.')
+                method='Food and veterinary agency of the Faroe Islands (HFS), lice counts per farm and treatments declared. '
+                       'Lice: average of the farms that counted that week. Treatments: totals for the whole country, by month.')
 
 
 def chg_growth_fo():
@@ -2718,6 +2734,44 @@ def chg_mort_ca():
                                f'{fmt(m(last - 100), 2)} % a year earlier.',
                                'Data published by Fisheries and Oceans Canada with a delay of several months.'],
                 charts=charts, method='Fisheries and Oceans Canada, carcass reports by facility.')
+
+
+def _en_note(note):
+    """Le morceau de la note ecrit en anglais (les notes de presse alignent plusieurs titres separes par ' · ')."""
+    import re
+    body = re.sub(r'^\d+ articles?: ', '', note)
+    parts = [x.strip() for x in body.split(' · ') if x.strip()]
+    plain = [x for x in parts if all(ord(c) < 128 or c in '–—’‘“”€°' for c in x)] or parts or [note]
+    en = {'the', 'for', 'of', 'to', 'in', 'after', 'over', 'by', 'as', 'with', 'at', 'on', 'and', 'from', 'its'}
+    other = {'av', 'og', 'på', 'til', 'med', 'som', 'er', 'fra', 'de', 'la', 'el', 'en', 'los', 'las', 'del', 'por', 'og', 'í', 'á'}
+    return max(plain, key=lambda x: sum((w.lower() in en) - (w.lower() in other) for w in x.split()))
+
+
+def bio_events():
+    """Episodes de mortalite reperes (registres officiels et presse), du plus recent au plus ancien, sur 18 mois."""
+    E = load('events.json')
+    cut = ym_shift(int(dt.date.today().strftime('%Y%m')), -18)
+    rows = []
+    allev = (E.get('manual') or []) + (E.get('auto') or [])
+    allev = [e for e in allev if (e.get('date') or '').replace('-', '')[:6] >= cut]
+    allev.sort(key=lambda e: e.get('date', ''), reverse=True)
+    for e in allev[:40]:
+        b = e.get('basin')
+        press = e.get('auto') == 'press'
+        size = 'Press' if press else (f"{fmt(e['fish_m'], 2)} M fish" if e.get('fish_m') else f"{fmt(e['tonnes'], 0)} t" if e.get('tonnes') else '')
+        who = ' · '.join(x for x in (e.get('company'), (e.get('cause') if e.get('cause') not in (None, 'unspecified') else None)) if x)
+        d = e.get('date', '')
+        when = ym_label(d.replace('-', '')[:6]) if len(d) >= 7 else d
+        rows.append({'label': f"{BASIN_NAMES.get(b, b)} · {when}", 'code': 'SCO' if b == 'GB' else b, 'value': size or None,
+                     'change': None, 'sub': ((who + ': ') if who and not press else '') + (_en_note(e.get('note') or '') if press else (e.get('note') or ''))[:220],
+                     'parts': [], 'charts': None, 'screen': None, 'url': e.get('url')})
+    return view('bio_events', 'Biology · Mortality events', 'production.html', TODAY, 'latest event reported', 'every day',
+                None, summary=[f"{len(rows)} mortality events reported since {ym_label(cut)}, from official registers and the press."]
+                + ([f"Latest: {rows[0]['label']} – {rows[0]['sub'][:140]}."] if rows else []),
+                rankings=[{'title': 'Mortality events', 'icon': 'exclamationmark.triangle.fill', 'rows': rows,
+                           'note': 'Official registers (Norway, Scotland, Iceland, Tasmania) flag months far above the usual level; '
+                                   'press reports are picked up automatically. Tap an event with a link to read the source.'}],
+                method='events.json: registers and press, automatic and hand-checked.')
 
 
 CHG_SCREENS = {('NO', 'Mortality'): _scr('no_health', 'Norway · Fish health'),
@@ -2798,12 +2852,14 @@ def brief_block(sp):
                             'screen': _scr(sid, 'Sea temp.') if sid else None})
     try:
         E = load('events.json')
-        ym = today.strftime('%Y-%m')
-        for e in (E.get('auto') or []):
-            if e.get('date') == ym and e.get('note'):
-                note = e['note'].split(': ', 1)[-1].split(' · ')[0]
-                changes.append({'basin': BASIN_NAMES.get(e.get('basin'), e.get('basin', '')), 'code': e.get('basin'),
-                                'status': 'bad', 'text': note[:110], 'size': 40, 'url': e.get('url'), 'screen': None})
+        recent = {today.strftime('%Y-%m'), (today.replace(day=1) - dt.timedelta(days=1)).strftime('%Y-%m')}
+        evs = [e for e in (E.get('auto') or []) + (E.get('manual') or []) if e.get('date') in recent and e.get('note')]
+        for e in evs[:2]:
+            note = _en_note(e['note'])
+            b = e.get('basin')
+            changes.append({'basin': BASIN_NAMES.get(b, b or ''), 'code': 'SCO' if b == 'GB' else b,
+                            'status': 'bad', 'text': ('Mortality: ' + note)[:120], 'size': 1000,
+                            'url': None, 'screen': _scr('bio_events', 'Biology · Mortality events')})
     except Exception:  # noqa: BLE001
         traceback.print_exc()
     changes.sort(key=lambda c: -c['size'])
@@ -2867,7 +2923,7 @@ def _bio():
 BUILDERS['bio'] = _bio
 for _k, _f in (('chg_lice_no', lambda: chg_lice_no()), ('chg_lice_fo', lambda: chg_lice_fo()),
                ('chg_growth_fo', lambda: chg_growth_fo()), ('chg_disease_no', lambda: chg_disease_no()),
-               ('chg_mort_ca', lambda: chg_mort_ca())):
+               ('chg_mort_ca', lambda: chg_mort_ca()), ('bio_events', lambda: bio_events())):
     BUILDERS[_k] = _f
 
 OUTLOOK_INTRO = ('How much salmon this country should harvest in the coming months and next year, compared with '
@@ -2918,6 +2974,7 @@ CATEGORIES = [
                                                ('temp_au', 'Sea temp.', TEMP, None),
                                                ('news_au', 'News', NEWS, None)]),
     ('biology', 'Biology', 'leaf.fill', [('bio', 'By basin', 'heart.text.square.fill', None),
+                                         ('bio_events', 'Events', 'exclamationmark.triangle.fill', None),
                                          ('bio_disease', 'Disease', 'microbe.fill', None),
                                          ('bio_temp', 'Sea temp.', TEMP, None)]),
     ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('markets', 'World trade', 'globe.americas.fill', None),
