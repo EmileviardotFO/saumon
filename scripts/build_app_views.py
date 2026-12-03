@@ -1391,6 +1391,8 @@ SITUATIONS = {
                                 extra=_wellboats_extra('faroe_wellboats.json', 'to the slaughter plants')),
     'now_ca': lambda: situation('CA', 'Canada', 'CA', 0, 'fresh whole',
                                 extra=_wellboats_extra('canada_wellboats.json', 'all provinces')),
+    'now_is': lambda: situation('IS', 'Iceland'),
+    'now_au': lambda: situation('AU', 'Tasmania'),
 }
 
 
@@ -2103,6 +2105,299 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
     return v
 
 
+# ---------------------------------------------------------------- Biologie : tous les bassins cote a cote
+# Mortalite, poux, maladies et algues, temperature de la mer. Chaque chiffre garde son unite et sa periode ;
+# les bassins ne mesurent pas tous la meme chose (en nombre de poissons, en tonnes...), c'est dit ligne par ligne.
+
+BIO_SCREEN = {'NO': ('no_health', 'Norway · Fish health'), 'GB': ('gb_mortality', 'Scotland · Mortality')}
+
+
+def _row(label, code, value, change, sub, parts=None, charts=None, screen=None, bad=True):
+    return {'label': label, 'code': code, 'value': value, 'change': change, 'sub': sub, 'parts': parts or [],
+            'charts': charts, 'screen': screen}
+
+
+def _yy_chart(title, labels, prev, cur, dec=2):
+    return {'title': title, 'series': [['a year earlier', LAST], ['this year', CUR]], 'dec': dec,
+            'groups': [{'label': l, 'vals': [r(a, dec), r(b, dec)]} for l, a, b in zip(labels, prev, cur)]}
+
+
+def bio_mortality_rows():
+    rows, sents = [], []
+    # Norvege : morts / poissons en mer, par mois (registre de la biomasse)
+    D = load('data.json')
+    agg = defaultdict(lambda: [0.0, 0.0])
+    for x in D['records']:
+        if 1 <= x['po'] <= 13:
+            agg[x['year'] * 100 + x['month']][0] += x.get('dodfisk_stk') or 0
+            agg[x['year'] * 100 + x['month']][1] += x.get('behfisk_stk') or 0
+    no = {m: v[0] / v[1] * 100 for m, v in agg.items() if v[1]}
+    def add(label, code, series, unit_sub, screen=None, dec=2):
+        last = max(series)
+        v, v0 = series[last], series.get(last - 100)
+        months = [int(ym_shift(last, -i)) for i in range(11, -1, -1)]
+        ch = _yy_chart(f'{label}: fish that died each month, last 12 months vs a year earlier, %',
+                       [ym_label(m) for m in months], [series.get(m - 100) for m in months], [series.get(m) for m in months], dec)
+        rows.append(_row(label, code, f'{fmt(v, 2)} %', pct(v, v0) if v0 else None,
+                         f'{ym_label(last)} · {unit_sub}' + (f' · {fmt(v0, 2)} % a year earlier' if v0 else ''),
+                         charts=[ch], screen=screen))
+        return v, v0, last
+    v, v0, last = add('Norway', 'NO', no, 'share of the fish in the sea that died in the month',
+                      {'id': 'no_health', 'title': 'Norway · Fish health', 'file': 'app/no_health.json'})
+    try:
+        S = load('scotland_mortality.json')
+        gb = {int(k): x for k, x in S['industry'].items() if x is not None}
+        add('Scotland', 'SCO', gb, 'share of the fish on farm that died in the month',
+            {'id': 'gb_mortality', 'title': 'Scotland · Mortality', 'file': 'app/gb_mortality.json'})
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:
+        B = load('canada_bc.json')
+        bc = {x['k']: x['mort'] for x in B['months'] if x.get('mort') is not None}
+        add('Canada · British Columbia', 'CA', bc, 'share of the fish on farm that died in the month (DFO)')
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:
+        I = load('iceland_mast.json')
+        isl = {int(x['m'].replace('-', '')): x['mortality_t'] / x['biomass_t'] * 100 for x in I['national']
+               if x.get('biomass_t') and x.get('mortality_t') is not None}
+        add('Iceland', 'IS', isl, 'dead fish in tonnes, as a share of the biomass in the sea (MAST)')
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:
+        A = load('australia.json')
+        au = {x['m']: x['total'] for x in A['mortality'] if x.get('total') is not None}
+        last = max(au)
+        v_, v0_ = au[last], au.get(last - 100)
+        months = [int(ym_shift(last, -i)) for i in range(11, -1, -1)]
+        rows.append(_row('Tasmania', 'AU', f'{fmt(v_, 0)} t', pct(v_, v0_) if v0_ else None,
+                         f'{ym_label(last)} · tonnes of dead fish disposed of (EPA), no share published'
+                         + (f' · {fmt(v0_, 0)} t a year earlier' if v0_ else ''),
+                         charts=[_yy_chart('Tasmania: dead fish disposed of each month, tonnes, vs a year earlier',
+                                           [ym_label(m) for m in months], [au.get(m - 100) for m in months],
+                                           [au.get(m) for m in months], 0)]))
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    worse = [x['label'] for x in rows if (x['change'] or 0) > 10]
+    better = [x['label'] for x in rows if (x['change'] or 0) < -10]
+    if worse:
+        sents.append('Higher mortality than a year earlier: ' + ', '.join(worse) + '.')
+    if better:
+        sents.append('Lower mortality than a year earlier: ' + ', '.join(better) + '.')
+    return rows, sents
+
+
+def bio_lice_rows():
+    rows, sents = [], []
+    D = load('data.json')
+    W = D['bw_weekly']['rows']
+    by = defaultdict(lambda: [0.0, 0, 0, defaultdict(int), defaultdict(int)])
+    for x in W:
+        k = x['y'] * 100 + x['w']
+        a = by[k]
+        if x.get('lice') is not None and x.get('nl'):
+            a[0] += x['lice'] * x['nl']
+            a[1] += x['nl']
+        a[2] += x.get('ov') or 0
+        for t, n in (x.get('trt') or {}).items():
+            a[3][t] += n
+        for d, n in (x.get('dis') or {}).items():
+            a[4][d] += n
+    last = max(k for k, a in by.items() if a[1])
+    lice = lambda k: by[k][0] / by[k][1] if by.get(k) and by[k][1] else None
+    v, v0 = lice(last), lice(last - 100)
+    wk = last % 100
+    weeks = [k for k in sorted(by) if by[k][1]][-12:]
+    trt4 = lambda ks, t: sum(by[k][3].get(t, 0) for k in ks if k in by)
+    l4 = weeks[-4:]
+    p4 = [k - 100 for k in l4]
+    parts = []
+    for t, lab in (('MEDIKAMENTELL', 'Treatments with medicine'), ('IKKE_MEDIKAMENTELL', 'Treatments without medicine'),
+                   ('RENSEFISK', 'Cleaner fish put out')):
+        a_, b_ = trt4(l4, t), trt4(p4, t)
+        parts.append({'label': f'{lab}, last 4 weeks', 'icon': None, 'value': str(a_), 'change': pct(a_, b_) if b_ else None})
+    rows.append(_row('Norway', 'NO', f'{fmt(v, 2)} lice/fish', pct(v, v0) if v0 else None,
+                     f'Week {wk}: adult female lice per fish, average of the farms (BarentsWatch)'
+                     + (f' · {fmt(v0, 2)} a year earlier' if v0 else '') + f' · {by[last][2]} farms over the limit',
+                     parts=parts,
+                     charts=[_yy_chart('Norway: adult female lice per fish, by week, vs a year earlier',
+                                       [f'W{k % 100}' for k in weeks], [lice(k - 100) for k in weeks], [lice(k) for k in weeks])],
+                     screen={'id': 'no_health', 'title': 'Norway · Fish health', 'file': 'app/no_health.json'}))
+    try:
+        F = load('faroe_hfs.json')
+        LW, LY = F['meta']['LW'], F['meta']['LY']
+        rowsw = {x['w']: x for x in F['lice']}
+        cur, prev = rowsw.get(LW, {}).get(str(LY), {}), rowsw.get(LW, {}).get(str(LY - 1), {})
+        ws = [w for w in sorted(rowsw) if w <= LW][-12:]
+        rows.append(_row('Faroe Islands', 'FO', f"{fmt(cur.get('m'), 2)} lice/fish", pct(cur.get('m'), prev.get('m')) if prev.get('m') else None,
+                         f"Week {LW}: adult female lice per fish, average of the farms (Food and veterinary agency)"
+                         + (f" · {fmt(prev.get('m'), 2)} a year earlier" if prev.get('m') else '')
+                         + (f" · {cur.get('hi')} % of the farms above the limit" if cur.get('hi') is not None else ''),
+                         charts=[_yy_chart('Faroe Islands: adult female lice per fish, by week, vs a year earlier',
+                                           [f'W{w}' for w in ws], [rowsw[w].get(str(LY - 1), {}).get('m') for w in ws],
+                                           [rowsw[w].get(str(LY), {}).get('m') for w in ws])]))
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:
+        C = load('chile_caligus.json')
+        vers = C['versions']
+        n = vers[-1]['rows']
+        nprev = vers[-2]['rows'] if len(vers) > 1 else None
+        dv = vers[-1]['version']
+        rows.append(_row('Chile', 'CL', f'{n} farms', pct(n, nprev) if nprev else None,
+                         f'List of {dv[6:8]}/{dv[4:6]}: farms classed as high spreaders of caligus lice (Sernapesca, 3 or more '
+                         'gravid females per fish)' + (f' · {nprev} on the previous list' if nprev else '')))
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    if v and v0:
+        sents.append(f'Norway: {fmt(v, 2)} adult female lice per fish in week {wk}, against {fmt(v0, 2)} a year earlier.')
+    return rows, sents, by, last
+
+
+def bio_disease_rows(by, last):
+    rows, sents = [], []
+    pd_ = lambda k: by[k][4].get('PANKREASSYKDOM', 0) if k in by else 0
+    ila = lambda k: by[k][4].get('INFEKSIOES_LAKSEANEMI', 0) if k in by else 0
+    wk = last % 100
+    rows.append(_row('Norway · pancreas disease (PD)', 'NO', f'{pd_(last)} farms', pct(pd_(last), pd_(last - 100)) if pd_(last - 100) else None,
+                     f'Week {wk}: farms with PD (BarentsWatch) · {pd_(last - 100)} a year earlier'))
+    rows.append(_row('Norway · salmon anaemia (ILA)', 'NO', f'{ila(last)} farms', pct(ila(last), ila(last - 100)) if ila(last - 100) else None,
+                     f'Week {wk}: farms with ILA · {ila(last - 100)} a year earlier'))
+    try:
+        CA = load('canada_atl.json')
+        y = max(x['year'] for x in CA['isa'])
+        n, n0 = sum(1 for x in CA['isa'] if x['year'] == y), sum(1 for x in CA['isa'] if x['year'] == y - 1)
+        rows.append(_row('Canada · New Brunswick, ISA', 'CA', f'{n} cases', pct(n, n0) if n0 else None,
+                         f'{y} so far: infectious salmon anaemia confirmed (CFIA) · {n0} in {y - 1}'))
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:
+        AL = load('algae_watch.json')
+        h = AL['norway_hi']['weekly']
+        rows.append(_row('Norway · harmful algae', 'NO', (h.get('level_en') or '–').capitalize(), None,
+                         f"Week {h.get('week')}: {h.get('summary_en', '')} (Institute of Marine Research)"))
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:
+        CH = load('chlorophyll.json')
+        hot = [p for p in CH['points'] if p.get('reliable') and (p.get('anom_pct') or 0) >= 50]
+        parts = [{'label': p['label'].split(' · ', 1)[-1], 'code': p['basin'] if p['basin'] != 'GB' else 'SCO',
+                  'value': f"{fmt(p['now'], 1)} mg/m³", 'change': p.get('anom_pct')} for p in hot[:6]]
+        rows.append(_row('Algae from space (chlorophyll)', None, f'{len(hot)} areas', None,
+                         'Areas where chlorophyll is 50 % or more above the same weeks of past years (NOAA satellite). '
+                         'A sign to watch, not proof of a harmful bloom.', parts=parts))
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    if pd_(last) or ila(last):
+        sents.append(f'Norway: {pd_(last)} farms with PD and {ila(last)} with ILA in week {wk}.')
+    return rows, sents
+
+
+def bio_temp_rows():
+    T = load('sea_temp.json')
+    rows = []
+    by = defaultdict(list)
+    for p in T['points']:
+        if not p.get('recent'):
+            continue
+        days = sorted(p['recent'])[-7:]
+        v = sum(p['recent'][d] for d in days) / len(days)
+        d = dt.date.fromisoformat(days[-1])
+        doy = [str(min(365, (d - dt.timedelta(days=i)).timetuple().tm_yday)) for i in range(7)]
+        nv = [p['clim'][k] for k in doy if k in p.get('clim', {})]
+        n = sum(nv) / len(nv) if nv else None
+        by[p['basin']].append((p['label'].split(' · ', 1)[-1], v, n, p))
+    names = T['meta'].get('basins', {})
+    for b, pts in sorted(by.items(), key=lambda kv: -len(kv[1])):
+        an = [x[1] - x[2] for x in pts if x[2] is not None]
+        avg_an = sum(an) / len(an) if an else None
+        avg = sum(x[1] for x in pts) / len(pts)
+        parts = [{'label': x[0][:30], 'code': None, 'value': f'{fmt(x[1])} °C',
+                  'change': None, 'price': f'{x[1] - x[2]:+.1f} °C' if x[2] is not None else None} for x in pts]
+        sid = {'NO': 'temp_no', 'CL': 'temp_cl', 'GB': 'temp_gb', 'FO': 'temp_fo', 'CA': 'temp_ca'}.get(b)
+        rows.append(_row(names.get(b, b), 'SCO' if b == 'GB' else b, f'{fmt(avg)} °C', None,
+                         (f'{avg_an:+.1f} °C against normal (2016–2025), last 7 days' if avg_an is not None else 'last 7 days'),
+                         parts=parts, screen={'id': sid, 'title': f'{names.get(b, b)} · Sea temp.', 'file': f'app/{sid}.json'} if sid else None))
+        rows[-1]['anom'] = avg_an
+    warm = [x['label'] for x in rows if (x.get('anom') or 0) >= 0.5]
+    cold = [x['label'] for x in rows if (x.get('anom') or 0) <= -0.5]
+    sents = []
+    if warm:
+        sents.append('Warmer than normal: ' + ', '.join(warm) + '.')
+    if cold:
+        sents.append('Colder than normal: ' + ', '.join(cold) + '.')
+    for x in rows:
+        x.pop('anom', None)
+    return rows, sents
+
+
+def basin_bio(code, name):
+    """Page biologie d'un bassin : sa mortalite (ligne et graphique) et sa temperature de mer."""
+    m_rows, _ = bio_mortality_rows()
+    row = next(x for x in m_rows if x['code'] == code)
+    t_rows, _ = bio_temp_rows()
+    trow = next((x for x in t_rows if x['code'] == code), None)
+    head = {'label': f"{name}: {'dead fish disposed of' if code == 'AU' else 'fish that died'}, {row['sub'].split(' · ')[0]}"
+                     + (', tonnes' if code == 'AU' else ', % of the biomass'),
+            'value': float(row['value'].split(' ')[0].replace('\u202f', '').replace(' ', '')), 'change': row['change'],
+            'cur': None, 'cur_label': None}
+    sents = [f"{name}: {row['value']} in {row['sub'].split(' · ')[0]}" + (f", {spc(row['change'])} on a year." if row['change'] is not None else '.')]
+    if trow:
+        sents.append(f"Sea at the farms: {trow['value']}, {trow['sub'].split(' against')[0]} against normal.")
+    return view(f'{code.lower()}_bio', f'{name} · Biology', 'production.html', TODAY, row['sub'].split(' · ')[0], 'every month',
+                head, summary=sents, charts=row.get('charts') or [],
+                rankings=[{'title': 'Mortality and sea', 'icon': 'heart.text.square.fill', 'rows': [dict(row, charts=None)] + ([trow] if trow else [])}],
+                method=row['sub'])
+
+
+def biology_views():
+    m_rows, m_sents = bio_mortality_rows()
+    l_rows, l_sents, by, last = bio_lice_rows()
+    d_rows, d_sents = bio_disease_rows(by, last)
+    t_rows, t_sents = bio_temp_rows()
+    no_m = m_rows[0]
+    head = {'label': f"Norway: fish that died in the month, {no_m['sub'].split(' · ')[0]}, % of the fish in the sea",
+            'value': float(no_m['value'].split(' ')[0]), 'change': no_m['change'], 'cur': None, 'cur_label': None,
+            'extras': [[x['label'], x['value'], spc(x['change']) + ' on a year' if x['change'] is not None else ''] for x in m_rows[1:4]]}
+    common = dict()
+    method = ('Each basin publishes different measures: Norway and Scotland count dead fish against the fish in the sea, '
+              'Iceland weighs them against the biomass, Tasmania only gives the tonnes disposed of. Figures are shown as '
+              'published, with their period; compare the changes rather than the levels across basins.')
+    V = {}
+    V['bio'] = view('bio', 'Biology · Overview', 'production.html', TODAY, 'latest of each source', 'every day',
+                    head, summary=m_sents[:1] + l_sents[:1] + d_sents[:1] + t_sents[:1] + m_sents[1:] + t_sents[1:],
+                    rankings=[{'title': 'Mortality', 'icon': 'cross.case.fill', 'rows': [dict(x, parts=[]) for x in m_rows],
+                               'note': 'Latest month published in each basin, against the same month a year earlier.'},
+                              {'title': 'Sea lice', 'icon': 'ladybug.fill', 'rows': [dict(x, parts=[]) for x in l_rows]},
+                              {'title': 'Sea temperature', 'icon': 'thermometer.medium', 'rows': [dict(x, parts=[]) for x in t_rows]}],
+                    method=method)
+    V['bio_mortality'] = view('bio_mortality', 'Biology · Mortality', 'production.html', TODAY, 'latest month of each basin',
+                              'every month', head, summary=m_sents or ['Mortality by basin, latest month published.'],
+                              rankings=[{'title': 'Fish that died, latest month', 'icon': 'cross.case.fill', 'rows': m_rows,
+                                         'note': method + ' Tap a basin for its monthly chart.'}], method=method)
+    lh = l_rows[0]
+    V['bio_lice'] = view('bio_lice', 'Biology · Sea lice', 'production.html', TODAY, 'latest week of each basin', 'every week',
+                         {'label': f"Norway: adult female lice per fish, {lh['sub'].split(':')[0]}", 'value': float(lh['value'].split(' ')[0]),
+                          'change': lh['change'], 'cur': None, 'cur_label': None},
+                         summary=l_sents or ['Sea lice by basin, latest week.'],
+                         rankings=[{'title': 'Sea lice and treatments', 'icon': 'ladybug.fill', 'rows': l_rows,
+                                    'note': 'Norway: BarentsWatch weekly counts and treatments (medicinal and not). Faroe Islands: '
+                                            'Food and veterinary agency. Chile: Sernapesca list of high-spreading farms. '
+                                            'Faroese treatments are not shown.'}], method=method)
+    V['bio_disease'] = view('bio_disease', 'Biology · Disease and algae', 'production.html', TODAY, 'latest of each source',
+                            'every week', None, summary=d_sents or ['Disease and algae signals.'],
+                            rankings=[{'title': 'Disease and algae', 'icon': 'microbe.fill', 'rows': d_rows,
+                                       'note': 'Norway: BarentsWatch. Canada: Canadian Food Inspection Agency. Algae: Institute of '
+                                               'Marine Research (Norway) and NOAA chlorophyll from satellites.'}], method=method)
+    V['bio_temp'] = view('bio_temp', 'Biology · Sea temperature', 'sea-temperature.html', TODAY, 'last 7 days', 'every day',
+                         None, summary=t_sents or ['Sea temperature by basin, last 7 days.'],
+                         rankings=[{'title': 'Sea temperature at the farms', 'icon': 'thermometer.medium', 'rows': t_rows,
+                                    'note': 'NOAA OISST satellite data, average of the last 7 days; normal = same days, 2016–2025. '
+                                            'Under each basin, its farming areas with their gap to normal.'}],
+                         method='NOAA OISST v2.1, daily, 0.25° grid.')
+    return V
+
+
 # ---------------------------------------------------------------- manifeste
 
 # Ecrans generes ici : id -> fonction
@@ -2115,6 +2410,10 @@ BUILDERS = {
     'temp_gb': lambda: temp_view('GB', 'temp_gb', 'Scotland · Sea temperature'),
     'temp_fo': lambda: temp_view('FO', 'temp_fo', 'Faroe Islands · Sea temperature'),
     'temp_ca': lambda: temp_view('CA', 'temp_ca', 'Canada · Sea temperature'),
+    'temp_is': lambda: temp_view('IS', 'temp_is', 'Iceland · Sea temperature'),
+    'temp_au': lambda: temp_view('AU', 'temp_au', 'Tasmania · Sea temperature'),
+    'is_bio': lambda: basin_bio('IS', 'Iceland'), 'au_bio': lambda: basin_bio('AU', 'Tasmania'),
+    'news_is': lambda: news_view('IS'), 'news_au': lambda: news_view('AU'),
     'news_all': news_view,
     'news_no': lambda: news_view('NO'), 'news_cl': lambda: news_view('CL'), 'news_gb': lambda: news_view('GB'),
     'news_fo': lambda: news_view('FO'), 'news_ca': lambda: news_view('CA'),
@@ -2123,6 +2422,17 @@ BUILDERS = {
 }
 BUILDERS['home'] = home
 BUILDERS['markets'] = markets_view
+
+
+def _bio():
+    V = biology_views()
+    for k, v in V.items():
+        if k != 'bio':
+            EXTRA_VIEWS[k] = v
+    return V['bio']
+
+
+BUILDERS['bio'] = _bio
 
 OUTLOOK_INTRO = ('How much salmon this country should harvest in the coming months and next year, compared with '
                  'last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt).')
@@ -2151,7 +2461,8 @@ CATEGORIES = [
                                                ('gb', 'Outlook', OUTLOOK, 'outlook_gb.json'),
                                                ('gb_mortality', 'Mortality', 'cross.case.fill', None),
                                                ('gb_stocking', 'Stocking', 'arrow.down.to.line', None),
-                                               ('gb_wellboats', 'Wellboats', BOAT, None)]),
+                                               ('gb_wellboats', 'Wellboats', BOAT, None),
+                                               ('temp_gb', 'Sea temp.', TEMP, None)]),
     ('faroe', 'Faroe Islands', 'f.circle.fill', [('now_fo', 'Now', NOW, None),
                                                  ('fo', 'Outlook', OUTLOOK, 'outlook_fo.json'),
                                                  ('fo_wellboats', 'Wellboats', BOAT, None),
@@ -2162,6 +2473,19 @@ CATEGORIES = [
                                        ('ca_wellboats', 'Wellboats', BOAT, None),
                                        ('temp_ca', 'Sea temp.', TEMP, None),
                                        ('news_ca', 'News', NEWS, None)]),
+    ('iceland', 'Iceland', 'i.circle.fill', [('now_is', 'Now', NOW, None),
+                                             ('is_bio', 'Biology', 'heart.text.square.fill', None),
+                                             ('temp_is', 'Sea temp.', TEMP, None),
+                                             ('news_is', 'News', NEWS, None)]),
+    ('tasmania', 'Tasmania', 't.circle.fill', [('now_au', 'Now', NOW, None),
+                                               ('au_bio', 'Biology', 'heart.text.square.fill', None),
+                                               ('temp_au', 'Sea temp.', TEMP, None),
+                                               ('news_au', 'News', NEWS, None)]),
+    ('biology', 'Biology', 'leaf.fill', [('bio', 'Overview', 'heart.text.square.fill', None),
+                                         ('bio_mortality', 'Mortality', 'cross.case.fill', None),
+                                         ('bio_lice', 'Lice', 'ladybug.fill', None),
+                                         ('bio_disease', 'Disease', 'microbe.fill', None),
+                                         ('bio_temp', 'Sea temp.', TEMP, None)]),
     ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('markets', 'World trade', 'globe.americas.fill', None),
                                                          ('no_spot', 'Norway price', 'chart.line.uptrend.xyaxis', None),
                                                          ('us_prices', 'US imports', 'shippingbox.fill', None)]),
@@ -2172,7 +2496,8 @@ CATEGORIES = [
 LOOK = {'home': ('✨', '#1f9a6d', '#0a4a37'), 'news': ('📰', '#1f9a6d', '#0a4a37'), 'norway': ('🇳🇴', '#BA0C2F', '#00205B'),
         'chile': ('🇨🇱', '#D52B1E', '#0039A6'), 'scotland': ('🏴󠁧󠁢󠁳󠁣󠁴󠁿', '#1a6fc4', '#002f6c'),
         'faroe': ('🇫🇴', '#1a73c9', '#c8102e'), 'canada': ('🇨🇦', '#e0242b', '#8a0f14'),
-        'markets': ('💹', '#c9821a', '#6b3f06')}
+        'markets': ('💹', '#c9821a', '#6b3f06'), 'biology': ('🧬', '#2f8f6a', '#0d4a37'),
+        'iceland': ('🇮🇸', '#02529C', '#0b2d5c'), 'tasmania': ('🇦🇺', '#1f4e8c', '#0b2a55')}
 
 
 TILE_RULES = [  # (mots du libelle de la bulle, ecran source, mots du titre du graphique)
@@ -2260,6 +2585,7 @@ def main():
             if os.path.exists(path):                 # garder la derniere version
                 built.add(sid)
     views.update(EXTRA_VIEWS)
+    built.update(EXTRA_VIEWS)
     try:
         add_details(views)
     except Exception:  # noqa: BLE001
@@ -2282,7 +2608,7 @@ def main():
         if items:
             flag, c1, c2 = LOOK.get(tid, ('', '#1f9a6d', '#0a4a37'))
             cats.append({'id': tid, 'title': title, 'icon': icon, 'flag': flag, 'colors': [c1, c2],
-                         'screens': items[:5]})
+                         'screens': items[:6]})
     alerts = [{'id': 'alert_gb_mortality', 'title': 'Scotland mortality report', 'icon': 'bell.badge.fill',
                'file': 'app/alert_gb_mortality.json'}] if 'alert_gb_mortality' in built else []
     manifest = {'version': 3, 'built': TODAY, 'categories': cats, 'alerts': alerts, 'failed': failed}

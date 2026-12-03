@@ -164,6 +164,12 @@
      "title": "Wellboats",
      "icon": "ferry.fill",
      "file": "app/gb_wellboats.json"
+    },
+    {
+     "id": "temp_gb",
+     "title": "Sea temp.",
+     "icon": "thermometer.medium",
+     "file": "app/temp_gb.json"
     }
    ]
   },
@@ -250,6 +256,120 @@
      "title": "News",
      "icon": "newspaper.fill",
      "file": "app/news_ca.json"
+    }
+   ]
+  },
+  {
+   "id": "iceland",
+   "title": "Iceland",
+   "icon": "i.circle.fill",
+   "flag": "🇮🇸",
+   "colors": [
+    "#02529C",
+    "#0b2d5c"
+   ],
+   "screens": [
+    {
+     "id": "now_is",
+     "title": "Now",
+     "icon": "waveform.path.ecg",
+     "file": "app/now_is.json"
+    },
+    {
+     "id": "is_bio",
+     "title": "Biology",
+     "icon": "heart.text.square.fill",
+     "file": "app/is_bio.json"
+    },
+    {
+     "id": "temp_is",
+     "title": "Sea temp.",
+     "icon": "thermometer.medium",
+     "file": "app/temp_is.json"
+    },
+    {
+     "id": "news_is",
+     "title": "News",
+     "icon": "newspaper.fill",
+     "file": "app/news_is.json"
+    }
+   ]
+  },
+  {
+   "id": "tasmania",
+   "title": "Tasmania",
+   "icon": "t.circle.fill",
+   "flag": "🇦🇺",
+   "colors": [
+    "#1f4e8c",
+    "#0b2a55"
+   ],
+   "screens": [
+    {
+     "id": "now_au",
+     "title": "Now",
+     "icon": "waveform.path.ecg",
+     "file": "app/now_au.json"
+    },
+    {
+     "id": "au_bio",
+     "title": "Biology",
+     "icon": "heart.text.square.fill",
+     "file": "app/au_bio.json"
+    },
+    {
+     "id": "temp_au",
+     "title": "Sea temp.",
+     "icon": "thermometer.medium",
+     "file": "app/temp_au.json"
+    },
+    {
+     "id": "news_au",
+     "title": "News",
+     "icon": "newspaper.fill",
+     "file": "app/news_au.json"
+    }
+   ]
+  },
+  {
+   "id": "biology",
+   "title": "Biology",
+   "icon": "leaf.fill",
+   "flag": "🧬",
+   "colors": [
+    "#2f8f6a",
+    "#0d4a37"
+   ],
+   "screens": [
+    {
+     "id": "bio",
+     "title": "Overview",
+     "icon": "heart.text.square.fill",
+     "file": "app/bio.json"
+    },
+    {
+     "id": "bio_mortality",
+     "title": "Mortality",
+     "icon": "cross.case.fill",
+     "file": "app/bio_mortality.json"
+    },
+    {
+     "id": "bio_lice",
+     "title": "Lice",
+     "icon": "ladybug.fill",
+     "file": "app/bio_lice.json"
+    },
+    {
+     "id": "bio_disease",
+     "title": "Disease",
+     "icon": "microbe.fill",
+     "file": "app/bio_disease.json"
+    },
+    {
+     "id": "bio_temp",
+     "title": "Sea temp.",
+     "icon": "thermometer.medium",
+     "file": "app/bio_temp.json"
     }
    ]
   },
