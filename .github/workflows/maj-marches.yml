@@ -1,12 +1,18 @@
 # Marches — Akvafakta, SSB hebdomadaire, test du tableau de bord
-# SSB hebdomadaire (table 03024) sort le mercredi, le rapport hebdomadaire Akvafakta le jeudi : passages lundi, mercredi, jeudi et vendredi a 10 h UTC.
-# Le rapport mensuel Akvafakta sort entre le 20 et le 29 : passage tous les jours a 10 h UTC sur cette periode.
+# SSB hebdomadaire (table 03024) sort le mercredi a 8 h, heure d'Oslo (7 h UTC) : trois passages le mercredi
+# (8 h 17, 11 h 47 et 15 h 23 UTC) ; le rapport hebdomadaire Akvafakta sort le jeudi : passages lundi, jeudi et vendredi.
+# Le rapport mensuel Akvafakta sort entre le 20 et le 29 : passage tous les jours sur cette periode.
+# Minutes decalees (pas :00) : GitHub retarde ou saute les taches planifiees a l'heure pile
+# (constate le 2 dec. 2026 : aucun passage le mercredi, SSB resté sur la semaine 47).
 # Les cinq workflows de mise a jour ne tournent jamais en meme temps (groupe maj-donnees) : chacun attend la fin du precedent.
 name: Marches — Akvafakta, SSB hebdomadaire, test du tableau de bord
 on:
   schedule:
-  - cron: 0 10 * * 1,3,4,5
-  - cron: 0 10 20-29 * *
+  - cron: 17 8 * * 3
+  - cron: 47 11 * * 3
+  - cron: 23 15 * * 3
+  - cron: 13 10 * * 1,4,5
+  - cron: 13 10 20-29 * *
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -79,6 +85,7 @@ jobs:
         python3 scripts/build_summary.py || true
         python3 scripts/build_gen_outlook.py || true
         python3 scripts/build_generations.py || true
+        python3 scripts/build_app_views.py || true   # app iPhone : prix de la semaine a jour tout de suite
     - name: Publier data.json (et les fichiers bruts telecharges)
       if: always()
       run: "git config user.name  \"github-actions\"\ngit config user.email \"actions@github.com\"\n# data/ entier : data.json et les caches BarentsWatch ; farming/ : Australie et Canada.\ngit add data/\
