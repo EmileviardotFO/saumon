@@ -3057,6 +3057,7 @@ def big_fish_view():
                 None, big=big, intro='',
                 method=('Thousand tonnes gutted. Faroe Islands: measured (weekly harvest by size, HFS). Norway: biomass register. '
                         'Chile: Subpesca harvest and customs calibres. Iceland: MAST farm reports. Scotland: official yearly survey, rough. '
+                        'Canada: theoretical, no size statistics exist (DFO farm cycles and a growth curve). '
                         'Forecasts run to the second quarter of next year; the second half is carried at the same rate.'))
 
 

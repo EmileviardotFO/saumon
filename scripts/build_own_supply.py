@@ -179,7 +179,19 @@ def canada():
     x26 = ytd + y(Y - 1, range(M + 1, 13))          # reste de l'annee = meme mois un an plus tot (methode la mieux testee)
     # niveau : production de Statistique Canada (Terre-Neuve absente depuis 2004 : rapport provincial), en poids vif, portee en 2025 par les exportations
     CA = D('canada_atl.json'); P = CA['production']; ys = sorted(P['Canada']['Salmon']); yb = ys[-1]
-    prod = P['Canada']['Salmon'][yb][0] + ((CA.get('nl_facts') or {}).get('production') or {}).get(yb, 0)
+    # Terre-Neuve : le rapport provincial a souvent un an de retard sur Statistique Canada ; l'annee manquante est la
+    # derniere publiee portee par les exportations de la province (sans cela, 2025 perdait environ 20 000 t)
+    NLP = {int(k): v for k, v in ((CA.get('nl_facts') or {}).get('production') or {}).items()}
+    nlx = lambda yy: sum(r[5] * FAC_CT[r[2]] for r in T['rows'] if r[1] == 'NL' and r[0] // 100 == yy)
+    if int(yb) in NLP:
+        nl_prod, nl_note = NLP[int(yb)], 'Newfoundland report'
+    elif NLP:
+        y0 = max(NLP)
+        nl_prod = NLP[y0] * (nlx(int(yb)) / nlx(y0) if nlx(y0) else 1)
+        nl_note = f'Newfoundland {y0} report scaled by its exports'
+    else:
+        nl_prod, nl_note = 0, 'no Newfoundland figure'
+    prod = P['Canada']['Salmon'][yb][0] + nl_prod
     xb = y(int(yb), range(1, 13))
     v25 = prod * GUT * (x25 / xb) if xb else x25
     e26 = v25 * x26 / x25
@@ -191,7 +203,7 @@ def canada():
     bc_share = sum(r[5] * FAC_CT[r[2]] for r in T['rows'] if r[1] == 'BC' and r[0] // 100 == Y - 1) / x25
     c27 = round((bc or 0) * bc_share, 1)
     return {'v2025': kt(v25), 'ytd': {'to': f'{MON[M - 1]} {Y} (exports)', 'kt': kt(ytd), 'chg': pc(ytd, ytd_ly)}, 'e2026': kt(e26), 'chg2026': pc(e26, v25),
-            'c2027': kt(e26 * (1 + c27 / 100)), 'chg2027': c27, 'lo': round(c27 - 7, 1), 'hi': round(c27 + 5, 1), 'bc_2027': bc, 'level_note': f'production {yb} (Statistics Canada + Newfoundland report) carried to 2025 by exports',
+            'c2027': kt(e26 * (1 + c27 / 100)), 'chg2027': c27, 'lo': round(c27 - 7, 1), 'hi': round(c27 + 5, 1), 'bc_2027': bc, 'level_note': f'production {yb} (Statistics Canada + {nl_note}) carried to 2025 by exports',
             'source': 'Statistics Canada (CIMT): domestic exports by province of origin, whole-fish equivalent',
             'method': f'Level: Canadian salmon production of {yb} (Statistics Canada, plus Newfoundland\'s own report as Statistics Canada suppresses it), carried to 2025 by exports. Exports by province measure the change month by month. 2026 = exports to date + the rest of the year as a year earlier (the rule that tested best). 2027: British Columbia ({100 * bc_share:.0f} % of the volume) from the cycle of every farm (DFO): {bc:+.0f} %; the Atlantic provinces held flat, with downside from ISA in New Brunswick.',
             'tab': 'canada'}

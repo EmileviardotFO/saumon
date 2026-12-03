@@ -1,7 +1,7 @@
 {
  "meta": {
   "note": "Hand-kept figures for the 6 kg+ outlook (scripts/build_big_six.py). Each block names its source. Bakkafrost volumes are thousand tonnes HOG (head-on gutted), weights kg HOG.",
-  "updated": "2026-11-09"
+  "updated": "2026-12-03"
  },
  "faroe_bakkafrost": {
   "source": "Bakkafrost quarterly trading updates (Faroe Islands farming)",
@@ -184,5 +184,28 @@
    "2024": 192000,
    "2025": 197836
   }
+ },
+ "canada": {
+  "note": "Canada publishes no size statistics at all. These are the assumptions behind the theoretical estimate of scripts/build_big_fish_global.py; change them here when a better figure is known.",
+  "smolt_g": 150,
+  "bc_harvest_live_kg": 5.5,
+  "bc_reference_entry_years": [
+   2019,
+   2022
+  ],
+  "bc_time_at_sea_signal": 0.5,
+  "bc_time_at_sea_signal_note": "More months at sea can mean a bigger fish or slower growth (algae, low oxygen, treatments). With no published weight to tell the two apart, only this share of the gap to the reference weight is kept: 0.5 = half bigger, half slower. 1 = pure growth curve.",
+  "cap_live_kg": 8.0,
+  "east_harvest_gutted_kg": 4.7,
+  "sources": {
+   "smolt_and_harvest_size": "State of Salmon Aquaculture Technologies, 2019 (study commissioned by DFO, the Province of British Columbia and SDTC): smolts of about 150 g, grow-out to an average of 5 to 6 kg, market salmon of about 5 kg",
+   "smolt_and_harvest_size_url": "https://dfo-mpo.gc.ca/aquaculture/publications/ssat-ets-eng.html",
+   "east_harvest_weight": "Grieg Seafood, Q4 2023 report: first harvest in Newfoundland, average harvest weight 4.7 kg (taken as gutted). The only average weight published for Atlantic Canada.",
+   "east_harvest_weight_url": "https://ml-eu.globenewswire.com/Resource/Download/812aaafc-153c-4ceb-8a96-3055d518bedd"
+  },
+  "company_guidance": [
+   "Mowi (Q3 2026 report): Mowi Canada West harvested 7,443 t gutted in Q3 2026 against 9,571 t a year earlier, because of the stocking pattern of its sites. Guidance for Canada in 2026: 28,000 t, of which 5,000 t harvested in Atlantic Canada before those farms were sold to Cooke. Guidance for 2027, British Columbia only: 23,000 t."
+  ],
+  "company_guidance_url": "https://www.fishfarmingexpert.com/atlantic-salmon-harvest-volumes-mowi-scotland/mowi-scotland-made-164m-in-q3/2205881"
  }
 }

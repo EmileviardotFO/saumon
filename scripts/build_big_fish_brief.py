@@ -10,7 +10,7 @@ Une fois par semaine (workflow maj-briefs.yml), apres build_big_fish_global.py. 
 dit ce qui est mesure, estime ou suppose, et explique pourquoi la tendance monte ou baisse. Sans cle, ou au-dela du
 plafond mensuel (claude_budget.py), rien n'est ecrit et l'app garde le texte par regles.
 
-Cout : 5 appels d'environ 3 000 tokens en entree et 500 en sortie, soit environ 0,06 $ par semaine au tarif Sonnet 5.5.
+Cout : 6 appels d'environ 3 000 tokens en entree et 500 en sortie, soit environ 0,06 $ par semaine au tarif Sonnet 5.5.
 """
 import datetime as dt
 import json
@@ -30,8 +30,8 @@ MODEL = os.environ.get('BRIEF_MODEL', 'claude-sonnet-5-5')
 
 PROMPT = """You write the country note of a "big fish" page (salmon of 5 kg and 6 kg gutted and more) read on a phone by
 salmon buyers and sellers. You get, for one country: tonnes of 6 kg+ and 5 kg+ by quarter (past, then forecast quarters),
-yearly totals, how the figures are made, how reliable they are (measured, estimated or rough), and facts on biology,
-time at sea, treatments, fish at sea by size, grades or customs.
+yearly totals, how the figures are made, how reliable they are (measured, estimated, rough or theoretical), and facts on
+biology, time at sea, treatments, fish at sea by size, grades or customs.
 
 Write 4 to 6 points that REASON: what the trend is, then why, by crossing the facts (for example fewer fish above 5 kg at
 sea now means fewer 6 kg+ next quarter; shorter time at sea means lighter fish; a cold winter sea means little growth).
@@ -42,6 +42,8 @@ Rules:
 - Each point: a short label, a colon, then at most two short sentences (under 45 words). Plain English, no jargon;
   explain a technical word in a few words the first time (TGC = growth per degree-day).
 - Give figures with their unit and period. Say "estimated", "measured" or "assumed" where it matters.
+- If the reliability is "theoretical", the first point says so plainly: no size statistics exist, the figures are modelled,
+  and which assumption sets the level. Never present a modelled weight or share as a measurement; reason on direction.
 - No advice, no adjectives of opinion, no "significant".
 - Answer with a JSON array of strings only: start with [ and write nothing before or after it. No preamble, no notes."""
 

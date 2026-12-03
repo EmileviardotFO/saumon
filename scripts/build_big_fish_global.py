@@ -4,8 +4,9 @@ Gros poissons (5 kg+ et 6 kg+) par pays et par trimestre, avec une prevision jus
 
     python3 scripts/build_big_fish_global.py      -> data/big_fish_global.json   (onglet « Big fish » de l'app)
 
-Tout vient de fichiers deja dans data/ (aucun appel exterieur, Python standard). Tonnes : milliers de tonnes videes.
-Chaque pays a sa methode, et son niveau de confiance est ecrit dans le fichier (measured / estimated / rough) :
+Tout vient de fichiers deja dans le depot (data/, et farming/donnees_ca/dfo/ pour le Canada ; aucun appel exterieur,
+Python standard). Tonnes : milliers de tonnes videes.
+Chaque pays a sa methode, et son niveau de confiance est ecrit dans le fichier (measured / estimated / rough / theoretical) :
 
   Norvege   estimated  registre de la biomasse, zone x generation x mois, au poids moyen de recolte reparti par calibre
                        (six_stock.json, five_stock.json) ; prevision = regle du stock de gros poissons, testee depuis 2021.
@@ -21,6 +22,9 @@ Chaque pays a sa methode, et son niveau de confiance est ecrit dans le fichier (
                        fournira (5 kg+ pour les trois prochains mois, 4 kg+ ensuite, 3 kg+ pour le trimestre d'apres).
   Ecosse    rough      aucune statistique de calibre par mois. Part annuelle tiree de l'enquete officielle (tonnes et
                        poids moyen par stade de recolte), appliquee a la recolte ; trimestres au profil des exportations.
+  Canada    theoretical aucune statistique de taille, de poids moyen ni de nombre de poissons. Colombie-Britannique :
+                       stade declare par chaque ferme chaque mois (DFO) x courbe de croissance par degres-jours, calee sur
+                       un poids de recolte type publie ; cote atlantique : part fixe. Hypotheses dans big_six_manual.json.
 
 Le fichier garde aussi, par pays, les faits qui expliquent la tendance (biologie, temps en mer, traitements, stock en mer) :
 ils servent au texte par pays, ecrit par regles ici puis reecrit par Claude (build_big_fish_brief.py).
@@ -538,9 +542,313 @@ def scotland():
             'facts': facts}
 
 
+# ------------------------------------------------------------------ Canada
+
+# zone de temperature de mer (canada_extra.json) la plus proche de chaque secteur d'elevage de Colombie-Britannique
+BC_ZONE = {'Broughton Archipelago': 'bc_broughton', 'Discovery Islands': 'bc_broughton', 'Sunshine Coast': 'bc_broughton',
+           'Port Hardy': 'bc_north_island', 'Quatsino Sound': 'bc_north_island', 'Central Coast': 'bc_north_island',
+           'Nootka Sound': 'bc_nootka', 'Esperanza Inlet': 'bc_nootka', 'Clayoquot Sound': 'bc_clayoquot', 'Barkley Sound': 'bc_clayoquot'}
+
+
+def canada(_over=None):
+    """Tres theorique : le Canada ne publie aucune statistique de taille, ni poids moyen, ni nombre de poissons.
+
+    Colombie-Britannique : chaque ferme declare chaque mois son stade (mise a l'eau, grossissement, recolte) au ministere
+    (DFO). Pour chaque mois de recolte d'un cycle, poids = courbe de croissance par degres-jours depuis la mise a l'eau
+    (temperature de mer de la zone), calee une fois pour que les cycles de reference pesent en moyenne le poids de recolte
+    type publie (big_six_manual.json). Le poids est reparti par calibre comme ailleurs, puis applique a la recolte du mois
+    (exportations de la province en equivalent poisson entier, ramenees a la production officielle).
+    Cote atlantique : aucun cycle par ferme. Part fixe tiree du seul poids moyen publie ; seul le volume bouge.
+    Prevision : Colombie-Britannique = modele de recolte du site (fermes en cycle x delais historiques) pour le volume, et
+    meme courbe de croissance pour la taille ; cote atlantique = meme trimestre un an plus tot x rythme des six derniers mois.
+    """
+    import csv
+    import io
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import build_canada_extra as BCE
+    except Exception:  # noqa: BLE001
+        return None
+    MAN = dict(load('big_six_manual.json').get('canada') or {})
+    MAN.update(_over or {})         # _over : memes calculs avec d'autres poids de reference (fourchette du niveau)
+    T, X, A = load('canada_trade.json'), load('canada_extra.json'), load('canada_atl.json')
+    src = os.path.join(ROOT, 'farming', 'donnees_ca', 'dfo')
+    if not (MAN and T and X.get('sst') and X.get('outlook') and A and os.path.exists(os.path.join(src, 'carcass.csv'))):
+        return None
+    W0, ANCHOR, EAST_W, CAP = MAN['smolt_g'], MAN['bc_harvest_live_kg'], MAN['east_harvest_gutted_kg'], MAN.get('cap_live_kg', 8.0)
+    R0, R1 = MAN.get('bc_reference_entry_years', [2019, 2022])
+    DAMP = MAN.get('bc_time_at_sea_signal', 0.5)
+    mdiff, mback = BCE.mdiff, BCE.mback
+
+    # ---- recolte par mois et par cote : exportations en equivalent poisson entier, ramenees a la production officielle
+    FAC = [1, 1 / 0.62, 1, 1 / 0.62, 2]
+    exp = {'BC': collections.defaultdict(float), 'ATL': collections.defaultdict(float)}
+    for r in T['rows']:
+        reg = 'BC' if r[1] == 'BC' else 'ATL' if r[1] in ('NB', 'NS', 'NL', 'PE') else None
+        if reg:
+            exp[reg][r[0]] += r[5] * FAC[r[2]]
+    last_x = max(max(exp['BC']), max(exp['ATL']))
+    yx = lambda reg, y: sum(exp[reg].get(y * 100 + m, 0) for m in range(1, 13))
+    P = A['production']
+    prod = lambda prov, y: ((P.get(prov) or {}).get('Salmon') or {}).get(str(y), [0])[0] or 0
+    nl = {int(y): v for y, v in ((A.get('nl_facts') or {}).get('production') or {}).items()}
+    kBC = {y: prod('British Columbia', y) * GUT / yx('BC', y) for y in range(2018, last_x // 100 + 1)
+           if prod('British Columbia', y) and yx('BC', y) and y * 100 + 12 <= last_x}
+    kATL = {y: (prod('New Brunswick', y) + prod('Nova Scotia', y) + nl[y]) * GUT / yx('ATL', y) for y in nl if yx('ATL', y)}
+    if not kBC or not kATL:
+        return None
+    k_of = lambda K, y: K[max([k for k in K if k <= y] or [min(K)])]
+    H = {reg: {k: v * k_of(K, k // 100) / 1000 for k, v in exp[reg].items()} for reg, K in (('BC', kBC), ('ATL', kATL))}
+
+    # ---- cycles des fermes de Colombie-Britannique
+    with open(os.path.join(src, 'carcass.csv'), encoding='utf-8-sig', errors='replace') as f:
+        text = f.read()
+    car = BCE.build_carcass(text)
+    cycles, last, seen = car['cycles'], car['last'], car['site_months']
+    harv, smolt, amu = collections.defaultdict(set), collections.defaultdict(set), {}
+    for r in csv.DictReader(io.StringIO(text)):
+        if 'atlantic' not in (r.get('Species') or '').lower():
+            continue
+        try:
+            k = int(r['Year']) * 100 + BCE.MOIS[r['Month'].strip().lower()]
+        except (KeyError, ValueError):
+            continue
+        sid = r['Facility Reference Number'].strip()
+        amu[sid] = r['Aquaculture Management Unit'].strip()
+        stt = (r.get('Production Information & Report Status') or '').strip().lower()
+        if stt.startswith('harv'):
+            harv[sid].add(k)
+        elif stt.startswith('smolt'):
+            smolt[sid].add(k)
+    mtb = {}
+    lp = os.path.join(src, 'licences.csv')
+    if os.path.exists(lp):
+        with open(lp, encoding='utf-8-sig', errors='replace') as f:
+            for r in csv.DictReader(f):
+                try:
+                    mtb[r['Facility Reference Number'].strip()] = float(r['Maximum Allowable Peak Biomass'])
+                except (KeyError, ValueError):
+                    pass
+    mtb_med = S.median(mtb.values()) if mtb else 1.0
+    size = lambda c: mtb.get(c['id'], mtb_med)
+    Z = {s['id']: s for s in X['sst']}
+
+    def temp(sid, k):
+        z = Z.get(BC_ZONE.get(amu.get(sid), 'bc_broughton')) or Z['bc_broughton']
+        v = z['m'].get(str(k))
+        return v if v is not None else z['clim'][str(k % 100)]
+
+    dd_cache = {}
+
+    def dd(sid, e, k):
+        """degres-jours du mois de mise a l'eau e au mois k (demi-mois aux deux bouts)"""
+        key = (sid, e, k)
+        if key not in dd_cache:
+            d, j = 0.0, e
+            while j <= k:
+                d += temp(sid, j) * 30.4 * (0.5 if j in (e, k) else 1.0)
+                j = mback(j, -1)
+            dd_cache[key] = d
+        return dd_cache[key]
+
+    def stocked(c, i, n):
+        """Une ferme est remplie sur plusieurs mois puis videe sur plusieurs mois, cage par cage : les poissons du i-eme mois
+        de recolte (sur n) sont pris a la meme position dans la fenetre de mise a l'eau. Sans cela les derniers mois de
+        recolte porteraient des poissons de 8 kg."""
+        E = [k for k in smolt[c['id']] if c['entry'] <= k < (c['harv0'] or 999999) and mdiff(k, c['entry']) <= 8]
+        span = mdiff(max(E), c['entry']) if E else 0
+        return mback(c['entry'], -round((i / (n - 1) if n > 1 else 0.5) * span))
+
+    def weight(g, c, k, i, n):
+        """Poids vif a la recolte. Plus de temps en mer peut vouloir dire un poisson plus gros ou une croissance plus lente
+        (algues, oxygene, traitements) : faute de poids publie pour trancher, on ne garde qu'une part DAMP de l'ecart au
+        poids de reference (0,5 = moitie plus gros, moitie plus lent)."""
+        raw = (W0 ** (1 / 3) + g * dd(c['id'], stocked(c, i, n), k) / 1000) ** 3 / 1000
+        return min(CAP, ANCHOR * (raw / ANCHOR) ** DAMP)
+    # cycle « normal » : au moins 12 mois avant la premiere recolte (les cycles plus courts, frequents avant 2019, sont des
+    # poissons deja gros deplaces d'une ferme a l'autre : leur poids de depart est inconnu)
+    normal = lambda c: c['harv0'] and mdiff(c['harv0'], c['entry']) >= 12
+    hm = lambda c: sorted(k for k in harv[c['id']] if c['harv0'] <= k <= c['harv1'])
+    ref = [(c, k, i, len(hm(c))) for c in cycles if normal(c) and c['end'] and R0 <= c['entry'] // 100 <= R1 for i, k in enumerate(hm(c))]
+    if len(ref) < 30:
+        return None
+    lo_, hi_ = 0.5, 5.0
+    for _ in range(40):          # croissance par degre-jour telle que les cycles de reference pesent ANCHOR en moyenne
+        g = (lo_ + hi_) / 2
+        if sum(size(c) * weight(g, c, k, i, n) for c, k, i, n in ref) / sum(size(c) for c, k, i, n in ref) > ANCHOR:
+            hi_ = g
+        else:
+            lo_ = g
+    acc = lambda: [0.0, 0.0, 0.0, 0.0]                  # poids des fermes, poids moyen, part 5 kg+, part 6 kg+
+    obs, fut = collections.defaultdict(acc), collections.defaultdict(acc)
+
+    def add(d, c, k, i, n, w=1.0):
+        wl = weight(g, c, k, i, n)
+        s = size(c) * w
+        d[k][0] += s; d[k][1] += s * wl; d[k][2] += s * above(wl, 5); d[k][3] += s * above(wl, 6)
+
+    for c in cycles:
+        if normal(c):
+            ks = hm(c)
+            for i, k in enumerate(ks):
+                add(obs, c, k, i, len(ks))
+    # apres le dernier mois declare : fermes en cycle x delais historiques (meme logique que le modele de recolte du site)
+    done = [c for c in cycles if normal(c) and c['end'] and c['end'] <= last and c['entry'] >= mback(last, 120)]
+    th = [mdiff(c['harv0'], c['entry']) for c in done]
+    hl = [mdiff(c['harv1'], c['harv0']) + 1 for c in done]
+    pairs = [(a, b) for a in sorted(set(th)) for b in sorted(set(hl))]
+    pw = {(a, b): th.count(a) * hl.count(b) for a, b in pairs}
+    live = []
+    for c in cycles:
+        if c['end'] is not None and c['end'] <= last:
+            continue
+        sm = [k for k in seen.get(c['id'], ()) if k <= last]
+        if not sm or mdiff(last, max(sm)) > 3:
+            continue
+        started = c['harv0'] is not None
+        if started and max(sm) < last:
+            continue
+        live.append(c)
+        age = mdiff(last, c['entry'])
+        if started:
+            dh = mdiff(last, c['harv0']) + 1
+            cand = [b for b in hl if b > dh] or [dh + 1]
+            for b in cand:
+                for i in range(1, b - dh + 1):
+                    add(fut, c, mback(last, -i), dh + i - 1, b, 1 / len(cand))
+        else:
+            cand = [(a, b) for a, b in pairs if a > age] or [(age + 1, int(S.median(hl)))]
+            tw = sum(pw.get(p, 1) for p in cand)
+            for a, b in cand:
+                for i in range(int(b)):
+                    add(fut, c, mback(c['entry'], -(a + i)), i, int(b), pw.get((a, b), 1) / tw)
+
+    def mix(ks):
+        """poids moyen et parts 5 kg+ / 6 kg+ des fermes en recolte sur les mois ks (declarees, puis projetees)"""
+        t = acc()
+        for k in ks:
+            d = obs.get(k) if k <= last else fut.get(k)
+            if d:
+                t = [a + b for a, b in zip(t, d)]
+        return (t[1] / t[0], t[2] / t[0], t[3] / t[0]) if t[0] else None
+
+    # ---- trimestres
+    e6, e5 = above(EAST_W / GUT, 6), above(EAST_W / GUT, 5)
+    O = X['outlook']
+    model = {q['q']: q['t'] for q in (O.get('current') or {}).get('quarters', [])}
+    pac = O.get('observed') or {}
+    qa = qk(last_x) if last_x % 100 % 3 == 0 else qshift(qk(last_x), -1)          # dernier trimestre complet des exportations
+    hq = {'BC': {}, 'ATL': {}}
+    q = '2021Q1'
+    while q <= qa:
+        for reg in hq:
+            hq[reg][q] = sum(H[reg].get(k, 0) for k in months_of(q))
+        q = qshift(q, 1)
+    pace = None
+    a2, b2 = [qa, qshift(qa, -1)], [qshift(qa, -4), qshift(qa, -5)]
+    if all(hq['ATL'].get(x) for x in a2 + b2):
+        pace = sum(hq['ATL'][x] for x in a2) / sum(hq['ATL'][x] for x in b2)
+    fc = []
+    q = qshift(qa, 1)
+    while q[:4] <= str(int(qa[:4]) + 1) and len(fc) < 6:
+        base = pac.get(qshift(q, -4), model.get(qshift(q, -4)))
+        if q not in model or not base or qshift(q, -4) not in hq['BC']:
+            break
+        hq['BC'][q] = hq['BC'][qshift(q, -4)] * model[q] / base
+        hq['ATL'][q] = hq['ATL'][qshift(q, -4)] * (pace or 1.0)
+        fc.append(q)
+        q = qshift(q, 1)
+    q6, q5, kt, wq, s6q, mq = {}, {}, {}, {}, {}, {}
+    prev = None
+    far = mback(last, -12)        # au-dela de 12 mois apres le dernier mois declare, les fermes pas encore remplies manquent
+    for q in sorted(hq['BC']):
+        if months_of(q)[-1] > far:
+            past = [mq[x] for x in (qshift(q, -4), qshift(q, -8), qshift(q, -12)) if x in mq]
+            m = tuple(S.mean(v[i] for v in past) for i in range(3)) if past else prev   # meme trimestre, trois annees precedentes
+        else:
+            m = mix(months_of(q)) or prev              # trimestre sans ferme en recolte declaree : parts du trimestre precedent
+        if m is None:
+            continue
+        prev = mq[q] = m
+        bc, at = hq['BC'][q], hq['ATL'].get(q, 0)
+        kt[q] = round(bc + at, 1)
+        q6[q] = round(bc * m[2] + at * e6, 1)
+        q5[q] = round(bc * m[1] + at * e5, 1)
+        wq[q] = round(m[0], 2); s6q[q] = round(100 * m[2])
+    if not q6 or not fc:
+        return None
+
+    # ---- faits pour le texte
+    BCJ = load('canada_bc.json')
+    ports = {r['m']: r for r in (X.get('ports') or {}).get('rows', [])}
+    pm = sorted(ports)[-3:]
+    chg = lambda key, ks: pct(sum(ports[k].get(key) or 0 for k in ks), sum((ports.get(k - 100) or {}).get(key) or 0 for k in ks))
+    ytd = [k for k in ports if k // 100 == pm[-1] // 100] if pm else []
+    isa = collections.Counter(i['year'] for i in A.get('isa', []) if i.get('prov') == 'New Brunswick')
+    er = (O.get('errors') or {})
+    lastq = [x for x in sorted(wq) if x <= qa][-9:]
+    facts = {
+        'no_size_statistics': 'Canada publishes no harvest by size, no average weight and no fish numbers. Every size figure here is modelled.',
+        'assumptions': {'smolt_weight_g': W0, 'british_columbia_reference_harvest_weight_kg_live': ANCHOR,
+                        'reference_cycles': f'farms stocked {R0}–{R1}',
+                        'share_of_extra_time_at_sea_read_as_extra_weight': DAMP,
+                        'atlantic_coast_mean_harvest_weight_kg_gutted': EAST_W,
+                        'atlantic_coast_share_6kg_pct_fixed': round(100 * e6), 'atlantic_coast_share_5kg_pct_fixed': round(100 * e5),
+                        'sources': MAN.get('sources')},
+        'british_columbia': {
+            'harvest_kt_gutted_by_quarter': {x: r1(hq['BC'][x]) for x in lastq + fc},
+            'modelled_harvest_weight_kg_live_by_quarter': {x: wq[x] for x in lastq + fc if x in wq},
+            'modelled_share_6kg_pct_by_quarter': {x: s6q[x] for x in lastq + fc if x in s6q},
+            'last_quarter_with_farm_reports': qk(last) if last % 100 % 3 == 0 else qshift(qk(last), -1),
+            'cycles_ended_by_year': {c['y']: {'farms': c['n'], 'months_at_sea': c['mo'], 'fish_lost_pct': c['loss']} for c in (BCJ.get('cycles_year') or [])[-4:]},
+            'farm_reports_to': f'{MON[last % 100 - 1]} {last // 100}', 'farms_in_a_cycle_at_that_date': len(live),
+            'size_after_that_date': 'projected from the stocking date of each farm, not reported; more than 12 months ahead, the average of the same quarter over three years',
+            'harvest_model': {'tonnes_fresh_whole_through_pacific_ports_by_quarter': {x: model[x] for x in sorted(model)},
+                              'same_quarters_observed_a_year_earlier': {x: pac.get(qshift(x, -4)) for x in sorted(model) if pac.get(qshift(x, -4))},
+                              'past_error_one_quarter_ahead_pct': (er.get('1') or {}).get('mape'),
+                              'past_error_on_the_next_four_quarters_together_pct': (er.get('year') or {}).get('mape'),
+                              'past_bias_pct': (er.get('year') or {}).get('bias')},
+        },
+        'atlantic_coast': {
+            'harvest_kt_gutted_by_quarter': {x: r1(hq['ATL'][x]) for x in lastq + fc},
+            'pace_last_two_quarters_pct': None if pace is None else round(100 * (pace - 1), 1),
+            'new_brunswick_isa_cases_by_year': {y: isa[y] for y in sorted(isa)[-3:]},
+            'newfoundland_production_last_published': {'year': max(nl), 'tonnes_live': nl[max(nl)]} if nl else None,
+        },
+        'us_customs_check_fresh_whole_from_canada': None if not pm else {
+            'months': f'{MON[pm[0] % 100 - 1]}–{MON[pm[-1] % 100 - 1]} {pm[-1] // 100}',
+            'change_on_a_year_pct_last_three_months': {'all': chg('t', pm), 'pacific_ports': chg('pac_t', pm), 'atlantic_ports': chg('atl_t', pm)},
+            'change_on_a_year_pct_year_to_date': {'all': chg('t', ytd), 'pacific_ports': chg('pac_t', ytd), 'atlantic_ports': chg('atl_t', ytd)},
+            'usd_per_kg_last_month_and_a_year_earlier': [ports[pm[-1]].get('usd_kg'), (ports.get(pm[-1] - 100) or {}).get('usd_kg')],
+            'note': 'volumes and prices only: US customs do not record the size of Canadian fish'},
+        'company_guidance': MAN.get('company_guidance'),
+        'limits': ['the growth curve does not see growth lost to algae, low oxygen or treatments, so it tends to overstate big fish at farms with heavy losses',
+                   'sea temperature is the surface temperature of the area, not the temperature in the pens',
+                   'Atlantic Canada has no farm-by-farm cycle data: its share of big fish is one fixed assumption',
+                   'the level rests on one typical harvest weight from a 2019 study; only the direction from quarter to quarter comes from the data'],
+    }
+    if _over is None:           # fourchette du niveau : memes calculs avec des poids de reference 0,5 kg plus bas et plus haut
+        yr = qa[:4]
+        tot = lambda d: round(sum(d.get(f'{yr}Q{i}', 0) for i in '1234'), 1)
+        alt = [canada({'bc_harvest_live_kg': ANCHOR + x, 'east_harvest_gutted_kg': EAST_W + x}) for x in (-0.5, 0.5)]
+        if all(alt):
+            facts['level_range'] = {'year': int(yr), 'kt_6kg_plus': [tot(alt[0]['q6']), tot(q6), tot(alt[1]['q6'])],
+                                    'kt_5kg_plus': [tot(alt[0]['q5']), tot(q5), tot(alt[1]['q5'])],
+                                    'how': 'low, central and high: reference harvest weights 0.5 kg lower and 0.5 kg higher on both coasts'}
+    return {'id': 'CA', 'name': 'Canada', 'quality': 'theoretical', 'q6': q6, 'q5': q5, 'forecast': fc, 'harvest': kt,
+            'method': ('Very theoretical: Canada publishes no size statistics, no average weight and no fish numbers. British Columbia: each farm '
+                       'reports its stage every month (DFO); the weight at harvest comes from a growth curve on sea temperature since stocking, '
+                       f'set so that a usual cycle gives the {ANCHOR:g} kg live of a 2019 government study, then split by size. '
+                       f'Atlantic Canada: one fixed share from the only published average weight ({EAST_W:g} kg). Volumes follow exports by province, '
+                       'scaled to official production. Forecast, to the end of next year: the farm-cycle harvest model for British Columbia, '
+                       'last year at the recent pace for the Atlantic coast. Read the direction, not the level.'),
+            'facts': facts}
+
+
 # ------------------------------------------------------------------ assemblage
 
-COLORS = {'NO': '#185FA5', 'CL': '#D85A30', 'FO': '#5DCAA5', 'IS': '#7F77DD', 'GB': '#EF9F27'}
+COLORS = {'NO': '#185FA5', 'CL': '#D85A30', 'FO': '#5DCAA5', 'IS': '#7F77DD', 'GB': '#EF9F27', 'CA': '#D4537E'}
 
 
 def groups(countries, key, cur_year):
@@ -565,6 +873,10 @@ def yearly(c, key, cur_year):
     for y in (cur_year - 2, cur_year - 1, cur_year):
         v = [d.get(f'{y}Q{i}') for i in (1, 2, 3, 4)]
         out[str(y)] = round(sum(v), 1) if all(x is not None for x in v) else None
+    qn = [d.get(f'{cur_year + 1}Q{i}') for i in (1, 2, 3, 4)]
+    if all(x is not None for x in qn):          # pays dont la prevision couvre toute l'annee suivante (Canada)
+        out[str(cur_year + 1)] = round(sum(qn), 1)
+        return out
     h1n = [d.get(f'{cur_year + 1}Q{i}') for i in (1, 2)]
     h1 = [d.get(f'{cur_year}Q{i}') for i in (1, 2)]
     h2 = [d.get(f'{cur_year}Q{i}') for i in (3, 4)]
@@ -583,9 +895,10 @@ def rule_brief(c, cur_year):
     pts = []
     if a and b:
         pts.append(f"Level: about {b:.0f} kt of 6 kg+ in {cur_year} ({pct(b, a):+.0f} % on {cur_year - 1})" + (f", {n:.0f} kt projected for {cur_year + 1} ({pct(n, b):+.0f} %)." if n else '.'))
-    fq = [q for q in c['forecast'] if q in c['q6']]
+    fq = [q for q in c['forecast'] if q in c['q6']][:3]
     if fq:
-        pts.append('Next quarters: ' + ', '.join(f"Q{q[5]} {q[:4]} {c['q6'][q]:.0f} kt ({pct(c['q6'][q], c['q6'].get(qshift(q, -4))):+.0f} %)" for q in fq if c['q6'].get(qshift(q, -4))) + ' of 6 kg+ against a year earlier.')
+        kt_ = lambda v: f'{v:.1f}' if v < 20 else f'{v:.0f}'
+        pts.append('Next quarters: ' + ', '.join(f"Q{q[5]} {q[:4]} {kt_(c['q6'][q])} kt ({pct(c['q6'][q], c['q6'].get(qshift(q, -4))):+.0f} %)" for q in fq if c['q6'].get(qshift(q, -4))) + ' of 6 kg+ against a year earlier.')
     if c['id'] == 'NO':
         g = f['generation_in_harvest']
         t = f['tgc_last_3_months']
@@ -634,11 +947,44 @@ def rule_brief(c, cur_year):
         ys = sorted(o)
         pts.append(f"What is known: the official survey gives about {o[ys[-1]]['share_6kg_pct']} % of the {ys[-1]} harvest above 6 kg ({o[ys[0]]['share_6kg_pct']} % in {ys[0]}), from mean weights by harvest stage.")
         pts.append('2026: farmers harvested early (gill disease, mortality), so we carry the lower of the two shares. No figure by month exists.')
+    elif c['id'] == 'CA':
+        a_ = f['assumptions']
+        bc, at, us = f['british_columbia'], f['atlantic_coast'], f.get('us_customs_check_fresh_whole_from_canada')
+        pts.insert(0, 'Very theoretical: Canada publishes no harvest by size, no average weight and no fish numbers. The level rests on one typical harvest weight '
+                      f"({a_['british_columbia_reference_harvest_weight_kg_live']:g} kg live in British Columbia, {a_['atlantic_coast_mean_harvest_weight_kg_gutted']:g} kg gutted on the Atlantic coast); only the direction comes from data.")
+        lr = f.get('level_range')
+        if lr:
+            pts.insert(1, f"How wide: with reference weights 0.5 kg lower or higher, {lr['year']} would be {lr['kt_6kg_plus'][0]:.0f} to {lr['kt_6kg_plus'][2]:.0f} kt of 6 kg+ instead of {lr['kt_6kg_plus'][1]:.0f} kt, "
+                          f"and {lr['kt_5kg_plus'][0]:.0f} to {lr['kt_5kg_plus'][2]:.0f} kt of 5 kg+ instead of {lr['kt_5kg_plus'][1]:.0f} kt.")
+        w = bc['modelled_harvest_weight_kg_live_by_quarter']
+        lq = bc['last_quarter_with_farm_reports']
+        if lq in w and qshift(lq, -4) in w:
+            cy = bc['cycles_ended_by_year']
+            ck = sorted(cy)
+            pts.append(f"British Columbia: modelled harvest weight {w[lq]:.1f} kg live in Q{lq[5]} {lq[:4]} against {w[qshift(lq, -4)]:.1f} kg a year earlier, the last quarter with farm reports. "
+                       + (f"The {cy[ck[-1]]['farms']} farms emptied so far in {ck[-1]} spent {cy[ck[-1]]['months_at_sea']:.0f} months at sea ({cy[ck[-2]]['months_at_sea']:.0f} in {ck[-2]}) and lost {cy[ck[-1]]['fish_lost_pct']:.0f} % of their fish ({cy[ck[-2]]['fish_lost_pct']:.0f} %)." if len(ck) > 1 else ''))
+        hb = bc['harvest_kt_gutted_by_quarter']
+        vq = [q for q in c['forecast'][:3] if q in hb and qshift(q, -4) in hb]
+        if vq:
+            hm_ = bc['harvest_model']
+            pts.append('Volume, British Columbia: ' + ', '.join(f"Q{q[5]} {q[:4]} {hb[q]:.0f} kt ({pct(hb[q], hb[qshift(q, -4)]):+.0f} %)" for q in vq)
+                       + f" from the farm-cycle model, which has missed a single quarter by {hm_['past_error_one_quarter_ahead_pct']:.0f} % on average. "
+                       + (f"Atlantic coast: {at['pace_last_two_quarters_pct']:+.0f} % on a year over two quarters" if at.get('pace_last_two_quarters_pct') is not None else '')
+                       + (lambda i: f", with {list(i.values())[-1]} ISA cases in New Brunswick in {list(i)[-1]} ({list(i.values())[-2]} in {list(i)[-2]})." if len(i) > 1 else '.')(at.get('new_brunswick_isa_cases_by_year') or {}))
+        if us:
+            l3, yt = us['change_on_a_year_pct_last_three_months'], us['change_on_a_year_pct_year_to_date']
+            pts.append(f"US customs check: fresh whole fish from Canada {l3['all']:+.0f} % on a year over {us['months']} ({l3['pacific_ports']:+.0f} % through Pacific ports, {l3['atlantic_ports']:+.0f} % through Atlantic ports), "
+                       f"after {yt['all']:+.0f} % since January. Customs give volumes and prices, not sizes.")
+        pts.append('Limit: longer at sea can mean bigger fish or slower growth; the model keeps half of each. It does not see growth lost to algae, low oxygen or treatments.')
     return pts
 
 
 def main():
     cs = [f() for f in (norway, chile, faroe, scotland, iceland)]
+    try:                          # le Canada est un ajout theorique : s'il casse, la page reste celle des cinq autres pays
+        cs.append(canada())
+    except Exception as e:  # noqa: BLE001
+        print('canada: skipped,', repr(e)[:200])
     cs = [c for c in cs if c]
     cur_year = max(int(q[:4]) for c in cs for q in c['q6'] if q not in c['forecast'])
     BR = load('big_fish_briefs.json')
@@ -658,7 +1004,8 @@ def main():
     g6, g5 = groups(cs, 'q6', cur_year), groups(cs, 'q5', cur_year)
     pts = []
     a, b, n = tot('years6', ys[1]), tot('years6', ys[2]), tot('years6', ys[3])
-    pts.append(f"World: about {b:.0f} kt of 6 kg+ from the five countries in {cur_year} ({pct(b, a):+.0f} % on {cur_year - 1}); {n:.0f} kt projected for {cur_year + 1} ({pct(n, b):+.0f} %).")
+    nb = {2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven'}.get(len(cs), str(len(cs)))
+    pts.append(f"World: about {b:.0f} kt of 6 kg+ from the {nb} countries in {cur_year} ({pct(b, a):+.0f} % on {cur_year - 1}); {n:.0f} kt projected for {cur_year + 1} ({pct(n, b):+.0f} %).")
     fq = [g for g in g6 if g['forecast']]
     if fq:
         pts.append('Next quarters, 6 kg+: ' + ', '.join(f"{g['label']} {g['vals'][3]:.0f} kt ({pct(g['vals'][3], g['vals'][2]):+.0f} %)" for g in fq) + '.')
@@ -676,12 +1023,16 @@ def main():
             pts.append("Norway is forecast on last season's behaviour, not on its 2019–2024 average, which no longer fits. If that old pattern came back, the world total would be "
                        + ', '.join(alt) + ' of 6 kg+, with a dip in spring.')
     mv = sorted(cs, key=lambda c: -abs((c['years6'].get(ys[3]) or 0) - (c['years6'].get(ys[2]) or 0)))
-    pts.append('By country, ' + str(cur_year + 1) + ' against ' + str(cur_year) + ': ' + ', '.join(f"{c['name']} {pct(c['years6'][ys[3]], c['years6'][ys[2]]):+.0f} %" for c in mv if c['quality'] != 'rough' and c['years6'].get(ys[3]) and c['years6'].get(ys[2]))
+    pts.append('By country, ' + str(cur_year + 1) + ' against ' + str(cur_year) + ': ' + ', '.join(f"{c['name']} {pct(c['years6'][ys[3]], c['years6'][ys[2]]):+.0f} %" for c in mv if c['quality'] not in ('rough', 'theoretical') and c['years6'].get(ys[3]) and c['years6'].get(ys[2]))
                + '. Scotland is assumed to return to its usual size mix after the early harvests of ' + str(cur_year) + '.')
-    pts.append('How sure: the Faroes are measured; Norway, Chile and Iceland are estimated from registers and customs; Scotland is a rough figure from a yearly survey. Read the trend, not the last tonne.')
+    ca = next((c for c in cs if c['id'] == 'CA'), None)
+    pts.append('How sure: the Faroes are measured; Norway, Chile and Iceland are estimated from registers and customs; Scotland is a rough figure from a yearly survey'
+               + ('; Canada is theoretical' + (f" (about {ca['years6'][ys[2]]:.0f} kt of the {cur_year} total)" if ca['years6'].get(ys[2]) else '')
+                  + ': it publishes no size statistics, so its figure is a growth curve on farm cycles' if ca else '')
+               + '. Read the trend, not the last tonne.')
     out = {'meta': {'built': dt.date.today().isoformat(), 'unit': 'thousand tonnes gutted', 'year': cur_year,
                     'note': f'{cur_year + 1}: first half forecast quarter by quarter; second half carried at the same rate as the first.'},
-           'insight': pts, 'years': ys, 'forecast_years': [ys[3]], 'estimate_years': [ys[2]],
+           'countries_n': len(cs), 'insight': pts, 'years': ys, 'forecast_years': [ys[3]], 'estimate_years': [ys[2]],
            'total': {'six': g6, 'five': g5},
            'countries': cs}
     with open(OUT, 'w', encoding='utf-8') as f:
