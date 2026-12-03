@@ -227,7 +227,7 @@ def main():
                 w = waves[-1]
             else:
                 w = {'t': 0, 'n': 0, 'mort': 0, 'co': collections.Counter(), 'first': c['end'], 'months': []}; waves.append(w)
-            w['end'] = c['end']; w['t'] += c['t']; w['n'] += 1; w['mort'] += c['mort']; w['co'][c['co']] += c['t']
+            w['end'] = c['end']; w.setdefault('cyc', []).append([c['end'], round(c['t'])]); w['t'] += c['t']; w['n'] += 1; w['mort'] += c['mort']; w['co'][c['co']] += c['t']
             if c['months']:
                 w['months'].append(c['months'])
         for w in waves:
@@ -255,6 +255,26 @@ def main():
                     'stock': z.get('stock'), 'boats': z.get('boats'), 'pos': z.get('pos'),
                     'last_t': w['t'] if w else None, 'last_end': w['end'] if w else None, 'last_n': w['n'] if w else None,
                     'months_to_rest': (int(n[0][:4]) * 12 + int(n[0][5:])) - (int(now[:4]) * 12 + int(now[5:]))})
+    # Un barrio a vider n'est pas forcement plein : une partie des centres ferme des mois avant le repos.
+    # Au rythme du cycle precedent (decale de 24 mois), combien reste a fermer ? Et la liste caligus dit ou il y a surement du poisson.
+    mi = lambda k: int(k[:4]) * 12 + int(k[5:])
+    lice = {}
+    pc = os.path.join(ROOT, 'data', 'chile_caligus.json')
+    if os.path.exists(pc):
+        for e in json.load(open(pc)).get('entries', []):
+            k = norm(e.get('acs'))
+            if e.get('week') and e['week'] > lice.get(k, ''):
+                lice[k] = e['week']
+    for d in due:
+        w = A[d['id']]['waves'][-1] if A[d['id']]['waves'] else None
+        d['lice_week'] = lice.get(d['id'])
+        if not w:
+            continue
+        lead = mi(d['rest'][0]) - 24 - mi(w['end'])          # la vague precedente a fini combien de mois avant son repos
+        if 0 <= lead <= 14:
+            d['left_t'] = sum(t for e, t in w['cyc'] if add(e, 24) >= now)
+            d['out_t'] = sum(t for e, t in w['cyc'] if add(e, 24) < now)
+            d['lead'] = lead; d['first_end'] = add(w['first'], 24); d['exp_end'] = add(w['end'], 24)
     due.sort(key=lambda d: (d['rest'][0], d['id']))
     # projection par region : cycles qui ferment dans les 6 prochains mois = ce qui a ferme 24 mois plus tot
     REG = ['Los Lagos', 'Aysén', 'Magallanes']
@@ -291,7 +311,7 @@ def main():
     json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
     print('Ecrit', OUT, '|', len(A), 'ACS |', len(R), 'avec calendrier |', len(cyc), 'cycles dont', out['meta']['n_atlantic'], 'atlantique, rattaches', out['meta']['matched'], '| fin', last_end)
     print('non rattaches', dict(miss.most_common(6)))
-    print('a vider', [(d['id'], d['rest'][0], d['last_t'], (d.get('stock') or {}).get('fish'), d.get('boats')) for d in due])
+    print('a vider', [(d['id'], d['rest'][0], d['last_t'], d.get('left_t'), d.get('exp_end'), d.get('lice_week')) for d in due])
     print('bateaux', bmeta, '| barrios avec mise a l eau', sum(1 for z in A.values() if z.get('stock')))
     print('projection', proj); print('controle', back); print('stats', stats)
 

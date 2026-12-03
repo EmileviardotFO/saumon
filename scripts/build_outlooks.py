@@ -121,12 +121,16 @@ def barrios_cl():
     P = B['projection']; n6, yb = sum(P['next6'].values()) / 1000, sum(P['year_before'].values()) / 1000
     bt = B.get('backtest') or []
     err = [abs(sum(x['pred'].values()) / sum(x['real'].values()) - 1) * 100 for x in bt if sum(x['real'].values())]
-    summ = (f"Barrio by barrio (official fallowing calendar): {len(due)} farming areas must be empty before a sanitary rest that starts between {ml_(due[0]['rest'][0])} and {ml_(due[-1]['rest'][0])}. "
-            f"Their last closed cycle gave {tot:.0f} kt of Atlantic salmon ({', '.join(f'{r} {v:.0f}' for r, v in sorted(reg.items(), key=lambda x: -x[1]))}). "
-            f"The largest: {', '.join('barrio %s (%.0f kt, %s)' % (d['id'], d['last_t'] / 1000, (d['holders'] or ['?'])[0]) for d in big)}. "
-            f"Cycles closing {ml_(P['months'][0])}–{ml_(P['months'][1])}: the barrios on that two-year rhythm closed {n6:.0f} kt two years ago against {yb:.0f} kt for the ones a year before ({(n6 / yb - 1) * 100:+.0f} %)"
+    left = sum(d.get('left_t') or 0 for d in due) / 1000; known = sum(d['last_t'] for d in due if d.get('left_t') is not None) / 1000
+    wk_now = dt.date.today().isocalendar(); recent = lambda w: bool(w) and (wk_now[0] * 52 + wk_now[1]) - (int(w[:4]) * 52 + int(w[6:])) <= 8
+    seen = [d['id'] for d in due if recent(d.get('lice_week'))]
+    summ = (f"Barrio by barrio (official fallowing calendar): {len(due)} farming areas have a compulsory rest starting between {ml_(due[0]['rest'][0])} and {ml_(due[-1]['rest'][0])}. "
+            f"That is a deadline, not a stock: many farms close months before the rest. Their last cycle gave {tot:.0f} kt of Atlantic salmon ({', '.join(f'{r} {v:.0f}' for r, v in sorted(reg.items(), key=lambda x: -x[1]))}); "
+            f"if each farm closes at the same point as last time, about {left:.0f} kt of the {known:.0f} kt we can date is still to close from now on, the rest is already out. "
+            + (f"Fish are certainly still there in {', '.join(seen)}: farms of these barrios were on the official high-lice list in the last eight weeks. " if seen else '')
+            + f"Cycles closing {ml_(P['months'][0])}–{ml_(P['months'][1])}: the barrios on that two-year rhythm closed {n6:.0f} kt two years ago against {yb:.0f} kt for the ones a year before ({(n6 / yb - 1) * 100:+.0f} %)"
             + (f"; applied to the past, this two-year rule was off by {min(err):.0f} to {max(err):.0f} % per half-year, so it gives a direction, not a volume." if err else '.'))
-    drv = ['timing', 'Barrios due for their rest', f"{len(due)} farming areas have to be emptied in the next six months for a compulsory three-month rest; their last cycle weighed {tot:.0f} kt. Volume is certain to come out before each date: high temperatures or algae can only bring it forward."]
+    drv = ['timing', 'Barrios due for their rest', f"{len(due)} farming areas rest in the next six months. On last cycle's timing about {left:.0f} kt is still to close there; what is left must come out before each date, and heat or algae can only bring it forward."]
     T = {}
     pt = os.path.join(ROOT, 'data', 'chile_barrio_sst.json')
     TS = json.load(open(pt)) if os.path.exists(pt) else None
@@ -134,11 +138,11 @@ def barrios_cl():
         T = {z['id']: z for z in TS['acs']}
     sg1 = lambda v: '—' if v is None else ('+' if v >= 0 else '−') + f'{abs(v):.1f}'
     RG = {'Los Lagos': 'LL', 'Aysén': 'Ay', 'Magallanes': 'Mag'}
-    rows = [[f"{d['id']} · {RG[d['region']]}", ml_(d['rest'][0]), f"{d['last_t'] / 1000:.1f}", f"{d['stock']['fish'] / 1e6:.1f}" if (d.get('stock') or {}).get('fish') else '—',
+    rows = [[f"{d['id']} · {RG[d['region']]}", ml_(d['rest'][0]), f"{d['last_t'] / 1000:.1f}", ('—' if d.get('left_t') is None else f"{d['left_t'] / 1000:.1f}"), (d.get('lice_week') or '—')[2:].replace('-W', ' w') if recent(d.get('lice_week')) else '—', f"{d['stock']['fish'] / 1e6:.1f}" if (d.get('stock') or {}).get('fish') else '—',
              sg1((T.get(d['id']) or {}).get('anom')), sg1((T.get(d['id']) or {}).get('vs_ly')), (d['holders'] or ['—'])[0]] for d in due]
     st_fish = sum((d.get('stock') or {}).get('fish') or 0 for d in due)
-    sec = {'title': 'Barrios to be emptied in the next six months · official fallowing calendar', 'cols': ['Barrio', 'rest starts', 'last cycle kt', 'fish allowed M', 'sea vs normal °C', 'vs last yr', 'main holder'], 'rows': rows,
-           'note': (f"Atlantic salmon. Last cycle = tonnes of the barrio's last closed cycles (Sernapesca, per farm, to {ml_(B['meta']['cycles_to'])}). Fish allowed = the ceiling Subpesca authorised for the cycle now at sea "
+    sec = {'title': 'Barrios to be emptied in the next six months · official fallowing calendar', 'cols': ['Barrio', 'rest starts', 'last cycle kt', 'still to close kt', 'fish seen', 'fish allowed M', 'sea vs normal °C', 'vs last yr', 'main holder'], 'rows': rows,
+           'note': (f"Atlantic salmon. Last cycle = tonnes of the barrio's last closed cycles (Sernapesca, per farm, to {ml_(B['meta']['cycles_to'])}). Still to close = the part of that cycle which, two years ago, closed from this month onwards: the rest was already harvested at this point (— = last cycle not on the two-year rhythm, unknown). Fish seen = last week a farm of the barrio was on the official high-lice list (last eight weeks only): proof that fish are there; no entry proves nothing. Fish allowed = the ceiling Subpesca authorised for the cycle now at sea "
                     f"({st_fish / 1e6:.0f} M fish in these barrios): a maximum, not the number actually stocked. Sea = last seven days, satellite at 1 km inside the barrio's official outline. Barrios under 1 kt left out.")}
     extra = []
     if TS:
