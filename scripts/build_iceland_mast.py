@@ -348,13 +348,14 @@ def main():
     # without guessing (adult females, mobiles...). Saved as {column: {"YYYY-MM": average}}.
     if r:
         try:
-            cols = [c for c in r.tables.get('cage_lice_report', []) if 'hiti' not in c.lower()
-                    and ('lús' in c.lower() or 'lus' in c.lower())]
+            # adult females and all lice per fish, counted cage by cage (columns of the report, not its measures)
+            cols = [c for c in r.tables.get('cage_lice_report', []) if c.startswith('LiceCount_InPeriod.') and 'PerFish' in c]
             out['lice_columns'] = r.tables.get('cage_lice_report', [])
             lice = {}
             for c in cols[:12]:
                 try:
-                    rows = r.query('cage_lice_report', ['Lok tímabils', 'Svæði'], [c], fn=1)
+                    rows = r.query('cage_lice_report', ['Lok tímabils', 'Svæði', 'Tegund'], [c], fn=1)
+                    rows = [x for x in rows if not x.get('Tegund') or is_salmon(x.get('Tegund'))]
                 except Exception as ex:
                     print('lice column not read:', c, ex)
                     continue
