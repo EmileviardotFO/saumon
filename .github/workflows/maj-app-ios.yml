@@ -4,12 +4,12 @@
 name: App iPhone — vues
 on:
   schedule:
-  - cron: 40 */3 * * *
+  - cron: 37 */3 * * *
   workflow_dispatch: {}
 permissions:
   contents: write
 concurrency:
-  group: maj-donnees
+  group: maj-app-ios
   cancel-in-progress: false
 jobs:
   vues:
