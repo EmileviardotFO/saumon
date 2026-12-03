@@ -15,6 +15,7 @@ Cout : 5 appels d'environ 3 000 tokens en entree et 500 en sortie, soit environ 
 import datetime as dt
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -42,11 +43,11 @@ Rules:
   explain a technical word in a few words the first time (TGC = growth per degree-day).
 - Give figures with their unit and period. Say "estimated", "measured" or "assumed" where it matters.
 - No advice, no adjectives of opinion, no "significant".
-- Answer with a JSON array of strings only."""
+- Answer with a JSON array of strings only: start with [ and write nothing before or after it. No preamble, no notes."""
 
 
 def call(payload, key):
-    body = {'model': MODEL, 'max_tokens': 2500, 'system': PROMPT,
+    body = {'model': MODEL, 'max_tokens': 5000, 'system': PROMPT,
             'messages': [{'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}]}
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode('utf-8'),
                                  headers={'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
@@ -60,8 +61,15 @@ def call(payload, key):
         raise RuntimeError(f'HTTP {e.code}: {msg[:200]}') from None
     claude_budget.record('big_fish_brief', MODEL, rep.get('usage'))
     txt = ''.join(b.get('text', '') for b in rep.get('content', []) if b.get('type') == 'text').strip()
+    u = rep.get('usage') or {}
+    print(f"  {rep.get('stop_reason')}, {u.get('input_tokens')} in, {u.get('output_tokens')} out, starts: {txt[:80]!r}")
     a, b = txt.find('['), txt.rfind(']')
-    pts = json.loads(txt[a:b + 1]) if a >= 0 and b > a else []
+    try:
+        pts = json.loads(txt[a:b + 1]) if a >= 0 and b > a else []
+    except ValueError:
+        pts = []
+    if not pts:      # reponse coupee ou entouree de texte : on garde les chaines completes
+        pts = [json.loads(m) for m in re.findall(r'"(?:[^"\\]|\\.){40,}"', txt[max(a, 0):])]
     return [str(p).strip() for p in pts if str(p).strip()][:6]
 
 
