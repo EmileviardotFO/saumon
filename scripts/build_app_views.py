@@ -1432,11 +1432,14 @@ def home():
                    'and the news that matters. Open a country from the menu for the details.')
     v['news'] = n.get('news', [])
     try:
-        v['intro'] = ' '.join(week_brief(sp))
-        v['intro_title'] = 'The week in brief'
+        v['brief'] = brief_block(sp)
+        v['intro'] = ''
         v['keep_intro'] = True
     except Exception:  # noqa: BLE001
         traceback.print_exc()
+        v['intro'] = ' '.join(week_brief(sp))
+        v['intro_title'] = 'The week in brief'
+        v['keep_intro'] = True
     return v
 
 
@@ -2576,6 +2579,257 @@ def biology_views():
     return V
 
 
+# ---------------------------------------------------------------- Cette semaine : le resume en cartes (sujets, ce qui a change, prix, a venir)
+# Chaque ligne de « What changed » ouvre une page qui montre l'evolution derriere le chiffre.
+
+def _scr(i, t):
+    return {'id': i, 'title': t, 'file': f'app/{i}.json'}
+
+
+def chg_lice_no():
+    D = load('data.json')
+    by = defaultdict(lambda: [0.0, 0, 0, defaultdict(int)])
+    for x in D['bw_weekly']['rows']:
+        a = by[(x['y'], x['w'])]
+        if x.get('lice') is not None and x.get('nl'):
+            a[0] += x['lice'] * x['nl']
+            a[1] += x['nl']
+        a[2] += x.get('ov') or 0
+        for t, n in (x.get('trt') or {}).items():
+            a[3][t] += n
+    Y, Wk = max(k for k, a in by.items() if a[1])
+    lice = lambda y, w: by[(y, w)][0] / by[(y, w)][1] if (y, w) in by and by[(y, w)][1] else None
+    weeks = list(range(1, Wk + 1))
+    yy = [[str(Y - 1), LAST], [str(Y), CUR]]
+    t4 = lambda y, t: sum(by[(y, w)][3].get(t, 0) for w in range(Wk - 3, Wk + 1) if (y, w) in by)
+    med, med0 = t4(Y, 'MEDIKAMENTELL'), t4(Y - 1, 'MEDIKAMENTELL')
+    non, non0 = t4(Y, 'IKKE_MEDIKAMENTELL'), t4(Y - 1, 'IKKE_MEDIKAMENTELL')
+    v, v0 = lice(Y, Wk), lice(Y - 1, Wk)
+    head = {'label': f'Norway: adult female lice per fish, week {Wk} {Y}', 'value': r(v, 2), 'change': pct(v, v0),
+            'cur': r(v0, 2), 'cur_label': f'week {Wk} {Y - 1}',
+            'extras': [['Treatments with medicine, last 4 weeks', str(med), f'{med0} a year earlier'],
+                       ['Treatments without medicine, last 4 weeks', str(non), f'{non0} a year earlier'],
+                       ['Farms over the limit, this week', str(by[(Y, Wk)][2]), f'{by[(Y - 1, Wk)][2]} a year earlier']]}
+    charts = [{'title': f'Adult female lice per fish, by week, {Y} vs {Y - 1}', 'series': yy, 'dec': 2,
+               'groups': [{'label': f'W{w}', 'vals': [r(lice(Y - 1, w), 2), r(lice(Y, w), 2)]} for w in weeks[-20:]]},
+              {'title': f'Lice treatments with medicine (baths, feed), by week, {Y} vs {Y - 1}', 'series': yy, 'dec': 0,
+               'groups': [{'label': f'W{w}', 'vals': [by[(Y - 1, w)][3].get('MEDIKAMENTELL', 0), by[(Y, w)][3].get('MEDIKAMENTELL', 0)]} for w in weeks[-20:]]},
+              {'title': f'Lice treatments without medicine (warm water, flushing, brushing), by week, {Y} vs {Y - 1}', 'series': yy, 'dec': 0,
+               'groups': [{'label': f'W{w}', 'vals': [by[(Y - 1, w)][3].get('IKKE_MEDIKAMENTELL', 0), by[(Y, w)][3].get('IKKE_MEDIKAMENTELL', 0)]} for w in weeks[-20:]]},
+              {'title': f'Farms over the lice limit, by week, {Y} vs {Y - 1}', 'series': yy, 'dec': 0,
+               'groups': [{'label': f'W{w}', 'vals': [by[(Y - 1, w)][2], by[(Y, w)][2]]} for w in weeks[-20:]]}]
+    summ = [f'Norwegian farms counted {fmt(v, 2)} adult female lice per fish in week {Wk}, against {fmt(v0, 2)} a year earlier.',
+            f'Over the last 4 weeks: {med} treatments with medicine ({med0} a year earlier) and {non} without medicine ({non0}).',
+            'Treatments without medicine (warm or fresh water, flushing) stress the fish and stop feeding for days: '
+            'more of them usually means slower growth and more deaths.']
+    return view('chg_lice_no', 'Norway · Sea lice', 'production.html', TODAY, f'week {Wk} {Y}', 'every week',
+                head, summary=summ, charts=charts,
+                method='BarentsWatch, weekly lice counts and treatments reported by every Norwegian farm. Lice per fish = average '
+                       'of the farms that counted, weighted by the number of counts. Limit: 0.5 adult female lice (0.2 in spring).')
+
+
+def chg_lice_fo():
+    F = load('faroe_hfs.json')
+    LW, LY = F['meta']['LW'], F['meta']['LY']
+    L = {x['w']: x for x in F['lice']}
+    g = lambda w, y, k: (L.get(w, {}).get(str(y)) or {}).get(k)
+    v, v0 = g(LW, LY, 'm'), g(LW, LY - 1, 'm')
+    weeks = [w for w in range(max(1, LW - 19), LW + 1)]
+    yy3 = [[str(LY - 2), '#e3e9e5'], [str(LY - 1), LAST], [str(LY), CUR]]
+    head = {'label': f'Faroe Islands: adult female lice per fish, week {LW} {LY}', 'value': v, 'change': pct(v, v0),
+            'cur': v0, 'cur_label': f'week {LW} {LY - 1}',
+            'extras': [['Farms above 0.5 lice', f"{g(LW, LY, 'hi')} %", f"{g(LW, LY - 1, 'hi')} % a year earlier"],
+                       ['Farms counted', str(g(LW, LY, 'n')), 'this week']]}
+    charts = [{'title': f'Adult female lice per fish, by week, {LY - 2} to {LY}', 'series': yy3, 'dec': 2,
+               'groups': [{'label': f'W{w}', 'vals': [g(w, LY - 2, 'm'), g(w, LY - 1, 'm'), g(w, LY, 'm')]} for w in weeks]},
+              {'title': f'Share of the farms above 0.5 lice per fish, by week, %, {LY - 1} vs {LY}', 'series': [[str(LY - 1), LAST], [str(LY), CUR]],
+               'dec': 0, 'groups': [{'label': f'W{w}', 'vals': [g(w, LY - 1, 'hi'), g(w, LY, 'hi')]} for w in weeks]}]
+    summ = [f'Faroese farms counted {fmt(v, 2)} adult female lice per fish in week {LW}, against {fmt(v0, 2)} a year earlier.',
+            f"{g(LW, LY, 'hi')} % of the farms counted were above 0.5 lice per fish ({g(LW, LY - 1, 'hi')} % a year earlier).",
+            'More lice means more treatments; each one stops feeding for days and can push farms to harvest early, at smaller sizes.']
+    return view('chg_lice_fo', 'Faroe Islands · Sea lice', 'production.html', TODAY, f'week {LW} {LY}', 'every week',
+                head, summary=summ, charts=charts,
+                method='Food and veterinary agency of the Faroe Islands (HFS), lice counts per farm. Average of the farms that counted '
+                       'that week. Treatments are not shown.')
+
+
+def chg_growth_fo():
+    F = load('faroe_hfs.json')
+    LW, LY = F['meta']['LW'], F['meta']['LY']
+    W = {x['w']: x for x in F['weekly']}
+    g = lambda w, y, k: (W.get(w, {}).get(str(y)) or {}).get(k)
+    weeks = [w for w in range(max(1, LW - 19), LW + 1)]
+    yy = [[str(LY - 1), LAST], [str(LY), CUR]]
+    v, v0 = g(LW, LY, 'w'), g(LW, LY - 1, 'w')
+    head = {'label': f'Faroe Islands: average weight of the fish harvested, week {LW} {LY}, kg gutted', 'value': v,
+            'change': pct(v, v0), 'cur': v0, 'cur_label': f'week {LW} {LY - 1}',
+            'extras': [['Fish of 6 kg and more', f"{g(LW, LY, 's6')} %", f"{g(LW, LY - 1, 's6')} % a year earlier"]]}
+    charts = [{'title': f'Average harvest weight by week, kg, {LY - 1} vs {LY}', 'series': yy, 'dec': 2,
+               'groups': [{'label': f'W{w}', 'vals': [g(w, LY - 1, 'w'), g(w, LY, 'w')]} for w in weeks]},
+              {'title': f'Share of fish of 6 kg and more by week, %, {LY - 1} vs {LY}', 'series': yy, 'dec': 0,
+               'groups': [{'label': f'W{w}', 'vals': [g(w, LY - 1, 's6'), g(w, LY, 's6')]} for w in weeks]}]
+    return view('chg_growth_fo', 'Faroe Islands · Harvest weights', 'production.html', TODAY, f'week {LW} {LY}', 'every week',
+                head, summary=[f'The fish harvested in week {LW} weighed {fmt(v, 2)} kg on average, against {fmt(v0, 2)} kg a year earlier.',
+                               'Lighter fish at harvest usually means slower growth (lice, treatments, cold water) or farms emptied early.'],
+                charts=charts, method='Food and veterinary agency of the Faroe Islands (HFS), weekly harvest by size class.')
+
+
+def chg_disease_no():
+    D = load('data.json')
+    by = defaultdict(lambda: defaultdict(int))
+    for x in D['bw_weekly']['rows']:
+        for d, n in (x.get('dis') or {}).items():
+            by[(x['y'], x['w'])][d] += n
+    Y, Wk = max(by)
+    weeks = list(range(max(1, Wk - 19), Wk + 1))
+    yy = [[str(Y - 1), LAST], [str(Y), CUR]]
+    pd_ = lambda y, w: by[(y, w)].get('PANKREASSYKDOM', 0)
+    ila = lambda y, w: by[(y, w)].get('INFEKSIOES_LAKSEANEMI', 0)
+    head = {'label': f'Norway: farms with pancreas disease (PD), week {Wk} {Y}', 'value': pd_(Y, Wk), 'change': pct(pd_(Y, Wk), pd_(Y - 1, Wk)),
+            'cur': pd_(Y - 1, Wk), 'cur_label': f'week {Wk} {Y - 1}',
+            'extras': [['Farms with salmon anaemia (ILA)', str(ila(Y, Wk)), f'{ila(Y - 1, Wk)} a year earlier']]}
+    charts = [{'title': f'Farms with PD by week, {Y} vs {Y - 1}', 'series': yy, 'dec': 0,
+               'groups': [{'label': f'W{w}', 'vals': [pd_(Y - 1, w), pd_(Y, w)]} for w in weeks]},
+              {'title': f'Farms with ILA by week, {Y} vs {Y - 1}', 'series': yy, 'dec': 0,
+               'groups': [{'label': f'W{w}', 'vals': [ila(Y - 1, w), ila(Y, w)]} for w in weeks]}]
+    return view('chg_disease_no', 'Norway · Fish diseases', 'production.html', TODAY, f'week {Wk} {Y}', 'every week', head,
+                summary=[f'{pd_(Y, Wk)} Norwegian farms had pancreas disease in week {Wk}, against {pd_(Y - 1, Wk)} a year earlier; '
+                         f'{ila(Y, Wk)} had salmon anaemia (ILA), against {ila(Y - 1, Wk)}.',
+                         'PD slows growth and raises deaths; ILA forces the farm to be emptied.'],
+                charts=charts, method='BarentsWatch, disease status of every Norwegian farm, weekly.')
+
+
+def chg_mort_ca():
+    B = load('canada_bc.json')
+    mo = {x['k']: x for x in B['months']}
+    last = max(mo)
+    months = [int(ym_shift(last, -i)) for i in range(11, -1, -1)]
+    yy = [['a year earlier', LAST], ['this year', CUR]]
+    m = lambda k: (mo.get(k) or {}).get('mort')
+    head = {'label': f'British Columbia: fish that died in the month, {ym_label(last)}, % of the fish on farm', 'value': m(last),
+            'change': pct(m(last), m(last - 100)), 'cur': m(last - 100), 'cur_label': ym_label(last - 100)}
+    co = mo[last].get('co') or {}
+    charts = [{'title': 'British Columbia: monthly mortality vs a year earlier, %', 'series': yy, 'dec': 2,
+               'groups': [{'label': ym_label(k), 'vals': [m(k - 100), m(k)]} for k in months]},
+              {'title': f'By company, {ym_label(last)}, % of the fish on farm', 'series': [['this month', CUR]], 'dec': 2,
+               'groups': [{'label': c, 'vals': [v]} for c, v in sorted(co.items(), key=lambda kv: -(kv[1] or 0))]}]
+    return view('chg_mort_ca', 'Canada · British Columbia mortality', 'production.html', TODAY, ym_label(last), 'every quarter',
+                head, summary=[f'In {ym_label(last)}, {fmt(m(last), 2)} % of the fish on British Columbia farms died, against '
+                               f'{fmt(m(last - 100), 2)} % a year earlier.',
+                               'Data published by Fisheries and Oceans Canada with a delay of several months.'],
+                charts=charts, method='Fisheries and Oceans Canada, carcass reports by facility.')
+
+
+CHG_SCREENS = {('NO', 'Mortality'): _scr('no_health', 'Norway · Fish health'),
+               ('NO', 'Sea lice'): _scr('chg_lice_no', 'Norway · Sea lice'),
+               ('NO', 'pancreas'): _scr('chg_disease_no', 'Norway · Fish diseases'),
+               ('NO', 'salmon anaemia'): _scr('chg_disease_no', 'Norway · Fish diseases'),
+               ('FO', 'Sea lice'): _scr('chg_lice_fo', 'Faroe Islands · Sea lice'),
+               ('FO', 'Growth'): _scr('chg_growth_fo', 'Faroe Islands · Harvest weights'),
+               ('CA', 'Mortality'): _scr('chg_mort_ca', 'Canada · British Columbia mortality'),
+               ('IS', 'Mortality'): _scr('is_bio', 'Iceland · Biology'),
+               ('AU', 'Dead fish'): _scr('au_bio', 'Tasmania · Biology'),
+               ('SCO', 'Mortality'): _scr('gb_mortality', 'Scotland · Mortality')}
+TEMP_SCREEN = {'NO': 'temp_no', 'CL': 'temp_cl', 'GB': 'temp_gb', 'SCO': 'temp_gb', 'FO': 'temp_fo', 'CA': 'temp_ca',
+               'IS': 'temp_is', 'AU': 'temp_au'}
+
+
+def brief_block(sp):
+    """Les quatre cartes du resume de la semaine."""
+    today = dt.date.today()
+    wk = today.isocalendar()[1]
+    # 1. sujets
+    stories = []
+    D = load('stories.json')
+    st = D.get('stories', [])
+    top = [t['i'] for t in D.get('top', []) if isinstance(t.get('i'), int) and t['i'] < len(st)]
+    plain = lambda t: t and all(ord(c) < 128 or c in '–—’‘“”€°' for c in t)
+    seen = []
+    for i in top:
+        x = st[i]
+        arts = sorted(x.get('arts', []), key=lambda a: a.get('date', ''), reverse=True)
+        en = next((a for a in arts if a.get('lang') == 'en' and plain(a.get('title'))), None)
+        title = (en['title'] if en else x.get('title') or '').strip().rstrip('.')
+        if title.startswith('News - '):
+            title = title[7:]
+        words = {w.lower() for w in title.split() if len(w) > 4}
+        if not title or any(len(words & s_) >= 3 for s_ in seen):
+            continue
+        seen.append(words)
+        link = en or (arts[0] if arts else {})
+        srcs = []
+        for a in arts:
+            s_ = a.get('source', '').replace('www.', '')
+            if s_ and s_ not in srcs:
+                srcs.append(s_)
+        theme = ((x.get('themes') or ['news'])[0] or 'news').capitalize()
+        b = x.get('basin')
+        tags = [theme] + ([BASIN_NAMES.get(b, b)] if b not in (None, 'global', 'FEED') else [])
+        if any('niño' in (a.get('title') or '').lower() or 'nino' in (a.get('title') or '').lower() for a in arts):
+            tags = ['Climate', 'Chile · Peru']
+        stories.append({'title': title, 'tags': tags, 'why': (x.get('summary') or None), 'n': len(arts),
+                        'sources': ', '.join(srcs[:2]), 'url': link.get('url'), 'lang': link.get('lang', 'en'),
+                        'translated': link.get('lang', 'en') != 'en'})
+        if len(stories) >= 5:
+            break
+    # 2. ce qui a change : seulement ce qui bouge nettement, chaque ligne ouvre sa page
+    changes = []
+    try:
+        basins, _ = bio_by_basin()
+        for bsn in basins:
+            for p_ in bsn['parts']:
+                ch = p_.get('change')
+                if p_['icon'] in ('s:bad', 's:good') and ch is not None and abs(ch) >= 15:
+                    key = next((k for k in CHG_SCREENS if k[0] == bsn['code'] and p_['label'].startswith(k[1])), None)
+                    what = p_['label'].split(',')[0]
+                    changes.append({'basin': bsn['label'], 'code': bsn['code'], 'status': p_['icon'][2:],
+                                    'text': f"{what} {p_['value']} ({spc(ch)} on a year)", 'size': abs(ch),
+                                    'screen': CHG_SCREENS.get(key)})
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    T = load('sea_temp.json')
+    for a in T['meta'].get('alerts', []):
+        if a.get('level'):
+            code = a.get('basin')
+            sid = TEMP_SCREEN.get(code)
+            changes.append({'basin': a['label'].split(' · ')[0], 'code': code if code != 'GB' else 'SCO', 'status': 'bad',
+                            'text': f"Sea {a['label'].split(' · ', 1)[-1]} {a['anom7']:+.1f} °C, {a['level']}",
+                            'size': 30 + abs(a['anom7']) * 10,
+                            'screen': _scr(sid, 'Sea temp.') if sid else None})
+    try:
+        E = load('events.json')
+        ym = today.strftime('%Y-%m')
+        for e in (E.get('auto') or []):
+            if e.get('date') == ym and e.get('note'):
+                note = e['note'].split(': ', 1)[-1].split(' · ')[0]
+                changes.append({'basin': BASIN_NAMES.get(e.get('basin'), e.get('basin', '')), 'code': e.get('basin'),
+                                'status': 'bad', 'text': note[:110], 'size': 40, 'url': e.get('url'), 'screen': None})
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    changes.sort(key=lambda c: -c['size'])
+    for c in changes:
+        c.pop('size', None)
+    # 3. prix en une ligne
+    h = sp['headline']
+    ex = {e[0]: e for e in h.get('extras') or []}
+    eur = ex.get('In EUR and DKK, on a year')
+    price = {'text': f"{fmt(h['value'], 2)} NOK/kg · {spc(h['change'])} in NOK" + (f" · {eur[1]} in EUR" if eur else ''),
+             'label': h['label'].split(', ')[1] if ', ' in h['label'] else ''}
+    # 4. a venir
+    coming = []
+    nxt = lambda wd: today + dt.timedelta(days=(wd - today.weekday()) % 7 or 7)
+    coming.append({'when': nxt(2).strftime('%a %d %b'), 'what': f'Norwegian exports and price, week {wk} (SSB)'})
+    coming.append({'when': nxt(3).strftime('%a %d %b'), 'what': 'Spot price by size (Akvafakta)'})
+    try:
+        for a in load('summary.json').get('agenda', []):
+            if a.get('d', '') >= today.isoformat():
+                d = dt.date.fromisoformat(a['d'])
+                coming.append({'when': d.strftime('%d %b'), 'what': a['t'], 'url': a.get('u')})
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    return {'week': f'Week {wk}', 'stories': stories, 'changes': changes[:6], 'price': price, 'coming': coming[:5]}
+
+
 # ---------------------------------------------------------------- manifeste
 
 # Ecrans generes ici : id -> fonction
@@ -2611,6 +2865,10 @@ def _bio():
 
 
 BUILDERS['bio'] = _bio
+for _k, _f in (('chg_lice_no', lambda: chg_lice_no()), ('chg_lice_fo', lambda: chg_lice_fo()),
+               ('chg_growth_fo', lambda: chg_growth_fo()), ('chg_disease_no', lambda: chg_disease_no()),
+               ('chg_mort_ca', lambda: chg_mort_ca())):
+    BUILDERS[_k] = _f
 
 OUTLOOK_INTRO = ('How much salmon this country should harvest in the coming months and next year, compared with '
                  'last year, and what could change it. Volumes are in thousand tonnes of gutted fish (kt).')
