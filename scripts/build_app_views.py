@@ -486,43 +486,11 @@ def _iso_week_avg(series_csv):
 
 
 def nok_rates(year, week):
-    """NOK pour 1 EUR et pour 1 DKK, moyenne de la semaine (Norges Bank). Repli : summary.json, puis le mensuel."""
-    yw = year * 100 + week
-    eur = dkk = None
-    src = 'Norges Bank, average of the week'
-    try:
-        import urllib.request
-        start = (dt.date.fromisocalendar(year, week, 1) - dt.timedelta(days=21)).isoformat()
-        def get(cur):
-            u = f'https://data.norges-bank.no/api/data/EXR/B.{cur}.NOK.SP?format=csv&startPeriod={start}'
-            return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'salmon-outlook'}),
-                                          timeout=30).read().decode('utf-8', 'replace')
-        e = _iso_week_avg(get('EUR'))
-        d = _iso_week_avg(get('DKK'))
-        k = max([x for x in e if x <= yw], default=None)
-        if k:
-            eur = e[k]
-        k = max([x for x in d if x <= yw], default=None)
-        if k:
-            dkk = d[k] / 100      # Norges Bank cote 100 DKK
-    except Exception as ex:  # noqa: BLE001
-        print('fx:', str(ex)[:120], file=sys.stderr)
-    if eur is None:
-        try:
-            fx = load('summary.json')['week']['fx']
-            k = max([int(x) for x in fx if x.isdigit() and int(x) <= yw], default=None)
-            if k:
-                eur = fx[str(k)]
-        except Exception:  # noqa: BLE001
-            pass
-    if eur is None:
-        m = load('national_trade.json')['meta']['fx']['NOK']
-        eur = m[max(m)]
-        src = 'monthly euro rate (Norges Bank week not available)'
-    if dkk is None:
-        dkk = eur / EUR_DKK
-        src += '; DKK through its euro peg (7.46 DKK per euro)'
-    return eur, dkk, src
+    """NOK pour 1 EUR, 1 DKK et 1 USD, moyenne de la semaine (Norges Bank), avec la source utilisee."""
+    f = _fx_at(year * 100 + week)
+    if not f:
+        raise ValueError(f'no exchange rate for {year}-W{week}')
+    return {'EUR': f[0], 'DKK': f[1], 'USD': f[2]}, f[3]
 
 
 SIZE_GROUPS = [('1–3 kg', ['1-2', '2-3']), ('3–5 kg', ['3-4', '4-5']),
@@ -538,12 +506,15 @@ def _group_price(w, sizes):
     return sum(p * x for p, x in pts) / tot if tot else sum(p for p, _ in pts) / len(pts)
 
 
+CURRENCIES = ['NOK', 'EUR', 'DKK', 'USD']
+
+
 def spot_price_table(cur, prev, wk, y):
-    """Prix par groupe de calibres, en NOK, EUR et DKK, avec l'evolution sur un an dans chaque devise :
-    l'ecart entre les trois colonnes, c'est l'effet de change."""
-    eur, dkk, src = nok_rates(y, wk)
-    eur0, dkk0, _ = nok_rates(y - 1, wk)
-    rates = {'NOK': (1, 1), 'EUR': (eur, eur0), 'DKK': (dkk, dkk0)}
+    """Prix par groupe de calibres, en NOK, EUR, DKK et USD, avec l'evolution sur un an dans chaque devise :
+    l'ecart entre les colonnes, c'est l'effet de change."""
+    fx, src = nok_rates(y, wk)
+    fx0, _ = nok_rates(y - 1, wk)
+    fx['NOK'] = fx0['NOK'] = 1
     rows = []
     for label, sizes in SIZE_GROUPS + [('All sizes', ['avg'])]:
         p = cur.get('p_avg') if sizes == ['avg'] else _group_price(cur, sizes)
@@ -552,39 +523,44 @@ def spot_price_table(cur, prev, wk, y):
             continue
         share = sum(cur.get('sh_' + z) or 0 for z in sizes) if sizes != ['avg'] else None
         vals = []
-        for c, (k, k0) in rates.items():
-            v, v0 = p / k, (p0 / k0 if p0 else None)
-            vals.append({'cur': c, 'price': r(v, 2), 'change': r(pct(v, v0), 1) if v0 else None})
+        for c in CURRENCIES:
+            k, k0 = fx.get(c), fx0.get(c)
+            v = p / k if k else None
+            v0 = p0 / k0 if p0 and k0 else None
+            vals.append({'cur': c, 'price': r(v, 2), 'change': r(pct(v, v0), 1) if v and v0 else None})
         rows.append({'label': label, 'sub': f'{share:.0f} % of sales' if share is not None else 'week average',
                      'vals': vals})
-    ce, cd = pct(1 / eur, 1 / eur0), pct(1 / dkk, 1 / dkk0)   # valeur de la NOK en EUR / DKK sur un an
-    avg = rows[-1]['vals']
-    n, e = avg[0]['change'], avg[1]['change']
-    if ce is not None and n is not None and e is not None:
-        if abs(ce) < 0.5:
-            effect = (f'The krone is about where it was against the euro a year ago, so the price moved the same '
-                      f'in all three currencies ({n:+.0f} %).')
-        else:
-            effect = (f"The Norwegian krone is {abs(ce):.1f} % {'stronger' if ce > 0 else 'weaker'} against the euro than a year ago. "
-                      f"So for a buyer paying in euros or Danish kroner, salmon is {e:+.0f} % on a year earlier, "
-                      f"against {n:+.0f} % for the Norwegian farmer in kroner.")
-    else:
-        effect = ''
+    krone = {c: pct(1 / fx[c], 1 / fx0[c]) for c in ('EUR', 'USD') if fx.get(c) and fx0.get(c)}  # valeur de la NOK
+    av = {v['cur']: v['change'] for v in rows[-1]['vals']}
+    def strength(c):
+        x = krone.get(c)
+        if x is None:
+            return ''
+        if abs(x) < 0.5:
+            return f'about unchanged against the {"euro" if c == "EUR" else "dollar"}'
+        return f'{abs(x):.1f} % {"stronger" if x > 0 else "weaker"} against the {"euro" if c == "EUR" else "dollar"}'
+    parts = [p for p in (strength('EUR'), strength('USD')) if p]
+    effect = ''
+    if parts and av.get('NOK') is not None:
+        effect = (f"The Norwegian krone is {' and '.join(parts)} than a year ago. The Norwegian farmer gets "
+                  f"{av['NOK']:+.0f} % in kroner; a buyer pays {av['EUR']:+.0f} % in euros (and Danish kroner, tied to the euro)"
+                  + (f" and {av['USD']:+.0f} % in dollars." if av.get('USD') is not None else '.'))
     return {'title': f'Spot price by size, week {wk} {y}, per kg, head on gutted',
-            'currencies': ['NOK', 'EUR', 'DKK'],
+            'currencies': CURRENCIES,
             'rows': rows,
-            'fx': [{'pair': 'EUR', 'now': r(eur, 3), 'before': r(eur0, 3), 'change': r(ce, 1)},
-                   {'pair': 'DKK', 'now': r(dkk, 4), 'before': r(dkk0, 4), 'change': r(cd, 1)}],
+            'fx': [{'pair': c, 'now': r(fx[c], 4), 'before': r(fx0[c], 4), 'change': r(krone.get(c), 1)}
+                   for c in ('EUR', 'DKK', 'USD') if fx.get(c) and fx0.get(c)],
             'effect': effect,
             'note': f'Size groups: average of the sizes weighted by the volume sold. Change on the same week a year earlier, '
-                    f'in each currency. 1 EUR = {fmt(eur, 2)} NOK this week, {fmt(eur0, 2)} NOK a year ago ({src}).'}
+                    f'in each currency. This week 1 EUR = {fmt(fx["EUR"], 2)} NOK and 1 USD = {fmt(fx["USD"], 2)} NOK; '
+                    f'a year ago {fmt(fx0["EUR"], 2)} and {fmt(fx0["USD"], 2)} ({src}).'}
 
 
 def fx_chart(table):
-    return {'title': 'Price change on a year earlier, by size and currency, %',
-            'series': [[c, col] for c, col in zip(table['currencies'], [CUR, ALT, '#5b8fd1'])],
+    return {'title': f"Spot price change on a year earlier, by size and currency, %",
+            'series': [[c, col] for c, col in zip(table['currencies'], [CUR, ALT, '#5b8fd1', '#b4471f'])],
             'groups': [{'label': row['label'], 'vals': [v['change'] for v in row['vals']]} for row in table['rows']],
-            'dec': 1, 'note': 'Same price, three currencies: the gap between the bars is the exchange-rate effect.'}
+            'dec': 1, 'note': f'Same price, four currencies: the gap between the bars is the exchange-rate effect. Source: {SPOT_SRC}.'}
 
 
 # ---------------------------------------------------------------- graphiques de detail (ouverts en touchant une bulle)
@@ -593,11 +569,12 @@ _FXW = None
 
 
 def fx_weekly():
-    """{annee*100+semaine: (NOK pour 1 EUR, NOK pour 1 DKK)}, Norges Bank ; repli summary.json + arrimage DKK."""
+    """{annee*100+semaine: (NOK/EUR, NOK/DKK, NOK/USD, source)}. Norges Bank (moyenne de la semaine) ;
+    a defaut : l'euro hebdomadaire de summary.json, le dollar mensuel de national_trade.json, la DKK par l'arrimage."""
     global _FXW
     if _FXW is not None:
         return _FXW
-    eur, dkk = {}, {}
+    nb = {}
     try:
         import urllib.request
         start = (dt.date.today() - dt.timedelta(days=800)).isoformat()
@@ -605,16 +582,34 @@ def fx_weekly():
             u = f'https://data.norges-bank.no/api/data/EXR/B.{cur}.NOK.SP?format=csv&startPeriod={start}'
             return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'salmon-outlook'}),
                                           timeout=30).read().decode('utf-8', 'replace')
-        eur = _iso_week_avg(get('EUR'))
-        dkk = {k: v / 100 for k, v in _iso_week_avg(get('DKK')).items()}
+        nb['EUR'] = _iso_week_avg(get('EUR'))
+        nb['USD'] = _iso_week_avg(get('USD'))
+        nb['DKK'] = {k: v / 100 for k, v in _iso_week_avg(get('DKK')).items()}   # cote pour 100 DKK
     except Exception as ex:  # noqa: BLE001
         print('fx weekly:', str(ex)[:100], file=sys.stderr)
+    eur = nb.get('EUR') or {}
+    src = 'Norges Bank, average of the week'
     if not eur:
         try:
             eur = {int(k): v for k, v in load('summary.json')['week']['fx'].items() if k.isdigit()}
         except Exception:  # noqa: BLE001
             eur = {}
-    _FXW = {k: (v, dkk.get(k) or v / EUR_DKK) for k, v in eur.items()}
+    monthly_usd = load('national_trade.json')['meta']['fx'].get('USD') or {}   # USD pour 1 EUR, par mois
+    out = {}
+    for k, e in eur.items():
+        notes = []
+        d = (nb.get('DKK') or {}).get(k)
+        if d is None:
+            d = e / EUR_DKK
+            notes.append('DKK through its euro peg, 7.46 per euro')
+        u = (nb.get('USD') or {}).get(k)
+        if u is None:
+            mon = dt.date.fromisocalendar(k // 100, k % 100, 4)
+            ym = max([m for m in monthly_usd if int(m) <= mon.year * 100 + mon.month], default=None)
+            u = e / monthly_usd[ym] if ym else None
+            notes.append('USD from the monthly euro–dollar rate')
+        out[k] = (e, d, u, src + ('; ' + '; '.join(notes) if notes else ''))
+    _FXW = out
     return _FXW
 
 
@@ -640,13 +635,14 @@ def spot_details(S, keys, n=26):
             lab = f'W{wk}'
             if p and p0 and f and f0:
                 g_ch.append({'label': lab, 'vals': [r(pct(p, p0), 1), r(pct(p / f[0], p0 / f0[0]), 1),
-                                                     r(pct(p / f[1], p0 / f0[1]), 1)]})
+                                                     r(pct(p / f[2], p0 / f0[2]), 1) if f[2] and f0[2] else None]})
             if p and f:
                 g_eur.append({'label': lab, 'vals': [r(p0 / f0[0], 2) if p0 and f0 else None, r(p / f[0], 2)]})
         what = 'all sizes' if sizes == ['avg'] else label
-        return [{'title': f'Spot price, {what}: change on a year earlier, by week, in NOK, EUR and DKK, %',
-                 'series': [['NOK', CUR], ['EUR', ALT], ['DKK', '#5b8fd1']], 'groups': g_ch, 'dec': 1,
-                 'note': 'When the NOK bar and the EUR bar differ, the exchange rate made the difference.'},
+        return [{'title': f'Spot price, {what}: change on a year earlier, by week, in NOK, EUR and USD, %',
+                 'series': [['NOK', CUR], ['EUR (and DKK)', ALT], ['USD', '#b4471f']], 'groups': g_ch, 'dec': 1,
+                 'note': 'When the bars differ, the exchange rate made the difference. The Danish krone is tied to '
+                         'the euro, so DKK moves like EUR.'},
                 {'title': f'Spot price, {what}, by week, EUR/kg (head on, gutted), vs a year earlier',
                  'series': [['a year earlier', LAST], ['this year', CUR]], 'groups': g_eur, 'dec': 2,
                  'note': 'NOK price converted at the Norges Bank rate of each week.'},
@@ -654,9 +650,77 @@ def spot_details(S, keys, n=26):
                  'series': [['a year earlier', LAST], ['this year', CUR]],
                  'groups': [{'label': f'W{wk}', 'vals': [r((_fx_at((y - 1) * 100 + wk) or [None])[0], 2),
                                                           r((_fx_at(y * 100 + wk) or [None])[0], 2)]} for (y, wk) in last],
-                 'dec': 2, 'note': 'Higher = weaker krone: Norwegian salmon gets cheaper for euro buyers.'}]
+                 'dec': 2, 'note': 'Higher = weaker krone: Norwegian salmon gets cheaper for euro buyers.'},
+                {'title': 'Dollar exchange rate by week, NOK for 1 USD, vs a year earlier',
+                 'series': [['a year earlier', LAST], ['this year', CUR]],
+                 'groups': [{'label': f'W{wk}', 'vals': [r((_fx_at((y - 1) * 100 + wk) or [None] * 3)[2], 2),
+                                                          r((_fx_at(y * 100 + wk) or [None] * 3)[2], 2)]} for (y, wk) in last],
+                 'dec': 2, 'note': 'Higher = weaker krone: Norwegian salmon gets cheaper for dollar buyers.'}]
     return {'hero': charts_for('all sizes', ['avg']),
             'prices': [charts_for(l, z) for l, z in SIZE_GROUPS] + [charts_for('all sizes', ['avg'])]}
+
+
+SSB_SRC = 'Statistics Norway (SSB), table 03024: weekly exports of fresh farmed salmon'
+SPOT_SRC = 'Sitagri salmon index (spot sales reported by exporters), in Akvafakta, Sjømat Norge'
+
+
+def ssb_weekly_fresh():
+    """{annee*100+semaine: (tonnes, NOK/kg)} pour le saumon frais (produit 0) du SSB."""
+    S = load('data.json').get('ssb_weekly') or {}
+    return {row[0]: (row[2], row[3]) for row in S.get('rows', []) if row[1] == 0 and row[3]}
+
+
+def ssb_price_block(n=26):
+    """Carte principale et graphiques : prix moyen a l'export (SSB), en NOK, EUR, DKK et USD."""
+    P = ssb_weekly_fresh()
+    last = max(P)
+    y, wk = last // 100, last % 100
+    t, p = P[last]
+    t0, p0 = P.get(last - 100, (None, None))
+    fx, src = nok_rates(y, wk)
+    fx0, _ = nok_rates(y - 1, wk)
+    def ch(c):
+        if not p0:
+            return None
+        return pct(p / fx[c], p0 / fx0[c]) if c != 'NOK' else pct(p, p0)
+    sg = lambda v: ('0 %' if round(v) == 0 else f'{v:+.0f} %') if v is not None else '–'
+    extras = [['In EUR and DKK, on a year', sg(ch('EUR')), f"{fmt(p / fx['EUR'], 2)} EUR · {fmt(p / fx['DKK'], 2)} DKK/kg"],
+              ['In USD, on a year', sg(ch('USD')), f"{fmt(p / fx['USD'], 2)} $/kg"],
+              ['Volume exported, on a year', sg(pct(t, t0)), f'{fmt(t / 1000, 1)} kt fresh']]
+    head = {'label': f'Norwegian salmon export price, week {wk} {y}, fresh, all sizes, NOK/kg (source: SSB)',
+            'value': r(p, 2), 'change': ch('NOK'), 'cur': r(p0, 2) if p0 else None,
+            'cur_label': f'week {wk} {y - 1}', 'extras': extras}
+    weeks = sorted(P)[-n:]
+    g_ch, g_eur, g_vol, g_fx_e, g_fx_u = [], [], [], [], []
+    for k in weeks:
+        f, f0 = _fx_at(k), _fx_at(k - 100)
+        tt, pp = P[k]
+        tt0, pp0 = P.get(k - 100, (None, None))
+        lab = f'W{k % 100}'
+        if pp0 and f and f0:
+            g_ch.append({'label': lab, 'vals': [r(pct(pp, pp0), 1), r(pct(pp / f[0], pp0 / f0[0]), 1),
+                                                 r(pct(pp / f[2], pp0 / f0[2]), 1) if f[2] and f0[2] else None]})
+        if f:
+            g_eur.append({'label': lab, 'vals': [r(pp0 / f0[0], 2) if pp0 and f0 else None, r(pp / f[0], 2)]})
+            g_fx_e.append({'label': lab, 'vals': [r(f0[0], 2) if f0 else None, r(f[0], 2)]})
+            g_fx_u.append({'label': lab, 'vals': [r(f0[2], 2) if f0 and f0[2] else None, r(f[2], 2) if f[2] else None]})
+        g_vol.append({'label': lab, 'vals': [r(tt0 / 1000, 1) if tt0 else None, r(tt / 1000, 1)]})
+    yy = [['a year earlier', LAST], ['this year', CUR]]
+    charts = [{'title': 'Export price: change on a year earlier, by week, in NOK, EUR and USD, %',
+               'series': [['NOK', CUR], ['EUR (and DKK)', ALT], ['USD', '#b4471f']], 'groups': g_ch, 'dec': 1,
+               'note': f'When the bars differ, the exchange rate made the difference. The Danish krone is tied to the euro, '
+                       f'so DKK moves like EUR. Source: {SSB_SRC}; exchange rates: {src}.'},
+              {'title': 'Export price by week, EUR/kg, vs a year earlier', 'series': yy, 'groups': g_eur, 'dec': 2,
+               'note': f'Source: {SSB_SRC}, converted at the rate of each week.'},
+              {'title': 'Fresh salmon exported by week, thousand tonnes, vs a year earlier', 'series': yy,
+               'groups': g_vol, 'dec': 1, 'note': f'Source: {SSB_SRC}. Product weight.'},
+              {'title': 'Euro exchange rate by week, NOK for 1 EUR, vs a year earlier', 'series': yy, 'groups': g_fx_e,
+               'dec': 2, 'note': 'Higher = weaker krone: Norwegian salmon gets cheaper for euro buyers.'},
+              {'title': 'Dollar exchange rate by week, NOK for 1 USD, vs a year earlier', 'series': yy, 'groups': g_fx_u,
+               'dec': 2, 'note': 'Higher = weaker krone: Norwegian salmon gets cheaper for dollar buyers.'}]
+    sent = (f"In week {wk} {y}, Norway exported {fmt(t / 1000, 1)} thousand tonnes of fresh salmon at {fmt(p, 2)} NOK per kilo "
+            f"on average ({sg(ch('NOK'))} on a year in kroner, {sg(ch('EUR'))} in euros, {sg(ch('USD'))} in dollars).")
+    return head, charts, sent, (y, wk)
 
 
 def no_spot():
@@ -680,26 +744,25 @@ def no_spot():
     except Exception:  # noqa: BLE001
         traceback.print_exc()
         det = {}
-    av = {v['cur']: v for v in table['rows'][-1]['vals']}
-    sg = lambda c: f"{av[c]['change']:+.0f} %" if av[c]['change'] is not None else '–'
-    extras = [['In NOK, on a year', sg('NOK'), f"{fmt(av['NOK']['price'], 2)} NOK/kg"],
-              ['In EUR, on a year', sg('EUR'), f"{fmt(av['EUR']['price'], 2)} EUR/kg"],
-              ['In DKK, on a year', sg('DKK'), f"{fmt(av['DKK']['price'], 2)} DKK/kg"]]
-    return view('no_spot', 'Norway · Salmon price', 'production.html', TODAY, f'week {wk} {y}',
-                'every week (Sitagri index)',
-                {'label': f'Norwegian salmon spot price, week {wk} {y}, all sizes, NOK/kg',
-                 'value': r(cur['p_avg'], 2), 'change': pct(cur['p_avg'], prev['p_avg']) if prev else None,
-                 'cur': r(prev['p_avg'], 2) if prev else None, 'cur_label': f'week {wk} {y - 1}',
-                 'extras': extras},
-                price_table=table, details=det,
+    head, ssb_charts, ssb_sent, (sy, swk) = ssb_price_block()
+    det['hero'] = ssb_charts
+    table['note'] = f'Source: {SPOT_SRC}. ' + table['note']
+    if (sy, swk) != (y, wk):
+        table['note'] += (f' The spot index is published later than the export statistics: week {wk} here, '
+                          f'week {swk} in the main card.')
+    return view('no_spot', 'Norway · Salmon price', 'production.html', TODAY,
+                f'export price week {swk} {sy}, spot by size week {wk} {y}',
+                'every week (SSB on Wednesday, spot index with the Akvafakta report)',
+                head, price_table=table, details=det,
                 tiles=[['Price, 3–4 kg fish', f"{fmt(cur.get('p_3-4'), 2)} NOK/kg", ''],
                        ['Price, 6–7 kg fish', f"{fmt(cur.get('p_6-7'), 2)} NOK/kg", ''],
                        ['Fish of 5 kg and more', f"{fmt(cur.get('sh_5plus'), 0)} %", 'of the fish sold']],
-                summary=[f"In week {wk} {y}, fresh whole Norwegian salmon sold at {fmt(cur['p_avg'], 2)} NOK per kilo "
+                summary=[ssb_sent,
+                         f"On the spot market (week {wk}), fresh whole Norwegian salmon sold at {fmt(cur['p_avg'], 2)} NOK per kilo "
                          'on average' + (f", against {fmt(prev['p_avg'], 2)} NOK a year earlier." if prev else '.'),
                          'Bigger fish usually fetch a higher price per kilo; when many big fish arrive at once, '
                          'the premium shrinks.'],
-                charts=[fx_chart(table),
+                charts=[ssb_charts[0], fx_chart(table),
                         {'title': 'Spot price by week, last 12 weeks vs a year earlier, NOK/kg',
                          'series': [['a year earlier', LAST], ['this year', CUR]],
                          'groups': [{'label': f'W{k[1]}', 'vals': [r(S[(k[0] - 1, k[1])]['p_avg'], 2) if (k[0] - 1, k[1]) in S else None,
@@ -709,10 +772,12 @@ def no_spot():
                          'groups': [{'label': f'{z} kg', 'vals': [r(prev.get('p_' + z), 2) if prev else None, r(cur.get('p_' + z), 2)]}
                                     for z in sizes], 'dec': 1}],
                 links=[['Prices on the website', 'production.html']],
-                method=f"Weekly Norwegian salmon price index ({cur.get('src', 'Sitagri, Sjømat Norge')}), fresh head-on gutted "
-                       'salmon, free on truck Oslo, by size class. Price week = the week the fish was sold.',
-                intro='The price Norwegian farmers got for one kilo of fresh salmon (head on, gutted) during the week, '
-                      'in Norwegian kroner. Norway sells over half of the world\'s farmed salmon, so its weekly price '
+                method=f"Main card: {SSB_SRC}. All customs declarations of fresh salmon, contracts included, average "
+                       'export price per kg, published every Wednesday for the week before. Table by size: '
+                       f"{cur.get('src') or SPOT_SRC}, spot sales only (not every exporter reports), fresh head-on gutted "
+                       'salmon, by size class; it comes about a week later. Exchange rates: Norges Bank, average of the week.',
+                intro='The price Norway got for one kilo of fresh salmon exported during the week (official statistics), '
+                      'then the spot price by fish size, in four currencies. Norway sells over half of the world\'s farmed salmon, so its weekly price '
                       'sets the tone for the whole market.')
 
 
@@ -1281,7 +1346,7 @@ def home():
              charts=sp['charts'][:1],  # effet de change par calibre
              links=[['All the news', 'production.html']],
              method='One figure per basin, taken from its “Now” page (last four months against a year earlier), '
-                    'the Norwegian spot price of the week, sea temperature alerts and the main headlines.',
+                    'the Norwegian export price of the week (SSB) and the spot price by size (Sitagri), sea temperature alerts and the main headlines.',
              intro='What moved in the salmon world, in thirty seconds: the price of the week, one sign per country, '
                    'and the news that matters. Open a country from the menu for the details.')
     v['news'] = n.get('news', [])[:6]
