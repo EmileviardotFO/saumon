@@ -1172,6 +1172,63 @@ def trade_card(origin, country):
     return head, sent, [chart, chart_p], f'exports to {ym_label(last)}'
 
 
+def form_tiles(code):
+    """Bulles a deux informations par produit (volume et prix, avec leur evolution) sur les deux derniers mois connus."""
+    if code == 'CL':
+        C = load('chile_customs.json')
+        last = int(C['meta']['last'])
+        two = [int(ym_shift(last, -1)), last]
+        def get(ms, key):
+            t = sum(C['months'].get(str(m), {}).get('species_form', {}).get(key, [0, 0])[0] for m in ms)
+            v = sum(C['months'].get(str(m), {}).get('species_form', {}).get(key, [0, 0])[1] for m in ms)
+            return t, v
+        items = [('Atlantic, fresh whole', 'atlantic|fresh whole'), ('Atlantic, fresh fillets', 'atlantic|fresh fillets'),
+                 ('Atlantic, frozen fillets', 'atlantic|frozen fillets'), ('Coho, frozen whole', 'coho|frozen whole')]
+        unit = '$/kg'
+        rows = []
+        for lab, key in items:
+            t, v = get(two, key)
+            t0, v0 = get([m - 100 for m in two], key)
+            rows.append((lab, t, t0, v / t if t > 5 else None, v0 / t0 if t0 > 5 else None))
+    else:
+        if code == 'NO':
+            S = load('data.json')['ssb_exports']
+            last = max(r_[0] for r_ in S['rows'])
+            two = [int(ym_shift(last, -1)), last]
+            agg = defaultdict(lambda: [0.0, 0.0])
+            for ym, hs, iso, kg, nok in S['rows']:
+                agg[(ym, NO_FORM.get(hs, 0))][0] += (kg or 0) / 1000
+                agg[(ym, NO_FORM.get(hs, 0))][1] += (nok or 0) / 1000
+            unit = 'NOK/kg'
+        else:
+            N = load('national_trade.json')
+            agg = defaultdict(lambda: [0.0, 0.0])
+            for ym, o, d, f, t, kl, ke in N['rows']:
+                if o == code:
+                    agg[(ym, int(f))][0] += t or 0
+                    agg[(ym, int(f))][1] += ke or 0
+            last = max(m for (m, f) in agg)
+            two = [int(ym_shift(last, -1)), last]
+            unit = '€/kg'
+        rows = []
+        for f in (0, 2, 3):
+            t = sum(agg.get((m, f), [0, 0])[0] for m in two)
+            v = sum(agg.get((m, f), [0, 0])[1] for m in two)
+            t0 = sum(agg.get((m - 100, f), [0, 0])[0] for m in two)
+            v0 = sum(agg.get((m - 100, f), [0, 0])[1] for m in two)
+            if t < 50:
+                continue
+            rows.append((FORM_NAME[f].capitalize(), t, t0, v / t if t > 5 else None, v0 / t0 if t0 > 5 else None))
+    span = f"{MONTHS[two[0] % 100 - 1]}–{MONTHS[two[1] % 100 - 1]} {two[1] // 100}"
+    tiles = []
+    for lab, t, t0, p, p0 in rows:
+        if t < 500:            # moins de 500 t sur deux mois : trop petit, les variations ne veulent rien dire
+            continue
+        tiles.append([f'{lab}, {span}', f'{fmt(t / 1000, 1)} kt', f'{spc(pct(t, t0))} volume' if t0 else 'volume',
+                      f'{fmt(p, 2)} {unit}' if p else '–', f'{spc(pct(p, p0))} price' if p and p0 else 'price'])
+    return tiles
+
+
 def situation(code, country, us_origin=None, us_form=0, us_form_name='fresh whole', extra=None):
     tiles, story, charts = [], [], []
     last_data = TODAY
@@ -1180,12 +1237,16 @@ def situation(code, country, us_origin=None, us_form=0, us_form_name='fresh whol
         if code == 'CL':
             head, tsents, tch, ttiles, last_data = chile_card()
             story += tsents
-            tiles += ttiles
+            tiles += [t for t in ttiles if 'export' not in t[0].lower() and 'price' not in t[0].lower()]
         else:
             head, tsent, tch, last_data = trade_card(code, country)
             if tsent:
                 story.append(tsent)
         charts += tch
+        try:
+            tiles = form_tiles(code) + tiles
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
     except Exception:
         traceback.print_exc()
     if us_origin:
@@ -1204,7 +1265,7 @@ def situation(code, country, us_origin=None, us_form=0, us_form_name='fresh whol
         tiles.append(tt)
         story.append(tsent)
     return view(f'now_{code.lower()}', f'{country} · Now', 'production.html', TODAY, last_data,
-                'after each data release', head, tiles=tiles[:6], summary=story, charts=charts,
+                'after each data release', head, tiles=tiles[:8], summary=story, charts=charts,
                 links=[[f'{country} on the website', 'production.html']],
                 method='Last four months with data against the same months a year earlier. US imports: US Census '
                        'Bureau (customs value per kg). Sea temperature: NOAA OISST, last 7 days against the 2016–2025 average.',
@@ -1239,7 +1300,7 @@ def _no_extra():
     try:
         sp = no_spot()
         sents.insert(0, sp['summary'][0])
-        tiles.insert(0, ['Spot price, ' + sp['headline']['label'].split(', ')[1], f"{fmt(sp['headline']['value'], 2)} NOK/kg",
+        tiles.insert(0, ['Export price (SSB), ' + sp['headline']['label'].split(', ')[1], f"{fmt(sp['headline']['value'], 2)} NOK/kg",
                          _pctxt(sp['headline']['change'])])
     except Exception:
         pass
@@ -1377,7 +1438,14 @@ def spc(v):
     return '–' if v is None else '0 %' if round(v) == 0 else f'{v:+.0f} %'
 
 
-EXTRA_VIEWS = {}           # ecrans supplementaires (un par marche), ecrits avec les autres
+EXTRA_VIEWS = {}
+COUNTRY_COLORS = {'US': ['#3c3b6e', '#1d1c40'], 'JP': ['#bc002d', '#6e0019'], 'CN': ['#de2910', '#7a1508'],
+                  'BR': ['#009c3b', '#00512a'], 'GB': ['#012169', '#c8102e'], 'EU': ['#003399', '#001a66'],
+                  'FR': ['#0055a4', '#002a5c'], 'DE': ['#3a3a3a', '#111111'], 'PL': ['#dc143c', '#7a0b21'],
+                  'ES': ['#c60b1e', '#7a0712'], 'IT': ['#008c45', '#004d26'], 'NL': ['#ae1c28', '#21468b'],
+                  'DK': ['#c8102e', '#6e0919'], 'KR': ['#0047a0', '#002657'], 'IL': ['#0038b8', '#001f66'],
+                  'SE': ['#006aa7', '#003a5c'], 'BE': ['#2d2d2d', '#111111'], 'LT': ['#006a44', '#003a25'],
+                  'CA': ['#d80621', '#7a0412'], 'MX': ['#006847', '#003a27'], 'TH': ['#2d2a4a', '#a51931']}           # ecrans supplementaires (un par marche), ecrits avec les autres
 EU27 = {'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU',
         'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'}
 PRODUCERS = ['NO', 'CL', 'GB', 'FO', 'IS', 'CA', 'AU']
@@ -1573,11 +1641,12 @@ def markets_view():
             tot += v
             tot0 += v0
         scr = PRODUCER_SCREEN.get(o)
-        form = 'Atlantic only · fresh fillets' if o == 'CL' else 'Fresh whole'
-        sub = (f'{form} {fmt(p, 2)} €/kg, price {spc(pct(p, p0))}' if p and p0 else '')
+        sub = 'Atlantic only · price of fresh fillets' if o == 'CL' else 'Price of fresh whole'
         if o not in counted:
             sub += f' · {ym_label(m)} (latest published), not in the total'
-        exp_rows.append({'label': pname(o), 'flag': flag_of('GB_SCOT' if o == 'GB' else o), 'value': f'{fmt(v / 1000, 1)} kt',
+        exp_rows.append({'label': pname(o), 'flag': flag_of('GB_SCOT' if o == 'GB' else o), 'code': 'SCO' if o == 'GB' else o,
+                         'value': f'{fmt(v / 1000, 1)} kt', 'price': f'{fmt(p, 2)} €/kg' if p else None,
+                         'price_change': pct(p, p0) if p and p0 else None,
                          'sub': sub, 'change': pct(v, v0), 'kt': v / 1000,
                          'screen': {'id': scr[0], 'title': scr[1], 'file': f'app/{scr[0]}.json'} if scr else None})
     exp_rows.sort(key=lambda x: -x['kt'])
@@ -1586,8 +1655,9 @@ def markets_view():
         r1, r0 = _fx_month('USD', M), _fx_month('USD', M - 100)
         pc = c1[2] / c1[1] / r1 if c1[1] > 5 and r1 else None
         pc0 = c0[2] / c0[1] / r0 if c0[1] > 5 and r0 else None
-        exp_rows.append({'label': 'Chile · coho', 'flag': flag_of('CL'), 'value': f'{fmt(c1[0] / 1000, 1)} kt',
-                         'sub': 'Pacific salmon, kept out of the total' + (f' · frozen whole {fmt(pc, 2)} €/kg, price {spc(pct(pc, pc0))}' if pc and pc0 else ''),
+        exp_rows.append({'label': 'Chile · coho', 'flag': flag_of('CL'), 'code': 'CL', 'value': f'{fmt(c1[0] / 1000, 1)} kt',
+                         'price': f'{fmt(pc, 2)} €/kg' if pc else None, 'price_change': pct(pc, pc0) if pc and pc0 else None,
+                         'sub': 'Pacific salmon, kept out of the total · price of frozen whole',
                          'change': pct(c1[0], c0[0]), 'kt': 0, 'screen': {'id': 'now_cl', 'title': 'Chile · Now', 'file': 'app/now_cl.json'}})
     ytd_v = sum(by_o.get((m, o), [0])[0] for m in ytd for o in counted)
     ytd_v0 = sum(by_o.get((m, o), [0])[0] for m in ytd0 for o in counted)
@@ -1644,9 +1714,9 @@ def markets_view():
     imp_rows = []
     for key, label in MAIN_MARKETS:
         v, v0, p, p0 = mk_row(key, label)
-        sub = ("Importer's customs" if key in imp_src else 'Declared by exporters') + \
-              (f' · fresh whole {fmt(p, 2)} €/kg, price {spc(pct(p, p0))}' if p and p0 else '')
-        imp_rows.append({'label': label, 'flag': flag_of(key), 'value': f'{fmt(v / 1000, 1)} kt', 'sub': sub,
+        sub = ("Importer's customs" if key in imp_src else 'Declared by exporters') + ' · price of fresh whole'
+        imp_rows.append({'label': label, 'flag': flag_of(key), 'code': key, 'value': f'{fmt(v / 1000, 1)} kt', 'sub': sub,
+                         'price': f'{fmt(p, 2)} €/kg' if p else None, 'price_change': pct(p, p0) if p and p0 else None,
                          'change': pct(v, v0), 'kt': v / 1000, 'screen': screen_for(key, label)})
     imp_rows.sort(key=lambda x: -x['kt'])
     # tous les marches (pour choisir un pays)
@@ -1657,8 +1727,9 @@ def markets_view():
         if v < 50:
             continue
         label = dict(MAIN_MARKETS).get(key) or names.get(key, key)
-        all_rows.append({'label': label, 'flag': flag_of(key), 'value': f'{fmt(v / 1000, 1)} kt',
-                         'sub': "Importer's customs" if key in imp_src else None, 'change': pct(v, v0), 'kt': v / 1000, 'screen': screen_for(key, label)})
+        all_rows.append({'label': label, 'flag': flag_of(key), 'code': key, 'value': f'{fmt(v / 1000, 1)} kt',
+                         'price': f'{fmt(p, 2)} €/kg' if p else None, 'price_change': pct(p, p0) if p and p0 else None,
+                         'sub': ("Importer's customs" if key in imp_src else 'Declared by exporters') + ' · price of fresh whole', 'change': pct(v, v0), 'kt': v / 1000, 'screen': screen_for(key, label)})
 
     # --- ecran de chaque marche
     for row in all_rows:
@@ -1720,12 +1791,16 @@ def markets_view():
             x.pop('kt', None)
     months = [int(ym_shift(M, -i)) for i in range(11, -1, -1)]
     by_month = _agg(recs_m, lambda ym, o, d, f: ym, months + [m - 100 for m in months])
-    charts = [{'title': f'Exports by producing country, {mon} vs a year earlier, thousand tonnes (whole fish)',
-               'series': yy, 'groups': [{'label': x['label'], 'vals': [r(by_o.get((M - 100, o), [0])[0] / 1000, 1), r(by_o.get((M, o), [0])[0] / 1000, 1)]}
-                                        for o in counted for x in exp_rows if x['label'] == pname(o)], 'dec': 1},
-              {'title': f'Imports by market, {mon} vs a year earlier, thousand tonnes (whole fish)',
-               'series': yy, 'groups': [{'label': x['label'], 'vals': [r(by_mk.get((L, k), [0])[0] / 1000, 1), r(by_mk.get((M, k), [0])[0] / 1000, 1)]}
-                                        for k, lab in MAIN_MARKETS for x in imp_rows if x['label'] == lab], 'dec': 1},
+    sumo = lambda o, ms: sum(by_o.get((m_, o), [0])[0] for m_ in ms) / 1000
+    summ = lambda k, ms: sum(by_mk.get((m_, k), [0])[0] for m_ in ms) / 1000
+    exp_g = lambda ms: [{'label': pname(o), 'vals': [r(sumo(o, [x - 100 for x in ms]), 1), r(sumo(o, ms), 1)]} for o in counted]
+    imp_g = lambda ms: [{'label': lab, 'vals': [r(summ(k, [x - 100 for x in ms]), 1), r(summ(k, ms), 1)]} for k, lab in MAIN_MARKETS]
+    charts = [{'title': 'Exports by producing country vs a year earlier, thousand tonnes (whole fish)',
+               'series': yy, 'groups': exp_g([M]), 'dec': 1,
+               'periods': [{'label': mon, 'groups': exp_g([M])}, {'label': sy, 'groups': exp_g(ytd)}]},
+              {'title': 'Imports by market vs a year earlier, thousand tonnes (whole fish)',
+               'series': yy, 'groups': imp_g([M]), 'dec': 1,
+               'periods': [{'label': mon, 'groups': imp_g([M])}, {'label': sy, 'groups': imp_g(ytd)}]},
               {'title': 'Exports of the main producing countries by month, thousand tonnes (whole fish), vs a year earlier',
                'series': yy, 'groups': [{'label': ym_label(m), 'vals': [r(by_month.get(m - 100, [0])[0] / 1000, 0), r(by_month.get(m, [0])[0] / 1000, 0)]}
                                         for m in months], 'dec': 0}]
@@ -1772,10 +1847,28 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
     p, p0 = fw_price({M}), fw_price({M - 100})
     origins = sorted({o for (m, o) in w if m in (M, M - 100)}, key=lambda o: -w.get((M, o), 0))
     tiles = []
-    for o in [o for o in origins if w.get((M, o), 0) >= 50][:4]:
+    months12 = [int(ym_shift(M, -i)) for i in range(11, -1, -1)]
+    yy_ = [['a year earlier', LAST], ['this year', CUR]]
+    orig_rows = []
+    for o in [o for o in origins if w.get((M, o), 0) >= 50]:
         v, v0 = w.get((M, o), 0), w.get((M - 100, o), 0)
-        tiles.append([f'{flag_of("GB_SCOT" if o == "GB" else o)} From {pname(o)}, {mon}', f'{fmt(v / 1000, 1)} kt',
-                      (f'{pct(v, v0):+.0f} % on a year earlier' if v0 else 'new on a year earlier')])
+        forms = {f: tv for (m, oo, f), tv in a.items() if m == M and oo == o and f not in COHO_FORMS}
+        mf = max(forms, key=lambda f: forms[f][0]) if forms else 0
+        pr = lambda m, f=mf: (a[(m, o, f)][1] / a[(m, o, f)][0]) if (m, o, f) in a and a[(m, o, f)][0] > 0.5 else None
+        pp, pp0 = pr(M), pr(M - 100)
+        nm = pname(o)
+        orig_rows.append({'label': nm, 'code': 'SCO' if o == 'GB' else o, 'value': f'{fmt(v / 1000, 1)} kt',
+                          'change': pct(v, v0) if v0 else None,
+                          'price': f'{fmt(pp, 2)} {unit}' if pp else None,
+                          'price_change': pct(pp, pp0) if pp and pp0 else None,
+                          'sub': f'Price of {FORM_NAME.get(mf, "")}' + ('' if v0 else ' · new on a year earlier'),
+                          'charts': [{'title': f'{label}: imports from {nm} by month, thousand tonnes (whole fish), vs a year earlier',
+                                      'series': yy_, 'dec': 1,
+                                      'groups': [{'label': ym_label(m), 'vals': [r(w.get((m - 100, o), 0) / 1000, 1), r(w.get((m, o), 0) / 1000, 1)]}
+                                                 for m in months12]},
+                                     {'title': f'{label}: price of {FORM_NAME.get(mf, "")} from {nm} by month, {unit}, vs a year earlier',
+                                      'series': yy_, 'dec': 2,
+                                      'groups': [{'label': ym_label(m), 'vals': [r(pr(m - 100), 2), r(pr(m), 2)]} for m in months12]}]})
     rows = []
     for (m, o, f), (t, ke) in sorted(a.items(), key=lambda kv: -kv[1][0]):
         if m != M or t < 1:
@@ -1827,8 +1920,13 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
     if coho >= 1:
         sents.append(f'Coho and other Pacific salmon, counted apart: {fmt(coho, 0)} tonnes'
                      + (f' ({spc(pct(coho, coho0))} on a year earlier).' if coho0 > 0.5 else '.'))
-        tiles.append([f'🐟 Coho / Pacific salmon, {mon}', f'{fmt(coho / 1000, 1)} kt',
-                      f'{spc(pct(coho, coho0))} on a year earlier, not in the total' if coho0 > 0.5 else 'not in the total'])
+        ck = sum(ke for (m, o, f), (t, ke) in a.items() if m == M and f in COHO_FORMS)
+        ck0 = sum(ke for (m, o, f), (t, ke) in a.items() if m == M - 100 and f in COHO_FORMS)
+        cp, cp0 = ck / coho if coho > 0.5 else None, ck0 / coho0 if coho0 > 0.5 else None
+        orig_rows.append({'label': 'Coho and other Pacific salmon', 'code': None, 'value': f'{fmt(coho / 1000, 1)} kt',
+                          'change': pct(coho, coho0) if coho0 > 0.5 else None, 'price': f'{fmt(cp, 2)} {unit}' if cp else None,
+                          'price_change': pct(cp, cp0) if cp and cp0 else None,
+                          'sub': 'All origins, kept out of the total (product weight)'})
     if origins:
         sents.append('Main origins: ' + ', '.join(f'{pname(o)} {fmt(w.get((M, o), 0) / 1000, 1)} kt' for o in origins[:3]) + '.')
     if late:
@@ -1840,9 +1938,17 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
             'extras': [[f'Volume, {mon}', f'{fmt(tot / 1000, 1)} kt', 'whole fish'],
                        [f'Jan–{MONTHS[mo - 1]} {y}', spc(pct(ty, ty0)) if ty0 else '–', f'{fmt(ty / 1000, 0)} kt vs {fmt(ty0 / 1000, 0)} kt'],
                        ['Fresh whole price', spc(pct(p, p0)) if p and p0 else '–', f'{fmt(p, 2)} {unit}' if p else '']]}
+    by_o_g = lambda ms: [{'label': pname(o), 'vals': [r(sum(w.get((m_ - 100, o), 0) for m_ in ms) / 1000, 1),
+                                                       r(sum(w.get((m_, o), 0) for m_ in ms) / 1000, 1)]} for o in origins[:8]]
+    charts[0]['title'] = f'{label}: imports by origin vs a year earlier, thousand tonnes (whole fish)'
+    charts[0]['periods'] = [{'label': mon, 'groups': by_o_g([M])}, {'label': f'Jan–{MONTHS[mo - 1]} {y}', 'groups': by_o_g(ytd)}]
+    rankings = [{'title': f'By origin, {mon}', 'icon': 'arrow.down.forward.circle', 'rows': orig_rows,
+                 'note': 'Volume in thousand tonnes, whole-fish equivalent, and change on the same month a year earlier. '
+                         f'Price of the main product from each origin, in {unit}, and its change. Tap a line for its monthly charts.'}]
     v = view(f'market_{key.lower()}', f'Markets · {label}', 'production.html', TODAY,
              f'imports to {mon}' if census else f'exports to {mon}', 'every month',
-             head, tiles=tiles, summary=sents, charts=charts, sections=sections,
+             head, summary=sents, charts=charts, sections=sections, rankings=rankings,
+             look={'colors': COUNTRY_COLORS.get(key, ['#1f9a6d', '#0a4a37']), 'mark': key},
              method=(f'Imports declared by {label} itself: {src}. Volumes in whole-fish equivalent (fillets ÷ 0.58, '
                      'smoked ÷ 0.5); coho and other Pacific salmon counted apart, not in the totals. '
                      'Figures can differ from what the producing countries declare (timing, transit through another country, '
@@ -1958,9 +2064,20 @@ def _basin_of(sid, label):
 
 
 def add_details(views):
-    """Ajoute a chaque ecran les graphiques a ouvrir en touchant la grande carte ou une bulle."""
+    """Ajoute a chaque ecran les graphiques a ouvrir en touchant la grande carte ou une bulle.
+    « In short » devient l'analyse de la situation (les deux premieres phrases du recit) ; la description de la page
+    passe dans « Sources and method »."""
     for sid, v in views.items():
-        if not isinstance(v, dict) or not v.get('headline'):
+        if not isinstance(v, dict):
+            continue
+        summ = [x for x in v.get('summary') or [] if x]
+        if summ and not sid.startswith('news'):
+            about = v.get('intro') or ''
+            v['intro'] = ' '.join(summ[:2])
+            v['summary'] = summ[2:]
+            if about:
+                v['method'] = about + ' ' + (v.get('method') or '')
+        if not v.get('headline'):
             continue
         det = v.setdefault('details', {})
         if not det.get('hero') and v.get('charts'):
