@@ -587,6 +587,78 @@ def fx_chart(table):
             'dec': 1, 'note': 'Same price, three currencies: the gap between the bars is the exchange-rate effect.'}
 
 
+# ---------------------------------------------------------------- graphiques de detail (ouverts en touchant une bulle)
+
+_FXW = None
+
+
+def fx_weekly():
+    """{annee*100+semaine: (NOK pour 1 EUR, NOK pour 1 DKK)}, Norges Bank ; repli summary.json + arrimage DKK."""
+    global _FXW
+    if _FXW is not None:
+        return _FXW
+    eur, dkk = {}, {}
+    try:
+        import urllib.request
+        start = (dt.date.today() - dt.timedelta(days=800)).isoformat()
+        def get(cur):
+            u = f'https://data.norges-bank.no/api/data/EXR/B.{cur}.NOK.SP?format=csv&startPeriod={start}'
+            return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'salmon-outlook'}),
+                                          timeout=30).read().decode('utf-8', 'replace')
+        eur = _iso_week_avg(get('EUR'))
+        dkk = {k: v / 100 for k, v in _iso_week_avg(get('DKK')).items()}
+    except Exception as ex:  # noqa: BLE001
+        print('fx weekly:', str(ex)[:100], file=sys.stderr)
+    if not eur:
+        try:
+            eur = {int(k): v for k, v in load('summary.json')['week']['fx'].items() if k.isdigit()}
+        except Exception:  # noqa: BLE001
+            eur = {}
+    _FXW = {k: (v, dkk.get(k) or v / EUR_DKK) for k, v in eur.items()}
+    return _FXW
+
+
+def _fx_at(yw):
+    F = fx_weekly()
+    k = max([x for x in F if x <= yw], default=None)
+    return F[k] if k else None
+
+
+def spot_details(S, keys, n=26):
+    """Pour le prix spot : evolution sur un an, semaine par semaine, en NOK, EUR et DKK, et prix en EUR/kg.
+    S = {(annee, semaine): ligne Akvafakta}. Retourne {'hero': [...], 'prices': [[...] par groupe de calibres]}."""
+    last = keys[-n:]
+    def price(w, sizes):
+        return w.get('p_avg') if sizes == ['avg'] else _group_price(w, sizes)
+    def charts_for(label, sizes):
+        g_ch, g_eur = [], []
+        for (y, wk) in last:
+            w, w0 = S.get((y, wk)), S.get((y - 1, wk))
+            f, f0 = _fx_at(y * 100 + wk), _fx_at((y - 1) * 100 + wk)
+            p = price(w, sizes) if w else None
+            p0 = price(w0, sizes) if w0 else None
+            lab = f'W{wk}'
+            if p and p0 and f and f0:
+                g_ch.append({'label': lab, 'vals': [r(pct(p, p0), 1), r(pct(p / f[0], p0 / f0[0]), 1),
+                                                     r(pct(p / f[1], p0 / f0[1]), 1)]})
+            if p and f:
+                g_eur.append({'label': lab, 'vals': [r(p0 / f0[0], 2) if p0 and f0 else None, r(p / f[0], 2)]})
+        what = 'all sizes' if sizes == ['avg'] else label
+        return [{'title': f'Spot price, {what}: change on a year earlier, by week, in NOK, EUR and DKK, %',
+                 'series': [['NOK', CUR], ['EUR', ALT], ['DKK', '#5b8fd1']], 'groups': g_ch, 'dec': 1,
+                 'note': 'When the NOK bar and the EUR bar differ, the exchange rate made the difference.'},
+                {'title': f'Spot price, {what}, by week, EUR/kg (head on, gutted), vs a year earlier',
+                 'series': [['a year earlier', LAST], ['this year', CUR]], 'groups': g_eur, 'dec': 2,
+                 'note': 'NOK price converted at the Norges Bank rate of each week.'},
+                {'title': 'Euro exchange rate by week, NOK for 1 EUR, vs a year earlier',
+                 'series': [['a year earlier', LAST], ['this year', CUR]],
+                 'groups': [{'label': f'W{wk}', 'vals': [r((_fx_at((y - 1) * 100 + wk) or [None])[0], 2),
+                                                          r((_fx_at(y * 100 + wk) or [None])[0], 2)]} for (y, wk) in last],
+                 'dec': 2, 'note': 'Higher = weaker krone: Norwegian salmon gets cheaper for euro buyers.'}]
+    return {'hero': charts_for('all sizes', ['avg']),
+            'prices': [charts_for(l, z) for l, z in SIZE_GROUPS] + [charts_for('all sizes', ['avg'])]}
+
+
 def no_spot():
     D = load('data.json')
     W = [w for w in D.get('weekly', []) if w.get('p_avg') and w.get('price_week')]
@@ -603,6 +675,11 @@ def no_spot():
     sizes = ['1-2', '2-3', '3-4', '4-5', '5-6', '6-7', '7-8', '8-9', '9+']
     last12 = keys[-12:]
     table = spot_price_table(cur, prev, wk, y)
+    try:
+        det = spot_details(S, keys)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        det = {}
     av = {v['cur']: v for v in table['rows'][-1]['vals']}
     sg = lambda c: f"{av[c]['change']:+.0f} %" if av[c]['change'] is not None else '–'
     extras = [['In NOK, on a year', sg('NOK'), f"{fmt(av['NOK']['price'], 2)} NOK/kg"],
@@ -614,7 +691,7 @@ def no_spot():
                  'value': r(cur['p_avg'], 2), 'change': pct(cur['p_avg'], prev['p_avg']) if prev else None,
                  'cur': r(prev['p_avg'], 2) if prev else None, 'cur_label': f'week {wk} {y - 1}',
                  'extras': extras},
-                price_table=table,
+                price_table=table, details=det,
                 tiles=[['Price, 3–4 kg fish', f"{fmt(cur.get('p_3-4'), 2)} NOK/kg", ''],
                        ['Price, 6–7 kg fish', f"{fmt(cur.get('p_6-7'), 2)} NOK/kg", ''],
                        ['Fish of 5 kg and more', f"{fmt(cur.get('sh_5plus'), 0)} %", 'of the fish sold']],
@@ -1200,7 +1277,7 @@ def home():
     sp = no_spot()
     n = news_view()
     v = view('home', 'This week', 'production.html', TODAY, 'latest of each source', 'every 3 hours',
-             sp['headline'], tiles=tiles, summary=story, price_table=sp.get('price_table'),
+             sp['headline'], tiles=tiles, summary=story, price_table=sp.get('price_table'), details=dict(sp.get('details') or {}),
              charts=sp['charts'][:1],  # effet de change par calibre
              links=[['All the news', 'production.html']],
              method='One figure per basin, taken from its “Now” page (last four months against a year earlier), '
@@ -1297,15 +1374,71 @@ LOOK = {'home': ('✨', '#1f9a6d', '#0a4a37'), 'news': ('📰', '#1f9a6d', '#0a4
         'markets': ('💹', '#c9821a', '#6b3f06')}
 
 
+TILE_RULES = [  # (mots du libelle de la bulle, ecran source, mots du titre du graphique)
+    (('spot price',), 'no_spot', ('change on a year',)),
+    (('died', 'mortality'), '{b}_mortality', ('last 12 months',)),
+    (('died', 'mortality'), 'no_health', ('fish that died',)),
+    (('died', 'mortality'), 'now_{b}', ('died',)),
+    (('lice treatments',), 'no_health', ('lice treatments',)),
+    (('licence capacity stocked',), 'gb_stocking', ('licence capacity',)),
+    (('smolts', 'farms stocked'), 'gb_stocking', ('farms stocked',)),
+    (('wellboat',), '{b}_wellboats', ('by week', 'by month')),
+    (('sea at the farms',), 'temp_{b}', ('by month',)),
+    (('us import price',), 'now_{b}', ('us import price',)),
+    (('us imports from',), 'now_{b}', ('us imports',)),
+    (('coho',), 'now_cl', ('atlantic vs coho',)),
+    (('atlantic price',), 'now_cl', ('export price',)),
+    (('price, 3', 'price, 6', 'fish of 5'), 'no_spot', ('by fish size',)),
+]
+FLAG_BASIN = {'🇳🇴': 'no', '🇨🇱': 'cl', '🏴': 'gb', '🇫🇴': 'fo', '🇨🇦': 'ca'}
+
+
+def _basin_of(sid, label):
+    for f, b in FLAG_BASIN.items():
+        if label.startswith(f):
+            return b
+    tail = sid.rsplit('_', 1)[-1]
+    if tail in ('no', 'cl', 'gb', 'fo', 'ca'):
+        return tail
+    return {'gb': 'gb', 'alert': 'gb'}.get(sid.split('_')[0], 'no' if sid.startswith('no_') else '')
+
+
+def add_details(views):
+    """Ajoute a chaque ecran les graphiques a ouvrir en touchant la grande carte ou une bulle."""
+    for sid, v in views.items():
+        if not isinstance(v, dict) or not v.get('headline'):
+            continue
+        det = v.setdefault('details', {})
+        if not det.get('hero') and v.get('charts'):
+            det['hero'] = v['charts'][:2]
+        tiles = []
+        for t in v.get('tiles', []):
+            label = str(t[0]).lower()
+            b = _basin_of(sid, str(t[0]))
+            found = []
+            for words, src, cwords in TILE_RULES:
+                if not any(w in label for w in words):
+                    continue
+                sv = views.get(src.format(b=b))
+                if not sv or sv is v and src.startswith('now_') and False:
+                    continue
+                for c in sv.get('charts', []):
+                    if any(w in c['title'].lower() for w in cwords) and c not in found:
+                        found.append(c)
+                        break
+                if found:
+                    break
+            tiles.append(found or None)
+        det['tiles'] = tiles
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    built, failed = set(), []
+    built, failed, views = set(), [], {}
     for sid, fn in BUILDERS.items():
         path = os.path.join(OUT, sid + '.json')
         try:
-            v = fn()
-            with open(path, 'w', encoding='utf-8') as f:
-                json.dump(v, f, ensure_ascii=False, separators=(',', ':'))
+            views[sid] = fn()
             built.add(sid)
             print(f'ok  {sid}')
         except Exception:
@@ -1314,6 +1447,13 @@ def main():
             traceback.print_exc()
             if os.path.exists(path):                 # garder la derniere version
                 built.add(sid)
+    try:
+        add_details(views)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    for sid, v in views.items():
+        with open(os.path.join(OUT, sid + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(v, f, ensure_ascii=False, separators=(',', ':'))
     cats = []
     for tid, title, icon, screens in CATEGORIES:
         items = []
