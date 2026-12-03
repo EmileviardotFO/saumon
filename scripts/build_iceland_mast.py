@@ -343,6 +343,38 @@ def main():
         except Exception as ex:
             print('sea temperature not read:', ex)
 
+    # ---- sea lice: every lice column of the lice reports, averaged by month over the sites that counted ----
+    # Column names are read from the report itself (Icelandic); all are kept so the right one can be chosen
+    # without guessing (adult females, mobiles...). Saved as {column: {"YYYY-MM": average}}.
+    if r:
+        try:
+            cols = [c for c in r.tables.get('cage_lice_report', []) if 'hiti' not in c.lower()
+                    and ('lús' in c.lower() or 'lus' in c.lower())]
+            out['lice_columns'] = r.tables.get('cage_lice_report', [])
+            lice = {}
+            for c in cols[:12]:
+                try:
+                    rows = r.query('cage_lice_report', ['Lok tímabils', 'Svæði'], [c], fn=1)
+                except Exception as ex:
+                    print('lice column not read:', c, ex)
+                    continue
+                L = {}
+                for x in rows:
+                    v = x.get(c)
+                    if x['Lok tímabils'] is None or not x['Svæði'] or v is None:
+                        continue
+                    v = num(v)
+                    if v is None or v < 0 or v > 200:
+                        continue
+                    L.setdefault(month(x['Lok tímabils']), []).append(v)
+                if L:
+                    lice[c] = {m_: round(sum(v) / len(v), 3) for m_, v in sorted(L.items())}
+                    lice[c + ' · sites'] = {m_: len(v) for m_, v in sorted(L.items())}
+            out['lice'] = lice
+            print('sea lice columns:', list(lice)[:6])
+        except Exception as ex:
+            print('sea lice not read:', ex)
+
     # ---- annual production by species, farming type (sea / land) and region, from MAST's yearly reports ----
     r = find('aquaculture_from_old_reports')
     if r:
