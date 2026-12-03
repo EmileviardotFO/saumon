@@ -32,7 +32,7 @@ CODE_ROW = {'GB': 'SCO'}
 PROMPT = """You are a farmed-salmon market analyst writing for a salmon sales and market-intelligence professional.
 From the facts given (JSON) about one producing basin, write the weekly point on that basin.
 Rules:
-- 4 to 6 points, in English, each one sentence or two, each starting with a short label and a colon
+- 4 to 5 points, in English, each at most two short sentences (under 45 words), each starting with a short label and a colon
   (for example "Outlook:", "Supply:", "Prices:", "Biology:", "News:", "Watch:").
 - Link the facts when they bear on each other: say which year a guidance change concerns and whether the supply
   forecast shown already reflects it; connect mortality, lice, sea temperature and harvest weights to supply.
@@ -79,7 +79,7 @@ def facts(code):
 
 
 def call(f, key):
-    body = {'model': MODEL, 'max_tokens': 1200, 'system': PROMPT,
+    body = {'model': MODEL, 'max_tokens': 2500, 'system': PROMPT,
             'messages': [{'role': 'user', 'content': json.dumps(f, ensure_ascii=False)}]}
     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode('utf-8'),
                                  headers={'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
