@@ -440,8 +440,8 @@ def temp_view(code, sid, name):
     out = view(sid, name, 'sea-temperature.html', T['meta'].get('generated', TODAY)[:10],
                f'satellite data to {dd.day} {MONTHS[dd.month - 1]}', 'daily',
                {'label': f'Sea temperature at the farms, last 7 days to {dd.day} {MONTHS[dd.month - 1]}, °C',
-                'value': r(avg), 'change': None, 'cur': r(navg), 'cur_label': 'usual for the time of year'},
-               tiles=[[x[0][:28], f'{fmt(x[1])} °C', (f'{x[1] - x[2]:+.1f} °C vs usual' if x[2] is not None else '')]
+                'value': r(avg), 'change': None, 'cur': r(navg), 'cur_label': f"normal for these days ({T['meta'].get('normal', '2016-2025').replace('-', '–')} average)"},
+               tiles=[[x[0][:28], f'{fmt(x[1])} °C', (f'{x[1] - x[2]:+.1f} °C vs normal' if x[2] is not None else '')]
                       for x in rows[:6]],
                summary=summary,
                charts=[{'title': 'Sea temperature by farming area, last 7 days vs usual, °C',
@@ -454,6 +454,24 @@ def temp_view(code, sid, name):
                method=f"{T['meta'].get('source', '')}. Usual = average of {T['meta'].get('normal', '2016-2025')} "
                       f"for the same days. {T['meta'].get('note', '')}",
                intro=TEMP_INTRO)
+    # Carte (un point par zone, couleur selon l'ecart) et evolution de l'ecart a la normale sur 12 mois
+    def anom_series(pp):
+        out_ = []
+        for m in months:
+            v = pp.get('monthly', {}).get(m)
+            n = pp.get('normal', {}).get(str(int(m[5:7])))
+            out_.append(r(v - n, 2) if v is not None and n is not None else None)
+        return out_
+    norm_lbl = T['meta'].get('normal', '2016-2025').replace('-', '–')
+    out['map'] = {'points': [{'name': x[0], 'lat': x[4]['lat'], 'lon': x[4]['lon'],
+                              'anom': r(x[1] - x[2], 1) if x[2] is not None else None} for x in rows],
+                  'series': [r(a_ - b_, 2) if a_ is not None and b_ is not None else None
+                             for a_, b_ in ((mavg(m), mnorm(m)) for m in months)],
+                  'series_label': f'Gap with normal, last 12 months ({ym_label(months[0])} – {ym_label(months[-1])})',
+                  'normal': f'Normal = average of the same days, {norm_lbl}'}
+    out['tile_meta'] = [{'lat': x[4]['lat'], 'lon': x[4]['lon'], 'series': anom_series(x[4]),
+                         'normal': f'Normal {fmt(x[2])} °C · {norm_lbl}' if x[2] is not None else None}
+                        for x in rows[:6]]
     if code == 'CL':
         e = T.get('enso', {})
         if e.get('status'):
