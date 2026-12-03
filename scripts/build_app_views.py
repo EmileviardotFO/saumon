@@ -1945,20 +1945,93 @@ def market_view(key, label, recs, names, M, counted, late, last, unit='€/kg', 
     rankings = [{'title': f'By origin, {mon}', 'icon': 'arrow.down.forward.circle', 'rows': orig_rows,
                  'note': 'Volume in thousand tonnes, whole-fish equivalent, and change on the same month a year earlier. '
                          f'Price of the main product from each origin, in {unit}, and its change. Tap a line for its monthly charts.'}]
-    v = view(f'market_{key.lower()}', f'Markets · {label}', 'production.html', TODAY,
-             f'imports to {mon}' if census else f'exports to {mon}', 'every month',
-             head, summary=sents, charts=charts, sections=sections, rankings=rankings,
-             look={'colors': COUNTRY_COLORS.get(key, ['#1f9a6d', '#0a4a37']), 'mark': key},
-             method=(f'Imports declared by {label} itself: {src}. Volumes in whole-fish equivalent (fillets ÷ 0.58, '
-                     'smoked ÷ 0.5); coho and other Pacific salmon counted apart, not in the totals. '
-                     'Figures can differ from what the producing countries declare (timing, transit through another country, '
-                     'value with or without freight).' if census else
-                     'Mirror statistics: what Norway, Chile, the United Kingdom, the Faroe Islands, Iceland, Canada and Australia '
-                     'declare they exported to this market. Not the customs of the importing country; re-exports and other '
-                     'origins are not counted.'),
-             intro=f'Where {label} buys its salmon: each producing country and each product (whole fish, fillets, smoked), '
-                   'with the change in volume and price on a year earlier.')
+    base = f'market_{key.lower()}'
+    method = (f'Imports declared by {label} itself: {src}. Volumes in whole-fish equivalent (fillets ÷ 0.58, '
+              'smoked ÷ 0.5); coho and other Pacific salmon counted apart, not in the totals. '
+              'Figures can differ from what the producing countries declare (timing, transit through another country, '
+              'value with or without freight).' if census else
+              'Mirror statistics: what Norway, Chile, the United Kingdom, the Faroe Islands, Iceland, Canada and Australia '
+              'declare they exported to this market. Not the customs of the importing country; re-exports and other '
+              'origins are not counted.')
+    look = {'colors': COUNTRY_COLORS.get(key, ['#1f9a6d', '#0a4a37']), 'mark': key}
+    subpages = [{'id': base, 'title': 'Overview', 'icon': 'chart.pie.fill', 'file': f'app/{base}.json'},
+                {'id': base + '_origins', 'title': 'By origin', 'icon': 'globe.europe.africa.fill', 'file': f'app/{base}_origins.json'},
+                {'id': base + '_products', 'title': 'By product', 'icon': 'shippingbox.fill', 'file': f'app/{base}_products.json'}]
+    data_to = f'imports to {mon}' if census else f'exports to {mon}'
+    common = dict(look=look, method=method, subpages=subpages)
+
+    # --- par produit
+    prods = defaultdict(lambda: [0.0, 0.0])
+    for (m, o, f), (t, ke) in a.items():
+        prods[(m, f)][0] += t
+        prods[(m, f)][1] += ke
+    pforms = sorted({f for (m, f) in prods if m == M and prods[(m, f)][0] >= 1}, key=lambda f: -prods[(M, f)][0])
+    def pprice(m, f):
+        t, ke = prods.get((m, f), [0, 0])
+        return ke / t if t > 0.5 else None
+    prod_rows = []
+    for f in pforms:
+        t, t0 = prods[(M, f)][0], prods.get((M - 100, f), [0, 0])[0]
+        pp, pp0 = pprice(M, f), pprice(M - 100, f)
+        oo = sorted({o for (m, o, ff) in a if m == M and ff == f}, key=lambda o: -a[(M, o, f)][0])
+        prod_rows.append({'label': FORM_NAME.get(f, '?').capitalize(), 'code': None,
+                          'value': f'{fmt(t / 1000, 1)} kt', 'change': pct(t, t0) if t0 > 0.5 else None,
+                          'price': f'{fmt(pp, 2)} {unit}' if pp else None, 'price_change': pct(pp, pp0) if pp and pp0 else None,
+                          'sub': ('Kept out of the total · ' if f in COHO_FORMS else '') + 'From ' +
+                                 ', '.join(f'{pname(o)} {fmt(a[(M, o, f)][0] / t * 100, 0)} %' for o in oo[:3] if t),
+                          'charts': [{'title': f'{label}: {FORM_NAME.get(f, "")} imported by month, tonnes of product, vs a year earlier',
+                                      'series': yy_, 'dec': 0,
+                                      'groups': [{'label': ym_label(m), 'vals': [r(prods.get((m - 100, f), [0, 0])[0], 0), r(prods.get((m, f), [0, 0])[0], 0)]}
+                                                 for m in months12]},
+                                     {'title': f'{label}: price of {FORM_NAME.get(f, "")} by month, {unit}, vs a year earlier',
+                                      'series': yy_, 'dec': 2,
+                                      'groups': [{'label': ym_label(m), 'vals': [r(pprice(m - 100, f), 2), r(pprice(m, f), 2)]} for m in months12]}]})
+    by_p_g = lambda ms: [{'label': FORM_NAME.get(f, '?'), 'vals': [r(sum(prods.get((m_ - 100, f), [0, 0])[0] for m_ in ms) / 1000, 1),
+                                                                  r(sum(prods.get((m_, f), [0, 0])[0] for m_ in ms) / 1000, 1)]} for f in pforms]
+    prod_chart = {'title': f'{label}: imports by product vs a year earlier, thousand tonnes of product', 'series': yy, 'dec': 1,
+                  'groups': by_p_g([M]),
+                  'periods': [{'label': mon, 'groups': by_p_g([M])}, {'label': f'Jan–{MONTHS[mo - 1]} {y}', 'groups': by_p_g(ytd)}]}
+    big = prod_rows[0] if prod_rows else None
+    prod_sents = []
+    if big:
+        prod_sents.append(f"{big['label']} is the main product: {big['value']} in {mon}"
+                          + (f" ({spc(big['change'])} on a year earlier)" if big['change'] is not None else '')
+                          + (f", at {big['price']} ({spc(big['price_change'])})." if big['price'] and big['price_change'] is not None else '.'))
+        movers = sorted([x for x in prod_rows[1:] if x['change'] is not None], key=lambda x: -abs(x['change']))[:2]
+        if movers:
+            prod_sents.append('Biggest moves: ' + ', '.join(f"{x['label'].lower()} {spc(x['change'])} in volume"
+                                                             + (f", {spc(x['price_change'])} in price" if x['price_change'] is not None else '')
+                                                             for x in movers) + '.')
+
+    # --- par origine
+    orig_sents = []
+    up = [x for x in orig_rows if x.get('code') and (x['change'] or 0) > 5]
+    dn = [x for x in orig_rows if x.get('code') and (x['change'] or 0) < -5]
+    if orig_rows:
+        orig_sents.append('Main origins: ' + ', '.join(f"{x['label']} {x['value']}" for x in orig_rows[:3]) + f' in {mon}.')
+    if up or dn:
+        orig_sents.append(' '.join(p_ for p_ in (
+            ('More from ' + ', '.join(f"{x['label']} ({spc(x['change'])})" for x in up[:3]) + '.') if up else '',
+            ('Less from ' + ', '.join(f"{x['label']} ({spc(x['change'])})" for x in dn[:3]) + '.') if dn else '') if p_))
+
+    rankings_o = [{'title': f'By origin, {mon}', 'icon': 'globe.europe.africa.fill', 'rows': orig_rows,
+                   'note': 'Volume in thousand tonnes, whole-fish equivalent, and change on the same month a year earlier. '
+                           f'Price of the main product from each origin, in {unit}, and its change. Tap a line for its monthly charts.'}]
+    rankings_p = [{'title': f'By product, {mon}', 'icon': 'shippingbox.fill', 'rows': prod_rows,
+                   'note': f'Tonnes of product (not whole-fish equivalent) and price in {unit}, with their change on the same '
+                           'month a year earlier. Under each product, its main origins. Tap a line for its monthly charts.'}]
+    v = view(base, f'Markets · {label}', 'production.html', TODAY, data_to, 'every month',
+             head, summary=[sents[0]] + [x for x in sents if x.startswith('Main origins')] + prod_sents[:1]
+             + [x for x in sents[1:] if not x.startswith('Main origins')], charts=charts[1:3], **common)
     v['details'] = {'hero': charts[1:3]}
+    vo = view(base + '_origins', f'Markets · {label} · By origin', 'production.html', TODAY, data_to, 'every month',
+              head, summary=orig_sents or sents[:1], rankings=rankings_o, charts=charts[:1], **common)
+    vo['details'] = {'hero': charts[:1]}
+    vp = view(base + '_products', f'Markets · {label} · By product', 'production.html', TODAY, data_to, 'every month',
+              head, summary=prod_sents or sents[:1], rankings=rankings_p, charts=[prod_chart], sections=sections, **common)
+    vp['details'] = {'hero': [prod_chart]}
+    EXTRA_VIEWS[base + '_origins'] = vo
+    EXTRA_VIEWS[base + '_products'] = vp
     return v
 
 
