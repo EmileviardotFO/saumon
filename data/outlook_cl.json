@@ -44,7 +44,8 @@
 "Now, from the wellboats (Nov to the 26th, same days as 2025): 388 trips for Atlantic salmon against 430 (-10 %). Los Lagos 329 against 343, Aysén 25 against 26, Magallanes 34 against 61 (-44 %). The rise in total wellboat traffic is coho: 487 trips against 401 (+21 %).",
 "Since January: 4162 Atlantic trips against 4531 (-8 %), while the official harvest to Oct 2026 is +2.3 %: fewer but fuller trips, so trips give the direction of the month, not the tonnes.",
 "Exports of Atlantic salmon in Oct: 45.5 kt against 47.4 kt (-4 %). Whole fish of 5 kg+: 19.2 kt against 21.4 kt (-10 %); 6 kg+: 11.3 kt against 11.7 kt (-3 %).",
-"Fish in the sea (Aquabench, private benchmark quoted by brokers, to read as a direction only): biomass -7.3 % on a year in Sep; feed fed Apr -2.0 %, May -6.6 %, Aug -3.7 %, Sep -1.4 %. Less feed and less biomass today mean less harvest in 6 to 12 months."
+"Fish in the sea (Aquabench, private benchmark quoted by brokers, to read as a direction only): biomass -7.3 % on a year in Sep; feed fed Apr -2.0 %, May -6.6 %, Aug -3.7 %, Sep -1.4 %. Less feed and less biomass today mean less harvest in 6 to 12 months.",
+"Barrio by barrio (official fallowing calendar): 20 farming areas must be empty before a sanitary rest that starts between Jan 2027 and Jun 2027. Their last closed cycle gave 332 kt of Atlantic salmon (Aysén 157, Los Lagos 126, Magallanes 48). The largest: barrio 21C (46 kt, Cultivos Yadran), barrio 2 (37 kt, Aquachile Maullin), barrio 34 (37 kt, Aquachile). Cycles closing Jan 2027–Jun 2027: the barrios on that two-year rhythm closed 346 kt two years ago against 313 kt for the ones a year before (+10 %); applied to the past, this two-year rule was off by 9 to 16 % per half-year, so it gives a direction, not a volume."
 ],
 "charts": [
 {
@@ -142,6 +143,11 @@
 "The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points). Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: Los Lagos +2.1 °C (+1.1 on 2025, +1.6 on the five years before), Aysén +1.8 °C (+1.4 on 2025, +1.6 on the five years before), Magallanes +1.4 °C (+1.8 on 2025, +2.2 on the five years before)."
 ],
 [
+"timing",
+"Barrios due for their rest",
+"20 farming areas have to be emptied in the next six months for a compulsory three-month rest; their last cycle weighed 332 kt. Volume is certain to come out before each date: high temperatures or algae can only bring it forward."
+],
+[
 "down",
 "Less biomass in the sea",
 "Aquabench biomass -7.3 % on a year: fewer fish to harvest through the first half of 2027, unless they are harvested heavier."
@@ -167,7 +173,278 @@
 "Coho takes plant capacity from October to February (46 % of Los Lagos intake at this time last year). It does not compete with us, but it hides the Atlantic trend in total figures."
 ]
 ],
-"sections": [],
+"sections": [
+{
+"title": "Barrios to be emptied in the next six months · official fallowing calendar",
+"cols": [
+"Barrio",
+"Region",
+"rest starts",
+"last cycle kt",
+"closed",
+"main holders"
+],
+"rows": [
+[
+"17B",
+"Los Lagos",
+"Jan 2027",
+"22.5",
+"Dec 2024",
+"Productos Del Mar Ventisqueros, Salmones Antartica"
+],
+[
+"2",
+"Los Lagos",
+"Jan 2027",
+"37.4",
+"Jan 2025",
+"Aquachile Maullin, Trusal"
+],
+[
+"26B",
+"Aysén",
+"Jan 2027",
+"10.7",
+"Oct 2024",
+"Exportadora Los Fiordos, Salmones Blumar"
+],
+[
+"56",
+"Magallanes",
+"Jan 2027",
+"5.0",
+"Apr 2024",
+"Nova Austral"
+],
+[
+"7",
+"Los Lagos",
+"Jan 2027",
+"8.7",
+"Dec 2024",
+"Cermaq Chile, Productos Del Mar Ventisqueros"
+],
+[
+"55",
+"Magallanes",
+"Feb 2027",
+"3.7",
+"Jan 2025",
+"Nova Austral"
+],
+[
+"18A",
+"Aysén",
+"Mar 2027",
+"5.0",
+"Mar 2024",
+"Aquachile, Mowi Chile"
+],
+[
+"21C",
+"Aysén",
+"Mar 2027",
+"45.7",
+"Mar 2025",
+"Cultivos Yadran, Exportadora Los Fiordos"
+],
+[
+"25B",
+"Aysén",
+"Mar 2027",
+"5.9",
+"Mar 2025",
+"Cooke Aquaculture Chile"
+],
+[
+"34",
+"Aysén",
+"Mar 2027",
+"36.9",
+"Nov 2024",
+"Aquachile, Multi X"
+],
+[
+"47A",
+"Magallanes",
+"Mar 2027",
+"2.8",
+"Jul 2025",
+"Aquachile Magallanes Spa"
+],
+[
+"23B",
+"Aysén",
+"Apr 2027",
+"15.1",
+"Mar 2025",
+"Australis Mar, Mowi Chile"
+],
+[
+"24",
+"Aysén",
+"Apr 2027",
+"18.5",
+"Sep 2024",
+"Australis Mar, Exportadora Los Fiordos"
+],
+[
+"30A",
+"Aysén",
+"Apr 2027",
+"19.4",
+"Jan 2025",
+"Mowi Chile, Salmoconcesiones Xi Region"
+],
+[
+"52A",
+"Magallanes",
+"Apr 2027",
+"4.9",
+"Jul 2024",
+"Acuicola Cordillera, Salmones Blumar Magallanes Spa."
+],
+[
+"52B",
+"Magallanes",
+"Apr 2027",
+"14.7",
+"Jun 2024",
+"Australis Mar, Salmones Blumar Magallanes Spa."
+],
+[
+"8",
+"Los Lagos",
+"May 2027",
+"31.4",
+"Oct 2024",
+"Cermaq Chile, Nueva Cermaq Chile"
+],
+[
+"14",
+"Los Lagos",
+"Jun 2027",
+"26.5",
+"May 2025",
+"Trusal, Fiordo Blanco"
+],
+[
+"53A",
+"Magallanes",
+"Jun 2027",
+"14.8",
+"May 2025",
+"Acuicola Cordillera, Salmones Blumar Magallanes Spa."
+],
+[
+"54B",
+"Magallanes",
+"Jun 2027",
+"2.4",
+"Oct 2024",
+"Nova Austral"
+]
+],
+"note": "Atlantic salmon, tonnes of the barrio's last closed cycles (Sernapesca, per farm, to Dec 2025): an order of magnitude for the fish to come out, not a forecast. Barrios under 1 kt left out."
+},
+{
+"title": "Closed cycles of Atlantic salmon by region · per farm",
+"cols": [
+"Year closed",
+"Region",
+"farms",
+"kt",
+"months at sea",
+"kt per farm",
+"dead fish per t"
+],
+"rows": [
+[
+"2023",
+"Los Lagos",
+"47",
+"206",
+"14.9",
+"4.6",
+"20"
+],
+[
+"2023",
+"Aysén",
+"116",
+"421",
+"14.9",
+"3.8",
+"19"
+],
+[
+"2023",
+"Magallanes",
+"27",
+"126",
+"18.0",
+"4.0",
+"19"
+],
+[
+"2024",
+"Los Lagos",
+"65",
+"302",
+"15.0",
+"4.5",
+"25"
+],
+[
+"2024",
+"Aysén",
+"93",
+"291",
+"14.9",
+"3.5",
+"30"
+],
+[
+"2024",
+"Magallanes",
+"23",
+"108",
+"18.0",
+"4.7",
+"16"
+],
+[
+"2025",
+"Los Lagos",
+"54",
+"247",
+"15.4",
+"4.1",
+"24"
+],
+[
+"2025",
+"Aysén",
+"110",
+"401",
+"15.0",
+"3.7",
+"24"
+],
+[
+"2025",
+"Magallanes",
+"31",
+"150",
+"19.0",
+"4.0",
+"11"
+]
+],
+"note": "Sernapesca transparency files (Law 21.532), published by semester. Dead fish per tonne harvested: the lower the better."
+}
+],
 "links": [
 [
 "Wellboats by farm and species",
