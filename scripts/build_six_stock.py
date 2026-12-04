@@ -116,7 +116,17 @@ def main():
     TG = {k: tgc_month(k) for k in K if k >= 201801}
     anomaly = lambda k: (T[k] - S.mean([T[sh(k, -12 * y)] for y in (1, 2, 3) if sh(k, -12 * y) in T])) if k in T and any(sh(k, -12 * y) in T for y in (1, 2, 3)) else 0.0
 
-    def threshold(k, j, decay):
+    def tgc_back_to_normal(k, j):
+        """Scenario « croissance redevenue normale » : TGC moyen 2019-2025 des j prochains mois / TGC de la derniere saison sur
+        les memes mois. La prevision recopie la derniere saison ; ce rapport dit de combien la croissance serait plus lente."""
+        ks = [sh(k, m) for m in range(1, j + 1)]
+        avg = [S.mean(v) for v in ([TG[y * 100 + x % 100] for y in range(2019, 2026) if TG.get(y * 100 + x % 100)] for x in ks) if v]
+        ls = [TG.get(sh(x, -12)) for x in ks]
+        if len(avg) < len(ks) or not all(ls):
+            return None
+        return S.mean(avg) / S.mean(ls)
+
+    def threshold(k, j, decay, slow=False):
         """poids vif a partir duquel un poisson atteint 6 kg vide en j mois, aux conditions normales (+ anomalie amortie si decay)"""
         an = anomaly(k) if decay else 0.0
         dd = 0.0
@@ -130,16 +140,21 @@ def main():
         norm = [x for x in norm if x]
         if not norm:
             return None
-        cube = (TARGET * 1000) ** (1 / 3) - S.mean(norm) * dd / 1000
+        mult = 1.0
+        if slow:
+            mult = tgc_back_to_normal(k, j)
+            if mult is None:
+                return None
+        cube = (TARGET * 1000) ** (1 / 3) - S.mean(norm) * mult * dd / 1000
         return cube ** 3 / 1000 if cube > 0 else None
     cacheB = {}
 
-    def basis(k, js, decay=False):
-        key = (k, js, decay)
+    def basis(k, js, decay=False, slow=False):
+        key = (k, js, decay, slow)
         if key not in cacheB:
             v, ws = 0.0, []
             for j in js:
-                w = threshold(k, j, decay)
+                w = threshold(k, j, decay, slow)
                 if w is None:
                     v = None
                     break
@@ -203,13 +218,16 @@ def main():
         Rd = ratios(last, js, 'dd', True)
         ly = H(sh(last, -12), js)
         f = S.mean(R) * b
+        bn = basis(last, js, False, True)[0]          # stock d'aujourd'hui si la croissance retombe au TGC moyen 2019-2025
         months = []
         for j in js:
             Rj = [hv[sh(p, j)] / basis(p, js)[0] for p in K if p % 100 == last % 100 and p < last and p >= 201901 and sh(p, j) <= last and basis(p, js)[0] and hvol[sh(p, j)] > 0]
             months.append({'k': sh(last, j), 'fcst': round(S.mean(Rj) * b, 1) if Rj else None, 'fcst_last_season': round(Rj[-1] * b, 1) if Rj else None,
+                           'fcst_normal_tgc': round(Rj[-1] * bn, 1) if Rj and bn else None,
                            'ly': round(hv[sh(last, j - 12)], 1) if hvol[sh(last, j - 12)] else None})
         fc.append({'label': lab, 'span': f'{ml(sh(last, js[0]))} – {ml(sh(last, js[-1]))}', 'threshold_live_kg': [round(w, 2) for w in ws], 'threshold_gutted_kg': [round(w * GUT, 2) for w in ws],
-                   'basis_kt': round(b, 1), 'basis_ly_kt': round(basis(sh(last, -12), js)[0] or 0, 1),
+                   'basis_kt': round(b, 1), 'basis_normal_tgc_kt': round(bn, 1) if bn else None,
+                   'tgc_normal_vs_last_season': [round(x, 3) if x else None for x in (tgc_back_to_normal(last, j) for j in js)], 'basis_ly_kt': round(basis(sh(last, -12), js)[0] or 0, 1),
                    'fcst': round(f, 1), 'fcst_last_season': round(R[-1] * b, 1), 'lo': round(min(R) * b, 1), 'hi': round(max(R) * b, 1), 'ly': round(ly, 1) if ly else None, 'chg': round(100 * (f / ly - 1), 1) if ly else None,
                    'fcst_if_anomaly_persists': round(S.mean(Rd) * bd, 1) if Rd and bd else None, 'temp_anomaly_c': round(anomaly(last), 2),
                    'years': len(R), 'months': months, 'mape': tests[lab]['mape'], 'mape_fixed4': tests[lab]['mape_fixed4'], 'naive_mape': tests[lab]['naive_mape']})

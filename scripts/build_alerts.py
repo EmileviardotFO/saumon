@@ -227,6 +227,42 @@ def data_alerts(state):
     return out
 
 
+def growth_alerts(state):
+    """Norvege, ce qui fait les gros poissons (data/growth_watch.json) : un message a chaque registre (croissance contre
+    2019-2025, tonnes contre nombre de poissons, mortalite des 3 kg+), « flash » si la croissance repasse sous +5 % ou si la
+    mortalite des gros repasse au-dessus de sa moyenne 2019-2025 des memes mois ; et une alerte quand une part notable des 3 kg+ est dans une mer
+    trop froide (< 6 degres) ou trop chaude (> 14 degres), au plus une fois par mois."""
+    W = load('growth_watch.json')
+    if not W or not W.get('growth') or not W.get('months'):
+        return []
+    out = []
+    reg = W['meta']['register']
+    g, m = W['growth'][-1], W['months'][-1]
+    if state.get('growth_register') != reg:
+        first = 'growth_register' not in state
+        state['growth_register'] = reg
+        l3 = [x for x in W['growth'][-3:] if x.get('big_mort') is not None and x.get('big_mort_2019_2025') is not None]
+        mort = sum(x['big_mort'] for x in l3) / len(l3) if l3 else None
+        usual = sum(x['big_mort_2019_2025'] for x in l3) / len(l3) if l3 else None
+        slow, sick = g['vs_normal'] < 5, mort is not None and mort > usual      # mortalite des gros au-dessus de la normale de saison
+        if not first:
+            title = ('Growth back near normal · ' if slow else 'Big fish dying more · ' if sick else '') + f"Norway register {g['label']}: growth {g['vs_normal']:+.0f} % against 2019–2025"
+            body = (f"TGC {g['tgc']:.2f} against {g['tgc_2019_2025']:.2f}. Harvest {m['kt_chg']:+.0f} % in tonnes, {m['fish_chg']:+.0f} % in fish, {m['w']:.2f} kg gutted ({m['w_chg']:+.0f} %)."
+                    + (f" Fish of 3 kg+ lose {mort:.1f} % a month ({usual:.1f} % usual)." if mort is not None else ''))
+            out.append({'id': f'growth-{reg}', 'cat': 'supply', 'basin': 'NO', 'flash': slow or sick, 'title': title[:90], 'body': body[:180], 'screen': 'no_gen'})
+    wk = W.get('week') or {}
+    month = dt.date.today().strftime('%Y%m')
+    for key, cur, ly, word, thr in (('cold', wk.get('cold_pct'), wk.get('cold_pct_ly'), 'below', W['meta']['cold_c']), ('hot', wk.get('hot_pct'), wk.get('hot_pct_ly'), 'above', W['meta']['hot_c'])):
+        if cur is None or cur < 20 or cur - (ly or 0) < 10 or state.get(f'growth_{key}') == month:
+            continue
+        state[f'growth_{key}'] = month
+        out.append({'id': f'growth-{key}-{month}', 'cat': 'supply', 'basin': 'NO', 'flash': True,
+                    'title': f"Norway: {cur:.0f} % of big fish in a sea {word} {thr:g} °C",
+                    'body': f"Week {wk['week']}: {cur:.0f} % of the 3 kg+ stock against {ly or 0:.0f} % a year earlier. Past that threshold big fish have grown at least 10 % less: fewer 6 kg+ ahead.",
+                    'screen': 'no_gen'})
+    return out
+
+
 def brief_alerts(state):
     b = load('basin_briefs.json', {}) or {}
     gen = (b.get('meta') or {}).get('generated', '')[:10]
@@ -246,7 +282,7 @@ def main():
     ids = {a['id'] for a in alerts}
     recent = [a['title'] for a in alerts if a['cat'] == 'supply'][:20]
     sup, how = supply_alerts(state, recent)
-    new = [a for a in sup + price_alerts(state) + data_alerts(state) + brief_alerts(state) if a['id'] not in ids]
+    new = [a for a in sup + price_alerts(state) + data_alerts(state) + growth_alerts(state) + brief_alerts(state) if a['id'] not in ids]
     stamp = now().replace(microsecond=0).isoformat().replace('+00:00', 'Z')
     for a in new:
         a['date'] = stamp

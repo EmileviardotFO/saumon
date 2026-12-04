@@ -3035,8 +3035,38 @@ def no_generations():
     head = {'label': f"6 kg+ expected in {nxt['label']}, kt gutted (estimated from the register)", 'value': nxt['vals'][3],
             'change': pct(nxt['vals'][3], nxt['vals'][2]), 'cur': nxt['vals'][2], 'cur_label': 'same quarter a year earlier'} if nxt else None
     G = load('generations.json')
+    # tonnes contre nombre de poissons, croissance contre la normale, seuils de temperature (scripts/build_growth_watch.py)
+    W = load('growth_watch.json') or {}
+    charts, sections = [], []
+    if W.get('months'):
+        M = W['months'][-12:]
+        ser = [['a year earlier', '#c9cdd6'], ['this year', '#185FA5']]
+        charts.append({'title': 'Fish harvested by month, million fish', 'series': ser,
+                       'groups': [{'label': m['label'], 'vals': [m['fish_m_ly'], m['fish_m']]} for m in M],
+                       'note': 'Number of fish taken out for harvest, biomass register. Compare with the tonnes below: when tonnes rise faster than fish, the extra volume is weight.'})
+        charts.append({'title': 'Harvest by month, thousand tonnes gutted', 'series': ser,
+                       'groups': [{'label': m['label'], 'vals': [m['kt_ly'], m['kt']]} for m in M], 'note': 'Same register, same months.'})
+        charts.append({'title': 'Average weight of harvested fish, kg gutted', 'series': ser,
+                       'groups': [{'label': m['label'], 'vals': [m['w_ly'], m['w']]} for m in M], 'note': 'Tonnes divided by fish.'})
+        sg = lambda v: '–' if v is None else f'{v:+.1f} %'
+        sections.append({'title': 'Tonnes against fish, change on a year earlier', 'cols': ['Month', 'Tonnes', 'Fish', 'Weight'],
+                         'rows': [[m['label'], sg(m['kt_chg']), sg(m['fish_chg']), sg(m['w_chg'])] for m in reversed(M)],
+                         'note': 'Weight = average gutted weight of harvested fish.'
+                                 + (f" Fresh exports, weeks {W['exports']['weeks']}: {W['exports']['chg']:+.1f} % in tonnes on a year earlier (SSB); customs count tonnes, not fish." if W.get('exports') else '')})
+    if W.get('growth'):
+        Gm = W['growth'][-12:]
+        charts.append({'title': 'Growth per degree-day (TGC) by month', 'series': [['2019–2025 average', '#c9cdd6'], ['this year', '#185FA5']],
+                       'groups': [{'label': x['label'], 'vals': [x['tgc_2019_2025'], x['tgc']]} for x in Gm],
+                       'note': 'The first thing to watch at each register. The forecast assumes this winter grows like the last one; the summary gives the figures if growth falls back to the grey bars.'})
+    if W.get('bands'):
+        wk = W.get('week') or {}
+        sections.append({'title': 'Sea temperature and growth of fish of 3 kg and more', 'cols': ['Sea', 'g a day', 'Against best', 'Deaths a month'],
+                         'rows': [[f"{b['lo']}–{b['hi']} °C", f"{b['g_day']:.1f}", 'best' if b['vs_best'] == 0 else f"{b['vs_best']:+d} %", f"{b['mort']:.1f} %"] for b in W['bands']],
+                         'note': f"Every zone and month since 2018. Two thresholds: above {W['meta']['hot_c']:g} °C and below {W['meta']['cold_c']:g} °C big fish grow clearly less. "
+                                 + (f"Week {wk['week']}: zones run from {wk['zone_min']} to {wk['zone_max']} °C; {wk['cold_pct']:.0f} % of the 3 kg+ stock is below {W['meta']['cold_c']:g} °C and {wk['hot_pct']:.0f} % above {W['meta']['hot_c']:g} °C. " if wk.get('cold_pct') is not None else '')
+                                 + 'Averages by zone with surface temperature: an association, not a proven cause.'})
     return view('NO', 'Norway', 'production.html', G['meta'].get('generated'), f"register to {g['register']}",
-                'after each monthly register', None, gen=g, intro='', key_figure=head,
+                'after each monthly register', None, gen=g, intro='', key_figure=head, charts=charts, sections=sections,
                 method=('Biomass register (Fiskeridirektoratet), zone x generation x month; BarentsWatch sea temperature; '
                         'Mattilsynet grades; SSB and spot prices for the checks. Sizes are estimated from average weights.'))
 

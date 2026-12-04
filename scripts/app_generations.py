@@ -71,11 +71,13 @@ def quarters(stock_file, last):
     # Prevision centrale : le stock de gros poissons d'aujourd'hui x ce que le meme stock a donne la saison derniere
     # (la Norvege ne suit plus le rythme 2019-2024 : generations en avance, pas de creux de printemps depuis deux saisons).
     # F_old garde l'ancienne regle (moyenne de toutes les annees passees), citee comme le cas « retour a l'ancien rythme ».
-    F, F_old = {}, {}
+    F, F_old, F_norm = {}, {}, {}
     for f in (X.get('forecast') or []) + (X.get('forecast_ext') or []):
         for m in f.get('months', []):
             if m.get('fcst') is not None:
                 F_old[m['k']] = m['fcst']
+                if m.get('fcst_normal_tgc') is not None:      # croissance retombee au TGC moyen 2019-2025
+                    F_norm[m['k']] = m['fcst_normal_tgc']
                 F[m['k']] = m.get('fcst_last_season') if m.get('fcst_last_season') is not None else m['fcst']
 
     def q(y, n, src=None):
@@ -96,6 +98,7 @@ def quarters(stock_file, last):
         g = {'label': f'Q{n} {str(y)[2:]}', 'vals': vals + [cur], 'years': [y - 3, y - 2, y - 1, y], 'forecast': fc}
         if fc:
             g['old_pattern'] = q(y, n, F_old)[0]
+            g['normal_tgc'] = q(y, n, F_norm)[0]
         groups.append(g)
     errs, recent = [], []
     for lab, t in (X.get('tests') or {}).items():
@@ -350,6 +353,18 @@ def main_blocks():
             if all(g.get('old_pattern') for g in fc):
                 pts.append('If the old pattern came back: ' + ', '.join(f"{g['label']} {g['old_pattern']:.0f} kt" for g in fc)
                            + ' of 6 kg+, with a dip in spring. Each new register says which path we are on.')
+            if all(g.get('normal_tgc') for g in fc):
+                pts.append('If growth fell back to its 2019–2025 average (TGC, growth per degree-day): '
+                           + ', '.join(f"{g['label']} {g['normal_tgc']:.0f} kt ({pct(g['normal_tgc'], g['vals'][2]):+.0f} % on a year)" for g in fc)
+                           + ' of 6 kg+. Fewer than the forecast, still more big fish than last year.')
+    W = load('growth_watch.json')
+    if W.get('growth') and W.get('months'):
+        gw_, mw_, yw_ = W['growth'][-1], W['months'][-1], W.get('year') or {}
+        l3 = [x for x in W['growth'][-3:] if x.get('big_mort') is not None and x.get('big_mort_2019_2025') is not None]
+        pts.append(f"First thing to watch, growth: TGC {gw_['tgc']:.2f} in {gw_['label']} against {gw_['tgc_2019_2025']:.2f} on average in 2019–2025 ({gw_['vs_normal']:+.0f} %)"
+                   + (f"; over three months fish of 3 kg and more lose {sum(x['big_mort'] for x in l3) / len(l3):.1f} % a month against {sum(x['big_mort_2019_2025'] for x in l3) / len(l3):.1f} % usually." if l3 else '.'))
+        pts.append(f"Tonnes against fish: {mw_['label']} harvest {mw_['kt_chg']:+.0f} % in tonnes but {mw_['fish_chg']:+.0f} % in number of fish, at {mw_['w']:.2f} kg gutted against {mw_['w_ly']:.2f} kg."
+                   + (f" {yw_['label']}: {yw_['kt_chg']:+.1f} % in tonnes, {yw_['fish_chg']:+.1f} % in fish: the extra volume is weight, not fish." if yw_.get('kt_chg') is not None else ''))
     t3 = G.get('tgc', {})
     nat = zones[0] if zones and zones[0]['po'] == 0 else None
     why = f"Why: G{old} weighs {st['w']:.2f} kg against {oly['w']:.2f} kg"
@@ -370,8 +385,7 @@ def main_blocks():
     oh = load('six_stock.json').get('out_of_history') or {}
     if misses and oh.get('tgc_vs_normal'):
         m0 = misses[0]['title'].split(': ')
-        pts.append(f"Risk: the last miss of the 6 kg+ forecast was {m0[1]} ({m0[0]}). Growth is now "
-                   f"{100 * (oh['tgc_vs_normal'] - 1):+.0f} % against normal, near the top of past years.")
+        pts.append(f"Risk: the last miss of the 6 kg+ forecast was {m0[1]} ({m0[0]}). Growth is near the top of past years: the forecast needs it to stay there.")
 
     # --- fermiers : recolte attendue des deux prochains mois et part de gros poissons (big_fish.json)
     BF = load('big_fish.json')
