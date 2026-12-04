@@ -11,7 +11,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-04T09:11",
-"last_pos": "2026-12-04T09:11"
+"last_pos": "2026-12-04T18:45"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -23,8 +23,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-03T15:42",
-"last_pos": "2026-12-04T09:11"
+"last_seen": "2026-12-04T18:45",
+"last_pos": "2026-12-04T18:45"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-01T13:35",
-"last_pos": "2026-12-04T09:11"
+"last_seen": "2026-12-04T18:45",
+"last_pos": "2026-12-04T18:45"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -88,11 +88,25 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-04T09:11"
+"last_seen": "2026-12-04T18:45",
+"last_pos": "2026-12-04T18:45"
+},
+"232032780": {
+"name": "KALLISTA HELEN",
+"cs": "MIOR4",
+"type": 90,
+"dest": "ROUSAY",
+"imo": null,
+"len": 26,
+"flag": "GB",
+"why": "name",
+"first_seen": "2026-12-04T18:45",
+"last_seen": "2026-12-04T18:45",
+"last_pos": "2026-12-04T18:45"
 }
 },
-"updated": "2026-12-04T09:11",
-"runs": 4,
+"updated": "2026-12-04T18:45",
+"runs": 5,
 "log": [
 [
 "2026-12-01T13:35",
@@ -132,6 +146,16 @@
 7,
 1,
 17,
+5
+],
+[
+"2026-12-04T18:45",
+1500,
+1057,
+106,
+8,
+1,
+18,
 5
 ]
 ]
