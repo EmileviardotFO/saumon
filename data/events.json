@@ -1,28 +1,28 @@
 {
  "meta": {
-  "generated": "2026-12-03",
+  "generated": "2026-12-04",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "ok 79 articles, 2 kept",
+   "www.kyst.no": "ok 86 articles, 2 kept",
    "www.fishfarmingexpert.com": "ok 67 articles, 2 kept",
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 59 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 2 kept",
-   "news.google.com (NO no #1)": "error: HTTPError: HTTP Error 429: Too Many Requests",
-   "news.google.com (NO no #2)": "ok 9 articles, 1 kept",
-   "news.google.com (CL es #3)": "ok 26 articles, 13 kept",
+   "news.google.com (NO no #1)": "ok 13 articles, 9 kept",
+   "news.google.com (NO no #2)": "ok 8 articles, 1 kept",
+   "news.google.com (CL es #3)": "ok 61 articles, 18 kept",
    "news.google.com (CL es #4)": "ok 5 articles, 2 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 10 articles, 4 kept",
-   "news.google.com (GB en #7)": "error: HTTPError: HTTP Error 429: Too Many Requests",
+   "news.google.com (IS en #6)": "ok 13 articles, 4 kept",
+   "news.google.com (GB en #7)": "ok 60 articles, 11 kept",
    "news.google.com (FO en #8)": "ok 8 articles, 2 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "error: HTTPError: HTTP Error 429: Too Many Requests",
-   "news.google.com (multi en #11)": "error: HTTPError: HTTP Error 429: Too Many Requests",
-   "news.google.com (CA en #12)": "error: HTTPError: HTTP Error 429: Too Many Requests",
-   "news.google.com (CA en #13)": "error: HTTPError: HTTP Error 429: Too Many Requests",
-   "news.google.com (CA en #14)": "error: HTTPError: HTTP Error 429: Too Many Requests",
-   "news.google.com (multi en #15)": "error: HTTPError: HTTP Error 429: Too Many Requests",
+   "news.google.com (CA en #10)": "ok 46 articles, 9 kept",
+   "news.google.com (multi en #11)": "ok 54 articles, 6 kept",
+   "news.google.com (CA en #12)": "ok 33 articles, 12 kept",
+   "news.google.com (CA en #13)": "ok 2 articles, 0 kept",
+   "news.google.com (CA en #14)": "ok 4 articles, 1 kept",
+   "news.google.com (multi en #15)": "ok 100 articles, 10 kept",
    "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
@@ -718,6 +718,20 @@
    "id": "99617034a063"
   },
   {
+   "date": "2026-11-11",
+   "title": "Norway to require daily salmon mortality data from January 2027",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOYUdTRlZxRmxnVU5GZ2xkZzlVd050elVsRnNNRlZHbjhuUVQ5amkxaTNKa2dTLVg5aFdoQnpMbzNvVnZYV05lU3U0RmRGdGtHeEZaeElUY3g1NGxHTHVZOTN4ekxZZjd2SXdJX1R5TkFUY1I1Y3dfV0Mwb0dvR3UwYm4wSlR2ZlJ5SG9qTFVWd01qSkVTMGZiMGZsekw5QU5YUUxEMXAxeTB3ZXY5?oc=5",
+   "source": "Undercurrent News",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "NO"
+   ],
+   "id": "71920ae3292d"
+  },
+  {
    "date": "2026-11-10",
    "title": "Ordenan prisión preventiva de imputados por la sustracción de 6 toneladas de salmón a Blumar",
    "url": "https://www.salmonexpert.cl/aysen-blumar-centro/ordenan-prision-preventiva-de-imputados-por-la-sustraccion-de-6-toneladas-de-salmon-a-blumar/2208683",
@@ -1349,6 +1363,20 @@
     "CL"
    ],
    "id": "64155b88d586"
+  },
+  {
+   "date": "2026-10-13",
+   "title": "SERNAPESCA fiscaliza manejo y traslado de 642 toneladas de salmones muertos asociados a floración algal en centros de cultivo de Magallanes.",
+   "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxPUUtXRTZiRTJHTnFQaEUwMWFhRTFvbUlhcUZ2V3V0LXhxSEdOejJGY2lFVVVuMG11X0M3RDBqb2I1S2N6dTZHMEhGTlNmcmZ5MG9EYk0wUkVoczUyQkktNW52djhvQWltZzBDNjFpZWR2dWFGSkxVRUg3LTRsazNWc1lpMHJpWGwwdVpTS1lEb3g2UXhnTElERHRuRDMzWDJjMTB5ZVlvTExFWjJyeEJlbEZMekVmRjlnWDhkR1NfQXhVME5PRHNNMWM1SGpkM2M5LV82X0hYdHVHb2tvVjg0NFMxemNiUGttdUJzYnAwckd6YTVfTXYtLWhNUk1DOUs3WjF6QVR5emxyaEk?oc=5",
+   "source": "OvejeroNoticias",
+   "lang": "es",
+   "causes": [
+    "algae"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "e044c4609581"
   },
   {
    "date": "2026-10-12",
@@ -2073,13 +2101,13 @@
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
    "2023-11": {
-    "reports": 61,
+    "reports": 55,
     "causes": {
-     "gill": 48,
-     "disease": 15,
+     "gill": 43,
      "treatment": 2,
      "jellyfish": 2,
-     "unspecified": 10
+     "unspecified": 10,
+     "disease": 12
     }
    },
    "2023-12": {
@@ -28410,74 +28438,6 @@
     ],
     "n": null,
     "pct": 1.86
-   },
-   {
-    "date": "2023-11-13",
-    "site": "Carness Bay",
-    "company": "Cooke Aquaculture Scotland Ltd",
-    "cause": "Gill Helath + Predator",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.17
-   },
-   {
-    "date": "2023-11-13",
-    "site": "Mill Bay",
-    "company": "Cooke Aquaculture Scotland Ltd",
-    "cause": "Gill Health",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 2.17
-   },
-   {
-    "date": "2023-11-13",
-    "site": "Sandwick",
-    "company": "Cooke Aquaculture Scotland Ltd",
-    "cause": "Gill Health + CMS",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.09
-   },
-   {
-    "date": "2023-11-13",
-    "site": "Vestness",
-    "company": "Cooke Aquaculture Scotland Ltd",
-    "cause": "Gill Health",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 5.18
-   },
-   {
-    "date": "2023-11-13",
-    "site": "Kyles Vuia",
-    "company": "Bakkafrost Scotland",
-    "cause": "Gill Health Related; Bacterial Disease (Furunculosis)",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.7
-   },
-   {
-    "date": "2023-11-13",
-    "site": "Portree Outer",
-    "company": "Bakkafrost Scotland",
-    "cause": "Viral Disease (CMS)",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.53
    }
   ]
  },
@@ -28505,7 +28465,7 @@
    "fish_m": 0.4,
    "tonnes": null,
    "company": "",
-   "note": "18 articles: Skjerper meldekravene for tap av fisk · Norway tightens reporting requirements for fish losses · News - Mowi faces court charges over hatchery death",
+   "note": "19 articles: Skjerper meldekravene for tap av fisk · Norway tightens reporting requirements for fish losses · News - Mowi faces court charges over hatchery death",
    "url": "https://www.kyst.no/dodfisk-mattilsynet/skjerper-meldekravene-for-tap-av-fisk/2208074",
    "src": "www.kyst.no",
    "auto": "press"
