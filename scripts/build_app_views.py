@@ -3057,8 +3057,8 @@ def no_generations():
     for zc in ((load('big_fish.json').get('ranking') or {}).get('zone_checks') or [])[::-1]:
         lab = lambda k: f"{MONTHS[k % 100 - 1][:3]} {k // 100}"
         sections.append({'title': f"Did the zone forecast hold? 6 kg+ in {lab(zc['month'])}", 'cols': ['Zone', 'kt', 'Forecast', 'Actual', 'Gap'],
-                         'rows': [[f"{r['po']} {ZN.get(r['po'], '')}".strip(), f"{r['harvest_t'] / 1000:.1f}", f"{r['forecast_share6']:.0f} %", f"{r['actual_share6']:.0f} %",
-                                   f"{r['forecast_share6'] - r['actual_share6']:+.0f} pt"] for r in zc['zones']]
+                         'rows': [[ZN.get(r['po']) or f"Zone {r['po']}", f"{r['harvest_t'] / 1000:.1f}", f"{r['forecast_share6']:.0f} %", f"{r['actual_share6']:.0f} %",
+                                   f"{round(r['forecast_share6']) - round(r['actual_share6']):+d} pt"] for r in zc['zones']]
                                  + [['Norway', '', f"{zc['norway']['forecast_share6']:.0f} %", f"{zc['norway']['actual_share6']:.0f} %", f"{zc['norway']['forecast_share6'] - zc['norway']['actual_share6']:+.0f} pt"]],
                          'note': f"Share of the zone's harvest at 6 kg+ gutted, forecast with the {lab(zc['made_from'])} register, against the register. Average gap {zc['mean_gap_pts']:.1f} points "
                                  f"({zc['mean_gap_last_year_rule_pts']:.1f} if we had simply copied last year). The register gives sizes by zone only: nothing is published by farmer, so farmers are no longer shown."})
