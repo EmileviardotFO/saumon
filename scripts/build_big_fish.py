@@ -34,7 +34,27 @@ GUT = 0.888
 CV = 0.27
 # Societes rattachees a leur groupe (le registre les liste a part) : Ocean Farming AS (Ocean Farm 1, a Håbranden) appartient a
 # SalMar a 93,4 % ; Mariculture AS (Smart Fish Farm, site « Frøya » en mer de Norvege) est une filiale de SalMar Aker Ocean.
-GROUPE = {'ocean farming as': 'SalMar', 'mariculture as': 'SalMar'}
+# Arctic Offshore Farming AS appartient a SalMar (heritee de NRS en 2022) : le registre range sous ce nom six fermes de SalMar
+# de la zone 11, ou sont posees ses licences ; sans ce rattachement SalMar n'y avait plus que 2 fermes et 1 800 t en deux mois.
+GROUPE = {'ocean farming as': 'SalMar', 'mariculture as': 'SalMar', 'arctic offshore farming as': 'SalMar'}
+# Nom commercial des eleveurs que le registre liste sous leur raison sociale. Seuls les noms surs sont remplaces ; pour les
+# autres on retire la forme juridique (AS, A/S, ANS) et les majuscules.
+NOM = {'salaks produksjon as': 'Salaks', 'holmøy havbruk as': 'Holmøy (Eidsfjord Sjøfarm)', 'kleiva fiskefarm as': 'Kleiva',
+       'gratanglaks as': 'Gratanglaks', 'lovundlaks sjø as': 'Lovundlaks', 'bolaks fjordbruk as': 'Bolaks',
+       'flakstadvåg laks as': 'Flakstadvåg Laks', 'seashore sjø as': 'Seashore', 'firda havbruk as': 'Firda Seafood',
+       'firda eiendom as': 'Firda Seafood', 'egil kristoffersen & sønner as': 'Egil Kristoffersen & Sønner',
+       'as knutshaugfisk': 'Knutshaugfisk', 'marø havbruk a/s': 'Marø Havbruk', 'biomar a.s.': 'BioMar (research)',
+       'ewos innovation as': 'Cargill (research)', 'falk og magnar vilnes ans': 'Vilnes'}
+
+
+def nom_commercial(v):
+    k = (v or '').lower()
+    if k in GROUPE: return GROUPE[k]
+    if k in NOM: return NOM[k]
+    if v and v.upper() == v:                       # raison sociale en majuscules : on la nettoie
+        t = re.sub(r'^AS\s+|\s+(AS|A/S|ASA|ANS|SA)$', '', v.strip()).title()
+        return re.sub(r'\b(Og|I|Av)\b', lambda m: m.group(0).lower(), t)
+    return v
 # Sites qui recoivent des poissons deja grands, transferes d'un autre site : leur cycle commence avec des poissons de plusieurs mois.
 # Havfarm 1 « Jostein Albert » (Nordlaks, site 39777 Ytre Hadseløya) recoit des saumons d'environ 2 kg -> environ 9 mois de croissance.
 DECALAGE = {'39777': 9.0}
@@ -55,7 +75,7 @@ def main():
     d = json.load(io.open(DATA, encoding='utf-8'))
     st = json.load(io.open(STAT, encoding='utf-8'))
     R, C = d['bw_register'], d['cohort']
-    R['site_org'] = {k: GROUPE.get((v or '').lower(), v) for k, v in R['site_org'].items()}
+    R['site_org'] = {k: nom_commercial(v) for k, v in R['site_org'].items()}
     y0, w0 = map(int, st['first'].split('-'))
     n = max(len(v) for v in st['sites'].values())
     weeks = [dt.date.fromisocalendar(y0, w0, 1) + dt.timedelta(weeks=i) for i in range(n)]
@@ -95,6 +115,9 @@ def main():
         return A[lo] if hi == lo else A[lo] + (A[hi] - A[lo]) * (a - lo) / (hi - lo)
 
     def debut(s, i):
+        # une ou deux semaines sans declaration ne vident pas une ferme (Nordlaks n'avait rien declare en semaine 48 de 2026 :
+        # ses 20 fermes actives sortaient du classement) ; trois semaines de suite, si.
+        while i < len(s) and i >= 1 and s[i] == '-' and 'a' in s[max(0, i - 2):i] and 'f' not in s[max(0, i - 2):i]: i -= 1
         if i >= len(s) or s[i] != 'a': return None
         j, gap, k = i, 0, i
         while k >= 0:

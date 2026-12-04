@@ -53,7 +53,7 @@ GROUPS = [
     ('ERKO', 'Erko Seafood'), ('KOBBEVIK', 'Kobbevik og Furuholmen'),
     ('WENBERG', 'Wenberg'), ('ENGESUND', 'Engesund'), ('HOFSETH', 'Hofseth'),
     ('FROSTMANN', 'Frøy / Frostmann'), ('ROYAL SALMON', 'SalMar'),
-    ('ARNØY', 'SalMar'), ('ICELANDIC', 'SalMar'), ('SØRSMOLEN', 'Sørsmolen'),
+    ('ARNØY', 'SalMar'), ('ARCTIC OFFSHORE', 'SalMar'), ('ICELANDIC', 'SalMar'), ('SØRSMOLEN', 'Sørsmolen'),
     ('LUMARINE', 'Lumarine'), ('SELSØYVIK', 'Selsøyvik'), ('STEINVIKFISK', 'Steinvik'),
     ('TRONDSEN', 'Trondsen'), ('BÅTSFJORD', 'Båtsfjord'), ('GÅSØ', 'Gåsø'),
     ('OSMUNDSEN', 'Osmundsen'), ('SMØLA', 'Smøla Klekkeri'),
