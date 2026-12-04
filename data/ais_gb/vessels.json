@@ -10,8 +10,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-03T15:42",
-"last_pos": "2026-12-03T15:42"
+"last_seen": "2026-12-04T09:11",
+"last_pos": "2026-12-04T09:11"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -24,7 +24,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-03T15:42",
-"last_pos": "2026-12-03T15:42"
+"last_pos": "2026-12-04T09:11"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -50,7 +50,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-01T13:35",
-"last_pos": "2026-12-03T15:42"
+"last_pos": "2026-12-04T09:11"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -63,7 +63,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-03T15:42",
-"last_pos": "2026-12-03T15:42"
+"last_pos": "2026-12-04T09:11"
 },
 "235040075": {
 "name": "MARGARET SINCLAIR",
@@ -76,11 +76,23 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-03T15:42",
-"last_pos": "2026-12-03T15:42"
+"last_pos": "2026-12-04T09:11"
+},
+"257125430": {
+"name": "RONJA CHRISTOPHER",
+"cs": "LFVA",
+"type": 70,
+"dest": "FISHFARMS",
+"imo": 9878955,
+"len": 70,
+"flag": "NO",
+"why": "destination",
+"first_seen": "2026-12-04T09:11",
+"last_seen": "2026-12-04T09:11"
 }
 },
-"updated": "2026-12-03T15:42",
-"runs": 3,
+"updated": "2026-12-04T09:11",
+"runs": 4,
 "log": [
 [
 "2026-12-01T13:35",
@@ -110,6 +122,16 @@
 6,
 2,
 23,
+5
+],
+[
+"2026-12-04T09:11",
+1500,
+1055,
+87,
+7,
+1,
+17,
 5
 ]
 ]
