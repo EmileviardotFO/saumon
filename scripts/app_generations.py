@@ -442,7 +442,9 @@ def main_blocks():
         'what_is_6kg': ("Not weighed: each month's harvest by zone and generation, at its average weight, spread over sizes "
                         "with a usual spread (lognormal, CV 0.27). The share of 6 kg+ in spot sales is the check."),
         'grades': grades, 'smolt': smolt, 'tgc': tgcm, 'growth': growth,
-        'map': load('no_zones_map.json'), 'zones': zones, 'factors': factors, 'farmers': farmers,
+        # Le decoupage par eleveur n'est plus affiche : la taille des poissons n'est publiee que par zone, et la repartition du
+        # modele entre eleveurs ne fait guere mieux qu'un partage a la capacite (12,4 contre 13,4 points d'erreur).
+        'map': load('no_zones_map.json'), 'zones': zones, 'factors': factors, 'farmers': None,
     }
 
 

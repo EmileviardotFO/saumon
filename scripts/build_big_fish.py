@@ -568,6 +568,24 @@ def main():
                     if act[po][0] < 2000: continue
                     pz, az = f(po), parts(act, po)
                     if pz and az: bt[m]['z56'].append(pz[0] - az[0]); bt[m]['z6'].append(pz[1] - az[1])
+    # ---- controle par zone des deux derniers mois publies : part de 6 kg+ prevue un mois avant (methode G) contre le registre.
+    # C'est le seul controle reel : le registre donne tonnes et poids par zone, jamais par eleveur.
+    prv = lambda k: k - 1 if k % 100 > 1 else (k // 100 - 1) * 100 + 12
+    zone_checks = []
+    for t in (prv(dern), dern):
+        o, act = prv(t), recolte(t)
+        rows_z = []
+        for po in sorted(act):
+            if act[po][0] < 1500: continue
+            fz, az, lz = methode_G(o, t, po), parts(act, po), parts(recolte(t - 100), po)
+            if fz and az:
+                rows_z.append({'po': po, 'harvest_t': round(act[po][0]), 'forecast_share6': round(fz[1], 1), 'actual_share6': round(az[1], 1),
+                               'forecast_share56': round(fz[0], 1), 'actual_share56': round(az[0], 1), 'ly_share6': round(lz[1], 1) if lz else None})
+        fn, an = methode_G(o, t), parts(act)
+        if rows_z and fn and an:
+            zone_checks.append({'month': t, 'made_from': o, 'zones': rows_z, 'norway': {'forecast_share6': round(fn[1], 1), 'actual_share6': round(an[1], 1)},
+                                'mean_gap_pts': round(sum(abs(r['forecast_share6'] - r['actual_share6']) for r in rows_z) / len(rows_z), 1),
+                                'mean_gap_last_year_rule_pts': round(sum(abs(r['ly_share6'] - r['actual_share6']) for r in rows_z if r['ly_share6'] is not None) / max(1, sum(1 for r in rows_z if r['ly_share6'] is not None)), 1)})
     mae = lambda L: round(sum(abs(x) for x in L) / len(L), 1) if L else None
     test_calibres = {m: {k2: mae(v) for k2, v in r.items()} | {'bias6': round(sum(r['nat6']) / len(r['nat6']), 1) if r['nat6'] else None} for m, r in bt.items()}
     zt = collections.defaultdict(lambda: [0.0, 0.0, 0.0])
@@ -627,8 +645,8 @@ def main():
     # ---- bilan par eleveur : prevision archivee contre « constate » quand le registre des mois prevus est publie ----
     # Constate = la recolte reelle de chaque zone ce mois-la (registre : tonnes et calibres), repartie entre les eleveurs selon la capacite
     # des sites qu'ils ont reellement vides ce mois-la (statut hebdomadaire BarentsWatch). La taille des poissons par eleveur n'est publiee
-    # nulle part : dans une zone, chaque eleveur recoit le calibre reel de la zone. Juste pour un eleveur qui domine sa zone (Nordlaks en
-    # zone 9...), approche pour les autres ; l'ecart de rythme d'un eleveur se lit donc surtout dans le choix des zones et des mois.
+    # nulle part : dans une zone, chaque eleveur recoit le calibre reel de la zone. Ce n'est donc PAS une mesure de l'eleveur (Nordlaks ne tient
+    # que 23 % de la capacite de la zone 9) : ce bilan n'est plus publie, il ne sert qu'en interne ; l'ecart de rythme d'un eleveur se lit donc surtout dans le choix des zones et des mois.
     def constate(mois_cibles):
         res = collections.defaultdict(lambda: [0.0, 0.0, 0.0])
         for ym in mois_cibles:
@@ -742,7 +760,8 @@ def main():
                     'method': 'site age from fallow history (BarentsWatch) x zone growth curve (biomass register) x measured harvest chance by age'},
            'zones': zones,
            'ranking': {'months': cibles, 'register_month': dern, 'farmers': classement, 'norway': resume, 'ytd': ytd_share,
-                       'zone_share': part_zones, 'gut': GUT, 'checks': controles, 'farmer_checks': bilan, 'reservoir': {'register_month': max(res_hist) if res_hist else None, 'week': now.isoformat(), 'farmers': reservoir_eleveurs}, 'test_sizes': test_calibres, 'nowcast': nowcast_out, 'test_farmers': test_eleveurs,
+                       'zone_share': part_zones, 'gut': GUT, 'checks': controles, 'zone_checks': zone_checks, 'farmer_checks': [],
+                       'farmer_checks_note': 'Removed: no size is published by farmer. The former "found" figure was the average size mix of the farmer\'s zones, not a measurement. See zone_checks.', 'reservoir': {'register_month': max(res_hist) if res_hist else None, 'week': now.isoformat(), 'farmers': reservoir_eleveurs}, 'test_sizes': test_calibres, 'nowcast': nowcast_out, 'test_farmers': test_eleveurs,
                        'method': 'size mix: half the last reported month, half the last month plus last year\'s seasonal change (tested best); '
                                  'shared between farmers by site capacity x harvest chance x size mix at the estimated weight; ILA and PD adjust timing and weight'},
            'cycles': {'since': '2023-01-01', 'min_cycles': 3, 'farmers': sorted(cyc, key=lambda c: (c['po'], -c['cycles'])),

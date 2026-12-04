@@ -3053,6 +3053,15 @@ def no_generations():
                          'rows': [[m['label'], sg(m['kt_chg']), sg(m['fish_chg']), sg(m['w_chg'])] for m in reversed(M)],
                          'note': 'Weight = average gutted weight of harvested fish.'
                                  + (f" Fresh exports, weeks {W['exports']['weeks']}: {W['exports']['chg']:+.1f} % in tonnes on a year earlier (SSB); customs count tonnes, not fish." if W.get('exports') else '')})
+    ZN = {z['po']: z['name'] for z in g.get('zones', []) if z.get('po')}
+    for zc in ((load('big_fish.json').get('ranking') or {}).get('zone_checks') or [])[::-1]:
+        lab = lambda k: f"{MONTHS[k % 100 - 1][:3]} {k // 100}"
+        sections.append({'title': f"Did the zone forecast hold? 6 kg+ in {lab(zc['month'])}", 'cols': ['Zone', 'kt', 'Forecast', 'Actual', 'Gap'],
+                         'rows': [[f"{r['po']} {ZN.get(r['po'], '')}".strip(), f"{r['harvest_t'] / 1000:.1f}", f"{r['forecast_share6']:.0f} %", f"{r['actual_share6']:.0f} %",
+                                   f"{r['forecast_share6'] - r['actual_share6']:+.0f} pt"] for r in zc['zones']]
+                                 + [['Norway', '', f"{zc['norway']['forecast_share6']:.0f} %", f"{zc['norway']['actual_share6']:.0f} %", f"{zc['norway']['forecast_share6'] - zc['norway']['actual_share6']:+.0f} pt"]],
+                         'note': f"Share of the zone's harvest at 6 kg+ gutted, forecast with the {lab(zc['made_from'])} register, against the register. Average gap {zc['mean_gap_pts']:.1f} points "
+                                 f"({zc['mean_gap_last_year_rule_pts']:.1f} if we had simply copied last year). The register gives sizes by zone only: nothing is published by farmer, so farmers are no longer shown."})
     if W.get('growth'):
         Gm = W['growth'][-12:]
         charts.append({'title': 'Growth per degree-day (TGC) by month', 'series': [['2019–2025 average', '#c9cdd6'], ['this year', '#185FA5']],
