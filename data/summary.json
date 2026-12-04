@@ -1,9 +1,9 @@
 {
  "meta": {
-  "built": "2026-12-03T11:19+00:00",
+  "built": "2026-12-04T16:24+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
- "lead": "Supply grows +6 % in 2026 across the seven basins and −0.1 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in UK, Brazil, Japan; USA and Israel are flat or down.",
+ "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA and Israel are flat or down.",
  "signals": [
   {
    "basin": "Chile · El Niño",
@@ -79,13 +79,13 @@
   }
  ],
  "supply": {
-  "world": 5.8,
-  "world_next": -0.1,
-  "world_kt": 2900,
+  "world": 5.9,
+  "world_next": -0.0,
+  "world_kt": 2910,
   "basins": [
    [
     "Iceland",
-    19.3
+    19.8
    ],
    [
     "Canada",
@@ -114,9 +114,13 @@
   ]
  },
  "demand": {
-  "world": 6.8,
+  "world": 7.4,
   "to": 202610,
   "markets": [
+   [
+    "Japan",
+    19.7
+   ],
    [
     "UK",
     16.5
@@ -126,16 +130,16 @@
     14.7
    ],
    [
-    "Japan",
-    13.4
-   ],
-   [
     "EU",
-    7.5
+    7.9
    ],
    [
     "Thailand",
     6.6
+   ],
+   [
+    "Canada",
+    2.7
    ],
    [
     "USA",
@@ -144,10 +148,6 @@
    [
     "Israel",
     -0.6
-   ],
-   [
-    "Canada",
-    -2.1
    ]
   ]
  },
@@ -160,7 +160,7 @@
    "lo": -2.1,
    "hi": 4.2,
    "sea": [
-    -0.2,
+    -0.3,
     0.8
    ],
    "tab": "outlook"
@@ -186,7 +186,7 @@
    "lo": -4.2,
    "hi": 9.6,
    "sea": [
-    0.1,
+    0.0,
     0.4
    ],
    "tab": "scotland"
@@ -199,34 +199,34 @@
    "lo": -5,
    "hi": 5,
    "sea": [
-    0.3,
-    0.3
+    0.2,
+    0.2
    ],
    "tab": "faroe"
   },
   {
    "basin": "Iceland",
-   "v2026": 65.1,
-   "chg2026": 19.3,
-   "chg2027": -7.4,
-   "lo": -14.4,
-   "hi": -2.4000000000000004,
+   "v2026": 58.0,
+   "chg2026": 19.8,
+   "chg2027": -6.7,
+   "lo": -14.0,
+   "hi": -1.7000000000000002,
    "sea": [
     0.2,
-    0.3
+    0.2
    ],
    "tab": "iceland"
   },
   {
    "basin": "Canada",
-   "v2026": 74.8,
+   "v2026": 92.6,
    "chg2026": 14.2,
    "chg2027": 0.1,
    "lo": -6.9,
    "hi": 5.1,
    "sea": [
-    -1.1,
-    0.2
+    -1.2,
+    0.1
    ],
    "tab": "canada"
   },
@@ -461,6 +461,49 @@
    "lang": "es"
   },
   {
+   "date": "2026-12-03",
+   "title": "Another jump for salmon prices",
+   "url": "https://www.fishfarmingexpert.com/akvafakta-farmed-cod-norwegian-salmon/another-jump-for-salmon-prices/2220147",
+   "source": "fishfarmingexpert.com",
+   "n_sources": 2,
+   "basins": [
+    "NO",
+    "US"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "en"
+  },
+  {
+   "date": "2026-12-03",
+   "title": "Nok et hopp for lakseprisen",
+   "url": "https://www.kyst.no/eksport-laksepris-torsk/nok-et-hopp-for-lakseprisen/2219939",
+   "source": "kyst.no",
+   "n_sources": 2,
+   "basins": [
+    "NO"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "no"
+  },
+  {
+   "date": "2026-12-03",
+   "title": "Surge in Polish salmon exports headlines Norway’s November as China growth slows",
+   "url": "https://www.undercurrentnews.com/2026/12/03/surge-in-polish-salmon-exports-headlines-norways-november-as-china-growth-slows/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
+   "basins": [
+    "NO"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "en"
+  },
+  {
    "date": "2026-12-02",
    "title": "Venta de Salmones Blumar al holding Agrosuper se concretaría el segundo trimestre de 2027",
    "url": "https://www.salmonexpert.cl/adquisicion-agrosuper-aranceles/venta-de-salmones-blumar-al-holding-agrosuper-se-concretaria-el-segundo-trimestre-de-2027/2218915",
@@ -500,50 +543,6 @@
    "themes": [
     "market",
     "feed"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-01",
-   "title": "Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after smolt deaths",
-   "url": "https://www.fishfarmingexpert.com/harvest-guidance-iceland-kaldvik/kaldvik-cuts-2028-harvest-guidance-by-5000-tonnes-after-smolt-deaths/2218609",
-   "source": "fishfarmingexpert.com",
-   "n_sources": 2,
-   "basins": [
-    "IS"
-   ],
-   "themes": [
-    "biology",
-    "companies"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-01",
-   "title": "Japan’s Hokkaido chum salmon roe output falls below 10% of 2022 levels as import reliance grows",
-   "url": "https://www.undercurrentnews.com/2026/12/01/japans-hokkaido-chum-salmon-roe-output-falls-below-10-of-2022-levels-as-import-reliance-grows/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "global"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-11-27",
-   "title": "Mowi to convert €10m of feed debt into equity as Arctic Fish seeks fresh funding",
-   "url": "https://www.undercurrentnews.com/2026/11/27/mowi-to-convert-e10m-of-feed-debt-into-equity-as-arctic-fish-seeks-fresh-funding/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "NO",
-    "IS"
-   ],
-   "themes": [
-    "companies"
    ],
    "lang": "en"
   }
@@ -656,7 +655,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202439": 11.71,
+   "202439": 11.7427,
    "202440": 11.7145,
    "202441": 11.7321,
    "202442": 11.7998,
@@ -770,7 +769,7 @@
    "202646": 10.579,
    "202647": 10.6239,
    "202648": 10.7289,
-   "202649": 10.6946
+   "202649": 10.7019
   }
  },
  "mainnews": [
@@ -838,7 +837,7 @@
    "k": "outlook",
    "label": "Outlook",
    "when": "",
-   "text": "2026 +6 %, 2027 −0.1 %",
+   "text": "2026 +6 %, 2027 ±0.0 %",
    "tab": "supply"
   }
  ],
