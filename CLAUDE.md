@@ -62,6 +62,16 @@ téléphone. Piste naturelle : construire le site sur les mêmes vues que l'app 
 format commun des écrans). Maquettes à faire valider avant de coder ; `production.html` reste en ligne tant que
 le nouveau site n'est pas validé.
 
+État au 5 décembre 2026 :
+- Charte validée par Emile : fond « Sand » (`#ebe4d6`, cartes `rgba(251,247,239,.95)`, filets `#dbd0bd`), blocs
+  teintés par sujet, **graphiques dans une seule encre** (`#0d5a44`, l'an passé en gris `#d5d8d0`), menu de gauche
+  repliable, onglets en verre avec bulle qui glisse, animations courtes (150–450 ms) coupées si
+  `prefers-reduced-motion`. Polices : Inter Tight (titres, chiffres) et Inter.
+- `docs/site/index.html` = version 0 du nouveau site : un seul fichier sans dépendance, qui lit
+  `data/app/manifest.json` et affiche chaque écran du format commun (mêmes écrans que l'app). Adresse de la forme
+  `#/categorie/ecran` (lien partageable, bouton retour). On l'affine ensuite onglet par onglet d'après les maquettes.
+- Encore à trancher : les vignettes du menu (codes, drapeaux gris ou code + petit drapeau).
+
 ## Workflows GitHub Actions
 
 ~33 workflows dans `.github/workflows/`. Conventions à reprendre pour tout nouveau workflow :
