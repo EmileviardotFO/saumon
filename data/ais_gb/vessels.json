@@ -10,8 +10,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-05T01:44",
-"last_pos": "2026-12-05T01:44"
+"last_seen": "2026-12-05T15:05",
+"last_pos": "2026-12-05T15:05"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -24,7 +24,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-05T01:44",
-"last_pos": "2026-12-05T01:44"
+"last_pos": "2026-12-05T15:05"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -50,7 +50,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-05T01:44",
-"last_pos": "2026-12-05T01:44"
+"last_pos": "2026-12-05T15:05"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -75,8 +75,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
-"last_seen": "2026-12-03T15:42",
-"last_pos": "2026-12-04T09:11"
+"last_seen": "2026-12-05T15:05",
+"last_pos": "2026-12-05T15:05"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,8 +88,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-05T01:44",
-"last_pos": "2026-12-05T01:44"
+"last_seen": "2026-12-05T15:05",
+"last_pos": "2026-12-05T15:05"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -101,8 +101,8 @@
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-04T18:45",
-"last_seen": "2026-12-04T18:45",
-"last_pos": "2026-12-05T01:44"
+"last_seen": "2026-12-05T15:05",
+"last_pos": "2026-12-05T15:05"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -114,12 +114,25 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
-"last_seen": "2026-12-05T01:44",
-"last_pos": "2026-12-05T01:44"
+"last_seen": "2026-12-05T15:05",
+"last_pos": "2026-12-05T15:05"
+},
+"258211000": {
+"name": "INTER CALEDONIA",
+"cs": "LDNZ",
+"type": 95,
+"dest": "FISHFARMS",
+"imo": 9745756,
+"len": 70,
+"flag": "NO",
+"why": "destination",
+"first_seen": "2026-12-05T15:05",
+"last_seen": "2026-12-05T15:05",
+"last_pos": "2026-12-05T15:05"
 }
 },
-"updated": "2026-12-05T01:44",
-"runs": 6,
+"updated": "2026-12-05T15:05",
+"runs": 7,
 "log": [
 [
 "2026-12-01T13:35",
@@ -180,6 +193,16 @@
 1,
 15,
 6
+],
+[
+"2026-12-05T15:05",
+1500,
+1078,
+105,
+10,
+1,
+29,
+8
 ]
 ]
 }
