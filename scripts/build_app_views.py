@@ -3127,6 +3127,24 @@ def market_balance_view():
     if cn:
         story.append(f"China takes {cn['kt']:.0f} kt of the {mk['Asia']['kt']:.0f} kt going to Asia: volume {sg(cn['vol'])} over three months ({sg(cn['vol_12m'])} over twelve), price {sg(cn['price'])}. "
                      + ', '.join(f"{x['origin']} {sg(x['vol'])}" for x in cn['origins'][:3]) + '.')
+    af = M.get('asia_focus') or {}
+    fq = af.get('quarters') or []
+    if fq and fq[-1].get('china_add') is not None:
+        x = fq[-1]
+        past = [y['china_add'] for y in fq[:-1] if y.get('china_add') is not None][-4:]
+        ref = sum(past) / len(past) if past else None
+        # la phrase change a chaque mise a jour : la Chine tire-t-elle encore ?
+        if x['china_add'] < 0:
+            verdict = f"China is buying less: {x['china_add']:+.1f} kt in {x['q']} against a year earlier."
+        elif ref and x['china_add'] < 0.35 * ref:
+            verdict = f"China is no longer pulling: {x['china_add']:+.1f} kt in {x['q']}, against {ref:+.0f} kt a quarter on average over the year before."
+        elif ref and x['china_add'] < 0.8 * ref:
+            verdict = f"China is slowing: {x['china_add']:+.1f} kt in {x['q']}, against {ref:+.0f} kt a quarter on average over the year before."
+        else:
+            verdict = f"China is still pulling: {x['china_add']:+.1f} kt in {x['q']}" + (f", against {ref:+.0f} kt a quarter on average over the year before." if ref else '.')
+        story.insert(0, 'Is China still pulling? ' + verdict + f" It bought {x['china']:.0f} kt, {x['china_share']:.1f} % of world shipments.")
+        story.append(f"Asia in real volume, {x['q']}: {x['asia']:.0f} kt, of which China {x['china']:.0f} kt. On a year China took {x['china_add']:+.1f} kt and Asia {x['asia_add']:+.1f} kt, when the world shipped {x['world_add']:+.0f} kt more. "
+                     f"China is {x['china_share']:.1f} % of world shipments ({x['china_share_ly']:.1f} % a year earlier), Asia {x['asia_share']:.1f} %.")
     bf = M.get('big_fish') or {}
     for sc in bf.get('scenarios') or []:
         c = sc['cases']
@@ -3144,6 +3162,18 @@ def market_balance_view():
               {'title': 'Price paid by market, change on a year earlier, % (euros)', 'series': [['12 months', grey], ['3 months', blue]],
                'groups': [{'label': m['name'], 'vals': [m['price_12m'], m['price']]} for m in M['markets']], 'dec': 0,
                'note': 'Value divided by volume, in euros: the krone and dollar effects are taken out. A rising volume with a rising price means demand pulls.'},
+              *([{'title': 'Extra volume bought on a year, thousand tonnes', 'series': [['China', '#D85A30'], ['Rest of Asia', blue]],
+                  'groups': [{'label': x['q'], 'vals': [x['china_add'], round(x['asia_add'] - x['china_add'], 1)]} for x in fq if x.get('china_add') is not None], 'dec': 1,
+                  'note': 'Thousand tonnes more than the same quarter a year earlier. A shrinking bar is a market that absorbs less new fish; below zero, it buys less.'}] if fq else []),
+              *([{'title': 'Focus Asia: volume by quarter, thousand tonnes', 'series': [['China', '#D85A30'], ['Rest of Asia', blue]],
+                  'groups': [{'label': x['q'], 'vals': [x['china'], x['rest_asia']]} for x in fq], 'dec': 0,
+                  'note': 'Real volumes, all producing countries together. China and the rest of Asia side by side; their sum is Asia.'},
+                 {'title': 'Share of world shipments, %', 'series': [['China', '#D85A30'], ['Asia', blue]],
+                  'groups': [{'label': x['q'], 'vals': [x['china_share'], x['asia_share']]} for x in fq], 'dec': 1,
+                  'note': 'What China and Asia weigh in everything the seven producing countries export.'},
+                 {'title': f"China by origin, {af['china_by_origin_q']}, thousand tonnes", 'series': [['a year earlier', grey], ['this year', '#D85A30']],
+                  'groups': [{'label': o['origin'], 'vals': [o['kt_ly'], o['kt']]} for o in af['china_by_origin']], 'dec': 1,
+                  'note': 'The one market every basin can ship to: who gains and who gives up room.'}] if fq else []),
               {'title': 'Atlantic salmon shipped to Asia by month, thousand tonnes', 'series': [['a year earlier', grey], ['this year', blue]],
                'groups': [{'label': a['label'], 'vals': [a['kt_ly'], a['kt']]} for a in M['asia_months']], 'dec': 1,
                'note': 'China, Hong Kong, Japan, South Korea, Thailand, Vietnam, Taiwan, Singapore and others, from the exporters\' statistics.'},
@@ -3152,6 +3182,9 @@ def market_balance_view():
     sections = [{'title': f"Markets, {M['meta']['months']} against a year earlier", 'cols': ['Market', 'kt', 'Volume', 'Price', 'Reading'],
                  'rows': [[m['name'], f"{m['kt']:.0f}", sg(m['vol']), sg(m['price']), m['reading']] for m in M['markets'] + [w]],
                  'note': 'Reading: demand pulls = more volume at a higher price; supply pushed = more volume at a lower price; shortage = less volume at a higher price; weak demand = less of both.'},
+                *([{'title': 'Focus Asia: real volumes by quarter', 'cols': ['Quarter', 'Asia kt', 'China kt', 'China added', 'China share'],
+                    'rows': [[x['q'], f"{x['asia']:.0f}", f"{x['china']:.0f}", '–' if x['china_add'] is None else f"{x['china_add']:+.1f} kt", f"{x['china_share']:.1f} %"] for x in reversed(fq)],
+                    'note': 'China added = thousand tonnes more than the same quarter a year earlier. China share = part of world shipments. ' + af['note']}] if fq else []),
                 {'title': 'Asia, country by country', 'cols': ['Country', 'kt', 'Volume', '12 months', 'Price'],
                  'rows': [[a['name'], f"{a['kt']:.1f}", sg(a['vol']), sg(a['vol_12m']), sg(a['price'])] for a in M['asia'][:10]],
                  'note': 'Three months, then twelve. Main suppliers: ' + '; '.join(f"{a['name']}: " + ', '.join(f"{x['origin']} {x['kt']:.1f} kt ({sg(x['vol'])})" for x in a['origins'][:3]) for a in M['asia'][:4]) + '.'},

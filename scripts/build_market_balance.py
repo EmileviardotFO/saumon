@@ -245,6 +245,37 @@ def main():
                 'nok_vs_eur': pct(nok[fxm - 100], nok[fxm]), 'usd_vs_eur': pct(usd[fxm - 100], usd[fxm]),
                 'nok_per_usd': [round(nok[fxm] / usd[fxm], 2), round(nok[fxm - 100] / usd[fxm - 100], 2)], 'nok_vs_usd': pct(nok[fxm - 100] / usd[fxm - 100], nok[fxm] / usd[fxm])}
 
+    # ---- focus Asie : volumes reels en milliers de tonnes, par trimestre, et part du marche mondial
+    def qtot(sel, yy, qq, origin=None):
+        ks = [yy * 100 + m for m in range(3 * qq - 2, 3 * qq + 1)]
+        v = [x[0] for (o, d, k), x in F.items() if k in ks and sel(d) and (origin is None or o == origin)]
+        return sum(v) / 1000 if v else None
+    ey, eq = end // 100, (end % 100) // 3 if end % 100 % 3 == 0 else (end % 100 - 1) // 3
+    if eq == 0:
+        ey, eq = ey - 1, 4
+    focus = []
+    for i in range(7, -1, -1):
+        yy, qq = ey, eq - i
+        while qq < 1:
+            yy, qq = yy - 1, qq + 4
+        a, c, w_ = qtot(lambda d: d in ASIA, yy, qq), qtot(lambda d: d == 'CN', yy, qq), qtot(lambda d: True, yy, qq)
+        a0, c0, w0 = qtot(lambda d: d in ASIA, yy - 1, qq), qtot(lambda d: d == 'CN', yy - 1, qq), qtot(lambda d: True, yy - 1, qq)
+        if not (a and c and w_):
+            continue
+        full = bool(a0 and c0 and w0 and qtot(lambda d: True, yy - 1, qq, 'CL'))          # un an plus tot connu pour toutes les origines
+        focus.append({'q': f'Q{qq} {yy}', 'asia': round(a, 1), 'china': round(c, 1), 'rest_asia': round(a - c, 1), 'world': round(w_),
+                      'asia_share': round(100 * a / w_, 1), 'china_share': round(100 * c / w_, 1),
+                      'asia_add': round(a - a0, 1) if full else None, 'china_add': round(c - c0, 1) if full else None, 'world_add': round(w_ - w0) if full else None,
+                      'china_share_ly': round(100 * c0 / w0, 1) if full else None})
+    china_orig = []
+    for o, n in ORIG.items():
+        a, a0 = qtot(lambda d: d == 'CN', ey, eq, o), qtot(lambda d: d == 'CN', ey - 1, eq, o)
+        if a and a >= 0.3:
+            china_orig.append({'origin': n, 'kt': round(a, 1), 'kt_ly': round(a0 or 0, 1), 'add': round(a - (a0 or 0), 1)})
+    china_orig.sort(key=lambda x: -x['kt'])
+    asia_focus = {'quarters': focus, 'china_by_origin': china_orig, 'china_by_origin_q': f'Q{eq} {ey}',
+                  'note': 'Thousand tonnes of Atlantic salmon, whole-fish equivalent, shipped by the seven producing countries. World = everything they export. Hong Kong is counted apart from China.'}
+
     # ---- gros poisson norvegien : ce que l'Asie prend, ce qui reste pour les autres marches
     SIX = load('six_stock.json')
     h6 = {s['k']: s['h6'] for s in SIX.get('stocks', [])}
@@ -296,7 +327,7 @@ def main():
                     'limits': ['Exporter statistics: fish landed in one country and processed for another (Poland, Netherlands, Denmark, Vietnam) is counted where it lands.',
                                'Russia, domestic sales in each producing country and Chinese farmed salmon are not in the picture.',
                                'China publishes its own monthly customs with a long delay in open data; the mirror here is one to two months old.']},
-           'world': world, 'markets': blocks, 'asia': asia, 'asia_months': asia_months, 'supply': supply, 'currency': currency, 'big_fish': bigfish, 'europe': europe, 'usa': usa}
+           'world': world, 'markets': blocks, 'asia': asia, 'asia_months': asia_months, 'supply': supply, 'currency': currency, 'asia_focus': asia_focus, 'big_fish': bigfish, 'europe': europe, 'usa': usa}
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     print('to', ml(end), {ORIG[o]: k for o, k in lastm.items()})
     for m in blocks + [world]:
@@ -304,7 +335,7 @@ def main():
     for m in asia[:9]:
         print(f"    {m['name']:12} {m['kt']:5.1f} kt vol {m['vol']:+6.1f} % price {m['price']:+5.1f} % {m['reading']:14} 12m {m['vol_12m']}", [(o['origin'], o['kt'], o['vol']) for o in m['origins'][:3]])
     print('supply', [(s['origin'], s['kt'], s['vol'], s['price']) for s in supply])
-    print('big fish', json.dumps(bigfish)[:1500])
+    print('asia focus', json.dumps(asia_focus))
     print('currency', currency)
     print('EUROPE', europe['direction'], [(s['name'], s['value'], s['means']) for s in europe['signals']])
     print('USA', usa['direction'], [(s['name'], s['value'], s['means']) for s in usa['signals']])
