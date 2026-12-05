@@ -60,8 +60,12 @@ SOURCES = {
         'currency': 'DKK',
         # Hagstova repond lentement (≈20 s pour 2 produits x 2 mois x tous pays, novembre 2026) : petites requetes,
         # delai long, et seuls les mois recents sont redemandes (les plus anciens restent ceux du fichier precedent)
-        # deux essais par lot au plus : avec trois essais de 420 s, l'etape depassait sa limite (decembre 2026)
-        'chunk': 1, 'timeout': 420, 'tries': 2, 'refetch_months': 8,
+        # Quand Hagstova ne repond plus du tout (30.11 et 04.12.2026), chaque mois attendait jusqu'a sa limite et
+        # l'etape entiere etait coupee, sans mettre a jour les autres pays. Donc : un seul essai par lot, limite
+        # courte (une reponse normale prend 20 a 30 s), mois le plus recent d'abord, arret au premier lot en echec
+        # (les mois restants sont repris du fichier precedent) et Feroe traitees apres les autres sources.
+        'chunk': 1, 'timeout': 150, 'tries': 1, 'refetch_months': 8,
+        'meta_timeout': 90, 'meta_tries': 1, 'newest_first': True, 'stop_on_fail': True, 'run_last': True,
         # code CN8 -> indice de forme du tableau de bord
         'codes': {'03021400': 0, '03031300': 1, '03044100': 2, '03048100': 3, '03054100': 5, '16041100': 6},
     },
@@ -333,7 +337,7 @@ def fetch_source(key, src, to_iso, fx, old_last=None):
         except ValueError:
             pass
     for u in urls:
-        st, raw = http(u)
+        st, raw = http(u, tries=src.get('meta_tries', 3), timeout=src.get('meta_timeout', 180))
         if st == 200:
             try:
                 meta, url = json.loads(raw), u
@@ -390,6 +394,8 @@ def fetch_source(key, src, to_iso, fx, old_last=None):
     agg = {}
     unknown = set()
     step, bad = src.get('chunk', 6), []
+    if src.get('newest_first'):
+        times = times[::-1]
     for i in range(0, len(times), step):
         chunk = times[i:i + step]
         body = {'query': query_base + [{'code': tv['code'], 'selection': {'filter': 'item', 'values': chunk}}],
@@ -400,6 +406,13 @@ def fetch_source(key, src, to_iso, fx, old_last=None):
             # un lot en echec ne fait pas tout echouer : ses mois restent ceux du fichier precedent
             print(f'  {key} : requete {chunk[0]}-{chunk[-1]} -> {st} {raw[:200]!r} ({time.time() - t0:.0f} s)')
             bad += chunk
+            if src.get('stop_on_fail'):
+                # la source ne repond pas : inutile d'attendre la limite pour chaque mois restant
+                rest = times[i + step:]
+                if rest:
+                    print(f'  ATTENTION {key} : source muette, {len(rest)} autres mois non demandes')
+                bad += rest
+                break
             continue
         print(f'  {key} : {chunk[0]}-{chunk[-1]} ok ({time.time() - t0:.0f} s)')
         j = json.loads(raw)
@@ -706,7 +719,8 @@ def main():
     fx = {c: eur_rates(c) for c in ('ISK', 'GBP', 'NOK', 'USD')}
     old = json.load(io.open(OUT, encoding='utf-8')) if os.path.exists(OUT) else {'meta': {}, 'rows': []}
     rows, meta, failed, failed_opt = [], {}, [], []
-    for key, src in SOURCES.items():
+    # les sources lentes ou fragiles (run_last) passent apres les autres
+    for key, src in sorted(SOURCES.items(), key=lambda kv: bool(kv[1].get('run_last'))):
         print(f'{key} :')
         try:
             fn = {'hmrc': fetch_hmrc, 'comtrade': fetch_comtrade}.get(src.get('kind'))
