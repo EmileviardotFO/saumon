@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-04T19:03+00:00",
+  "built": "2026-12-05T16:35+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA and Israel are flat or down.",
@@ -35,11 +35,11 @@
   {
    "basin": "Norway",
    "title": "Fewer 6 kg+ than last year in Nov",
-   "value": "15.4 %",
+   "value": "15.6 %",
    "text": "of the harvest in 6 kg+ (16.9 % a year earlier), adjusted with harvest-boat visits: zone 11 27 → 23 %, zone 8 5 → 8 %.",
    "effect": "supports",
    "tab": "genmap",
-   "score": 1.75
+   "score": 1.65
   },
   {
    "basin": "Chile",
@@ -433,18 +433,18 @@
  },
  "news": [
   {
-   "date": "2026-11-26",
-   "title": "First Nation Wild Salmon Alliance chair hopes Feds won’t backtrack on open-net salmon farms ban",
-   "url": "https://mapleridgenews.com/2026/11/26/first-nation-wild-salmon-alliance-chair-hopes-feds-wont-backtrack-on-open-net-salmon-farms-ban/",
-   "source": "Maple Ridge News",
-   "n_sources": 6,
+   "date": "2026-12-02",
+   "title": "Venta de Salmones Blumar al holding Agrosuper se concretaría el segundo trimestre de 2027",
+   "url": "https://www.salmonexpert.cl/adquisicion-agrosuper-aranceles/venta-de-salmones-blumar-al-holding-agrosuper-se-concretaria-el-segundo-trimestre-de-2027/2218915",
+   "source": "salmonexpert.cl",
+   "n_sources": 3,
    "basins": [
-    "global"
+    "CL"
    ],
    "themes": [
-    "regulation"
+    "companies"
    ],
-   "lang": "en"
+   "lang": "es"
   },
   {
    "date": "2026-11-30",
@@ -461,6 +461,20 @@
    "lang": "es"
   },
   {
+   "date": "2026-12-04",
+   "title": "Mowi og Salmar til topps i ny kåring",
+   "url": "https://www.kyst.no/mowi-salmar/mowi-og-salmar-far-toppkarakter-i-ny-karing/2220775",
+   "source": "kyst.no",
+   "n_sources": 2,
+   "basins": [
+    "NO"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "no"
+  },
+  {
    "date": "2026-12-03",
    "title": "Another jump for salmon prices",
    "url": "https://www.fishfarmingexpert.com/akvafakta-farmed-cod-norwegian-salmon/another-jump-for-salmon-prices/2220147",
@@ -468,7 +482,8 @@
    "n_sources": 2,
    "basins": [
     "NO",
-    "US"
+    "US",
+    "GB"
    ],
    "themes": [
     "market"
@@ -491,36 +506,8 @@
   },
   {
    "date": "2026-12-03",
-   "title": "Surge in Polish salmon exports headlines Norway’s November as China growth slows",
-   "url": "https://www.undercurrentnews.com/2026/12/03/surge-in-polish-salmon-exports-headlines-norways-november-as-china-growth-slows/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "NO"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-02",
-   "title": "Venta de Salmones Blumar al holding Agrosuper se concretaría el segundo trimestre de 2027",
-   "url": "https://www.salmonexpert.cl/adquisicion-agrosuper-aranceles/venta-de-salmones-blumar-al-holding-agrosuper-se-concretaria-el-segundo-trimestre-de-2027/2218915",
-   "source": "salmonexpert.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "companies"
-   ],
-   "lang": "es"
-  },
-  {
-   "date": "2026-12-02",
-   "title": "Lo que los últimos casos de virus ISA están enseñando a la salmonicultura chilena",
-   "url": "https://www.salmonexpert.cl/adl-adl-diagnostic-chile-aquachile/lo-que-los-ultimos-casos-de-virus-isa-estan-ensenando-a-la-salmonicultura-chilena/2219128",
+   "title": "El bienestar del salmón no empieza cuando se detecta la enfermedad... comienza mucho antes",
+   "url": "https://www.salmonexpert.cl/bienestar-bienestar-animal-estres-ambiental/el-bienestar-del-salmon-no-empieza-cuando-se-detecta-la-enfermedad-comienza-mucho-antes/2219825",
    "source": "salmonexpert.cl",
    "n_sources": 2,
    "basins": [
@@ -543,6 +530,21 @@
    "themes": [
     "market",
     "feed"
+   ],
+   "lang": "en"
+  },
+  {
+   "date": "2026-12-01",
+   "title": "Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after smolt deaths",
+   "url": "https://www.fishfarmingexpert.com/harvest-guidance-iceland-kaldvik/kaldvik-cuts-2028-harvest-guidance-by-5000-tonnes-after-smolt-deaths/2218609",
+   "source": "fishfarmingexpert.com",
+   "n_sources": 2,
+   "basins": [
+    "IS"
+   ],
+   "themes": [
+    "biology",
+    "companies"
    ],
    "lang": "en"
   }
@@ -619,8 +621,8 @@
   "bw": {
    "yw": 202648,
    "now": {
-    "lice": 0.156,
-    "t": 8.91,
+    "lice": 0.155,
+    "t": 8.87,
     "over_limit": 6.5
    },
    "prev": {
@@ -655,7 +657,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202439": 11.7427,
+   "202439": 11.772,
    "202440": 11.7145,
    "202441": 11.7321,
    "202442": 11.7998,
@@ -775,33 +777,33 @@
  "mainnews": [
   {
    "kind": "story",
-   "title": "Salmones Blumar sale likely to be finalised in Q2 next year",
-   "text": "12 articles since 11-26; latest: Blumar: earnings recover amid sale negotiations (Salmon Business).",
-   "src": "12 articles · 12-02",
-   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQUmhQaTBEc1Z2RS13bnh0V3pFSmllUVgwbzNrejFNMXl1eWlqMGNNYjRaMy1ibjE0WTM1OXBqR09MemRBNWNpUFZUeFRkc3Nkek5sNEJEYVdIcE9vSllYQlc5ZUNKdGdqLXc2WXhrR2F3WUtoTlR2TzN6ZXFIT0QzQ1JoSGs?oc=5",
+   "title": "XI Aquaculture Congress covers ISA lessons, vaccines, welfare and water tools.",
+   "text": "The XI National Aquaculture Congress in Puerto Montt covered ISA lessons, the need for new vaccines to protect salmon until harvest, and welfare and stress research. It also reviewed tools for algal blooms and extreme winds. The congress closed with 517 attendees, and the XII edition will be held in Vina del Mar in 2027.",
+   "src": "10 articles · 12-04",
+   "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQXzB4akluSGcxbTZGY18ydW5GcTIxV0ZUem9XQzRiNEJmRHk3UnZ1WjhVMmJ0b09LZ3FfdkFwUW9sUGtTU0hvZk1HQmhXandYczlYWUNMUGdKQWJyUmxBczF6cjI5NExsWUcwZzRTUXNwdlkwejVnWnRTYTZMUWd2NlpFTE1wX3A3aXNoVXNlSlA5LUZMN3F2X3pScmx4V1NNTHBVTDZ2YXFUdFNGRnhHdTlYN3NEWGNKdDBoR0dQZmJpMHdCMEFkenhNekMyOGVLSlZsQkNPUF9rLXBiY0YxWFBNYw?oc=5",
    "basin": "CL",
-   "who": "Blumar",
-   "n": 12
+   "who": "Sector",
+   "n": 10
   },
   {
    "kind": "story",
-   "title": "Mowi-backed producer seeks €16.7 million equity injection to meet debt covenants",
-   "text": "8 articles since 11-27; latest: Mowi topper igjen listen selskapet egentlig ikke liker (+) (Intrafish).",
-   "src": "8 articles · 12-02",
-   "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNTjVJZjdjN0MxZVdOSEpnOXJza2hDdHMxZ09qRVhxX3pTTnFSV1BIazBuZGpmalNzM1FobThfcS1Sc1FET0dwRmdta2JjYXBzektfLW1RdjFzY1hpM2lJU3ZHZHFHc2NzUHFybFNmam5jWTVlWGg1NmZfLXRZRUp0Ul9hTHpEbm03SnlBcmwxb1BGT0pSMzhmZGxuY0Q2TkFr?oc=5",
-   "basin": "NO",
-   "who": "Mowi",
-   "n": 8
+   "title": "Scottish Parliament censures Salmon Scotland for breaching lobbying rules.",
+   "text": "A Holyrood committee recommended censure of Salmon Scotland over an unregistered meeting with an MSP, and MSPs formally confirmed the censure on 3 December. Outlets describe it as the first time the Parliament has censured an industry body over a lobbying breach.",
+   "src": "7 articles · 12-03",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNSGhLcllXZ05qcGxIelcwZFBfYTFXTEJJX3JxSGhTa1p3RW1rMUJYdDRKNnhfVmlHVDVQbC1OQkZBMEtoeUZoTEowM3dFTkh0SnpReGtMQ0tETG1LaF9DOW94WkZaTEs5ems5WTFFOUFhYV90Ny1aYy03OENweU82aEh1OGE0LWpiSk02aGo4cXU4RnU4cmRldA?oc=5",
+   "basin": "GB",
+   "who": "Salmon Scotland",
+   "n": 7
   },
   {
    "kind": "story",
-   "title": "Síldarvinnslan hf. - Þátttaka í fyrirhugaðri hlutafjáraukningu í Arctic Fish Holding AS",
-   "text": "4 articles since 11-27; latest: News - Arctic Fish aims to raise almost €17m to strengthen balance sheet (Fish Farmer).",
-   "src": "4 articles · 11-30",
-   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOUFg4cGtaNDBNTi04dEJfTkdEcFQzUUN6eVJ0Yl9OcXlGQ1RfbndvVzBzQlZqcHZSYXVqRG45UU96ZDExbmNxM3dHRnF6RDRxS09LMVFQcWM4aW5KV2lVS0Z4c3pTWVB6OGcwcWtsbjNGUWhwMnFkNVdSWlZTNlJNQklyT0NvOEpfWV9iWlZLdlJLV1hUSEVlZWs0Z1YtTHhVU0NzSE1Mbw?oc=5",
-   "basin": "IS",
-   "who": "Arctic Fish",
-   "n": 4
+   "title": "Chile's salmon sector links jobs and output to Biobio and Aysen regional development.",
+   "text": "The Consejo del Salmon highlights the sector's role in regional development in Biobio and Aysen, and its contribution to the next development cycle of Aysen. Chilean salmon farming is also described as one of the engines of regional employment.",
+   "src": "6 articles · 12-04",
+   "url": "https://www.mundoacuicola.cl/new/erede-2026-consejo-del-salmon-destaca-el-encadenamiento-nacional-de-la-salmonicultura-y-su-aporte-al-desarrollo-del-biobio/",
+   "basin": "CL",
+   "who": "Sector",
+   "n": 6
   }
  ],
  "monthly": [
