@@ -10,8 +10,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-05T15:05",
-"last_pos": "2026-12-05T15:05"
+"last_seen": "2026-12-05T22:52",
+"last_pos": "2026-12-05T22:52"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -23,8 +23,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-05T01:44",
-"last_pos": "2026-12-05T15:05"
+"last_seen": "2026-12-05T22:52",
+"last_pos": "2026-12-05T22:52"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -50,7 +50,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-05T01:44",
-"last_pos": "2026-12-05T15:05"
+"last_pos": "2026-12-05T22:52"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -75,8 +75,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
-"last_seen": "2026-12-05T15:05",
-"last_pos": "2026-12-05T15:05"
+"last_seen": "2026-12-05T22:52",
+"last_pos": "2026-12-05T22:52"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,8 +88,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-05T15:05",
-"last_pos": "2026-12-05T15:05"
+"last_seen": "2026-12-05T22:52",
+"last_pos": "2026-12-05T22:52"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -101,8 +101,8 @@
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-04T18:45",
-"last_seen": "2026-12-05T15:05",
-"last_pos": "2026-12-05T15:05"
+"last_seen": "2026-12-05T22:52",
+"last_pos": "2026-12-05T22:52"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -114,8 +114,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
-"last_seen": "2026-12-05T15:05",
-"last_pos": "2026-12-05T15:05"
+"last_seen": "2026-12-05T22:52",
+"last_pos": "2026-12-05T22:52"
 },
 "258211000": {
 "name": "INTER CALEDONIA",
@@ -127,12 +127,24 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T15:05",
-"last_seen": "2026-12-05T15:05",
-"last_pos": "2026-12-05T15:05"
+"last_seen": "2026-12-05T22:52",
+"last_pos": "2026-12-05T22:52"
+},
+"257624000": {
+"name": "AQUA SOLUNDOY",
+"cs": "LACH8",
+"type": 90,
+"dest": "FISH FARMS",
+"imo": 9158654,
+"len": 31,
+"flag": "NO",
+"why": "destination",
+"first_seen": "2026-12-05T22:52",
+"last_seen": "2026-12-05T22:52"
 }
 },
-"updated": "2026-12-05T15:05",
-"runs": 7,
+"updated": "2026-12-05T22:52",
+"runs": 8,
 "log": [
 [
 "2026-12-01T13:35",
@@ -202,6 +214,16 @@
 10,
 1,
 29,
+8
+],
+[
+"2026-12-05T22:52",
+1500,
+844,
+104,
+11,
+1,
+23,
 8
 ]
 ]
