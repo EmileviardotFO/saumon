@@ -3127,6 +3127,11 @@ def market_balance_view():
     if cn:
         story.append(f"China takes {cn['kt']:.0f} kt of the {mk['Asia']['kt']:.0f} kt going to Asia: volume {sg(cn['vol'])} over three months ({sg(cn['vol_12m'])} over twelve), price {sg(cn['price'])}. "
                      + ', '.join(f"{x['origin']} {sg(x['vol'])}" for x in cn['origins'][:3]) + '.')
+    cu = M.get('currency') or {}
+    cp = cu.get('price') or {}
+    if all(c in cp for c in ('NOK', 'EUR', 'USD')):
+        story.append(f"Currency: over weeks {cu['weeks']} the Norwegian export price is {sg(cp['EUR']['chg'])} in euros and {sg(cp['USD']['chg'])} in dollars on a year, but {sg(cp['NOK']['chg'])} in kroner. "
+                     f"The krone is {sg(cu['nok_vs_eur'])} against the euro and {sg(cu['nok_vs_usd'])} against the dollar: what buyers pay and what a farmer paid in kroner receives are not the same story.")
     grey, blue = '#c9cdd6', '#185FA5'
     charts = [{'title': f"Volume received by market, {M['meta']['months']}, change on a year earlier, %", 'series': [['12 months', grey], ['3 months', blue]],
                'groups': [{'label': m['name'], 'vals': [m['vol_12m'], m['vol']]} for m in M['markets']], 'dec': 0,
@@ -3145,6 +3150,16 @@ def market_balance_view():
                 {'title': 'Asia, country by country', 'cols': ['Country', 'kt', 'Volume', '12 months', 'Price'],
                  'rows': [[a['name'], f"{a['kt']:.1f}", sg(a['vol']), sg(a['vol_12m']), sg(a['price'])] for a in M['asia'][:10]],
                  'note': 'Three months, then twelve. Main suppliers: ' + '; '.join(f"{a['name']}: " + ', '.join(f"{x['origin']} {x['kt']:.1f} kt ({sg(x['vol'])})" for x in a['origins'][:3]) for a in M['asia'][:4]) + '.'},
+                *([{'title': f"Currency: the same fish, three prices (weeks {cu['weeks']})", 'cols': ['Currency', 'Now', 'A year earlier', 'Change'],
+                    'rows': [['Kroner per kg (what the farmer gets)', f"{cp['NOK']['now']:.2f}", f"{cp['NOK']['ly']:.2f}", sg(cp['NOK']['chg'])],
+                             ['Euros per kg (what Europe pays)', f"{cp['EUR']['now']:.2f}", f"{cp['EUR']['ly']:.2f}", sg(cp['EUR']['chg'])],
+                             ['Dollars per kg', f"{cp['USD']['now']:.2f}", f"{cp['USD']['ly']:.2f}", sg(cp['USD']['chg'])],
+                             ['Kroner for 1 euro', f"{cu['nok_per_eur'][0]:.2f}", f"{cu['nok_per_eur'][1]:.2f}", f"krone {sg(cu['nok_vs_eur'])}"],
+                             ['Kroner for 1 dollar', f"{cu['nok_per_usd'][0]:.2f}", f"{cu['nok_per_usd'][1]:.2f}", f"krone {sg(cu['nok_vs_usd'])}"],
+                             ['Dollars for 1 euro', f"{cu['usd_per_eur'][0]:.3f}", f"{cu['usd_per_eur'][1]:.3f}", f"dollar {sg(cu['usd_vs_eur'])}"]],
+                    'note': f"Norwegian export price of fresh salmon (SSB, weekly), converted at the monthly average rate; rates of {cu['fx_month']} against a year earlier. "
+                            'All prices on this page are in euros so that markets compare. A farmer selling in kroner, or in dollars from Chile or the Faroes, earns what his own currency says, not what the buyer pays. '
+                            'Faroese and Danish kroner are pegged to the euro: for them the euro line is the right one.'}] if all(c in cp for c in ('NOK', 'EUR', 'USD')) else []),
                 {'title': 'Europe: why this price lean', 'cols': ['Signal', 'Now', 'What it has meant'], 'rows': [[s['name'], s['value'], s['means']] for s in eu['signals']], 'note': eu['limit']},
                 {'title': 'Norwegian biomass and the price two months later (2019–2026)', 'cols': ['Biomass on a year', 'Price on a year', 'Price up', 'Months'],
                  'rows': [[b['label'], f"{b['price']:+d} %", f"{b['up_pct']} %", str(b['n'])] for b in eu['bands']],

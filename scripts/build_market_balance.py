@@ -223,6 +223,28 @@ def main():
                 'means': f"up {sum(1 for x in su if x > 0)} years out of {len(su)}" if su else ''}],
            'limit': 'No indicator has announced the American price ahead in our tests: this reads the pressure of the moment (what arrives, what is paid). US customs lag by two months.'}
 
+    # ---- change : le meme poisson, vu par celui qui l'achete (euro, dollar) et par celui qui le vend (couronne)
+    wk = sorted((yw, t, px) for yw, p, t, px in D['ssb_weekly']['rows'] if p == 0 and t and px)
+    W = {yw: (t, px) for yw, t, px in wk}
+    l4 = [yw for yw, _, _ in wk[-4:]]
+    def wavg(yws, cur):
+        num = den = 0.0
+        for yw in yws:
+            if yw not in W:
+                return None
+            d_ = dt.date.fromisocalendar(yw // 100, yw % 100, 4)
+            k = d_.year * 100 + d_.month
+            r = 1.0 if cur == 'NOK' else 1 / (nok.get(k) or nok[max(nok)]) if cur == 'EUR' else (usd.get(k) or usd[max(usd)]) / (nok.get(k) or nok[max(nok)])
+            num += W[yw][0] * W[yw][1] * r; den += W[yw][0]
+        return num / den if den else None
+    fxm = max(k for k in nok if k in usd)
+    cur_ = {c: (wavg(l4, c), wavg([yw - 100 for yw in l4], c)) for c in ('NOK', 'EUR', 'USD')}
+    currency = {'weeks': f'{l4[0] % 100}–{l4[-1] % 100}', 'year': l4[-1] // 100, 'fx_month': ml(fxm),
+                'price': {c: {'now': round(a, 2), 'ly': round(b, 2), 'chg': pct(a, b)} for c, (a, b) in cur_.items() if a and b},
+                'nok_per_eur': [round(nok[fxm], 2), round(nok[fxm - 100], 2)], 'usd_per_eur': [round(usd[fxm], 3), round(usd[fxm - 100], 3)],
+                'nok_vs_eur': pct(nok[fxm - 100], nok[fxm]), 'usd_vs_eur': pct(usd[fxm - 100], usd[fxm]),
+                'nok_per_usd': [round(nok[fxm] / usd[fxm], 2), round(nok[fxm - 100] / usd[fxm - 100], 2)], 'nok_vs_usd': pct(nok[fxm - 100] / usd[fxm - 100], nok[fxm] / usd[fxm])}
+
     out = {'meta': {'generated': dt.date.today().isoformat(), 'to': end, 'to_label': ml(end), 'months': f'{ml(l3[-1])[:3]}–{ml(end)}',
                     'last_by_origin': {ORIG[o]: ml(k) for o, k in lastm.items()},
                     'unit': 'thousand tonnes, whole-fish equivalent (fillets / 0.62); prices in euros per kg of whole-fish equivalent; changes on the same months a year earlier',
@@ -230,7 +252,7 @@ def main():
                     'limits': ['Exporter statistics: fish landed in one country and processed for another (Poland, Netherlands, Denmark, Vietnam) is counted where it lands.',
                                'Russia, domestic sales in each producing country and Chinese farmed salmon are not in the picture.',
                                'China publishes its own monthly customs with a long delay in open data; the mirror here is one to two months old.']},
-           'world': world, 'markets': blocks, 'asia': asia, 'asia_months': asia_months, 'supply': supply, 'europe': europe, 'usa': usa}
+           'world': world, 'markets': blocks, 'asia': asia, 'asia_months': asia_months, 'supply': supply, 'currency': currency, 'europe': europe, 'usa': usa}
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     print('to', ml(end), {ORIG[o]: k for o, k in lastm.items()})
     for m in blocks + [world]:
@@ -238,6 +260,7 @@ def main():
     for m in asia[:9]:
         print(f"    {m['name']:12} {m['kt']:5.1f} kt vol {m['vol']:+6.1f} % price {m['price']:+5.1f} % {m['reading']:14} 12m {m['vol_12m']}", [(o['origin'], o['kt'], o['vol']) for o in m['origins'][:3]])
     print('supply', [(s['origin'], s['kt'], s['vol'], s['price']) for s in supply])
+    print('currency', currency)
     print('EUROPE', europe['direction'], [(s['name'], s['value'], s['means']) for s in europe['signals']])
     print('USA', usa['direction'], [(s['name'], s['value'], s['means']) for s in usa['signals']])
 
