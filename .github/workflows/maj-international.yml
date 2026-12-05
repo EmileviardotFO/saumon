@@ -73,10 +73,10 @@ jobs:
     - name: Statistiques nationales (Feroe, Islande, Royaume-Uni, Chili, Canada, importations Etats-Unis et Chine)
       id: national
       continue-on-error: true
-      timeout-minutes: 35
+      timeout-minutes: 55
       env:
         CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
-      run: python3 scripts/update_national_trade.py
+      run: python3 -u scripts/update_national_trade.py
     - name: Japon - importations de saumon et truite par forme et origine (UN Comtrade, declarations japonaises)
       id: japan
       continue-on-error: true

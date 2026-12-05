@@ -51,9 +51,10 @@ jobs:
       continue-on-error: true
       timeout-minutes: 10
       env:
-        # API payante : seulement au passage planifie du matin, comme avant (le passage de l'apres-midi et les lancements
-        # manuels regroupent les titres par regles, sans resume)
-        ANTHROPIC_API_KEY: ${{ github.event.schedule == '41 4 * * *' && secrets.ANTHROPIC_API_KEY || '' }}
+        # API payante : passages planifies seulement ; l'apres-midi n'appelle Claude que si le matin n'a pas abouti
+        # (annule dans la file maj-donnees, credit epuise...) ; les lancements manuels regroupent par regles
+        ANTHROPIC_API_KEY: ${{ github.event_name == 'schedule' && secrets.ANTHROPIC_API_KEY || '' }}
+        STORIES_ONCE_A_DAY: '1'
         # Haiku 5.5 : regroupement, titres anglais et ligne « why it matters » chaque matin, environ 0,15 $ par mois
         CLAUDE_MODEL: claude-haiku-5-5
       run: python3 scripts/build_stories.py

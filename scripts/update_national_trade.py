@@ -60,7 +60,8 @@ SOURCES = {
         'currency': 'DKK',
         # Hagstova repond lentement (≈20 s pour 2 produits x 2 mois x tous pays, novembre 2026) : petites requetes,
         # delai long, et seuls les mois recents sont redemandes (les plus anciens restent ceux du fichier precedent)
-        'chunk': 1, 'timeout': 420, 'refetch_months': 8,
+        # deux essais par lot au plus : avec trois essais de 420 s, l'etape depassait sa limite (decembre 2026)
+        'chunk': 1, 'timeout': 420, 'tries': 2, 'refetch_months': 8,
         # code CN8 -> indice de forme du tableau de bord
         'codes': {'03021400': 0, '03031300': 1, '03044100': 2, '03048100': 3, '03054100': 5, '16041100': 6},
     },
@@ -394,7 +395,7 @@ def fetch_source(key, src, to_iso, fx, old_last=None):
         body = {'query': query_base + [{'code': tv['code'], 'selection': {'filter': 'item', 'values': chunk}}],
                 'response': {'format': 'json'}}
         t0 = time.time()
-        st, raw = http(url, body, timeout=src.get('timeout', 180))
+        st, raw = http(url, body, tries=src.get('tries', 3), timeout=src.get('timeout', 180))
         if st != 200:
             # un lot en echec ne fait pas tout echouer : ses mois restent ceux du fichier precedent
             print(f'  {key} : requete {chunk[0]}-{chunk[-1]} -> {st} {raw[:200]!r} ({time.time() - t0:.0f} s)')

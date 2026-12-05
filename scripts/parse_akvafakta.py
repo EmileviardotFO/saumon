@@ -165,7 +165,8 @@ def parse_monthly(path):
     # a l'archive.
     sec = txt.split('Eksport fordelt')
     if len(sec) > 1:
-        blk = sec[1][:12000]
+        # le tableau s'arrete a « Totalsum » : au-dela, les graphiques de prix (« Pris  90 ... ») passaient pour des pays (oct. 2026)
+        blk = sec[1].split('Totalsum')[0][:12000]
         L = 'A-Za-z\u00c6\u00d8\u00c5\u00e6\u00f8\u00e5'
         pat = (r'^\s*(?:(' + '|'.join(GROUPS) + r')\s+)?'
                r'([' + L + r'][' + L + r'\s\-\.]*?)\s{2,}(-?[\d\u00a0 ]+.*)$')
@@ -189,7 +190,7 @@ def parse_monthly(path):
                 groupe = mm.group(1)
             land = mm.group(2).strip()
             # Fragments d'en-tete ou de pied de page qui passent le motif.
-            if land.lower() in ('akvafakta', 'resten', 'kong', 'totalsum',
+            if land.lower() in ('akvafakta', 'resten', 'kong', 'totalsum', 'pris',
                                 'emirater', 'hovedmarked', 'land'):
                 continue
             # Variantes de nom pour un meme pays, harmonisees.

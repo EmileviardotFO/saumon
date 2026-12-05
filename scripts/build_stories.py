@@ -336,6 +336,13 @@ def main():
             n['desc'] = og_description(n.get('link') or n['url'])
     method, note, stories = 'rules', '', []
     cle = os.environ.get('ANTHROPIC_API_KEY')
+    if cle and os.environ.get('STORIES_ONCE_A_DAY') == '1':
+        try:   # le passage du matin a deja abouti : l'apres-midi regroupe par regles
+            m0 = json.load(io.open(OUT, encoding='utf-8')).get('meta') or {}
+            if m0.get('method') == 'claude' and (m0.get('generated') or '')[:10] == dt.date.today().isoformat():
+                cle = None
+        except (OSError, ValueError):
+            pass
     if cle:
         import claude_budget
         if not claude_budget.allowed():
