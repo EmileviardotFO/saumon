@@ -80,6 +80,10 @@ le nouveau site n'est pas validé.
   `build_app_views.py`. Un nouveau registre à rendre cherchable = une fonction de plus dans ce script.
   Une recherche du type « week 44 2025 » ou « semaine 43 » ouvre la **fiche de la semaine** (clé `weeks` du même
   fichier : SSB, Akvafakta, BarentsWatch, comparés à la même semaine un an plus tôt).
+  Autres fiches de la recherche : **registres reliés** (clé `ents` : « N169 » → établissement → fermier → ses sites
+  → relevés de la zone ; nom de ferme ou « site 11399 » → fermier, poux du site sur 12 semaines ; « zone 9 ») et
+  **pays / mois** (`data/search_months.json`, chargé à la demande : « china september », « france »,
+  « octobre 2025 » → imports déclarés par le pays et exports norvégiens, depuis janvier 2024).
 - Logo du site : `docs/site/logo.png`, l'icône verte de l'app (dépôt saumonios, `AppIcon.png`).
 
 ## Workflows GitHub Actions

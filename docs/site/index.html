@@ -334,15 +334,15 @@ document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.clo
 document.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.bars,.hbars');if(b&&!b.contains(e.relatedTarget)) b.querySelectorAll('.h').forEach(x=>x.classList.remove('h'));});
 $('fold').addEventListener('click',()=>{const r=document.body.classList.toggle('rail');store.set('so-rail',r?'1':'0');$('fold').title=r?'Open the menu':'Fold the menu';setTimeout(bubble,420);});
 // ---------- recherche : tout l'index (chiffres, pages, graphiques, tableaux, registres, actualites)
-const TRY=['week 44 2025','us import price','average weight','mortality scotland','wellboat canada','spot price 6','approval leroy','china approved'];
+const TRY=['week 44 2025','N169','china september','zone 9','us import price','average weight','mortality scotland','wellboat canada','spot price 6','approval leroy','china approved'];
 const MAG='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f5b50" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>';
 const KIND={fig:'Figure',page:'Page',chart:'Chart',row:'Table',text:'Analysis',news:'News',reg:'Register'},KW={fig:0,page:1,chart:2,row:3,reg:3,text:5,news:6};
 // quelques mots francais ramenes a l'anglais des pages
 const ALIAS={prix:'price',poids:'weight',taille:'weight',moyen:'average',moyenne:'average',usa:'us',etats:'us',norvege:'norway',ecosse:'scotland',chili:'chile',feroe:'faroe',islande:'iceland',tasmanie:'tasmania',chine:'china',mortalite:'mortality',poux:'lice',abattage:'harvest',recolte:'harvest',saumon:'salmon',frais:'fresh',congele:'frozen',filet:'fillet',filets:'fillet',entier:'whole',semaine:'week',temperature:'temp',agrement:'approval',packing:'approval',usine:'plant',fermier:'farmer',ferme:'farm'};
 const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a');
-let IDX=null,IDXP=null,WK={};
+let IDX=null,IDXP=null,WK={},EN=null,MO=null,MOP=null;
 function loadIndex(){
-  if(!IDXP) IDXP=fetch(BASE+'search.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{WK=(d&&d.weeks)||{};IDX=d&&d.rows?d.rows.map(r=>({r,a:fold(r[1]),b:fold(r[1]+' '+r[2]+' '+r[3])})):[];sugg();}).catch(e=>{console.log('ATTENTION index de recherche illisible',e);IDX=[];});
+  if(!IDXP) IDXP=fetch(BASE+'search.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{WK=(d&&d.weeks)||{};EN=(d&&d.ents&&d.ents.est)?d.ents:null;IDX=d&&d.rows?d.rows.map(r=>({r,a:fold(r[1]),b:fold(r[1]+' '+r[2]+' '+r[3])})):[];sugg();}).catch(e=>{console.log('ATTENTION index de recherche illisible',e);IDX=[];});
   return IDXP;
 }
 // ---------- fiche d'une semaine : « week 44 2025 », « semaine 43 », « 2026 w12 »
@@ -374,11 +374,112 @@ function weekCard(x){
   if(a.bw) h+=head('Farms · BarentsWatch')+row('Sea lice per fish',B[0],BL[0],'adult females',2)+row('Sea temperature at the farms',B[1],BL[1],'°C',1,'°C')+row('Lice treatments declared',B[2],BL[2],'',0);
   return h+'<div style="padding:8px 10px 4px"><a class="btn" href="#/markets/no_spot" style="min-height:36px;animation:none;color:#fff">Norway price page →</a></div>';
 }
+// ---------- briques communes des fiches
+const cHead=s=>'<div class="sec" style="font-size:11px;font-weight:700;letter-spacing:.6px;padding:10px 10px 2px;text-transform:uppercase">'+s+'</div>';
+const cRow=(lab,sub,val,ch,tr)=>'<'+(tr?'a href="#" data-try="'+esc(tr)+'"':'div')+' class="res" style="animation:none;min-height:36px"><span class="tx"><b>'+lab+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(val!=null?'<span class="vl" style="max-width:none">'+val+'</span>':'')+(ch!==undefined?'<span class="vl" style="flex:0 0 70px;font-size:13px;color:'+(ch==null?'var(--sec)':ch>=0?'var(--up)':'var(--down)')+'">'+(ch==null?'–':sgn(ch))+'</span>':'')+'</'+(tr?'a':'div')+'>';
+const cTitle=(a,b)=>'<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:4px 10px 6px"><b class="r" style="font-size:20px">'+a+'</b><span class="sec" style="font-size:12px">'+b+'</span></div>';
+const yoy=(a,b)=>a!=null&&b?(a/b-1)*100:null;
+// ---------- registres relies : agrement -> fermier -> sites -> zone
+const ACT={PP:'processing plant',FFPP:'fresh fish plant',CS:'cold store',RW:'re-wrapping',DC:'dispatch centre',PC:'purification centre',FV:'factory vessel',ZV:'freezer vessel',WM:'wholesale market',AH:'auction hall'};
+function zoneBlock(po){
+  const z=EN.zones[po]; if(!z) return '';
+  const m=z.m||[],l=z.m_ly||[],w=z.w||[],wl=z.w_ly||[];
+  return cHead('Zone '+po+' · '+esc(z.name)+' · register '+esc(z.month)+', BarentsWatch '+esc(z.week))
+    +cRow('Fish in the sea',l[0]!=null?num(l[0],1)+' M a year earlier':'',m[0]!=null?num(m[0],1)+' M':'–',yoy(m[0],l[0]))
+    +cRow('Biomass',l[1]!=null?num(l[1],1)+' kt a year earlier':'',m[1]!=null?num(m[1],1)+' kt':'–',yoy(m[1],l[1]))
+    +cRow('Harvested in the month',(m[4]?'average '+num(m[4],2)+' kg round weight':''),m[2]!=null?num(m[2],1)+' kt':'–',yoy(m[2],l[2]))
+    +cRow('Fish lost in the month',l[3]!=null?num(l[3],2)+' % a year earlier':'',m[3]!=null?num(m[3],2)+' %':'–',yoy(m[3],l[3]))
+    +cRow('Sea lice per fish',wl[0]!=null?num(wl[0],2)+' a year earlier':'',w[0]!=null?num(w[0],2):'–',yoy(w[0],wl[0]))
+    +cRow('Sea temperature',wl[1]!=null?num(wl[1],1)+' °C a year earlier':'',w[1]!=null?num(w[1],1)+' °C':'–')
+    +cRow('Lice treatments, last 4 weeks',wl[2]!=null?wl[2]+' a year earlier':'',w[2]!=null?String(w[2]):'–',yoy(w[2],wl[2]));
+}
+function groupBlock(g,skipEst){
+  const G=EN.groups.find(x=>x[0]===g); let h='';
+  const sites=EN.sites.filter(s=>s[2]===g),est=EN.est.filter(e=>e[7]===g&&e[0]!==skipEst);
+  if(G) h+=cHead('Farmer · licence register')+cRow(esc(G[0]),esc((G[4]||[]).join(' · ')),num(G[1],0)+' t MTB',undefined,G[0])+cRow('Licences at sea',Object.keys(G[3]||{}).map(z=>'zone '+z+': '+num(G[3][z],0)+' t').join(' · '),String(G[2]));
+  if(sites.length) h+=cHead(sites.length+' farm sites')+sites.slice(0,8).map(s=>{const lc=(s[5]||[]).filter(v=>v!=null).pop();return cRow(esc(s[1]),'site '+s[0]+(s[3]?' · zone '+s[3]:'')+(s[4]?' · '+num(s[4],0)+' t':''),lc!=null?num(lc,2)+' <span style="font:600 11px Inter,system-ui;color:var(--sec)">lice</span>':'',undefined,'site '+s[0]);}).join('')+(sites.length>8?'<div class="sec" style="padding:4px 10px;font-size:12px">and '+(sites.length-8)+' more: type a farm name to open it.</div>':'');
+  if(est.length) h+=cHead('Approved establishments under that name')+est.slice(0,6).map(e=>cRow(esc(e[1]),esc(e[4]+' '+e[5]),esc(e[0]),undefined,e[0])).join('');
+  const zs=G?Object.keys(G[3]||{}).sort((a,b)=>G[3][b]-G[3][a]).slice(0,3):[...new Set(sites.map(s=>s[3]).filter(Boolean))].slice(0,2);
+  return h+zs.map(zoneBlock).join('');
+}
+function entity(q){
+  if(!EN) return null;
+  const z=/^zone\s*(\d{1,2})$/.exec(q); if(z&&EN.zones[+z[1]]) return cTitle('Zone '+(+z[1]),'Norway · production zone · '+esc(EN.zones[+z[1]].name))+zoneBlock(+z[1])+cHead('Biggest farmers in the zone')+EN.groups.filter(g=>g[3]&&g[3][+z[1]]).sort((a,b)=>b[3][+z[1]]-a[3][+z[1]]).slice(0,6).map(g=>cRow(esc(g[0]),'',num(g[3][+z[1]],0)+' t MTB',undefined,g[0])).join('');
+  const k=q.replace(/^(approval|agrement|packing|site|ferme|farm)\s+/,'').replace(/\s+/g,'');
+  const e=EN.est.find(x=>fold(x[0])===k);
+  if(e) return cTitle(esc(e[0]),'Approved establishment · Mattilsynet')+cRow(esc(e[1]),esc([e[3],e[4]+' '+e[5]].filter(Boolean).join(' · ')),'org '+esc(e[2]))+cRow('Activities',esc(e[6].map(c=>{const b=c.split('-')[0];return c+(ACT[b]?' ('+ACT[b]+')':'');}).join(' · ')))+(e[7]?groupBlock(e[7],e[0]):'<div class="sec" style="padding:8px 10px;font-size:12px">No farmer of that name in the licence register.</div>');
+  const sn=EN.sites.filter(x=>x[0]===k||fold(x[1])===q), s=sn.length===1?sn[0]:null;
+  if(s){
+    const L=s[5]||[],mx=Math.max(...L.filter(v=>v!=null),0.5),W=EN.lice_weeks||[];
+    return cTitle(esc(s[1]),'Farm site '+esc(s[0])+' · Norway')+cRow('Farmer','',esc(s[2]||'not in the register'),undefined,s[2]||undefined)+cRow('Production zone',s[3]&&EN.zones[s[3]]?esc(EN.zones[s[3]].name):'',s[3]?'zone '+s[3]:'–',undefined,s[3]?'zone '+s[3]:undefined)+cRow('Licence at the site','',s[4]?num(s[4],0)+' t':'–')+cRow('Sea temperature at the site, latest','',s[6]!=null?num(s[6],1)+' °C':'–')
+      +(L.some(v=>v!=null)?cHead('Adult female lice per fish, last 12 weeks · limit 0.5')+'<div style="display:flex;gap:4px;align-items:flex-end;height:74px;padding:6px 10px 0">'+L.map((v,i)=>'<div style="flex:1;text-align:center" title="'+esc(W[i]||'')+'"><div style="font:700 9px var(--tight);height:11px">'+(v==null?'':num(v,2))+'</div><div style="height:44px;display:flex;align-items:flex-end"><i class="bar" style="width:100%;height:'+(v==null?0:Math.max(3,v/mx*100))+'%;background:'+(v>=0.5?'var(--down)':'var(--c1)')+'"></i></div><div style="font:600 8px Inter,system-ui;color:var(--sec)">'+esc((W[i]||'').slice(5))+'</div></div>').join('')+'</div>':'<div class="sec" style="padding:6px 10px;font-size:12px">No lice count reported at this site in the last 12 weeks (empty or fallow).</div>')
+      +(s[3]?zoneBlock(s[3]):'')+(s[2]?cHead('Same farmer')+cRow(esc(s[2]),EN.sites.filter(x=>x[2]===s[2]).length+' sites','open',undefined,s[2]):'');
+  }
+  const g=EN.groups.find(x=>fold(x[0])===q); if(g) return cTitle(esc(g[0]),'Farmer · Norway')+groupBlock(g[0]);
+  return null;
+}
+// ---------- pays et mois : « china september », « france », « octobre 2025 »
+const MONTHS={jan:1,january:1,janvier:1,feb:2,february:2,fev:2,fevrier:2,mar:3,march:3,mars:3,apr:4,april:4,avr:4,avril:4,may:5,mai:5,jun:6,june:6,juin:6,jul:7,july:7,juil:7,juillet:7,aug:8,august:8,aout:8,sep:9,sept:9,september:9,septembre:9,oct:10,october:10,octobre:10,nov:11,november:11,novembre:11,dec:12,december:12,decembre:12};
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CALIAS={chine:'CN',china:'CN',usa:'US',us:'US','etats-unis':'US',etatsunis:'US','united states':'US',america:'US',uk:'GB','royaume-uni':'GB',angleterre:'GB','united kingdom':'GB',britain:'GB',allemagne:'DE',espagne:'ES',italie:'IT',pologne:'PL',danemark:'DK','pays-bas':'NL',hollande:'NL',suisse:'CH',belgique:'BE',finlande:'FI',lituanie:'LT',suede:'SE',japon:'JP',coree:'KR',portugal:'PT',france:'FR',germany:'DE',spain:'ES',italy:'IT',poland:'PL',denmark:'DK',netherlands:'NL',switzerland:'CH',belgium:'BE',japan:'JP',korea:'KR',eu:'EU'};
+const FILL=/^(imports?|exports?|prices?|prix|volumes?|salmon|saumon|from|to|in|de|du|en|des|les|le|la|vers|market|marche|stats?|trade|norway|norvege|norwegian|data|month|mois|of|for|and|et)$/;
+function loadMonths(){if(!MOP) MOP=fetch(BASE+'search_months.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{MO=d||{};sugg();}).catch(e=>{console.log('ATTENTION chiffres mensuels illisibles',e);MO={};});return MOP;}
+function monthQuery(q){
+  let s=' '+q+' ',code=null,mon=null,yr=null;
+  const names=Object.assign({},CALIAS); if(MO&&MO.nox&&MO.nox.countries) for(const k in MO.nox.countries){const n=fold(MO.nox.countries[k]||'');if(n&&!names[n]) names[n]=k;}
+  if(MO&&MO.imp) for(const k in MO.imp){const n=fold(MO.imp[k].name||'');if(n.length>2&&!names[n]) names[n]=k;}
+  Object.keys(names).sort((a,b)=>b.length-a.length).some(n=>{const i=s.indexOf(' '+n+' ');if(i<0) return false;code=names[n];s=s.slice(0,i)+' '+s.slice(i+n.length+1);return true;});
+  const rest=[];
+  s.trim().split(/\s+/).filter(Boolean).forEach(w=>{if(MONTHS[w]&&!mon) mon=MONTHS[w];else if(/^(19|20)\d{2}$/.test(w)&&!yr) yr=+w;else if(!FILL.test(w)) rest.push(w);});
+  return (code||mon)&&!rest.length?{code,mon,yr}:null;
+}
+function pickMonth(rows,mon,yr){const ms=[...new Set(rows.map(r=>r[0]))].sort((a,b)=>a-b);if(!ms.length) return null;if(!mon) return ms[ms.length-1];const c=ms.filter(m=>m%100===mon&&(!yr||Math.floor(m/100)===yr));return c.length?c[c.length-1]:null;}
+function monthCard(mq){
+  const lab=ym=>MN[ym%100-1]+' '+Math.floor(ym/100),cn=(MO.nox&&MO.nox.countries)||{},F=MO.forms||[];
+  const I=mq.code&&MO.imp?MO.imp[mq.code]:null,name=mq.code?(I&&I.name.length>2?I.name:cn[mq.code]||mq.code):'Norway';
+  let h='',any=false;
+  const agg=(rows,ym,key)=>{const o={};rows.forEach(r=>{if(r[0]===ym){const k=key(r);(o[k]=o[k]||[0,0]);o[k][0]+=r[3];o[k][1]+=(r[4]||0)*r[3];}});return o;};
+  if(I){
+    const ym=pickMonth(I.rows,mq.mon,mq.yr);
+    if(ym){any=true;
+      const a=agg(I.rows,ym,r=>r[2]),b=agg(I.rows,ym-100,r=>r[2]),main=+Object.keys(a).sort((x,y)=>a[y][0]-a[x][0])[0];
+      h+=cHead('What '+esc(name)+' declares at import · '+lab(ym)+' · '+esc(I.src));
+      Object.keys(a).sort((x,y)=>a[y][0]-a[x][0]).forEach(f=>{h+=cRow(esc(F[f]||'Form '+f),(a[f][1]?num(a[f][1]/a[f][0],2)+' '+I.cur+'/kg':'')+(b[f]?' · '+num(b[f][0],0)+' t a year earlier':''),num(a[f][0],0)+' t',yoy(a[f][0],b[f]&&b[f][0]));});
+      const o=agg(I.rows.filter(r=>r[2]===main),ym,r=>r[1]),ol=agg(I.rows.filter(r=>r[2]===main),ym-100,r=>r[1]),tot=a[main][0];
+      h+=cHead('Who supplies the '+esc((F[main]||'').toLowerCase())+' · '+lab(ym));
+      Object.keys(o).sort((x,y)=>o[y][0]-o[x][0]).slice(0,7).forEach(k=>{h+=cRow(esc(k),Math.round(o[k][0]/tot*100)+' % of the market'+(o[k][1]?' · '+num(o[k][1]/o[k][0],2)+' '+I.cur+'/kg':''),num(o[k][0],0)+' t',yoy(o[k][0],ol[k]&&ol[k][0]));});
+    }
+  }
+  const X=(MO.nox&&MO.nox.rows)||[],P=(MO.nox&&MO.nox.products)||[];
+  const xr=mq.code?X.filter(r=>r[1]===mq.code):X, xm=pickMonth(xr,mq.mon,mq.yr);
+  if(xm){any=true;
+    const a=agg(xr,xm,r=>r[2]),b=agg(xr,xm-100,r=>r[2]);
+    h+=cHead('What Norway declares as exported'+(mq.code?' to '+esc(name):'')+' · '+lab(xm)+' · SSB');
+    Object.keys(a).sort((x,y)=>a[y][0]-a[x][0]).forEach(f=>{h+=cRow(esc((P[f]||'Product '+f).replace(', farmed, head on','')),num(a[f][1]/a[f][0],2)+' NOK/kg'+(b[f]?' · '+num(b[f][0],0)+' t a year earlier':''),num(a[f][0],0)+' t',yoy(a[f][0],b[f]&&b[f][0]));});
+    if(!mq.code){
+      const d=agg(X,xm,r=>r[1]),dl=agg(X,xm-100,r=>r[1]);
+      h+=cHead('Where it went · '+lab(xm)+' · product weight, four products');
+      Object.keys(d).sort((x,y)=>d[y][0]-d[x][0]).slice(0,8).forEach(k=>{h+=cRow(esc(cn[k]||k),'',num(d[k][0],0)+' t',yoy(d[k][0],dl[k]&&dl[k][0]),fold(cn[k]||k)+' '+MN[xm%100-1].toLowerCase()+' '+Math.floor(xm/100));});
+      const R=(MO.reg||[]).find(r=>r[0]===xm),RL=(MO.reg||[]).find(r=>r[0]===xm-100);
+      if(R) h+=cHead('Farms · biomass register · '+lab(xm))+cRow('Fish harvested',RL?num(RL[1],1)+' M a year earlier':'',num(R[1],1)+' M',yoy(R[1],RL&&RL[1]))+cRow('Tonnes harvested, round weight',RL?num(RL[2],0)+' kt a year earlier':'',num(R[2],0)+' kt',yoy(R[2],RL&&RL[2]))+cRow('Fish lost in the month',RL&&RL[4]?num(RL[3]/RL[4]*100,2)+' % a year earlier':'',R[4]?num(R[3]/R[4]*100,2)+' %':'–',yoy(R[4]?R[3]/R[4]:null,RL&&RL[4]?RL[3]/RL[4]:null))+cRow('Fish in the sea',RL?num(RL[4],0)+' M a year earlier':'',num(R[4],0)+' M',yoy(R[4],RL&&RL[4]));
+    }
+  }
+  const title=cTitle(esc(name),(mq.mon?MN[mq.mon-1]+(mq.yr?' '+mq.yr:''):'latest month')+' · against the same month a year earlier');
+  return title+(any?h:'<div class="sec" style="padding:6px 10px 12px;font-size:13px">No monthly figures for that'+(mq.mon?' month':' country')+'. The monthly series start in January 2024.</div>');
+}
 function place(wide){const b=document.querySelector('.srch').getBoundingClientRect(),w=wide?Math.min(620,window.innerWidth-b.left-16):b.width;const s=$('sugg');s.style.left=b.left+'px';s.style.top=(b.bottom+6)+'px';s.style.width=Math.max(b.width,w)+'px';}
 function sugg(){
   const raw=$('q').value.trim(),wk=weekOf(fold(raw)),ws=fold(wk?wk.rest:raw).split(/\s+/).filter(Boolean).filter(w=>!wk||!/^(prix|price|prices|stats?|statistiques?|all|tout|toutes|les|des|de|la|le)$/.test(w)).map(w=>[w,ALIAS[w]].filter(Boolean));
   let h='';
   if(wk&&IDX){ h=weekCard(wk); $('sugg').innerHTML=h; place(true); return; }
+  const fq=fold(raw).trim(),ent=IDX&&fq?entity(fq):null;
+  if(ent){ $('sugg').innerHTML=ent; place(true); return; }
+  if(fq&&IDX){
+    const quick=fq.split(/\s+/).some(w=>MONTHS[w]||CALIAS[w])||/^[a-z' -]{3,}$/.test(fq);
+    if(quick&&!MO) loadMonths();
+    const mq=MO?monthQuery(fq):null;
+    if(mq&&(mq.mon||MO.imp&&MO.imp[mq.code]||(MO.nox&&MO.nox.rows||[]).some(r=>r[1]===mq.code))){ $('sugg').innerHTML=monthCard(mq); place(true); return; }
+  }
   if(!ws.length){
     h='<div class="sec" style="font-size:11px;font-weight:700;letter-spacing:.6px;padding:2px 10px 4px">TRY</div>'+TRY.map((x,i)=>'<a href="#" data-try="'+esc(x)+'" style="animation-delay:'+(60+i*45)+'ms">'+MAG+'<span>'+esc(x)+'</span></a>').join('');
   }else if(!IDX){
@@ -388,7 +489,8 @@ function sugg(){
     const res=IDX.filter(x=>hit(x,'b')).map(x=>[(hit(x,'a')?0:10)+KW[x.r[0]]+(x.a.length>90?1:0),x]).sort((p,q)=>p[0]-q[0]).slice(0,12);
     h='<div class="sec" style="font-size:11px;font-weight:700;letter-spacing:.6px;padding:2px 10px 4px">'+(res.length?res.length+(res.length===12?'+':'')+' RESULTS':'NOTHING MATCHES')+'</div>'
       +res.map(([,x],i)=>{const r=x.r,ext=/^https?:/.test(r[4]),body='<span class="kd">'+KIND[r[0]]+'</span><span class="tx"><b title="'+esc(r[1])+'">'+esc(r[1])+'</b>'+(r[3]?'<small title="'+esc(r[3])+'">'+esc(r[3])+'</small>':'')+'</span>'+(r[2]?'<span class="vl" title="'+esc(r[2])+'">'+esc(r[2])+'</span>':'');
-        return r[4]?'<a href="'+esc(r[4])+'"'+(ext?' target="_blank" rel="noopener"':'')+' style="animation-delay:'+(40+i*35)+'ms">'+body+'</a>':'<div class="res" style="animation-delay:'+(40+i*35)+'ms">'+body+'</div>';}).join('');
+        const tr=r[0]==='reg'?(/^(approval|site) /.test(r[2])?r[2].replace(/^approval /,''):/MTB$/.test(r[2])?r[1]:''):'';
+        return r[4]?'<a href="'+esc(r[4])+'"'+(ext?' target="_blank" rel="noopener"':'')+' style="animation-delay:'+(40+i*35)+'ms">'+body+'</a>':tr?'<a href="#" data-try="'+esc(tr)+'" style="animation-delay:'+(40+i*35)+'ms">'+body+'</a>':'<div class="res" style="animation-delay:'+(40+i*35)+'ms">'+body+'</div>';}).join('');
   }
   $('sugg').innerHTML=h; place(ws.length>0);
 }
