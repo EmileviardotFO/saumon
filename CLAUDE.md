@@ -70,7 +70,8 @@ le nouveau site n'est pas validé.
 - `docs/site/index.html` = version 0 du nouveau site : un seul fichier sans dépendance, qui lit
   `data/app/manifest.json` et affiche chaque écran du format commun (mêmes écrans que l'app). Adresse de la forme
   `#/categorie/ecran` (lien partageable, bouton retour). On l'affine ensuite onglet par onglet d'après les maquettes.
-- Encore à trancher : les vignettes du menu (codes, drapeaux gris ou code + petit drapeau).
+- Menu : drapeaux en gris, en couleur seulement pour le bassin ouvert ; pictogrammes au trait pour le reste.
+- Recherche : bulle animée sous le champ, exemples quand il est vide, pages trouvées ensuite (touche `/`).
 
 ## Workflows GitHub Actions
 
