@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-04",
+  "generated": "2026-12-05",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
    "www.kyst.no": "ok 86 articles, 2 kept",
@@ -10,16 +10,16 @@
    "thefishsite.com": "ok 50 articles, 2 kept",
    "news.google.com (NO no #1)": "ok 13 articles, 9 kept",
    "news.google.com (NO no #2)": "ok 8 articles, 1 kept",
-   "news.google.com (CL es #3)": "ok 61 articles, 18 kept",
-   "news.google.com (CL es #4)": "ok 5 articles, 2 kept",
+   "news.google.com (CL es #3)": "ok 49 articles, 16 kept",
+   "news.google.com (CL es #4)": "ok 5 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 13 articles, 4 kept",
-   "news.google.com (GB en #7)": "ok 60 articles, 11 kept",
-   "news.google.com (FO en #8)": "ok 8 articles, 2 kept",
+   "news.google.com (IS en #6)": "ok 42 articles, 12 kept",
+   "news.google.com (GB en #7)": "ok 56 articles, 11 kept",
+   "news.google.com (FO en #8)": "ok 5 articles, 1 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 46 articles, 9 kept",
-   "news.google.com (multi en #11)": "ok 54 articles, 6 kept",
-   "news.google.com (CA en #12)": "ok 33 articles, 12 kept",
+   "news.google.com (CA en #10)": "ok 41 articles, 8 kept",
+   "news.google.com (multi en #11)": "ok 52 articles, 7 kept",
+   "news.google.com (CA en #12)": "ok 33 articles, 11 kept",
    "news.google.com (CA en #13)": "ok 2 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 4 articles, 1 kept",
    "news.google.com (multi en #15)": "ok 100 articles, 10 kept",
@@ -2101,13 +2101,13 @@
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
    "2023-11": {
-    "reports": 55,
+    "reports": 54,
     "causes": {
-     "gill": 43,
-     "treatment": 2,
+     "gill": 42,
      "jellyfish": 2,
      "unspecified": 10,
-     "disease": 12
+     "disease": 12,
+     "treatment": 1
     }
    },
    "2023-12": {
@@ -28426,18 +28426,6 @@
     ],
     "n": null,
     "pct": 1.6
-   },
-   {
-    "date": "2023-11-14",
-    "site": "Culnacnoc Salmon Farm",
-    "company": "Organic Sea Harvest Ltd",
-    "cause": "Post Handling AGD Treatments / Seals",
-    "causes": [
-     "gill",
-     "treatment"
-    ],
-    "n": null,
-    "pct": 1.86
    }
   ]
  },

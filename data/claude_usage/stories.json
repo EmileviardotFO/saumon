@@ -1,0 +1,11 @@
+{
+ "months": {
+  "2026-12": {
+   "calls": 5,
+   "input_tokens": 50458,
+   "output_tokens": 42785,
+   "cost_usd": 0.02644
+  }
+ },
+ "note": "Real cost of the Claude API calls of this script, per month (public price). Cap for the whole repo: 8 $ a month, see scripts/claude_budget.py."
+}
