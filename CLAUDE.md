@@ -85,6 +85,10 @@ le nouveau site n'est pas validé.
   **pays / mois** (`data/search_months.json`, chargé à la demande : « china september », « france »,
   « octobre 2025 », « chile september » → imports déclarés par le pays, exports norvégiens, exports déclarés par les
   autres bassins ; depuis 2018 quand la source remonte jusque-là : Eurostat 2021, autres bassins et HMRC 2023).
+- **Pages pays / bassin / mois** : `#/data/<code>/<aaaa-mm>/<produit>` (ex. `#/data/US/2026-09/2`, `#/data/CL`,
+  `#/data/NO/2025-10`), construites à la volée depuis `data/search_months.json` : insight, bulles par produit
+  (cliquables), barres horizontales par pays (volume, prix), 13 mois, regard croisé Norvège et autres bassins.
+  La recherche d'un pays ou d'un mois y mène (bouton et touche Entrée).
 - Logo du site : `docs/site/logo.png`, l'icône verte de l'app (dépôt saumonios, `AppIcon.png`).
 
 ## Workflows GitHub Actions

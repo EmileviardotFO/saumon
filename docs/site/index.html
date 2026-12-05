@@ -129,7 +129,7 @@ h3{margin:0;font:700 15px Inter,system-ui}
 .hg .hb i{display:block;height:9px;border-radius:0 5px 5px 0;min-width:2px;transform-origin:left;animation:growX .55s cubic-bezier(.2,.9,.25,1) both}
 .hg .hb i.ly{height:6px}
 .hg .hv{flex:0 0 62px;text-align:right;font:700 14px var(--tight)}
-.hg .hd{flex:0 0 58px;text-align:right;font:700 13px var(--tight)}
+.hg .hd{flex:0 0 66px;text-align:right;font:700 13px var(--tight);white-space:nowrap}
 @keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .tile{position:relative}
 .tile.tip{cursor:help}
@@ -203,7 +203,7 @@ const HEADS={news:'News',norway:'Basins',biology:'Biology',markets:'Markets'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=(v,d)=>typeof v==='number'?v.toLocaleString('en-US',{minimumFractionDigits:d==null?0:d,maximumFractionDigits:d==null?2:d}).replace(/,/g,' '):esc(v);
-const sgn=v=>typeof v==='number'?(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:1})+' %':esc(v);
+const sgn=v=>typeof v==='number'?(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:1}).replace(/,/g,' ')+' %':esc(v);
 const tone=s=>{const t=String(s);return /^[+]/.test(t)?'var(--up)':/^[-−]/.test(t)?'var(--down)':'var(--sec)';};
 let MAN=null, cur={cat:null,scr:null};
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
@@ -302,9 +302,91 @@ function render(d,scr){
   $('stamp').innerHTML=(m.data_to?'<span><i></i>'+esc(m.data_to)+'</span>':'')+(m.updated?'<span>Updated '+esc(m.updated)+'</span>':'')+(m.next?'<span>Next: '+esc(m.next)+'</span>':'');
 }
 function findScreen(id){for(const c of MAN.categories){const s=c.screens.find(x=>x.id===id);if(s) return {cat:c.id,id:s.id};}return null;}
+// ---------- page complete d'un pays, d'un bassin ou d'un mois : #/data/US/2026-09/2
+const SER2=[['a year earlier','#c9d6cd'],['this month','#0d5a44']];
+function dataPage(code,mstr,pstr){
+  const lab=ym=>MN[ym%100-1]+' '+Math.floor(ym/100),cn=(MO.nox&&MO.nox.countries)||{},F=MO.forms||[],ON=(MO.ox&&MO.ox.names)||{};
+  const isNO=!code||code==='NO',I=!isNO&&MO.imp?MO.imp[code]:null,isBasin=!isNO&&!!ON[code];
+  const name=isNO?'Norway':(I&&I.name.length>2?I.name:ON[code]||cn[code]||code);
+  const mm=/^(\d{4})?-?(\d{2})$/.exec(mstr||''),mon=mm?+mm[2]:null,yr=mm&&mm[1]?+mm[1]:null;
+  const X=(MO.nox&&MO.nox.rows)||[],OX=(MO.ox&&MO.ox.rows)||[],P=((MO.nox&&MO.nox.products)||[]).map(x=>x.replace(', farmed, head on',''));
+  // la source principale de la page fixe le mois : imports du pays, sinon exports du bassin, sinon exports norvegiens
+  const main=I?I.rows:isBasin?OX.filter(r=>r[1]===code).map(r=>[r[0],r[2],r[3],r[4],r[5]]):(isNO?X:X.filter(r=>r[1]===code)).map(r=>[r[0],r[1],r[2],r[3],r[4]]);
+  const kind=I?'imp':isBasin?'bas':'nox',FL=kind==='nox'?P:F,cur=I?I.cur:kind==='bas'?'€':'NOK';
+  const months=[...new Set(main.map(r=>r[0]))].sort((a,b)=>b-a); if(!months.length) return '<div class="warn"><b>No monthly figures for '+esc(name)+'.</b> Try another country from the search.</div>';
+  const ym=pickMonth(main,mon,yr)||months[0],prod=pstr!=null&&pstr!==''&&!isNaN(+pstr)?+pstr:null;
+  const base='#/data/'+(isNO?'NO':code)+'/'+Math.floor(ym/100)+'-'+String(ym%100).padStart(2,'0');
+  const sum=(rows,m,f,key)=>{const o={};rows.forEach(r=>{if(r[0]===m&&(f==null||r[2]===f)){const k=key?r[key]:'all';(o[k]=o[k]||[0,0]);o[k][0]+=r[3];o[k][1]+=(r[4]||0)*r[3];}});return o;};
+  const tot=(rows,m,f)=>{const o=sum(rows,m,f).all;return o||[0,0];};
+  const price=o=>o&&o[1]&&o[0]?o[1]/o[0]:null;
+  const hist=(rows,f,n)=>{const g=[];let m=ym;const back=k=>{let y=Math.floor(ym/100),mo=ym%100-1-k;y+=Math.floor(mo/12);mo=((mo%12)+12)%12;return y*100+mo+1;};for(let k=(n||13)-1;k>=0;k--){m=back(k);g.push({label:lab(m),vals:[Math.round(tot(rows,m-100,f)[0]),Math.round(tot(rows,m,f)[0])]});}return g;};
+  const nameOf=k=>kind==='imp'?(/^[A-Z]{2}$/.test(k)?cn[k]||k:k):(cn[k]||k);
+  let n=0,hh='';
+  // en-tete : mois, pays
+  const mk=Object.keys(MO.imp||{}).map(k=>[k,MO.imp[k].name.length>2?MO.imp[k].name:cn[k]||k]).sort((a,b)=>a[1].localeCompare(b[1]));
+  hh+='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><a class="btn" style="min-height:40px;background:var(--pill);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)" href="'+('#/data/'+(isNO?'NO':code)+'/'+(()=>{const i=months.indexOf(ym),p=months[i+1];return p?Math.floor(p/100)+'-'+String(p%100).padStart(2,'0'):'';})())+(prod!=null?'/'+prod:'')+'">← month before</a>'
+    +'<label class="glass" style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;font-size:13px;font-weight:600"><span class="sec">Month</span><select id="selM" style="border:0;background:transparent;font:700 14px Inter,system-ui;color:var(--ink)">'+months.map(m=>'<option value="'+Math.floor(m/100)+'-'+String(m%100).padStart(2,'0')+'"'+(m===ym?' selected':'')+'>'+lab(m)+'</option>').join('')+'</select></label>'
+    +(months[0]!==ym?'<a class="btn" style="min-height:40px;background:var(--pill);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)" href="#/data/'+(isNO?'NO':code)+'/'+(()=>{const p=months[months.indexOf(ym)-1];return Math.floor(p/100)+'-'+String(p%100).padStart(2,'0');})()+(prod!=null?'/'+prod:'')+'">month after →</a>':'')
+    +'<label class="glass" style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;font-size:13px;font-weight:600;margin-left:auto"><span class="sec">Country</span><select id="selC" style="border:0;background:transparent;font:700 14px Inter,system-ui;color:var(--ink);max-width:220px"><option value="NO"'+(isNO?' selected':'')+'>Norway (exports)</option><optgroup label="Basins">'+Object.keys(ON).map(k=>'<option value="'+k+'"'+(k===code&&isBasin&&!I?' selected':'')+'>'+esc(ON[k])+'</option>').join('')+'</optgroup><optgroup label="Markets">'+mk.map(k=>'<option value="'+k[0]+'"'+(k[0]===code&&I?' selected':'')+'>'+esc(k[1])+'</option>').join('')+'</optgroup></select></label></div>';
+  // chiffres du mois
+  const T=tot(main,ym,prod),TL=tot(main,ym-100,prod),byF=sum(main,ym,null,2),byFL=sum(main,ym-100,null,2);
+  const forms=Object.keys(byF).map(Number).sort((a,b)=>byF[b][0]-byF[a][0]);
+  const byO=sum(main,ym,prod,1),byOL=sum(main,ym-100,prod,1),orig=Object.keys(byO).sort((a,b)=>byO[b][0]-byO[a][0]);
+  const verb=kind==='imp'?'imported':'exported',what=prod!=null?(FL[prod]||'').toLowerCase():'salmon, all products',ch=yoy(T[0],TL[0]);
+  const top=orig[0],lead=name+' '+verb+' '+num(Math.round(T[0]))+' t of '+what+' in '+lab(ym)+(ch==null?'':', '+sgn(Math.round(ch*10)/10)+' on a year earlier')+'.';
+  const bullets=[];
+  if(top) bullets.push((kind==='imp'?'First supplier: ':'First destination: ')+nameOf(top)+', '+Math.round(byO[top][0]/T[0]*100)+' % of the volume'+(byOL[top]?' ('+sgn(Math.round(yoy(byO[top][0],byOL[top][0])))+')':'')+(orig[1]?'; then '+orig.slice(1,4).map(k=>nameOf(k)+' '+Math.round(byO[k][0]/T[0]*100)+' %').join(', '):'')+'.');
+  const mv=orig.filter(k=>byOL[k]&&byO[k][0]>T[0]*.02).map(k=>[k,byO[k][0]-byOL[k][0]]).sort((a,b)=>b[1]-a[1]);
+  if(mv.length>1) bullets.push('Biggest rise: '+nameOf(mv[0][0])+' ('+(mv[0][1]>=0?'+':'−')+num(Math.abs(Math.round(mv[0][1])))+' t). Biggest fall: '+nameOf(mv[mv.length-1][0])+' ('+(mv[mv.length-1][1]>=0?'+':'−')+num(Math.abs(Math.round(mv[mv.length-1][1])))+' t).');
+  if(price(T)) bullets.push('Average price '+num(price(T),2)+' '+cur+'/kg'+(price(TL)?', '+sgn(Math.round(yoy(price(T),price(TL))*10)/10)+' on a year earlier':'')+'.');
+  hh+='<div class="row"><section class="insight"><div class="eye">'+esc(name)+' · '+lab(ym)+' · '+(kind==='imp'?'what the country declares at import':kind==='bas'?'what the basin declares as exported':'what Norway declares as exported')+'</div><h2'+(lead.length>150?' class="long"':'')+'>'+esc(lead)+'</h2><ul>'+bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></section>'
+    +'<section class="hero"><div style="font-size:14px;font-weight:600">'+esc(prod!=null?FL[prod]:'All products')+', '+lab(ym)+', tonnes (product weight)</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px"><span class="big">'+num(Math.round(T[0]))+'</span>'+(ch!=null?'<span class="chg">'+sgn(Math.round(ch*10)/10)+'</span>':'')+'</div><div style="font-size:13px;font-weight:500">'+num(Math.round(TL[0]))+' t · '+lab(ym-100)+(price(T)?' · '+num(price(T),2)+' '+cur+'/kg':'')+'</div>'
+    +'<div class="ex">'+orig.slice(0,4).map(k=>'<div><b style="flex:0 0 84px">'+num(Math.round(byO[k][0]))+' t</b><span><span style="font-weight:700">'+esc(nameOf(k))+'</span> · '+Math.round(byO[k][0]/T[0]*100)+' %'+(byOL[k]?' · '+sgn(Math.round(yoy(byO[k][0],byOL[k][0]))):'')+'</span></div>').join('')+'</div></section></div>';
+  // categories de produits : une bulle par produit, cliquable
+  hh+='<div><h3 style="margin:0 0 10px;font-size:17px">By product</h3><div class="tiles">'+forms.map(f=>{const c2=yoy(byF[f][0],byFL[f]&&byFL[f][0]);return '<a class="card tile" href="'+base+'/'+f+'" style="color:var(--ink);'+(prod===f?'box-shadow:inset 0 0 0 2px var(--deep)':'')+'"><div class="l" style="font-size:13px;font-weight:700;color:var(--deep)">'+esc(FL[f]||'Product '+f)+'</div><div class="v">'+num(Math.round(byF[f][0]))+' t</div><div class="s" style="color:'+(c2==null?'var(--sec)':c2>=0?'var(--up)':'var(--down)')+'">'+(c2==null?'new':sgn(Math.round(c2*10)/10)+' on a year')+'</div>'+(price(byF[f])?'<div class="v" style="font-size:18px;margin-top:6px">'+num(price(byF[f]),2)+' '+cur+'/kg</div><div class="s" style="color:'+tone(price(byFL[f])?sgn(yoy(price(byF[f]),price(byFL[f]))):'')+'">'+(price(byFL[f])?sgn(Math.round(yoy(price(byF[f]),price(byFL[f]))*10)/10)+' price':'')+'</div>':'')+'</a>';}).join('')+'</div></div>';
+  // pays : qui fournit / ou ca part, puis prix par pays, puis les 13 derniers mois
+  const og=orig.slice(0,12).map(k=>({label:nameOf(k),vals:[Math.round((byOL[k]||[0])[0]),Math.round(byO[k][0])]}));
+  const pg=orig.slice(0,12).filter(k=>price(byO[k])).map(k=>({label:nameOf(k),vals:[price(byOL[k])?Math.round(price(byOL[k])*100)/100:null,Math.round(price(byO[k])*100)/100]}));
+  hh+='<div><h3 style="margin:0 0 10px;font-size:17px">'+(kind==='imp'?'By supplying country':'By destination')+' · '+esc(prod!=null?FL[prod]:'all products')+'</h3><div class="grid2">'
+    +chart({title:(kind==='imp'?'Who supplies ':'Where it goes: ')+esc(name)+', '+lab(ym)+', tonnes',series:SER2,groups:og,dec:0},n++)
+    +(pg.length?chart({title:'Price by '+(kind==='imp'?'origin':'destination')+', '+lab(ym)+', '+cur+'/kg',series:SER2,groups:pg,dec:2},n++):'')
+    +'</div></div>';
+  hh+='<div class="grid2">'+chart({title:esc(name)+': '+(prod!=null?FL[prod]:'all products')+' by month, tonnes',series:[['a year earlier','#c9d6cd'],['this year','#0d5a44']],groups:hist(main,prod),dec:0},n++)
+    +(top?chart({title:'From '+nameOf(top)+' by month, tonnes'.replace('From',kind==='imp'?'From':'To'),series:[['a year earlier','#c9d6cd'],['this year','#0d5a44']],groups:hist(main.filter(r=>r[1]===top),prod),dec:0},n++):'')+'</div>';
+  // regards croises : exports norvegiens vers le pays, exports des autres bassins vers le pays, imports quand la page est un bassin
+  if(kind==='imp'||kind==='bas'){
+    const xr=X.filter(r=>r[1]===code),xm=pickMonth(xr,ym%100,Math.floor(ym/100));
+    if(xm){const a=sum(xr,xm,null,2),b=sum(xr,xm-100,null,2);
+      hh+='<section class="card" style="display:flex;flex-direction:column;gap:14px;background:rgba(13,90,68,.08)"><h3 style="font-size:17px">The same month seen from Norway: exports to '+esc(name)+' · SSB</h3><div class="tiles">'+Object.keys(a).sort((x,y)=>a[y][0]-a[x][0]).map(f=>{const c2=yoy(a[f][0],b[f]&&b[f][0]);return '<div class="card tile"><div class="l" style="font-size:13px;font-weight:700;color:var(--deep)">'+esc(P[f]||'Product '+f)+'</div><div class="v">'+num(Math.round(a[f][0]))+' t</div><div class="s" style="color:'+(c2==null?'var(--sec)':c2>=0?'var(--up)':'var(--down)')+'">'+(c2==null?'new':sgn(Math.round(c2*10)/10)+' on a year')+'</div><div class="v" style="font-size:18px;margin-top:6px">'+num(price(a[f]),2)+' NOK/kg</div></div>';}).join('')+'</div><div class="grid2">'+chart({title:'Norway to '+esc(name)+', all products, by month, tonnes',series:[['a year earlier','#c9d6cd'],['this year','#0d5a44']],groups:hist(xr.map(r=>[r[0],r[1],r[2],r[3],r[4]]),null),dec:0},n++)+'</div></section>';}
+    const orr=OX.filter(r=>r[2]===code);
+    if(orr.some(r=>r[0]===ym)){const o={},ol={};orr.forEach(r=>{if(r[0]===ym) o[r[1]]=(o[r[1]]||0)+r[4];if(r[0]===ym-100) ol[r[1]]=(ol[r[1]]||0)+r[4];});
+      hh+='<div class="grid2">'+chart({title:'What the other basins declare as exported to '+esc(name)+', '+lab(ym)+', tonnes',series:SER2,groups:Object.keys(o).sort((x,y)=>o[y]-o[x]).map(k=>({label:ON[k]||k,vals:[Math.round(ol[k]||0),Math.round(o[k])]})),dec:0,note:'Declared by each exporting country; product weight.'},n++)+'</div>';}
+  }
+  if(isNO){const R=(MO.reg||[]).find(r=>r[0]===ym),RL=(MO.reg||[]).find(r=>r[0]===ym-100);
+    if(R){const t3=(l,v,pv,u,d)=>'<div class="card tile"><div class="l">'+l+'</div><div class="v">'+num(v,d)+' '+u+'</div><div class="s" style="color:'+(pv==null?'var(--sec)':v>=pv?'var(--up)':'var(--down)')+'">'+(pv==null?'':sgn(Math.round(yoy(v,pv)*10)/10)+' · '+num(pv,d)+' '+u+' a year earlier')+'</div></div>';
+      hh+='<div><h3 style="margin:0 0 10px;font-size:17px">On the farms · biomass register, '+lab(ym)+'</h3><div class="tiles">'+t3('Fish harvested',R[1],RL&&RL[1],'M',1)+t3('Tonnes harvested, round weight',R[2],RL&&RL[2],'kt',0)+t3('Fish lost in the month',R[4]?R[3]/R[4]*100:0,RL&&RL[4]?RL[3]/RL[4]*100:null,'%',2)+t3('Fish in the sea',R[4],RL&&RL[4],'M',0)+'</div></div>';}}
+  hh+='<section class="card"><details><summary>Method</summary><p>'+esc(kind==='imp'?I.src+'. ':kind==='bas'?((MO.ox.src||{})[code]||'Customs of the exporting country')+', exports by destination. ':'Statistics Norway (SSB), exports by destination, four products. ')+'Tonnes are product weight, not whole-fish equivalent. Prices are the declared value divided by the tonnage. Changes compare with the same month a year earlier. Inside the EU the supplier is the country the fish was shipped from; what passes through Sweden is counted as Norway.</p></details></section>';
+  return {html:hh,name,sub:lab(ym),base,forms,FL,prod,src:kind==='imp'?I.src:kind==='bas'?'exports declared by the basin':'SSB exports by destination'};
+}
+async function dataRoute(p){
+  cur={cat:'markets',scr:'data'}; menu('');
+  $('title').textContent='…'; $('tabs').style.display='none'; $('stamp').innerHTML=''; $('page').innerHTML='<div class="skel"></div><div class="skel"></div>';
+  await loadMonths();
+  const r=dataPage((p[1]||'NO').toUpperCase(),p[2]||'',p[3]);
+  if(typeof r==='string'){ $('title').textContent='Monthly figures'; $('page').innerHTML=r; return; }
+  $('title').textContent=r.name+' · '+r.sub; document.title=r.name+' · '+r.sub+' · Salmon Outlook';
+  $('tabs').innerHTML='<span class="bub" aria-hidden="true"></span><a href="'+r.base+'"'+(r.prod==null?' class="on"':'')+'>All products</a>'+r.forms.map(f=>'<a href="'+r.base+'/'+f+'"'+(r.prod===f?' class="on"':'')+'>'+esc(r.FL[f]||'Product '+f)+'</a>').join('');
+  $('tabs').style.display='flex'; bubble();
+  $('stamp').innerHTML='<span><i></i>'+esc(r.src)+'</span><span>against the same month a year earlier</span>';
+  $('page').innerHTML=r.html;
+  const go=()=>{location.hash='#/data/'+$('selC').value+'/'+($('selC').dataset.keep?$('selM').value:'')+'';};
+  $('selM').onchange=()=>{location.hash=r.base.replace(/\/[^/]*$/,'/'+$('selM').value)+(r.prod!=null?'/'+r.prod:'');};
+  $('selC').onchange=()=>{location.hash='#/data/'+$('selC').value+'/'+$('selM').value;};
+}
 // ---------- navigation par l'adresse (#/categorie/ecran) : le bouton retour marche, le lien se partage
 async function route(){
   const p=location.hash.replace(/^#\/?/,'').split('/');
+  if(p[0]==='data'){ const y=window.scrollY; await dataRoute(p); if(p[3]==null) window.scrollTo(0,0); else window.scrollTo(0,y); return; }
   const cat=MAN.categories.find(c=>c.id===p[0])||MAN.categories[0];
   const scr=cat.screens.find(s=>s.id===p[1])||cat.screens[0];
   cur={cat:cat.id,scr:scr.id};
@@ -491,6 +573,8 @@ function monthCard(mq){
     }
   }
   h=hB?hB+h1+h+hN:h1+hN+h;
+  const link='#/data/'+(mq.code||'NO')+(mq.mon?'/'+(mq.yr||'')+'-'+String(mq.mon).padStart(2,'0'):'');
+  h='<div style="padding:2px 10px 8px"><a class="btn" href="'+link+'" style="animation:none;color:#fff;min-height:40px">Open the full page →</a></div>'+h;
   const title=cTitle(esc(name),(mq.mon?MN[mq.mon-1]+(mq.yr?' '+mq.yr:''):'latest month')+' · against the same month a year earlier');
   return title+(any?h:'<div class="sec" style="padding:6px 10px 12px;font-size:13px">No monthly figures for that'+(mq.mon?' month':' country')+'. The monthly series start in 2018 at the earliest (Eurostat 2021, other basins and UK 2023).</div>');
 }
