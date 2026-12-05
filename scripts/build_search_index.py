@@ -5,7 +5,10 @@ Lit    : data/app/manifest.json et chaque ecran du format commun (chiffres, bull
          classements, phrases du resume, actualites), plus les registres de data/data.json :
          etablissements agrees Mattilsynet (numero d'agrement = numero de packing), sites d'elevage et
          capacites MTB (BarentsWatch / Fiskeridirektoratet), usines agreees pour la Chine (GACC).
-Ecrit  : data/search.json, une liste d'entrees [genre, titre, valeur, contexte, lien].
+Ecrit  : data/search.json : une liste d'entrees [genre, titre, valeur, contexte, lien] et, sous `weeks`, les
+         statistiques norvegiennes de chaque semaine depuis 2018 (prix et volumes exportes SSB, prix spot et
+         repartition par taille Akvafakta, poux, temperature et traitements BarentsWatch) pour repondre a une
+         recherche du type « week 44 2025 ».
 Lancer : python3 scripts/build_search_index.py   (appele aussi a la fin de build_app_views.py)
 
 Idempotent : le fichier est reecrit en entier. Une source absente ou mal formee est sautee et signalee
@@ -123,6 +126,43 @@ def register_entries(D):
     return out
 
 
+SIZES = ['1-2', '2-3', '3-4', '4-5', '5-6', '6-7', '7-8', '8-9', '9+']
+
+
+def week_stats(D):
+    """Une fiche par semaine ISO : {'2026-48': {'ssb': [...], 'spot': {...}, 'bw': [...]}}."""
+    W = {}
+    def slot(y, w):
+        return W.setdefault(f'{y}-{w:02d}', {})
+    for r in (D.get('ssb_weekly') or {}).get('rows') or []:
+        # [aaaass, produit (0 frais, 1 congele), tonnes, NOK/kg]
+        if len(r) >= 4:
+            s = slot(r[0] // 100, r[0] % 100).setdefault('ssb', [None, None, None, None])
+            s[r[1] * 2], s[r[1] * 2 + 1] = r[2], r[3]
+    for r in D.get('weekly') or []:
+        # le rapport de la semaine N donne les prix et les tailles de la semaine N-1
+        pw, rw, ry = r.get('price_week'), r.get('report_week'), r.get('report_year')
+        if not pw or not rw or not ry:
+            continue
+        y = ry if pw <= rw else ry - 1
+        slot(y, pw)['spot'] = {'avg': r.get('p_avg'), 'p': [r.get('p_' + k) for k in SIZES], 'sh': [r.get('sh_' + k) for k in SIZES],
+                               's5': r.get('sh_5plus'), 's6': r.get('sh_6plus'), 'src': (r.get('src') or '').split(',')[0]}
+    acc = {}
+    for x in (D.get('bw_weekly') or {}).get('rows') or []:
+        a = acc.setdefault((x.get('y'), x.get('w')), {'l': [], 't': [0.0, 0], 'n': 0})
+        if x.get('lice') is not None:
+            a['l'].append(x['lice'])
+        if x.get('t') is not None and x.get('nt'):
+            a['t'][0] += x['t'] * x['nt']
+            a['t'][1] += x['nt']
+        a['n'] += sum((x.get('trt') or {}).values())
+    for (y, w), a in acc.items():
+        if y and w:
+            # poux : moyenne simple des zones ; temperature : moyenne ponderee par le nombre de sites
+            slot(y, w)['bw'] = [round(sum(a['l']) / len(a['l']), 3) if a['l'] else None, round(a['t'][0] / a['t'][1], 2) if a['t'][1] else None, a['n']]
+    return dict(sorted(W.items()))
+
+
 def main():
     entries = []
     man = load('app/manifest.json')
@@ -139,11 +179,16 @@ def main():
                 print(f"ATTENTION ecran {scr.get('id')} non indexe ({type(e).__name__}: {e})")
     n_fig = len(entries)
     D = load('data.json')
+    weeks = {}
     if isinstance(D, dict):
         try:
             entries += register_entries(D)
         except Exception as e:
             print(f'ATTENTION registres non indexes ({type(e).__name__}: {e})')
+        try:
+            weeks = week_stats(D)
+        except Exception as e:
+            print(f'ATTENTION fiches par semaine non construites ({type(e).__name__}: {e})')
     # une seule fois chaque entree (un meme titre d'actualite revient sur plusieurs ecrans)
     seen, uniq = set(), []
     for e in entries:
@@ -153,10 +198,10 @@ def main():
             uniq.append(e)
     out = {'meta': {'built': (man or {}).get('built'), 'cols': ['kind', 'title', 'value', 'context', 'link'],
                     'kinds': {'page': 'page', 'fig': 'figure', 'chart': 'chart', 'row': 'table row', 'text': 'sentence', 'news': 'news', 'reg': 'register'}},
-           'rows': uniq}
+           'weeks': weeks, 'rows': uniq}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    print(f'search.json : {len(uniq)} entrees ({n_scr} ecrans, {n_fig} tirees des ecrans, {len(uniq) - min(len(uniq), n_fig)} de registres), {os.path.getsize(OUT) // 1024} Ko')
+    print(f'search.json : {len(uniq)} entrees ({n_scr} ecrans, {n_fig} tirees des ecrans, {len(uniq) - min(len(uniq), n_fig)} de registres), {len(weeks)} semaines, {os.path.getsize(OUT) // 1024} Ko')
 
 
 if __name__ == '__main__':

@@ -13,7 +13,7 @@ L'ancien site (docs/production.html) reste en ligne tant que celui-ci n'est pas 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Salmon Outlook</title>
 <meta name="theme-color" content="#ebe4d6">
-<link rel="icon" href="../icons/favicon-32.png">
+<link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -178,7 +178,7 @@ details p,details li{font-size:13px;line-height:1.55;color:var(--sec)}
 <div class="app">
 <nav class="glass side" aria-label="Main menu">
   <button class="fold" id="fold" aria-label="Fold the menu" title="Fold the menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16221c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
-  <div class="brand"><img class="logo" src="../icons/icon-192.png" alt="Salmon Outlook" width="46" height="46"><div class="lbl"><div class="r" style="font-size:19px;font-weight:800">Salmon Outlook</div><div class="sec" style="font-size:12px">Farmed salmon, worldwide</div></div></div>
+  <div class="brand"><img class="logo" src="logo.png" alt="Salmon Outlook" width="46" height="46"><div class="lbl"><div class="r" style="font-size:19px;font-weight:800">Salmon Outlook</div><div class="sec" style="font-size:12px">Farmed salmon, worldwide</div></div></div>
   <label class="srch lbl"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f5b50" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="q" type="search" placeholder="Search anything…  ( / )" aria-label="Search" autocomplete="off"></label>
   <div id="menu"></div>
 </nav>
@@ -334,21 +334,51 @@ document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.clo
 document.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.bars,.hbars');if(b&&!b.contains(e.relatedTarget)) b.querySelectorAll('.h').forEach(x=>x.classList.remove('h'));});
 $('fold').addEventListener('click',()=>{const r=document.body.classList.toggle('rail');store.set('so-rail',r?'1':'0');$('fold').title=r?'Open the menu':'Fold the menu';setTimeout(bubble,420);});
 // ---------- recherche : tout l'index (chiffres, pages, graphiques, tableaux, registres, actualites)
-const TRY=['us import price','average weight','mortality scotland','wellboat canada','spot price 6','approval leroy','china approved'];
+const TRY=['week 44 2025','us import price','average weight','mortality scotland','wellboat canada','spot price 6','approval leroy','china approved'];
 const MAG='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f5b50" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>';
 const KIND={fig:'Figure',page:'Page',chart:'Chart',row:'Table',text:'Analysis',news:'News',reg:'Register'},KW={fig:0,page:1,chart:2,row:3,reg:3,text:5,news:6};
 // quelques mots francais ramenes a l'anglais des pages
 const ALIAS={prix:'price',poids:'weight',taille:'weight',moyen:'average',moyenne:'average',usa:'us',etats:'us',norvege:'norway',ecosse:'scotland',chili:'chile',feroe:'faroe',islande:'iceland',tasmanie:'tasmania',chine:'china',mortalite:'mortality',poux:'lice',abattage:'harvest',recolte:'harvest',saumon:'salmon',frais:'fresh',congele:'frozen',filet:'fillet',filets:'fillet',entier:'whole',semaine:'week',temperature:'temp',agrement:'approval',packing:'approval',usine:'plant',fermier:'farmer',ferme:'farm'};
 const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a');
-let IDX=null,IDXP=null;
+let IDX=null,IDXP=null,WK={};
 function loadIndex(){
-  if(!IDXP) IDXP=fetch(BASE+'search.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{IDX=d&&d.rows?d.rows.map(r=>({r,a:fold(r[1]),b:fold(r[1]+' '+r[2]+' '+r[3])})):[];sugg();}).catch(e=>{console.log('ATTENTION index de recherche illisible',e);IDX=[];});
+  if(!IDXP) IDXP=fetch(BASE+'search.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{WK=(d&&d.weeks)||{};IDX=d&&d.rows?d.rows.map(r=>({r,a:fold(r[1]),b:fold(r[1]+' '+r[2]+' '+r[3])})):[];sugg();}).catch(e=>{console.log('ATTENTION index de recherche illisible',e);IDX=[];});
   return IDXP;
+}
+// ---------- fiche d'une semaine : « week 44 2025 », « semaine 43 », « 2026 w12 »
+const WKRE=/(?:^|\s)(?:week|wk|semaine|sem|uke|w|s)\.?\s*(\d{1,2})(?:\s*[,/-]?\s*((?:19|20)\d{2}))?(?=\s|$)|(?:^|\s)((?:19|20)\d{2})\s*[-/ ]?\s*(?:week|wk|semaine|sem|w|s)\.?\s*(\d{1,2})(?=\s|$)/;
+function weekOf(q){
+  const m=WKRE.exec(q); if(!m) return null;
+  const w=+(m[1]||m[4]); let y=+(m[2]||m[3])||0; if(w<1||w>53) return null;
+  const key=(yy,ww)=>yy+'-'+String(ww).padStart(2,'0');
+  if(!y){const ys=Object.keys(WK).filter(k=>+k.slice(5)===w).map(k=>+k.slice(0,4));y=ys.length?Math.max(...ys):new Date().getFullYear();}
+  return {w,y,k:key(y,w),ly:key(y-1,w),rest:q.replace(m[0],' ').trim()};
+}
+function weekCard(x){
+  const a=WK[x.k],b=WK[x.ly]||{};
+  const ks=Object.keys(WK),i=ks.indexOf(x.k),nav=(k,l)=>k?'<a href="#" data-try="week '+(+k.slice(5))+' '+k.slice(0,4)+'" style="min-height:32px;padding:0 10px;animation:none;font-size:12px">'+l+'</a>':'';
+  let h='<div style="display:flex;align-items:center;gap:8px;padding:4px 10px 8px"><b class="r" style="font-size:20px">Week '+x.w+' '+x.y+'</b><span class="sec" style="font-size:12px">Norway · against week '+x.w+' '+(x.y-1)+'</span><span style="margin-left:auto;display:flex;gap:4px">'+nav(i>0?ks[i-1]:(i<0?null:null),'← week before')+nav(i>=0&&ks[i+1]?ks[i+1]:null,'week after →')+'</span></div>';
+  if(!a) return h+'<div class="sec" style="padding:6px 10px 12px;font-size:13px">No figures for that week. The weekly series run from '+(ks[0]||'?').replace('-',' week ')+' to '+(ks[ks.length-1]||'?').replace('-',' week ')+'.</div>';
+  const row=(lab,v,pv,unit,d,pts)=>{if(v==null) return '';const ch=pv==null||!pv?null:pts?v-pv:(v/pv-1)*100;
+    return '<div class="res" style="animation:none;min-height:38px"><span class="tx"><b>'+lab+'</b>'+(pv!=null?'<small>'+num(pv,d)+' '+unit+' a year earlier</small>':'')+'</span><span class="vl" style="max-width:none">'+num(v,d)+' <span style="font:600 11px Inter,system-ui;color:var(--sec)">'+unit+'</span></span><span class="vl" style="flex:0 0 74px;font-size:13px;color:'+(ch==null?'var(--sec)':ch>=0?'var(--up)':'var(--down)')+'">'+(ch==null?'–':pts?(ch>0?'+':ch<0?'−':'')+Math.abs(ch).toFixed(1)+' '+(pts===true?'pt':pts):sgn(ch))+'</span></div>';};
+  const head=s=>'<div class="sec" style="font-size:11px;font-weight:700;letter-spacing:.6px;padding:10px 10px 2px;text-transform:uppercase">'+s+'</div>';
+  const S=a.ssb||[],SL=b.ssb||[],P=a.spot,PL=b.spot||{},B=a.bw||[],BL=b.bw||[];
+  if(a.ssb) h+=head('Exports · SSB')+row('Export price, fresh',S[1],SL[1],'NOK/kg',2)+row('Volume exported, fresh',S[0],SL[0],'t',0)+row('Export price, frozen',S[3],SL[3],'NOK/kg',2)+row('Volume exported, frozen',S[2],SL[2],'t',0);
+  if(P){
+    h+=head('Spot market · '+esc(P.src||'Akvafakta'))+row('Spot price, all sizes',P.avg,PL.avg,'NOK/kg',2)+row('Fish of 5 kg and more',P.s5,PL.s5,'% of sales',0,true)+row('Fish of 6 kg and more',P.s6,PL.s6,'% of sales',0,true);
+    if(PL.src&&P.src&&PL.src!==P.src) h+='<div class="warn" style="margin:6px 10px;font-size:12px;padding:8px 12px">A year earlier the spot index came from '+esc(PL.src)+', not '+esc(P.src)+': the two are not strictly comparable.</div>';
+    const SZ=['1–2','2–3','3–4','4–5','5–6','6–7','7–8','8–9','9+'],mx=Math.max(...(P.sh||[]).filter(v=>v!=null),1);
+    h+='<div style="padding:8px 10px 2px"><div style="display:flex;gap:4px;align-items:flex-end">'+SZ.map((s,j)=>{const pr=P.p&&P.p[j],sh=P.sh&&P.sh[j],pl=PL.p&&PL.p[j],ch=pr&&pl?(pr/pl-1)*100:null;
+      return '<div style="flex:1;min-width:0;text-align:center"><div style="font:700 11px var(--tight)">'+(pr==null?'–':num(pr,2))+'</div><div style="font:600 9px Inter,system-ui;color:'+(ch==null?'var(--sec)':ch>=0?'var(--up)':'var(--down)')+'">'+(ch==null?'&nbsp;':sgn(Math.round(ch)))+'</div><div style="height:44px;display:flex;align-items:flex-end;margin-top:3px"><i class="bar" style="width:100%;height:'+(sh?Math.max(3,sh/mx*100):0)+'%;background:var(--c1)"></i></div><div style="font:600 9px Inter,system-ui;color:var(--sec)">'+(sh==null?'':num(sh,0)+' %')+'</div><div style="font:700 10px Inter,system-ui">'+s+'</div></div>';}).join('')+'</div><div class="sec" style="font-size:11px;margin-top:4px">By size, kg: price NOK/kg, change on a year, share of sales (bars).</div></div>';
+  }
+  if(a.bw) h+=head('Farms · BarentsWatch')+row('Sea lice per fish',B[0],BL[0],'adult females',2)+row('Sea temperature at the farms',B[1],BL[1],'°C',1,'°C')+row('Lice treatments declared',B[2],BL[2],'',0);
+  return h+'<div style="padding:8px 10px 4px"><a class="btn" href="#/markets/no_spot" style="min-height:36px;animation:none;color:#fff">Norway price page →</a></div>';
 }
 function place(wide){const b=document.querySelector('.srch').getBoundingClientRect(),w=wide?Math.min(620,window.innerWidth-b.left-16):b.width;const s=$('sugg');s.style.left=b.left+'px';s.style.top=(b.bottom+6)+'px';s.style.width=Math.max(b.width,w)+'px';}
 function sugg(){
-  const raw=$('q').value.trim(),ws=fold(raw).split(/\s+/).filter(Boolean).map(w=>[w,ALIAS[w]].filter(Boolean));
+  const raw=$('q').value.trim(),wk=weekOf(fold(raw)),ws=fold(wk?wk.rest:raw).split(/\s+/).filter(Boolean).filter(w=>!wk||!/^(prix|price|prices|stats?|statistiques?|all|tout|toutes|les|des|de|la|le)$/.test(w)).map(w=>[w,ALIAS[w]].filter(Boolean));
   let h='';
+  if(wk&&IDX){ h=weekCard(wk); $('sugg').innerHTML=h; place(true); return; }
   if(!ws.length){
     h='<div class="sec" style="font-size:11px;font-weight:700;letter-spacing:.6px;padding:2px 10px 4px">TRY</div>'+TRY.map((x,i)=>'<a href="#" data-try="'+esc(x)+'" style="animation-delay:'+(60+i*45)+'ms">'+MAG+'<span>'+esc(x)+'</span></a>').join('');
   }else if(!IDX){
@@ -367,7 +397,7 @@ $('q').addEventListener('blur',()=>setTimeout(()=>$('sugg').classList.remove('op
 $('q').addEventListener('input',sugg);
 $('sugg').addEventListener('mousedown',e=>{e.preventDefault();const a=e.target.closest('a');if(!a) return;if(a.dataset.try){$('q').value=a.dataset.try;sugg();return;}const u=a.getAttribute('href');if(/^https?:/.test(u)) window.open(u,'_blank','noopener');else location.hash=u;$('q').value='';$('q').blur();});
 $('sugg').addEventListener('click',e=>e.preventDefault());
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('sugg').querySelector('a:not([data-try])');if(a){const u=a.getAttribute('href');if(/^https?:/.test(u)) window.open(u,'_blank','noopener');else location.hash=u;e.target.value='';e.target.blur();}}if(e.key==='Escape') e.target.blur();});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('sugg').querySelector('a:not([data-try]):not(.btn)')||$('sugg').querySelector('a.btn');if(a){const u=a.getAttribute('href');if(/^https?:/.test(u)) window.open(u,'_blank','noopener');else location.hash=u;e.target.value='';e.target.blur();}}if(e.key==='Escape') e.target.blur();});
 window.addEventListener('resize',()=>{if($('sugg').classList.contains('open')) place($('q').value.trim().length>0);});
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT') return;

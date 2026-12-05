@@ -78,6 +78,9 @@ le nouveau site n'est pas validé.
   `data/search.json` (chiffres, bulles, graphiques, lignes de tableaux, phrases, actualités des écrans, plus les
   registres : agréments Mattilsynet, sites et MTB, usines agréées Chine). Il est appelé à la fin de
   `build_app_views.py`. Un nouveau registre à rendre cherchable = une fonction de plus dans ce script.
+  Une recherche du type « week 44 2025 » ou « semaine 43 » ouvre la **fiche de la semaine** (clé `weeks` du même
+  fichier : SSB, Akvafakta, BarentsWatch, comparés à la même semaine un an plus tôt).
+- Logo du site : `docs/site/logo.png`, l'icône verte de l'app (dépôt saumonios, `AppIcon.png`).
 
 ## Workflows GitHub Actions
 
