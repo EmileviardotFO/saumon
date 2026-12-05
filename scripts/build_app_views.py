@@ -3127,6 +3127,11 @@ def market_balance_view():
     if cn:
         story.append(f"China takes {cn['kt']:.0f} kt of the {mk['Asia']['kt']:.0f} kt going to Asia: volume {sg(cn['vol'])} over three months ({sg(cn['vol_12m'])} over twelve), price {sg(cn['price'])}. "
                      + ', '.join(f"{x['origin']} {sg(x['vol'])}" for x in cn['origins'][:3]) + '.')
+    bf = M.get('big_fish') or {}
+    for sc in bf.get('scenarios') or []:
+        c = sc['cases']
+        story.append(f"Big fish, {sc['q']}: Norway should harvest {sc['six']:.0f} kt of 6 kg+, {sc['extra']:+.0f} kt on a year. If China only stays flat, {c[1]['to_place']:.0f} kt more big fish must find a buyer in Europe and the United States; "
+                     f"at its present pace ({sg(sc['china_pace'])}) still {c[0]['to_place']:.0f} kt; at −15 %, {c[2]['to_place']:.0f} kt.")
     cu = M.get('currency') or {}
     cp = cu.get('price') or {}
     if all(c in cp for c in ('NOK', 'EUR', 'USD')):
@@ -3150,6 +3155,13 @@ def market_balance_view():
                 {'title': 'Asia, country by country', 'cols': ['Country', 'kt', 'Volume', '12 months', 'Price'],
                  'rows': [[a['name'], f"{a['kt']:.1f}", sg(a['vol']), sg(a['vol_12m']), sg(a['price'])] for a in M['asia'][:10]],
                  'note': 'Three months, then twelve. Main suppliers: ' + '; '.join(f"{a['name']}: " + ', '.join(f"{x['origin']} {x['kt']:.1f} kt ({sg(x['vol'])})" for x in a['origins'][:3]) for a in M['asia'][:4]) + '.'},
+                *([{'title': 'Norwegian big fish: what Asia takes, what is left', 'cols': ['Quarter', '6 kg+', 'To China', 'To Asia', 'Left'],
+                    'rows': [[b['q'], f"{b['six']:.0f} ({b['six_ly']:.0f})", f"{b['china']:.0f} ({b['china_ly']:.0f})", f"{b['asia']:.0f} ({b['asia_ly']:.0f})", f"{b['left']:.0f} ({b['left_ly']:.0f})"] for b in bf['quarters']],
+                    'note': 'Thousand tonnes; in brackets, the same quarter a year earlier. Left = 6 kg+ harvested minus fresh whole fish shipped to Asia. ' + bf['note']}] if bf.get('quarters') else []),
+                *[{'title': f"{sc['q']}: where the extra big fish goes", 'cols': ['If', 'China buys', 'Absorbs', 'Extra to place', 'Left'],
+                   'rows': [[x['label'], f"{x['china']:.0f} kt", f"{x['absorbed']:+.0f} kt", f"{x['to_place']:.0f} kt", f"{x['left']:.0f} kt"] for x in sc['cases']],
+                   'note': f"Forecast: {sc['six']:.0f} kt of 6 kg+ against {sc['six_ly']:.0f} kt a year earlier ({sc['extra']:+.0f} kt). China bought {sc['china_ly']:.0f} kt of Norwegian fresh whole salmon in the same quarter a year earlier; "
+                           f"left for the other markets then: {sc['left_ly']:.0f} kt. Chinese purchases from Norway run {sg(bf['china_3m'])} over the three months to {bf['china_3m_to']}."} for sc in (bf.get('scenarios') or [])],
                 *([{'title': f"Currency: the same fish, three prices (weeks {cu['weeks']})", 'cols': ['Currency', 'Now', 'A year earlier', 'Change'],
                     'rows': [['Kroner per kg (what the farmer gets)', f"{cp['NOK']['now']:.2f}", f"{cp['NOK']['ly']:.2f}", sg(cp['NOK']['chg'])],
                              ['Euros per kg (what Europe pays)', f"{cp['EUR']['now']:.2f}", f"{cp['EUR']['ly']:.2f}", sg(cp['EUR']['chg'])],

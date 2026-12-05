@@ -245,6 +245,50 @@ def main():
                 'nok_vs_eur': pct(nok[fxm - 100], nok[fxm]), 'usd_vs_eur': pct(usd[fxm - 100], usd[fxm]),
                 'nok_per_usd': [round(nok[fxm] / usd[fxm], 2), round(nok[fxm - 100] / usd[fxm - 100], 2)], 'nok_vs_usd': pct(nok[fxm - 100] / usd[fxm - 100], nok[fxm] / usd[fxm])}
 
+    # ---- gros poisson norvegien : ce que l'Asie prend, ce qui reste pour les autres marches
+    SIX = load('six_stock.json')
+    h6 = {s['k']: s['h6'] for s in SIX.get('stocks', [])}
+    f6 = {m['k']: m.get('fcst_last_season') for f in (SIX.get('forecast') or []) + (SIX.get('forecast_ext') or []) for m in f.get('months', [])}
+    fw = collections.defaultdict(float)                       # frais entier norvegien par destination et par mois, kt
+    for k, hs, iso, kg, _nk in D['ssb_exports']['rows']:
+        if hs == 0:
+            fw[('CN' if iso == 'CN' else 'AS' if iso in ASIA else 'XX', k)] += kg / 1e6
+    qm = lambda y, q: [y * 100 + m for m in range(3 * q - 2, 3 * q + 1)]
+    qsum = lambda d, ks: sum(d[k] for k in ks) if all(d.get(k) is not None for k in ks) else None
+    asia_k = lambda ks: sum(fw[('CN', k)] + fw[('AS', k)] for k in ks)
+    cn_k = lambda ks: sum(fw[('CN', k)] for k in ks)
+    big = []
+    lastq = (lastm['NO'] // 100, (lastm['NO'] % 100) // 3) if lastm['NO'] % 100 % 3 == 0 else (lastm['NO'] // 100, (lastm['NO'] % 100 - 1) // 3)
+    y_, q_ = lastq if lastq[1] else (lastq[0] - 1, 4)
+    for i in range(5, -1, -1):
+        yy, qq = y_, q_ - i
+        while qq < 1:
+            yy, qq = yy - 1, qq + 4
+        ks, ks0 = qm(yy, qq), qm(yy - 1, qq)
+        a, a0 = qsum(h6, ks), qsum(h6, ks0)
+        if a is None or a0 is None:
+            continue
+        big.append({'q': f'Q{qq} {yy}', 'six': round(a, 1), 'six_ly': round(a0, 1), 'china': round(cn_k(ks), 1), 'china_ly': round(cn_k(ks0), 1),
+                    'asia': round(asia_k(ks), 1), 'asia_ly': round(asia_k(ks0), 1), 'left': round(a - asia_k(ks), 1), 'left_ly': round(a0 - asia_k(ks0), 1)})
+    nq = (y_, q_ + 1) if q_ < 4 else (y_ + 1, 1)             # premier trimestre entierement a venir, s'il est prevu
+    scens = []
+    for _ in range(3):
+        ks = qm(*nq)
+        fc = [f6.get(k) if h6.get(k) is None else h6[k] for k in ks]
+        ks0 = qm(nq[0] - 1, nq[1])
+        if all(v is not None for v in fc) and any(h6.get(k) is None for k in ks) and qsum(h6, ks0) is not None and all((('CN', k) in fw) for k in ks0):
+            six, six0, c0, a0 = sum(fc), qsum(h6, ks0), cn_k(ks0), asia_k(ks0)
+            pace = pct(cn_k(l3), cn_k([k - 100 for k in l3]))
+            scens.append({'q': f'Q{nq[1]} {nq[0]}', 'six': round(six, 1), 'six_ly': round(six0, 1), 'extra': round(six - six0, 1), 'china_ly': round(c0, 1), 'asia_ly': round(a0, 1),
+                    'china_pace': pace, 'left_ly': round(six0 - a0, 1),
+                    'cases': [{'label': lab, 'china': round(c0 * (1 + g / 100), 1), 'absorbed': round(c0 * g / 100, 1), 'to_place': round(six - six0 - c0 * g / 100, 1),
+                               'left': round(six - (a0 + c0 * g / 100), 1)}
+                              for lab, g in ((f'China keeps its pace ({pace:+.0f} %)', pace or 0), ('China flat', 0), ('China −15 %', -15))]})
+        nq = (nq[0], nq[1] + 1) if nq[1] < 4 else (nq[0] + 1, 1)
+    cn3 = pct(cn_k([sh(lastm['NO'], -i) for i in range(3)]), cn_k([sh(lastm['NO'], -i) - 100 for i in range(3)]))
+    bigfish = {'quarters': big, 'scenarios': scens[:2], 'china_3m': cn3, 'china_3m_to': ml(lastm['NO']),
+               'note': 'Norway only. 6 kg+ harvested: estimated from the biomass register. Fresh whole salmon shipped to Asia is taken as big fish: a strong assumption (South Korea and Japan also buy 5–6 kg), so read the direction. No price by size is public.'}
+
     out = {'meta': {'generated': dt.date.today().isoformat(), 'to': end, 'to_label': ml(end), 'months': f'{ml(l3[-1])[:3]}–{ml(end)}',
                     'last_by_origin': {ORIG[o]: ml(k) for o, k in lastm.items()},
                     'unit': 'thousand tonnes, whole-fish equivalent (fillets / 0.62); prices in euros per kg of whole-fish equivalent; changes on the same months a year earlier',
@@ -252,7 +296,7 @@ def main():
                     'limits': ['Exporter statistics: fish landed in one country and processed for another (Poland, Netherlands, Denmark, Vietnam) is counted where it lands.',
                                'Russia, domestic sales in each producing country and Chinese farmed salmon are not in the picture.',
                                'China publishes its own monthly customs with a long delay in open data; the mirror here is one to two months old.']},
-           'world': world, 'markets': blocks, 'asia': asia, 'asia_months': asia_months, 'supply': supply, 'currency': currency, 'europe': europe, 'usa': usa}
+           'world': world, 'markets': blocks, 'asia': asia, 'asia_months': asia_months, 'supply': supply, 'currency': currency, 'big_fish': bigfish, 'europe': europe, 'usa': usa}
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     print('to', ml(end), {ORIG[o]: k for o, k in lastm.items()})
     for m in blocks + [world]:
@@ -260,6 +304,7 @@ def main():
     for m in asia[:9]:
         print(f"    {m['name']:12} {m['kt']:5.1f} kt vol {m['vol']:+6.1f} % price {m['price']:+5.1f} % {m['reading']:14} 12m {m['vol_12m']}", [(o['origin'], o['kt'], o['vol']) for o in m['origins'][:3]])
     print('supply', [(s['origin'], s['kt'], s['vol'], s['price']) for s in supply])
+    print('big fish', json.dumps(bigfish)[:1500])
     print('currency', currency)
     print('EUROPE', europe['direction'], [(s['name'], s['value'], s['means']) for s in europe['signals']])
     print('USA', usa['direction'], [(s['name'], s['value'], s['means']) for s in usa['signals']])

@@ -279,6 +279,16 @@ def market_alerts(state):
                         'title': f"{m['name']}: shortage ({M['meta']['months']})",
                         'body': f"Volume {m['vol']:+.0f} % and price {m['price']:+.0f} % in euros against a year earlier. " + ', '.join(f"{o['origin']} {o['vol']:+.0f} %" for o in m['origins'][:3]) + '.'})
         seen[key] = m['reading']
+    bf = M.get('big_fish') or {}
+    c3 = bf.get('china_3m')
+    if c3 is not None:                       # sous +10 %, la Chine n'absorbe plus le surplus de gros poisson norvegien
+        low = c3 < 10
+        if low and not seen.get('china_low') and not first:
+            sc = (bf.get('scenarios') or [{}])[-1]
+            out.append({'id': f"market-china-{bf.get('china_3m_to', to)}".replace(' ', ''), 'cat': 'supply', 'basin': 'NO', 'flash': True, 'screen': 'balance',
+                        'title': f"China slows: {c3:+.0f} % of Norwegian salmon over three months",
+                        'body': (f"Norway expects {sc['extra']:+.0f} kt of 6 kg+ in {sc['q']}: what China does not take stays in Europe." if sc else 'What China does not take stays in Europe.')})
+        seen['china_low'] = low
     for key, lab, blk in (('eu', 'Europe', M['europe']), ('us', 'United States', M['usa'])):
         if seen.get('dir_' + key) != blk['direction'] and not first:
             out.append({'id': f"market-dir-{key}-{to}-{blk['direction'].replace(' ', '')}", 'cat': 'prices', 'basin': 'WORLD', 'flash': blk['direction'] in ('up', 'down'), 'screen': 'balance',
