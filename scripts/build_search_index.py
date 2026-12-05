@@ -11,10 +11,11 @@ Ecrit  : data/search.json : une liste d'entrees [genre, titre, valeur, contexte,
          recherche du type « week 44 2025 » ; et, sous `ents`, les registres relies entre eux (agrement ->
          fermier -> sites -> zone de production, avec les releves de la zone et les poux par site) pour
          repondre a « N169 », a un nom de ferme ou a « zone 9 ».
-         data/search_months.json : les chiffres mensuels par pays depuis 2024, charges seulement quand la
+         data/search_months.json : les chiffres mensuels par pays et par bassin depuis 2018, charges seulement quand la
          recherche nomme un pays ou un mois (« China September », « France », « octobre 2025 ») : exports
          norvegiens par destination (SSB), imports declares par la Chine, les Etats-Unis, chaque pays de l'UE,
-         le Royaume-Uni et la Suisse, et le registre de biomasse norvegien du mois.
+         le Royaume-Uni et la Suisse, exports declares par les autres bassins (Chili, Feroe, Ecosse,
+         Islande, Canada, Australie) par destination, et le registre de biomasse norvegien du mois.
 Lancer : python3 scripts/build_search_index.py   (appele aussi a la fin de build_app_views.py)
 
 Idempotent : le fichier est reecrit en entier. Une source absente ou mal formee est sautee et signalee
@@ -202,7 +203,7 @@ def linked_registers(D):
     return {'est': est, 'sites': sites, 'groups': groups, 'zones': zones, 'lice_weeks': wk[-12:]}
 
 
-FIRST_MONTH = 202401
+FIRST_MONTH = 201801   # chaque source remonte aussi loin qu'elle existe (SSB, Chine, Etats-Unis, Suisse : 2018)
 FORMS = ['Fresh whole', 'Frozen whole', 'Fresh fillets', 'Frozen fillets', 'Smoked']
 PACIFIC = {'US', 'CN', 'RU', 'VN', 'TH', 'JP', 'NZ', 'UA', 'TR', 'KR'}
 ORIGIN = {'NO': 'Norway', 'FO': 'Faroes', 'GB': 'Scotland', 'IS': 'Iceland', 'CL': 'Chile', 'CA': 'Canada', 'AU': 'Australia', 'DK': 'Denmark',
@@ -260,6 +261,16 @@ def months_cube(D):
     cn = {k: v.get('name') for k, v in ((sx.get('meta') or {}).get('countries') or {}).items()}
     out['nox'] = {'products': prods, 'countries': cn, 'src': 'Statistics Norway (SSB), exports by destination',
                   'rows': [[r[0], r[2], r[1], round(r[3] / 1000, 1), round(r[4] / r[3], 2) if r[3] else None] for r in sx.get('rows') or [] if r[0] >= FIRST_MONTH and r[3]]}
+    # autres bassins : exports declares par destination, [aaaamm, bassin, destination, forme, tonnes, EUR/kg]
+    acc2 = {}
+    for r in nt.get('rows') or []:
+        if len(r) >= 7 and r[3] in (0, 1, 2, 3, 5) and r[0] >= FIRST_MONTH and r[4]:
+            a = acc2.setdefault((r[0], r[1], r[2], {5: 4}.get(r[3], r[3])), [0.0, 0.0])
+            a[0] += r[4]
+            a[1] += r[6] or 0
+    out['ox'] = {'names': {'CL': 'Chile', 'FO': 'Faroe Islands', 'GB': 'Scotland (United Kingdom)', 'IS': 'Iceland', 'CA': 'Canada', 'AU': 'Australia (Tasmania)'},
+                 'src': {k: (v.get('source') or '').split(',')[0].split(' (')[0] for k, v in ((nt.get('meta') or {}).get('sources') or {}).items() if isinstance(v, dict)},
+                 'rows': [[k[0], k[1], k[2], k[3], round(a[0], 1), round(a[1] / a[0], 2) if a[1] else None] for k, a in sorted(acc2.items()) if a[0] >= 1]}
     # Norvege : registre de biomasse du mois, zones 1 a 13 : [aaaamm, poissons abattus M, kt vif, morts M, poissons en mer M, biomasse kt]
     acc = {}
     for r in D.get('records') or []:
@@ -350,7 +361,7 @@ def main():
         mp = os.path.join(DATA, 'search_months.json')
         with open(mp, 'w', encoding='utf-8') as f:
             json.dump(cube, f, ensure_ascii=False, separators=(',', ':'))
-        print(f"search_months.json : {len(cube['imp'])} marches, {sum(len(m['rows']) for m in cube['imp'].values())} lignes d'import, {len(cube['nox'].get('rows', []))} lignes d'export, {os.path.getsize(mp) // 1024} Ko")
+        print(f"search_months.json : {len(cube['imp'])} marches, {sum(len(m['rows']) for m in cube['imp'].values())} lignes d'import, {len(cube['nox'].get('rows', []))} lignes d'export norvegien, {len(cube['ox']['rows'])} des autres bassins, {os.path.getsize(mp) // 1024} Ko")
     except Exception as e:
         print(f'ATTENTION chiffres mensuels non construits ({type(e).__name__}: {e})')
     out = {'meta': {'built': (man or {}).get('built'), 'cols': ['kind', 'title', 'value', 'context', 'link'],

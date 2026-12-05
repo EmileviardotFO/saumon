@@ -83,7 +83,8 @@ le nouveau site n'est pas validé.
   Autres fiches de la recherche : **registres reliés** (clé `ents` : « N169 » → établissement → fermier → ses sites
   → relevés de la zone ; nom de ferme ou « site 11399 » → fermier, poux du site sur 12 semaines ; « zone 9 ») et
   **pays / mois** (`data/search_months.json`, chargé à la demande : « china september », « france »,
-  « octobre 2025 » → imports déclarés par le pays et exports norvégiens, depuis janvier 2024).
+  « octobre 2025 », « chile september » → imports déclarés par le pays, exports norvégiens, exports déclarés par les
+  autres bassins ; depuis 2018 quand la source remonte jusque-là : Eurostat 2021, autres bassins et HMRC 2023).
 - Logo du site : `docs/site/logo.png`, l'icône verte de l'app (dépôt saumonios, `AppIcon.png`).
 
 ## Workflows GitHub Actions
