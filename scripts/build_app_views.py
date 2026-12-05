@@ -3432,6 +3432,12 @@ def main():
     with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
     print(f"manifest: {len(cats)} categories, {sum(len(t['screens']) for t in cats)} screens, failed: {failed or 'none'}")
+    # index de recherche du nouveau site (docs/site/), reconstruit a partir des ecrans qu'on vient d'ecrire
+    try:
+        import build_search_index
+        build_search_index.main()
+    except Exception as e:
+        print(f'ATTENTION index de recherche non reconstruit ({type(e).__name__}: {e})')
 
 
 if __name__ == '__main__':

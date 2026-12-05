@@ -1,91 +1,163 @@
 #!/usr/bin/env python3
-"""
-data/search_index.json : toutes les lignes de tous les tableaux du tableau de bord, pour la recherche.
+"""Index de recherche du nouveau site (docs/site/).
 
-La page docs/production.html est ouverte dans un navigateur sans ecran (Playwright), avec les fichiers de
-data/ servis en local ; chaque onglet est affiche tour a tour, puis on lit chaque tableau visible :
-onglet, titre de la section, en-tetes de colonnes, cellules de chaque ligne. Les sous-titres des sections
-(explications, methode) sont gardes aussi, pour les questions de definition.
+Lit    : data/app/manifest.json et chaque ecran du format commun (chiffres, bulles, graphiques, tableaux,
+         classements, phrases du resume, actualites), plus les registres de data/data.json :
+         etablissements agrees Mattilsynet (numero d'agrement = numero de packing), sites d'elevage et
+         capacites MTB (BarentsWatch / Fiskeridirektoratet), usines agreees pour la Chine (GACC).
+Ecrit  : data/search.json, une liste d'entrees [genre, titre, valeur, contexte, lien].
+Lancer : python3 scripts/build_search_index.py   (appele aussi a la fin de build_app_views.py)
 
-    python3 scripts/build_search_index.py
+Idempotent : le fichier est reecrit en entier. Une source absente ou mal formee est sautee et signalee
+par une ligne ATTENTION ; le reste de l'index est ecrit quand meme. Aucune donnee privee : uniquement ce
+qui est deja publie dans data/.
 """
-import asyncio
 import json
 import os
-import pathlib
-import time
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / 'data' / 'search_index.json'
-URL = 'https://emileviardotfo.github.io/saumon/docs/production.html'
-MAX_ROWS = 400          # par tableau
-MAX_CELL = 160
-
-EXTRACT = r"""
-(args) => {
-  const [maxRows, maxCell] = args;
-  const P = [...document.querySelectorAll('.panel[id$="View"]')].find(p => p.style.display === 'block' || (p.offsetParent && getComputedStyle(p).display !== 'none'));
-  if (!P) return null;
-  const clean = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, maxCell);
-  const secOf = el => { let n = el; const titles = '.sig-title, .gm-t, .gm-h1, .bs-slot';
-    while (n && n !== P) { let s = n.previousElementSibling;
-      while (s) { if (s.matches && s.matches(titles)) return clean(s.textContent); const q = s.querySelectorAll ? [...s.querySelectorAll(titles)] : []; if (q.length) return clean(q[q.length - 1].textContent); s = s.previousElementSibling; }
-      n = n.parentElement; }
-    return ''; };
-  const tables = [];
-  P.querySelectorAll('table').forEach((t, ti) => {
-    if (!t.offsetParent && getComputedStyle(t).display === 'none') return;
-    let head = [...t.querySelectorAll('thead tr')].pop();
-    let H = head ? [...head.children].map(c => clean(c.textContent)) : [];
-    let rows = [...t.querySelectorAll('tbody tr, tfoot tr')];
-    if (!head) { const all = [...t.querySelectorAll('tr')]; if (all.length && [...all[0].children].every(c => c.tagName === 'TH')) { H = [...all[0].children].map(c => clean(c.textContent)); rows = all.slice(1); } else rows = all; }
-    const R = rows.slice(0, maxRows).map(r => [...r.children].map(c => clean(c.textContent))).filter(r => r.some(x => x));
-    if (!R.length) return;
-    tables.push({ sec: secOf(t), h: H, r: R });
-  });
-  const notes = [...P.querySelectorAll('.sig-sub, .gm-s, .gm-sub')].map(s => ({ sec: secOf(s), t: clean(s.textContent).length ? String(s.textContent).replace(/\s+/g, ' ').trim().slice(0, 1500) : '' })).filter(x => x.t.length > 40);
-  return { panel: P.id.replace(/View$/, ''), tables, notes };
-}
-"""
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'data')
+OUT = os.path.join(DATA, 'search.json')
 
 
-async def main():
-    from playwright.async_api import async_playwright
-    t0 = time.time()
-    out = {'built': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), 'tabs': []}
-    async with async_playwright() as p:
-        b = await p.chromium.launch()
-        pg = await b.new_page(viewport={'width': 1500, 'height': 1000})
+def load(rel):
+    try:
+        with open(os.path.join(DATA, rel), encoding='utf-8') as f:
+            return json.load(f)
+    except Exception as e:  # source absente ou illisible : on continue sans elle
+        print(f'ATTENTION {rel} illisible ({type(e).__name__}) : partie sautee')
+        return None
 
-        async def route(r):
-            u = r.request.url
-            if 'emileviardotfo.github.io/saumon/' in u:
-                f = ROOT / u.split('/saumon/', 1)[1].split('?')[0]
-                if f.exists():
-                    return await r.fulfill(path=str(f))
-                return await r.fulfill(status=404, body='')
-            if any(x in u for x in ('arcgisonline', 'openstreetmap', 'fonts.g')):
-                return await r.fulfill(status=404, body='')
-            return await r.continue_()
-        await pg.route('**/*', route)
-        await pg.goto(URL, wait_until='domcontentloaded', timeout=90000)
-        await pg.wait_for_timeout(8000)
-        views = await pg.evaluate("[...document.querySelectorAll('#viewToggle button[data-v]')].map(b => [b.dataset.v, b.textContent.trim()])")
-        for v, label in views:
+
+def txt(v):
+    if v is None:
+        return ''
+    if isinstance(v, float):
+        return f'{v:,.2f}'.rstrip('0').rstrip('.').replace(',', ' ')
+    return str(v).strip()
+
+
+def pct(v):
+    return f'{v:+.1f} %'.replace('-', '−') if isinstance(v, (int, float)) else txt(v)
+
+
+def screen_entries(cat, scr, d):
+    """Entrees tirees d'un ecran. Lien = #/categorie/ecran."""
+    link = f"#/{cat['id']}/{scr['id']}"
+    where = f"{cat['title']} · {scr['title']}"
+    out = [['page', where, '', txt(d.get('intro'))[:140], link]]
+    h = d.get('headline') or {}
+    if h.get('label'):
+        val = txt(h.get('value')) + (' ' + txt(h['unit']) if h.get('unit') else '')
+        if h.get('change') is not None:
+            val += ' (' + pct(h['change']) + ')'
+        out.append(['fig', txt(h['label']), val, where, link])
+        for e in h.get('extras') or []:
+            if len(e) >= 2:
+                out.append(['fig', txt(e[0]), txt(e[1]), (txt(e[2]) + ' · ' if len(e) > 2 and e[2] else '') + where, link])
+    for t in d.get('tiles') or []:
+        if len(t) >= 2:
+            val = txt(t[1]) + (' · ' + txt(t[3]) if len(t) > 3 and t[3] else '')
+            out.append(['fig', txt(t[0]), val, (txt(t[2]) + ' · ' if len(t) > 2 and t[2] else '') + where, link])
+    charts = list(d.get('charts') or []) + list((d.get('details') or {}).get('hero') or [])
+    seen = set()
+    for c in charts:
+        title = txt(c.get('title'))
+        if not title or title in seen or not c.get('groups'):
+            continue
+        seen.add(title)
+        g = c['groups'][-1]
+        vals = [v for v in g.get('vals', []) if isinstance(v, (int, float))]
+        out.append(['chart', title, txt(vals[-1]) if vals else '', f"latest: {txt(g.get('label'))} · {where}", link])
+    for s in d.get('sections') or []:
+        cols = s.get('cols') or []
+        for r in s.get('rows') or []:
+            if not r:
+                continue
+            rest = ' · '.join(f"{txt(cols[i]) + ' ' if i < len(cols) and cols[i] else ''}{txt(x)}" for i, x in enumerate(r) if i and txt(x))
+            out.append(['row', txt(r[0]), rest[:160], f"{txt(s.get('title'))} · {where}", link])
+    for rk in d.get('rankings') or []:
+        for r in rk.get('rows') or []:
+            out.append(['fig', f"{txt(r.get('label'))} · {txt(rk.get('title'))}", txt(r.get('value')), (txt(r.get('sub'))[:120] + ' · ' if r.get('sub') else '') + where, link])
+    p = d.get('price_table') or {}
+    for r in p.get('rows') or []:
+        vals = ' · '.join(f"{txt(v.get('price'))} {txt(v.get('cur'))}" for v in r.get('vals') or [])
+        out.append(['fig', f"{txt(p.get('title'))} · {txt(r.get('label'))}", vals, where, link])
+    for s in d.get('summary') or []:
+        out.append(['text', txt(s)[:220], '', where, link])
+    for x in d.get('drivers') or []:
+        if len(x) >= 2:
+            out.append(['text', txt(x[1]), '', (txt(x[2])[:140] + ' · ' if len(x) > 2 and x[2] else '') + where, link])
+    for n in d.get('news') or []:
+        if n.get('title') and str(n.get('url', '')).startswith('http'):
+            out.append(['news', txt(n['title'])[:200], '', ' · '.join(x for x in [txt(n.get('source')), txt(n.get('date'))] if x), n['url']])
+    return out
+
+
+def register_entries(D):
+    """Registres publics : agrements, sites, capacites, usines agreees pour la Chine."""
+    out = []
+    est = (D.get('establishments') or {}).get('rows') or []
+    for r in est:
+        if len(r) >= 7:
+            out.append(['reg', txt(r[1]), 'approval ' + txt(r[0]),
+                        f"Approved establishment, Norway (Mattilsynet) · {txt(r[4])} {txt(r[5])} · activities {', '.join(r[6]) if isinstance(r[6], list) else txt(r[6])} · org {txt(r[2])}", ''])
+    bw = D.get('bw_register') or {}
+    names = bw.get('site_name') or {}
+    for no, name in names.items():
+        org = (bw.get('site_org') or {}).get(no)
+        po = (bw.get('site_po') or {}).get(no)
+        cap = (bw.get('site_cap') or {}).get(no)
+        ctx = 'Farm site, Norway' + (f' · {org}' if org else '') + (f' · production zone {po}' if po else '') + (f' · {cap} t licence' if cap else '')
+        out.append(['reg', txt(name), 'site ' + txt(no), ctx, ''])
+    for g in bw.get('mtb_groups') or []:
+        if g.get('group'):
+            out.append(['reg', txt(g['group']), f"{g.get('mtb', 0):,} t MTB".replace(',', ' '), f"Licence capacity at sea, Norway · {g.get('licences', '?')} licences", ''])
+    ch = D.get('china') or {}
+    cols = ch.get('cols') or []
+    for r in ch.get('rows') or []:
+        x = dict(zip(cols, r))
+        if x.get('name'):
+            out.append(['reg', txt(x['name']), txt(x.get('china_reg_no')),
+                        f"Approved for export to China (GACC) · plant {txt(x.get('org_no'))} · {txt(x.get('status'))} to {txt(x.get('end_date'))}", ''])
+    return out
+
+
+def main():
+    entries = []
+    man = load('app/manifest.json')
+    n_scr = 0
+    for cat in (man or {}).get('categories', []):
+        for scr in cat.get('screens', []):
+            d = load(scr.get('file', ''))
+            if not isinstance(d, dict):
+                continue
             try:
-                await pg.evaluate(f"document.querySelector('#viewToggle button[data-v=\"{v}\"]').click()")
-                await pg.wait_for_timeout(5000)
-                d = await pg.evaluate(EXTRACT, [MAX_ROWS, MAX_CELL])
-                if d:
-                    d.update({'v': v, 'label': label})
-                    out['tabs'].append(d)
-                    print(f'  {label:32s} {len(d["tables"]):3d} tableaux, {sum(len(t["r"]) for t in d["tables"]):5d} lignes, {len(d["notes"])} notes')
-            except Exception as e:  # noqa: BLE001
-                print(f'  {label}: ERREUR {e}')
-        await b.close()
-    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-    print(f'ecrit {OUT} ({OUT.stat().st_size // 1024} ko) en {time.time() - t0:.0f} s')
+                entries += screen_entries(cat, scr, d)
+                n_scr += 1
+            except Exception as e:
+                print(f"ATTENTION ecran {scr.get('id')} non indexe ({type(e).__name__}: {e})")
+    n_fig = len(entries)
+    D = load('data.json')
+    if isinstance(D, dict):
+        try:
+            entries += register_entries(D)
+        except Exception as e:
+            print(f'ATTENTION registres non indexes ({type(e).__name__}: {e})')
+    # une seule fois chaque entree (un meme titre d'actualite revient sur plusieurs ecrans)
+    seen, uniq = set(), []
+    for e in entries:
+        key = (e[0], e[1], e[2], e[4] if e[0] == 'news' else e[3])
+        if e[1] and key not in seen:
+            seen.add(key)
+            uniq.append(e)
+    out = {'meta': {'built': (man or {}).get('built'), 'cols': ['kind', 'title', 'value', 'context', 'link'],
+                    'kinds': {'page': 'page', 'fig': 'figure', 'chart': 'chart', 'row': 'table row', 'text': 'sentence', 'news': 'news', 'reg': 'register'}},
+           'rows': uniq}
+    with open(OUT, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    print(f'search.json : {len(uniq)} entrees ({n_scr} ecrans, {n_fig} tirees des ecrans, {len(uniq) - min(len(uniq), n_fig)} de registres), {os.path.getsize(OUT) // 1024} Ko')
 
 
 if __name__ == '__main__':
-    asyncio.run(main())
+    main()

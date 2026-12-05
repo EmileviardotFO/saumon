@@ -74,7 +74,10 @@ le nouveau site n'est pas validé.
 - Graphiques : barres verticales pour le temps, **barres horizontales avec les noms** (fermiers, pays, causes) et
   variation sur un an quand les libellés ne sont pas des dates. Les graphiques de détail de l'app (`details`)
   s'ouvrent au survol des bulles (« i ») ; les pages « Now » reprennent l'activité des wellboats du bassin.
-- Recherche : bulle animée sous le champ, exemples quand il est vide, pages trouvées ensuite (touche `/`).
+- Recherche (touche `/`) : cherche dans **tout**, pas seulement les pages. `scripts/build_search_index.py` écrit
+  `data/search.json` (chiffres, bulles, graphiques, lignes de tableaux, phrases, actualités des écrans, plus les
+  registres : agréments Mattilsynet, sites et MTB, usines agréées Chine). Il est appelé à la fin de
+  `build_app_views.py`. Un nouveau registre à rendre cherchable = une fonction de plus dans ce script.
 
 ## Workflows GitHub Actions
 

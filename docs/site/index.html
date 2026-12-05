@@ -61,11 +61,16 @@ button{font:inherit;color:inherit}
 /* bulle de recherche */
 .srch{transition:background .2s,box-shadow .2s}
 .srch:focus-within{background:#fdf9f1;box-shadow:0 0 0 2px rgba(13,90,68,.35)}
-.sgw{position:relative;height:0;z-index:30}
-.sugg{position:absolute;left:4px;right:4px;top:2px;border-radius:20px;padding:10px 6px;background:#fdf9f1;display:flex;flex-direction:column;gap:1px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top center;transition:opacity .16s ease,transform .16s ease,visibility 0s .16s}
+.sugg{position:fixed;z-index:200;left:0;top:0;width:280px;max-height:min(640px,calc(100vh - 140px));overflow:auto;border-radius:20px;padding:10px 6px;background:#fdf9f1;display:flex;flex-direction:column;gap:1px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top center;transition:opacity .16s ease,transform .16s ease,visibility 0s .16s}
 .sugg.open{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .32s cubic-bezier(.2,.9,.25,1.2),visibility 0s}
-.sugg a{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:12px;font:600 13px Inter,system-ui;color:var(--ink);animation:fadeUp .3s ease backwards}
-.sugg a small{font-weight:500;color:var(--sec)}
+.sugg{transition-property:opacity,transform,visibility,width}
+.sugg a,.sugg div.res{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:12px;font:600 13px Inter,system-ui;color:var(--ink);animation:fadeUp .3s ease backwards}
+.sugg .kd{flex:0 0 62px;font:700 9px Inter,system-ui;letter-spacing:.5px;text-transform:uppercase;color:var(--sec)}
+.sugg .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sugg .tx b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg .tx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg .vl{flex:none;max-width:44%;text-align:right;font:800 14px var(--tight);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg small{font-weight:500;color:var(--sec);font-size:11px}
 .sugg a:hover,.sugg a.k{background:rgba(22,34,28,.07)}
 body.rail .side{flex-basis:74px;width:74px;padding:20px 8px}
 body.rail .lbl{display:none}
@@ -169,12 +174,12 @@ details p,details li{font-size:13px;line-height:1.55;color:var(--sec)}
 </style>
 </head>
 <body>
+<div class="glass sugg" id="sugg" role="listbox" aria-label="Search results"></div>
 <div class="app">
 <nav class="glass side" aria-label="Main menu">
   <button class="fold" id="fold" aria-label="Fold the menu" title="Fold the menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16221c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
   <div class="brand"><img class="logo" src="../icons/icon-192.png" alt="Salmon Outlook" width="46" height="46"><div class="lbl"><div class="r" style="font-size:19px;font-weight:800">Salmon Outlook</div><div class="sec" style="font-size:12px">Farmed salmon, worldwide</div></div></div>
-  <label class="srch lbl"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f5b50" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="q" type="search" placeholder="Search a basin or a page…  ( / )" aria-label="Search" autocomplete="off"></label>
-  <div class="sgw lbl"><div class="glass sugg" id="sugg"></div></div>
+  <label class="srch lbl"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f5b50" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="q" type="search" placeholder="Search anything…  ( / )" aria-label="Search" autocomplete="off"></label>
   <div id="menu"></div>
 </nav>
 <main>
@@ -328,21 +333,42 @@ document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.clo
   document.querySelectorAll('.grp.h,.hg.h').forEach(x=>x.classList.remove('h'));g.classList.add('h');$('rd'+g.dataset.c).innerHTML=g.dataset.t;});
 document.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.bars,.hbars');if(b&&!b.contains(e.relatedTarget)) b.querySelectorAll('.h').forEach(x=>x.classList.remove('h'));});
 $('fold').addEventListener('click',()=>{const r=document.body.classList.toggle('rail');store.set('so-rail',r?'1':'0');$('fold').title=r?'Open the menu':'Fold the menu';setTimeout(bubble,420);});
-const TRY=['no_spot','big6','markets','temp_no','fo_wellboats','no_gen'];
+// ---------- recherche : tout l'index (chiffres, pages, graphiques, tableaux, registres, actualites)
+const TRY=['us import price','average weight','mortality scotland','wellboat canada','spot price 6','approval leroy','china approved'];
 const MAG='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f5b50" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>';
-function sugg(){
-  if(!MAN) return;
-  const f=$('q').value.trim().toLowerCase(),all=[];
-  MAN.categories.forEach(c=>c.screens.forEach(s=>all.push({c,s,t:(c.title+' '+s.title).toLowerCase()})));
-  const hits=(f?all.filter(x=>f.split(/\s+/).every(w=>x.t.includes(w))):TRY.map(id=>all.find(x=>x.s.id===id)).filter(Boolean)).slice(0,7);
-  $('sugg').innerHTML='<div class="sec" style="font-size:11px;font-weight:700;letter-spacing:.6px;padding:2px 10px 4px">'+(f?(hits.length?'PAGES':'NOTHING MATCHES'):'TRY')+'</div>'
-    +hits.map((x,i)=>'<a href="#/'+x.c.id+'/'+x.s.id+'" style="animation-delay:'+(60+i*50)+'ms">'+MAG+'<span>'+esc(x.c.title)+' <small>· '+esc(x.s.title)+'</small></span></a>').join('');
+const KIND={fig:'Figure',page:'Page',chart:'Chart',row:'Table',text:'Analysis',news:'News',reg:'Register'},KW={fig:0,page:1,chart:2,row:3,reg:3,text:5,news:6};
+// quelques mots francais ramenes a l'anglais des pages
+const ALIAS={prix:'price',poids:'weight',taille:'weight',moyen:'average',moyenne:'average',usa:'us',etats:'us',norvege:'norway',ecosse:'scotland',chili:'chile',feroe:'faroe',islande:'iceland',tasmanie:'tasmania',chine:'china',mortalite:'mortality',poux:'lice',abattage:'harvest',recolte:'harvest',saumon:'salmon',frais:'fresh',congele:'frozen',filet:'fillet',filets:'fillet',entier:'whole',semaine:'week',temperature:'temp',agrement:'approval',packing:'approval',usine:'plant',fermier:'farmer',ferme:'farm'};
+const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a');
+let IDX=null,IDXP=null;
+function loadIndex(){
+  if(!IDXP) IDXP=fetch(BASE+'search.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{IDX=d&&d.rows?d.rows.map(r=>({r,a:fold(r[1]),b:fold(r[1]+' '+r[2]+' '+r[3])})):[];sugg();}).catch(e=>{console.log('ATTENTION index de recherche illisible',e);IDX=[];});
+  return IDXP;
 }
-$('q').addEventListener('focus',()=>{sugg();$('sugg').classList.add('open');});
+function place(wide){const b=document.querySelector('.srch').getBoundingClientRect(),w=wide?Math.min(620,window.innerWidth-b.left-16):b.width;const s=$('sugg');s.style.left=b.left+'px';s.style.top=(b.bottom+6)+'px';s.style.width=Math.max(b.width,w)+'px';}
+function sugg(){
+  const raw=$('q').value.trim(),ws=fold(raw).split(/\s+/).filter(Boolean).map(w=>[w,ALIAS[w]].filter(Boolean));
+  let h='';
+  if(!ws.length){
+    h='<div class="sec" style="font-size:11px;font-weight:700;letter-spacing:.6px;padding:2px 10px 4px">TRY</div>'+TRY.map((x,i)=>'<a href="#" data-try="'+esc(x)+'" style="animation-delay:'+(60+i*45)+'ms">'+MAG+'<span>'+esc(x)+'</span></a>').join('');
+  }else if(!IDX){
+    h='<div class="sec" style="padding:10px;font-size:13px">Loading the index…</div>';
+  }else{
+    const hit=(x,f)=>ws.every(al=>al.some(w=>x[f].includes(w)));
+    const res=IDX.filter(x=>hit(x,'b')).map(x=>[(hit(x,'a')?0:10)+KW[x.r[0]]+(x.a.length>90?1:0),x]).sort((p,q)=>p[0]-q[0]).slice(0,12);
+    h='<div class="sec" style="font-size:11px;font-weight:700;letter-spacing:.6px;padding:2px 10px 4px">'+(res.length?res.length+(res.length===12?'+':'')+' RESULTS':'NOTHING MATCHES')+'</div>'
+      +res.map(([,x],i)=>{const r=x.r,ext=/^https?:/.test(r[4]),body='<span class="kd">'+KIND[r[0]]+'</span><span class="tx"><b title="'+esc(r[1])+'">'+esc(r[1])+'</b>'+(r[3]?'<small title="'+esc(r[3])+'">'+esc(r[3])+'</small>':'')+'</span>'+(r[2]?'<span class="vl" title="'+esc(r[2])+'">'+esc(r[2])+'</span>':'');
+        return r[4]?'<a href="'+esc(r[4])+'"'+(ext?' target="_blank" rel="noopener"':'')+' style="animation-delay:'+(40+i*35)+'ms">'+body+'</a>':'<div class="res" style="animation-delay:'+(40+i*35)+'ms">'+body+'</div>';}).join('');
+  }
+  $('sugg').innerHTML=h; place(ws.length>0);
+}
+$('q').addEventListener('focus',()=>{loadIndex();sugg();$('sugg').classList.add('open');});
 $('q').addEventListener('blur',()=>setTimeout(()=>$('sugg').classList.remove('open'),160));
 $('q').addEventListener('input',sugg);
-$('sugg').addEventListener('mousedown',e=>{const a=e.target.closest('a');if(a){e.preventDefault();location.hash=a.getAttribute('href');$('q').value='';$('q').blur();}});
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('sugg').querySelector('a');if(a){location.hash=a.getAttribute('href');e.target.value='';e.target.blur();}}if(e.key==='Escape') e.target.blur();});
+$('sugg').addEventListener('mousedown',e=>{e.preventDefault();const a=e.target.closest('a');if(!a) return;if(a.dataset.try){$('q').value=a.dataset.try;sugg();return;}const u=a.getAttribute('href');if(/^https?:/.test(u)) window.open(u,'_blank','noopener');else location.hash=u;$('q').value='';$('q').blur();});
+$('sugg').addEventListener('click',e=>e.preventDefault());
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('sugg').querySelector('a:not([data-try])');if(a){const u=a.getAttribute('href');if(/^https?:/.test(u)) window.open(u,'_blank','noopener');else location.hash=u;e.target.value='';e.target.blur();}}if(e.key==='Escape') e.target.blur();});
+window.addEventListener('resize',()=>{if($('sugg').classList.contains('open')) place($('q').value.trim().length>0);});
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT') return;
   if(e.key==='/'){e.preventDefault();document.body.classList.remove('rail');$('q').focus();}
