@@ -3179,12 +3179,30 @@ def market_balance_view():
                'note': 'China, Hong Kong, Japan, South Korea, Thailand, Vietnam, Taiwan, Singapore and others, from the exporters\' statistics.'},
               {'title': f"Supply by origin, {M['meta']['months']}, change on a year earlier, %", 'series': [['12 months', grey], ['3 months', blue]],
                'groups': [{'label': s['origin'], 'vals': [s['vol_12m'], s['vol']]} for s in M['supply']], 'dec': 0, 'note': 'Exports of each producing country, Atlantic salmon.'}]
+    nb = M.get('netback') or {}
+    cc = (load('china_customs.json') or {}).get('months') or []
+    if nb.get('months'):
+        last = nb['months'][-1]
+        charts.insert(1, {'title': 'Norwegian salmon: price at the Norwegian border by market, € per kg', 'series': [['Europe', blue], ['China', '#D85A30'], ['United States', '#1D9E75']],
+                          'groups': [{'label': x['label'][:3] + x['label'][-3:], 'vals': [x['europe'], x['china'], x['usa']]} for x in nb['months'][-6:]], 'dec': 2,
+                          'note': f"Fresh whole fish, freight and duties not included, so the three markets compare. Since {nb['years'][0]['year']}, Europe paid as much as China or more in {len(nb['eu_above_china'])} months out of {nb['n']}"
+                                  + (f" ({', '.join(nb['eu_above_china'])})" if nb['eu_above_china'] else '') + '. ' + nb['note']})
+    if cc:
+        charts.insert(2, {'title': 'China, own customs: fresh Atlantic salmon imported by month, thousand tonnes', 'series': [['a year earlier', grey], ['this year', '#D85A30']],
+                          'groups': [{'label': x['label'][:3], 'vals': [round((x['fresh_t_ly'] or 0) / 1000, 1), round(x['fresh_t'] / 1000, 1)]} for x in cc[-6:]], 'dec': 1,
+                          'note': f"Chinese customs, all origins, to {cc[-1]['label']}: about three weeks after the month, faster than the exporters' statistics. Exported by hand from stats.customs.gov.cn."})
     sections = [{'title': f"Markets, {M['meta']['months']} against a year earlier", 'cols': ['Market', 'kt', 'Volume', 'Price', 'Reading'],
                  'rows': [[m['name'], f"{m['kt']:.0f}", sg(m['vol']), sg(m['price']), m['reading']] for m in M['markets'] + [w]],
                  'note': 'Reading: demand pulls = more volume at a higher price; supply pushed = more volume at a lower price; shortage = less volume at a higher price; weak demand = less of both.'},
                 *([{'title': 'Focus Asia: real volumes by quarter', 'cols': ['Quarter', 'Asia kt', 'China kt', 'China added', 'China share'],
                     'rows': [[x['q'], f"{x['asia']:.0f}", f"{x['china']:.0f}", '–' if x['china_add'] is None else f"{x['china_add']:+.1f} kt", f"{x['china_share']:.1f} %"] for x in reversed(fq)],
                     'note': 'China added = thousand tonnes more than the same quarter a year earlier. China share = part of world shipments. ' + af['note']}] if fq else []),
+                *([{'title': 'Norwegian salmon at the Norwegian border, € per kg, by year', 'cols': ['Year', 'Europe', 'China', 'USA', 'Freight to China'],
+                    'rows': [[str(y['year']) + ('' if y['months'] == 12 else f" ({y['months']} m)"), f"{y['europe']:.2f}", f"{y['china']:.2f}", f"{y['usa']:.2f}", '–' if y['freight'] is None else f"{y['freight']:.2f}"] for y in reversed(nb['years'])],
+                    'note': nb['note']}] if nb.get('years') else []),
+                *([{'title': f"China, own customs: who sold in {cc[-1]['label']}", 'cols': ['Origin', 'Tonnes', 'Share', '$ per kg on arrival'],
+                    'rows': [[o, f"{v['t']:,}".replace(',', ' '), f"{v['share']:.0f} %", f"{v['usd_kg']:.2f}"] for o, v in list(cc[-1]['origins'].items())[:7]],
+                    'note': f"Fresh Atlantic salmon, {cc[-1]['fresh_t'] / 1000:.1f} kt in all at {cc[-1]['usd_kg']:.2f} $ per kg on arrival (freight included); frozen whole fish on top: {cc[-1]['frozen_t'] / 1000:.1f} kt."}] if cc else []),
                 {'title': 'Asia, country by country', 'cols': ['Country', 'kt', 'Volume', '12 months', 'Price'],
                  'rows': [[a['name'], f"{a['kt']:.1f}", sg(a['vol']), sg(a['vol_12m']), sg(a['price'])] for a in M['asia'][:10]],
                  'note': 'Three months, then twelve. Main suppliers: ' + '; '.join(f"{a['name']}: " + ', '.join(f"{x['origin']} {x['kt']:.1f} kt ({sg(x['vol'])})" for x in a['origins'][:3]) for a in M['asia'][:4]) + '.'},

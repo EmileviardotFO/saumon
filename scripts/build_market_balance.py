@@ -63,6 +63,46 @@ def verdict(v, p):
     return 'steady'
 
 
+def netback(D, nok, usd):
+    """Prix du saumon norvegien frais entier a la frontiere norvegienne (FOB, SSB), par marche, en euros : le fret et les
+    droits de douane ne sont pas dedans, donc les marches se comparent. Et l'ecart avec le prix a l'arrivee des douanes
+    chinoises (CIF) = fret et assurance payes en plus (estimation)."""
+    P = collections.defaultdict(lambda: [0.0, 0.0])
+    for k, hs, iso, kg, nk in D['ssb_exports']['rows']:
+        b = 'china' if iso == 'CN' else 'usa' if iso == 'US' else 'europe' if iso in EU else None
+        if hs == 0 and b and nok.get(k):
+            P[(k, b)][0] += kg
+            P[(k, b)][1] += nk / nok[k]
+    cif = {m['k']: (m.get('origins') or {}).get('Norway') for m in (load('china_customs.json').get('months') or [])}
+    ks = sorted({k for k, _ in P})
+    if not ks:
+        return {}
+    pr = lambda k, b: round(P[(k, b)][1] / P[(k, b)][0], 2) if P[(k, b)][0] > 20000 else None
+    rows = []
+    for k in ks:
+        r = {'k': k, 'label': ml(k), 'europe': pr(k, 'europe'), 'china': pr(k, 'china'), 'usa': pr(k, 'usa')}
+        c = cif.get(k)
+        if c and usd.get(k) and r['china']:
+            r['china_cif'] = round(c['usd_kg'] / usd[k], 2)
+            r['freight'] = round(r['china_cif'] - r['china'], 2)
+        rows.append(r)
+    years = []
+    for y in sorted({k // 100 for k in ks}):
+        R = [r for r in rows if r['k'] // 100 == y]
+        av = lambda f: (lambda v: round(sum(v) / len(v), 2) if v else None)([r[f] for r in R if r.get(f) is not None])
+        years.append({'year': y, 'months': len(R), 'europe': av('europe'), 'china': av('china'), 'usa': av('usa'), 'freight': av('freight'),
+                      'eu_above_china': sum(1 for r in R if r['europe'] and r['china'] and r['europe'] >= r['china']),
+                      'eu_above_usa': sum(1 for r in R if r['europe'] and r['usa'] and r['europe'] >= r['usa'])})
+    both = [r for r in rows if r['europe'] and r['china']]
+    bus = [r for r in rows if r['europe'] and r['usa']]
+    return {'months': rows[-13:], 'years': years, 'n': len(both),
+            'eu_above_china': [r['label'] for r in both if r['europe'] >= r['china']],
+            'eu_above_usa': [r['label'] for r in bus if r['europe'] >= r['usa']],
+            'note': 'Fresh whole Norwegian salmon, value declared at the Norwegian border (SSB), euros per kg: no freight, no import duty. '
+                    'China buys mostly fish of 6 kg and more, Europe mostly 3 to 6 kg: part of the gap is the size, not the market. '
+                    'Freight = price on arrival declared to Chinese customs minus the price at the Norwegian border, an estimate (fish leaving one month can arrive the next).'}
+
+
 def main():
     D, N, CC, U = load('data.json'), load('national_trade.json'), load('chile_customs.json'), load('us_imports.json')
     fx = (N.get('meta') or {}).get('fx') or {}
@@ -327,7 +367,7 @@ def main():
                     'limits': ['Exporter statistics: fish landed in one country and processed for another (Poland, Netherlands, Denmark, Vietnam) is counted where it lands.',
                                'Russia, domestic sales in each producing country and Chinese farmed salmon are not in the picture.',
                                'China publishes its own monthly customs with a long delay in open data; the mirror here is one to two months old.']},
-           'world': world, 'markets': blocks, 'asia': asia, 'asia_months': asia_months, 'supply': supply, 'currency': currency, 'asia_focus': asia_focus, 'big_fish': bigfish, 'europe': europe, 'usa': usa}
+           'world': world, 'markets': blocks, 'asia': asia, 'asia_months': asia_months, 'supply': supply, 'currency': currency, 'asia_focus': asia_focus, 'netback': netback(D, nok, usd), 'big_fish': bigfish, 'europe': europe, 'usa': usa}
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     print('to', ml(end), {ORIG[o]: k for o, k in lastm.items()})
     for m in blocks + [world]:

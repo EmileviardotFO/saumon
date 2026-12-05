@@ -28,6 +28,9 @@ jobs:
     - name: Norvege - croissance, tonnes contre poissons, seuils de temperature
       continue-on-error: true
       run: python3 scripts/build_growth_watch.py
+    - name: Chine - douanes chinoises (exports manuels deposes dans data/manual/china_customs)
+      continue-on-error: true
+      run: python3 scripts/build_china_customs.py
     - name: Marche mondial - qui tire, qui pousse, tendance de prix
       continue-on-error: true
       run: python3 scripts/build_market_balance.py
@@ -41,7 +44,7 @@ jobs:
     - name: Publier
       run: |
         git config user.name "github-actions"; git config user.email "actions@github.com"
-        git add data/app/ data/alerts.json data/big_fish_global.json data/growth_watch.json data/market_balance.json data/claude_usage/
+        git add data/app/ data/alerts.json data/big_fish_global.json data/growth_watch.json data/market_balance.json data/china_customs.json data/claude_usage/
         if git diff --staged --quiet; then echo "Aucun changement."; else
           git commit -m "App iPhone : vues ($(date -u +%Y-%m-%d))"
           git pull --rebase; git push; fi
