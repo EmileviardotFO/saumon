@@ -10,8 +10,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-04T09:11",
-"last_pos": "2026-12-04T18:45"
+"last_seen": "2026-12-05T01:44",
+"last_pos": "2026-12-05T01:44"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -23,8 +23,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-04T18:45",
-"last_pos": "2026-12-04T18:45"
+"last_seen": "2026-12-05T01:44",
+"last_pos": "2026-12-05T01:44"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-04T18:45",
-"last_pos": "2026-12-04T18:45"
+"last_seen": "2026-12-05T01:44",
+"last_pos": "2026-12-05T01:44"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -88,8 +88,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-04T18:45",
-"last_pos": "2026-12-04T18:45"
+"last_seen": "2026-12-05T01:44",
+"last_pos": "2026-12-05T01:44"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -102,11 +102,24 @@
 "why": "name",
 "first_seen": "2026-12-04T18:45",
 "last_seen": "2026-12-04T18:45",
-"last_pos": "2026-12-04T18:45"
+"last_pos": "2026-12-05T01:44"
+},
+"258015890": {
+"name": "TERNESKJAER",
+"cs": "LGRM",
+"type": 70,
+"dest": "KYLEAKIN  / FISHFARM",
+"imo": 9375446,
+"len": 82,
+"flag": "NO",
+"why": "destination",
+"first_seen": "2026-12-05T01:44",
+"last_seen": "2026-12-05T01:44",
+"last_pos": "2026-12-05T01:44"
 }
 },
-"updated": "2026-12-04T18:45",
-"runs": 5,
+"updated": "2026-12-05T01:44",
+"runs": 6,
 "log": [
 [
 "2026-12-01T13:35",
@@ -157,6 +170,16 @@
 1,
 18,
 5
+],
+[
+"2026-12-05T01:44",
+1500,
+471,
+80,
+9,
+1,
+15,
+6
 ]
 ]
 }
