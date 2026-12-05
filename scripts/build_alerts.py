@@ -263,6 +263,31 @@ def growth_alerts(state):
     return out
 
 
+def market_alerts(state):
+    """Marche mondial (data/market_balance.json) : un message quand un marche passe en « shortage » (moins de volume, prix en
+    hausse) et quand la tendance de prix de l'Europe ou des Etats-Unis change de sens. Une fois par mois de donnees."""
+    M = load('market_balance.json')
+    if not M:
+        return []
+    out, to = [], M['meta']['to']
+    seen = state.setdefault('market', {})
+    first = not seen
+    for m in M['markets']:
+        key = 'read_' + m['name']
+        if seen.get(key) != m['reading'] and m['reading'] == 'shortage' and not first:
+            out.append({'id': f"market-{m['name']}-{to}", 'cat': 'supply', 'basin': 'WORLD', 'flash': True, 'screen': 'balance',
+                        'title': f"{m['name']}: shortage ({M['meta']['months']})",
+                        'body': f"Volume {m['vol']:+.0f} % and price {m['price']:+.0f} % in euros against a year earlier. " + ', '.join(f"{o['origin']} {o['vol']:+.0f} %" for o in m['origins'][:3]) + '.'})
+        seen[key] = m['reading']
+    for key, lab, blk in (('eu', 'Europe', M['europe']), ('us', 'United States', M['usa'])):
+        if seen.get('dir_' + key) != blk['direction'] and not first:
+            out.append({'id': f"market-dir-{key}-{to}-{blk['direction'].replace(' ', '')}", 'cat': 'prices', 'basin': 'WORLD', 'flash': blk['direction'] in ('up', 'down'), 'screen': 'balance',
+                        'title': f"{lab}: price lean now {blk['direction']} (was {seen.get('dir_' + key)})",
+                        'body': '; '.join(f"{s['name']}: {s['value']}" for s in blk['signals'][:2])[:180]})
+        seen['dir_' + key] = blk['direction']
+    return out
+
+
 def brief_alerts(state):
     b = load('basin_briefs.json', {}) or {}
     gen = (b.get('meta') or {}).get('generated', '')[:10]
@@ -282,7 +307,7 @@ def main():
     ids = {a['id'] for a in alerts}
     recent = [a['title'] for a in alerts if a['cat'] == 'supply'][:20]
     sup, how = supply_alerts(state, recent)
-    new = [a for a in sup + price_alerts(state) + data_alerts(state) + growth_alerts(state) + brief_alerts(state) if a['id'] not in ids]
+    new = [a for a in sup + price_alerts(state) + data_alerts(state) + growth_alerts(state) + market_alerts(state) + brief_alerts(state) if a['id'] not in ids]
     stamp = now().replace(microsecond=0).isoformat().replace('+00:00', 'Z')
     for a in new:
         a['date'] = stamp

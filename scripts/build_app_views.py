@@ -3103,6 +3103,68 @@ def big_fish_view():
 BUILDERS['big6'] = big_fish_view
 
 
+def market_balance_view():
+    """Marches, page Market balance : qui tire, qui pousse, et la tendance de prix en Europe et aux Etats-Unis
+    (data/market_balance.json, scripts/build_market_balance.py). Tout en blocs generiques : aucune mise a jour de l'app."""
+    M = load('market_balance.json')
+    if not M:
+        return None
+    sg = lambda v, u=' %': '–' if v is None else f'{v:+.0f}{u}'
+    eu, us, w = M['europe'], M['usa'], M['world']
+    arrow = {'up': 'up', 'slightly up': 'up', 'down': 'down', 'slightly down': 'down', 'flat': 'timing'}
+    head = {'label': f"World market, {M['meta']['months']}: Atlantic salmon shipped, change on a year earlier", 'value': w['vol'], 'unit': '%',
+            'change': None, 'cur': None, 'cur_label': f"prices {sg(w['price'])} in euros"}
+    tiles = [['Europe, next 2 months', eu['direction'].capitalize(), f"{eu['price_eur_kg']:.2f} €/kg in {eu['price_month']}"],
+             ['United States, next 2 months', us['direction'].capitalize(), f"whole {us['whole_usd_kg']:.2f} $/kg in {us['to']}"]]
+    mk = {m['name']: m for m in M['markets']}
+    story = [f"World: {w['kt']:.0f} kt shipped in {M['meta']['months']}, {sg(w['vol'])} on a year, at prices {sg(w['price'])} in euros: {w['reading']}."]
+    for n in ('Europe', 'United States', 'Asia', 'Latin America'):
+        m = mk.get(n)
+        if m:
+            o = ', '.join(f"{x['origin']} {sg(x['vol'])}" for x in m['origins'][:3])
+            story.append(f"{n} ({m['share']} % of the volume): volume {sg(m['vol'])}, price {sg(m['price'])}: {m['reading']}. By origin: {o}.")
+    cn = next((a for a in M['asia'] if a['name'] == 'China'), None)
+    if cn:
+        story.append(f"China takes {cn['kt']:.0f} kt of the {mk['Asia']['kt']:.0f} kt going to Asia: volume {sg(cn['vol'])} over three months ({sg(cn['vol_12m'])} over twelve), price {sg(cn['price'])}. "
+                     + ', '.join(f"{x['origin']} {sg(x['vol'])}" for x in cn['origins'][:3]) + '.')
+    grey, blue = '#c9cdd6', '#185FA5'
+    charts = [{'title': f"Volume received by market, {M['meta']['months']}, change on a year earlier, %", 'series': [['12 months', grey], ['3 months', blue]],
+               'groups': [{'label': m['name'], 'vals': [m['vol_12m'], m['vol']]} for m in M['markets']], 'dec': 0,
+               'note': 'Whole-fish equivalent, exports of the seven producing countries by destination.'},
+              {'title': 'Price paid by market, change on a year earlier, % (euros)', 'series': [['12 months', grey], ['3 months', blue]],
+               'groups': [{'label': m['name'], 'vals': [m['price_12m'], m['price']]} for m in M['markets']], 'dec': 0,
+               'note': 'Value divided by volume, in euros: the krone and dollar effects are taken out. A rising volume with a rising price means demand pulls.'},
+              {'title': 'Atlantic salmon shipped to Asia by month, thousand tonnes', 'series': [['a year earlier', grey], ['this year', blue]],
+               'groups': [{'label': a['label'], 'vals': [a['kt_ly'], a['kt']]} for a in M['asia_months']], 'dec': 1,
+               'note': 'China, Hong Kong, Japan, South Korea, Thailand, Vietnam, Taiwan, Singapore and others, from the exporters\' statistics.'},
+              {'title': f"Supply by origin, {M['meta']['months']}, change on a year earlier, %", 'series': [['12 months', grey], ['3 months', blue]],
+               'groups': [{'label': s['origin'], 'vals': [s['vol_12m'], s['vol']]} for s in M['supply']], 'dec': 0, 'note': 'Exports of each producing country, Atlantic salmon.'}]
+    sections = [{'title': f"Markets, {M['meta']['months']} against a year earlier", 'cols': ['Market', 'kt', 'Volume', 'Price', 'Reading'],
+                 'rows': [[m['name'], f"{m['kt']:.0f}", sg(m['vol']), sg(m['price']), m['reading']] for m in M['markets'] + [w]],
+                 'note': 'Reading: demand pulls = more volume at a higher price; supply pushed = more volume at a lower price; shortage = less volume at a higher price; weak demand = less of both.'},
+                {'title': 'Asia, country by country', 'cols': ['Country', 'kt', 'Volume', '12 months', 'Price'],
+                 'rows': [[a['name'], f"{a['kt']:.1f}", sg(a['vol']), sg(a['vol_12m']), sg(a['price'])] for a in M['asia'][:10]],
+                 'note': 'Three months, then twelve. Main suppliers: ' + '; '.join(f"{a['name']}: " + ', '.join(f"{x['origin']} {x['kt']:.1f} kt ({sg(x['vol'])})" for x in a['origins'][:3]) for a in M['asia'][:4]) + '.'},
+                {'title': 'Europe: why this price lean', 'cols': ['Signal', 'Now', 'What it has meant'], 'rows': [[s['name'], s['value'], s['means']] for s in eu['signals']], 'note': eu['limit']},
+                {'title': 'Norwegian biomass and the price two months later (2019–2026)', 'cols': ['Biomass on a year', 'Price on a year', 'Price up', 'Months'],
+                 'rows': [[b['label'], f"{b['price']:+d} %", f"{b['up_pct']} %", str(b['n'])] for b in eu['bands']],
+                 'note': 'Norwegian export price of fresh salmon in euros. The only signal that runs ahead of the price in our tests.'},
+                {'title': 'United States: why this price lean', 'cols': ['Signal', 'Now', 'What it means'], 'rows': [[s['name'], s['value'], s['means']] for s in us['signals']], 'note': us['limit']}]
+    drivers = [[arrow[eu['direction']], f"Europe: price lean {eu['direction']} over the next two months",
+                '; '.join(f"{s['name'].lower()}: {s['value']}" for s in eu['signals'][:3]) + '.'],
+               [arrow[us['direction']], f"United States: price lean {us['direction']} over the next two months",
+                '; '.join(f"{s['name'].lower()}: {s['value']}" for s in us['signals'][:4]) + '.']]
+    return view('markets', 'Markets · Balance', 'production.html', M['meta']['generated'], f"exports to {M['meta']['to_label']}", 'every month, with each customs release',
+                head, tiles=tiles, summary=story, charts=charts, sections=sections, drivers=drivers,
+                intro='Who is pulling and who is pushing on the world salmon market, read from what each market receives and what it pays, '
+                      'and where prices lean over the next two months in Europe and the United States.',
+                method=M['meta']['method'] + ' ' + M['meta']['unit'].capitalize() + '. Limits: ' + ' '.join(M['meta']['limits'])
+                       + ' Latest month by origin: ' + ', '.join(f'{k} {v}' for k, v in M['meta']['last_by_origin'].items()) + '.')
+
+
+BUILDERS['balance'] = market_balance_view
+
+
 CATEGORIES = [
     ('home', 'This week', 'sparkles', [('home', 'This week', 'sparkles', None)]),
     ('news', 'News', 'newspaper.fill', [('news_all', 'This week', NEWS, None),
@@ -3147,7 +3209,8 @@ CATEGORIES = [
                                          ('bio_events', 'Events', 'exclamationmark.triangle.fill', None),
                                          ('bio_disease', 'Disease', 'microbe.fill', None),
                                          ('bio_temp', 'Sea temp.', TEMP, None)]),
-    ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('markets', 'World trade', 'globe.americas.fill', None),
+    ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('balance', 'Balance', 'scalemass.fill', None),
+                                                         ('markets', 'World trade', 'globe.americas.fill', None),
                                                          ('no_spot', 'Norway price', 'chart.line.uptrend.xyaxis', None),
                                                          ('us_prices', 'US imports', 'shippingbox.fill', None)]),
 ]
