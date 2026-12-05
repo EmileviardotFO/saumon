@@ -71,6 +71,9 @@ le nouveau site n'est pas validé.
   `data/app/manifest.json` et affiche chaque écran du format commun (mêmes écrans que l'app). Adresse de la forme
   `#/categorie/ecran` (lien partageable, bouton retour). On l'affine ensuite onglet par onglet d'après les maquettes.
 - Menu : drapeaux en gris, en couleur seulement pour le bassin ouvert ; pictogrammes au trait pour le reste.
+- Graphiques : barres verticales pour le temps, **barres horizontales avec les noms** (fermiers, pays, causes) et
+  variation sur un an quand les libellés ne sont pas des dates. Les graphiques de détail de l'app (`details`)
+  s'ouvrent au survol des bulles (« i ») ; les pages « Now » reprennent l'activité des wellboats du bassin.
 - Recherche : bulle animée sous le champ, exemples quand il est vide, pages trouvées ensuite (touche `/`).
 
 ## Workflows GitHub Actions
