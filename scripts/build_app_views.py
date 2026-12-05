@@ -3184,7 +3184,7 @@ def market_balance_view():
     if nb.get('months'):
         last = nb['months'][-1]
         charts.insert(1, {'title': 'Norwegian salmon: price at the Norwegian border by market, € per kg', 'series': [['Europe', blue], ['China', '#D85A30'], ['United States', '#1D9E75']],
-                          'groups': [{'label': x['label'][:3] + x['label'][-3:], 'vals': [x['europe'], x['china'], x['usa']]} for x in nb['months'][-6:]], 'dec': 2,
+                          'groups': [{'label': x['label'][:3] + ' ' + x['label'][-2:], 'vals': [x['europe'], x['china'], x['usa']]} for x in nb['months'][-6:]], 'dec': 2,
                           'note': f"Fresh whole fish, freight and duties not included, so the three markets compare. Since {nb['years'][0]['year']}, Europe paid as much as China or more in {len(nb['eu_above_china'])} months out of {nb['n']}"
                                   + (f" ({', '.join(nb['eu_above_china'])})" if nb['eu_above_china'] else '') + '. ' + nb['note']})
     if cc:
