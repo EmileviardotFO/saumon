@@ -1,7 +1,7 @@
 # Salmon Outlook — consignes pour Claude
 
-Lire ce fichier avant toute modification. Le README.md date du début du projet (deux tableaux, Akvafakta seul) :
-il décrit l'installation, pas l'architecture actuelle. C'est ce fichier qui fait foi.
+Lire ce fichier avant toute modification. Le README.md est la présentation courte ; ce fichier fait foi pour
+l'architecture et les conventions. Le garder à jour quand l'architecture change.
 
 ## Ce qu'est le projet
 
@@ -41,14 +41,26 @@ sources publiques ──> scripts/*.py ──> data/*.json ──> docs/*.html  
   le JSON (exception : correction ponctuelle d'une valeur source aberrante, documentée dans le commit).
 - `docs/` : `production.html` = l'application principale (un seul fichier, ~2 Mo, interface **en anglais**),
   qui charge `data/*.json` par `fetch` avec des données embarquées en secours (bandeau « Hors ligne »).
-  `beta.html` est **généré** (`scripts/build_beta.py` = production.html + `scripts/beta_layer.html`) : ne jamais
-  l'éditer. `legacy/` = archive, ne pas toucher. `sw.js` + `manifest.webmanifest` = app installable (PWA) :
+  Pages par bassin à côté (`chili.html`, `scotland*.html`, `outlook.html`, `fenetre.html`, `sea-temperature.html`).
+  `sw.js` + `manifest.webmanifest` = site installable (PWA) :
   changer `VERSION` dans `sw.js` à chaque modification de ce fichier, ou de la liste `SHELL`.
 - `data/app/` : écrit par `build_app_views.py`. Un écran = une fonction + une ligne dans le manifeste, au format
   commun (headline, tiles, summary, charts, sections, links, method) ; l'app l'affiche sans mise à jour.
 - `farming/` : sous-projet Canada / Australie / douanes, avec son propre README.
 - `pdf/uke/` (Akvafakta hebdo, `Akvafakta 26-31.pdf`), `pdf/mane/` (mensuel, `2607_Akvafakta.pdf`), `xlsx/` :
   fichiers sources déposés.
+- `archive/` : fichiers retirés du circuit (doublons, ancien site, essai `beta`), conservés et lus par rien.
+  Ne rien supprimer : archiver ici avec une ligne dans `archive/README.md`. Les données collectées (`data/`)
+  ne sont jamais supprimées.
+
+## Refonte du site (en cours)
+
+Direction voulue par Emile : un vrai site, épuré, **proche du design de l'app iPhone**, pour passer de l'un à
+l'autre sans se perdre (mêmes écrans, même ordre, mêmes noms, mêmes repères visuels). Le site est surtout lu
+sur **ordinateur** : il doit exploiter la largeur (plusieurs blocs côte à côte) tout en restant lisible sur
+téléphone. Piste naturelle : construire le site sur les mêmes vues que l'app (`data/app/manifest.json` et le
+format commun des écrans). Maquettes à faire valider avant de coder ; `production.html` reste en ligne tant que
+le nouveau site n'est pas validé.
 
 ## Workflows GitHub Actions
 
@@ -58,7 +70,13 @@ sources publiques ──> scripts/*.py ──> data/*.json ──> docs/*.html  
 - une étape par source avec `continue-on-error: true` : une source cassée ne bloque pas les autres ;
 - commit seulement s'il y a un changement, message `Sujet (AAAA-MM-JJ)`, puis
   `for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done` ;
-- cron sur une minute non ronde, et seulement aussi souvent que la source publie.
+- cron sur une minute non ronde, et seulement aussi souvent que la source publie ;
+- les workflows qui acceptent des dépôts via l'interface web commencent par `bash scripts/ranger_depots.sh`
+  (un seul script, ne pas recopier son contenu dans les workflows).
+
+Outils manuels (pas de cron) : `sonde-ponctuelle` (lance un script de `scripts/sondes/`), `probe-barentswatch`,
+`test-notification`, `test-ssb`, `pdfs-chili` / `pdfs-chili-nettoyage`. Secrets Global Fishing Watch réellement
+lus : `GGLOBALFISHING_KEY` (avec deux G) et `GFW_TOKEN`.
 
 ## Code — conventions
 
@@ -95,7 +113,7 @@ sources publiques ──> scripts/*.py ──> data/*.json ──> docs/*.html  
 
 1. Pour tout changement qui touche plusieurs fichiers ou un workflow : **proposer un plan d'abord**.
 2. Après une modification de `docs/production.html` ou d'un script qui l'alimente :
-   `python3 scripts/smoke_test.py` (Playwright) ; régénérer `beta.html` avec `python3 scripts/build_beta.py`.
+   `python3 scripts/smoke_test.py` (Playwright).
 3. Lancer le script modifié en local quand la source est joignable, et vérifier le JSON produit.
 4. Commits en français, au format `Zone : ce qui change` (ex. `Chili : cycles par barrio`) ; un sujet par commit.
 5. Pousser sur `main` sauf demande contraire ; les workflows tournent en continu, donc `git pull --rebase` avant.
