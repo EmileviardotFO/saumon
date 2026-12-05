@@ -3187,6 +3187,12 @@ def market_balance_view():
                           'groups': [{'label': x['label'][:3] + ' ' + x['label'][-2:], 'vals': [x['europe'], x['china'], x['usa']]} for x in nb['months'][-6:]], 'dec': 2,
                           'note': f"Fresh whole fish, freight and duties not included, so the three markets compare. Since {nb['years'][0]['year']}, Europe paid as much as China or more in {len(nb['eu_above_china'])} months out of {nb['n']}"
                                   + (f" ({', '.join(nb['eu_above_china'])})" if nb['eu_above_china'] else '') + '. ' + nb['note']})
+    sx = nb.get('six') or {}
+    if sx.get('bands'):
+        charts.insert(2, {'title': 'What the China premium hangs on: premium over Europe by share of 6 kg+ in the Norwegian harvest, € per kg', 'series': [['premium', '#D85A30']],
+                          'groups': [{'label': b['label'], 'vals': [b['premium']]} for b in sx['bands']], 'dec': 2,
+                          'note': f"{sx['from']} to {sx['to']} ({sx['n']} months; correlation {sx['corr']:+.2f}). The more big fish Norway harvests, the less China pays above Europe: the premium is a big-fish scarcity premium, "
+                                  'not a Chinese one. A reading of two years, not a law.'})
     if cc:
         charts.insert(2, {'title': 'China, own customs: fresh Atlantic salmon imported by month, thousand tonnes', 'series': [['a year earlier', grey], ['this year', '#D85A30']],
                           'groups': [{'label': x['label'][:3], 'vals': [round((x['fresh_t_ly'] or 0) / 1000, 1), round(x['fresh_t'] / 1000, 1)]} for x in cc[-6:]], 'dec': 1,
@@ -3200,6 +3206,15 @@ def market_balance_view():
                 *([{'title': 'Norwegian salmon at the Norwegian border, € per kg, by year', 'cols': ['Year', 'Europe', 'China', 'USA', 'Freight to China'],
                     'rows': [[str(y['year']) + ('' if y['months'] == 12 else f" ({y['months']} m)"), f"{y['europe']:.2f}", f"{y['china']:.2f}", f"{y['usa']:.2f}", '–' if y['freight'] is None else f"{y['freight']:.2f}"] for y in reversed(nb['years'])],
                     'note': nb['note']}] if nb.get('years') else []),
+                *([{'title': 'China premium and big fish, month by month', 'cols': ['Month', '6 kg+ share', 'Premium'],
+                    'rows': [[m['label'], f"{m['share6']:.0f} %", f"{m['premium']:+.2f} €"] for m in reversed(sx['months'])],
+                    'note': 'Share of fish of 6 kg and more in the Norwegian harvest (register); premium = Norwegian border price to China minus to Europe.'}] if sx.get('months') else []),
+                *([{'title': f"Other basins, {nb['origins_year']}: price leaving the country, € per kg", 'cols': ['Origin', 'To Europe', 'To China', 'Premium', 'China kt'],
+                    'rows': [[o['origin'], '–' if o['europe'] is None else f"{o['europe']:.2f}", f"{o['china']:.2f}", '–' if o['europe'] is None else f"{o['china'] - o['europe']:+.2f}", f"{o['china_kt']:.1f}"] for o in nb['origins']],
+                    'note': "Fresh whole fish, each country's own export statistics, year to date. Chile and Australia send almost no fresh fish to Europe."}] if nb.get('origins') else []),
+                *([{'title': f"Freight to the United States as declared to US customs, {nb['us_freight_year']}, $ per kg", 'cols': ['Origin', 'kt', 'Value', 'Freight', 'Duty'],
+                    'rows': [[o['origin'], f"{o['kt']:.1f}", f"{o['value']:.2f}", f"{o['freight']:.2f}", f"{o['duty']:.2f}"] for o in nb['us_freight']],
+                    'note': 'Fresh whole Atlantic salmon, US Census Bureau, year to date. Value = customs value before freight and duty; freight = freight and insurance charges declared; duty = duties calculated. A measurement, not an estimate.'}] if nb.get('us_freight') else []),
                 *([{'title': f"China, own customs: who sold in {cc[-1]['label']}", 'cols': ['Origin', 'Tonnes', 'Share', '$ per kg on arrival'],
                     'rows': [[o, f"{v['t']:,}".replace(',', ' '), f"{v['share']:.0f} %", f"{v['usd_kg']:.2f}"] for o, v in list(cc[-1]['origins'].items())[:7]],
                     'note': f"Fresh Atlantic salmon, {cc[-1]['fresh_t'] / 1000:.1f} kt in all at {cc[-1]['usd_kg']:.2f} $ per kg on arrival (freight included); frozen whole fish on top: {cc[-1]['frozen_t'] / 1000:.1f} kt."}] if cc else []),

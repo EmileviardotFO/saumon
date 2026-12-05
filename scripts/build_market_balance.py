@@ -93,9 +93,48 @@ def netback(D, nok, usd):
         years.append({'year': y, 'months': len(R), 'europe': av('europe'), 'china': av('china'), 'usa': av('usa'), 'freight': av('freight'),
                       'eu_above_china': sum(1 for r in R if r['europe'] and r['china'] and r['europe'] >= r['china']),
                       'eu_above_usa': sum(1 for r in R if r['europe'] and r['usa'] and r['europe'] >= r['usa'])})
+    # ---- a quoi tient la prime : part de 6 kg+ dans les abattages norvegiens (registre), 24 derniers mois
+    st = {x['k']: x for x in (load('six_stock.json').get('stocks') or [])}
+    pm = [(r['k'], r['label'], round(r['china'] - r['europe'], 2), st[r['k']]['share6']) for r in rows if r['europe'] and r['china'] and r['k'] in st and st[r['k']].get('share6') is not None][-24:]
+    six = {}
+    if len(pm) >= 12:
+        n = len(pm)
+        mx, my = sum(x[3] for x in pm) / n, sum(x[2] for x in pm) / n
+        sx, sy = sum((x[3] - mx) ** 2 for x in pm) ** 0.5, sum((x[2] - my) ** 2 for x in pm) ** 0.5
+        bands = []
+        for lab, lo, hi in (('under 14 %', 0, 14), ('14 to 20 %', 14, 20), ('over 20 %', 20, 101)):
+            v = [x[2] for x in pm if lo <= x[3] < hi]
+            if v:
+                bands.append({'label': lab, 'n': len(v), 'premium': round(sum(v) / len(v), 2)})
+        six = {'corr': round(sum((x[3] - mx) * (x[2] - my) for x in pm) / (sx * sy), 2) if sx and sy else None, 'n': n, 'from': pm[0][1], 'to': pm[-1][1], 'bands': bands,
+               'months': [{'label': x[1], 'premium': x[2], 'share6': x[3]} for x in pm[-12:]]}
+    # ---- les autres bassins : meme lecture, statistiques d'export de chaque pays (frais entier), annee en cours
+    N = load('national_trade.json')
+    Q = collections.defaultdict(lambda: [0.0, 0.0])
+    yr = ks[-1] // 100
+    for k, o, d, f, t, _loc, eur in N.get('rows', []):
+        b = 'china' if d == 'CN' else 'europe' if d in EU else None
+        if f == 0 and b and eur and k // 100 == yr and o in ORIG:
+            Q[(o, b)][0] += t
+            Q[(o, b)][1] += eur
+    origins = [{'origin': 'Norway', 'europe': years[-1]['europe'], 'china': years[-1]['china'], 'china_kt': round(sum(P[(k, 'china')][0] for k in ks if k // 100 == yr) / 1e6, 1)}]
+    for o in ('FO', 'GB', 'IS', 'CL', 'AU'):
+        e, c = Q[(o, 'europe')], Q[(o, 'china')]
+        if c[0] > 500:
+            origins.append({'origin': ORIG[o], 'europe': round(e[1] / e[0], 2) if e[0] > 2000 else None, 'china': round(c[1] / c[0], 2), 'china_kt': round(c[0] / 1000, 1)})
+    # ---- fret mesure : les douanes americaines declarent a part le fret et l'assurance, et les droits (frais entier)
+    U = load('us_imports.json')
+    uy = (U.get('meta') or {}).get('last', 0) // 100
+    X = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])
+    for r in U.get('rows', []):
+        if r[2] == 0 and r[0] // 100 == uy:
+            x = X[r[1]]
+            x[0] += r[3]; x[1] += r[4]; x[2] += r[6]; x[3] += r[7]
+    us_freight = [{'origin': ORIG[o], 'kt': round(X[o][0] / 1000, 1), 'value': round(X[o][1] / X[o][0], 2), 'freight': round(X[o][3] / X[o][0], 2), 'duty': round(X[o][2] / X[o][0], 2)}
+                  for o in ('NO', 'FO', 'GB', 'CL', 'IS', 'CA') if X[o][0] > 1000]
     both = [r for r in rows if r['europe'] and r['china']]
     bus = [r for r in rows if r['europe'] and r['usa']]
-    return {'months': rows[-13:], 'years': years, 'n': len(both),
+    return {'months': rows[-13:], 'years': years, 'n': len(both), 'six': six, 'origins': origins, 'origins_year': yr, 'us_freight': us_freight, 'us_freight_year': uy,
             'eu_above_china': [r['label'] for r in both if r['europe'] >= r['china']],
             'eu_above_usa': [r['label'] for r in bus if r['europe'] >= r['usa']],
             'note': 'Fresh whole Norwegian salmon, value declared at the Norwegian border (SSB), euros per kg: no freight, no import duty. '
