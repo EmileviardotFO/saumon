@@ -11,7 +11,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-06T15:05",
-"last_pos": "2026-12-06T15:05"
+"last_pos": "2026-12-06T22:53"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -24,7 +24,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-05T22:52",
-"last_pos": "2026-12-06T15:05"
+"last_pos": "2026-12-06T22:53"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-05T01:44",
-"last_pos": "2026-12-06T15:05"
+"last_seen": "2026-12-06T22:53",
+"last_pos": "2026-12-06T22:53"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -62,8 +62,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
-"last_seen": "2026-12-06T15:05",
-"last_pos": "2026-12-06T15:05"
+"last_seen": "2026-12-06T22:53",
+"last_pos": "2026-12-06T22:53"
 },
 "235040075": {
 "name": "MARGARET SINCLAIR",
@@ -75,8 +75,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
-"last_seen": "2026-12-06T15:05",
-"last_pos": "2026-12-05T22:52"
+"last_seen": "2026-12-06T22:53",
+"last_pos": "2026-12-06T22:53"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,8 +88,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-06T15:05",
-"last_pos": "2026-12-06T15:05"
+"last_seen": "2026-12-06T22:53",
+"last_pos": "2026-12-06T22:53"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -101,8 +101,8 @@
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-04T18:45",
-"last_seen": "2026-12-06T15:05",
-"last_pos": "2026-12-06T15:05"
+"last_seen": "2026-12-06T22:53",
+"last_pos": "2026-12-06T22:53"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -127,8 +127,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T15:05",
-"last_seen": "2026-12-06T15:05",
-"last_pos": "2026-12-06T15:05"
+"last_seen": "2026-12-06T22:53",
+"last_pos": "2026-12-06T22:53"
 },
 "257624000": {
 "name": "AQUA SOLUNDOY",
@@ -142,10 +142,23 @@
 "first_seen": "2026-12-05T22:52",
 "last_seen": "2026-12-06T15:05",
 "last_pos": "2026-12-06T15:05"
+},
+"232043585": {
+"name": "ELOISE ESLEA",
+"cs": "MMEA9",
+"type": 90,
+"dest": "FISHFARMS",
+"imo": 9969572,
+"len": 27,
+"flag": "GB",
+"why": "destination",
+"first_seen": "2026-12-06T22:53",
+"last_seen": "2026-12-06T22:53",
+"last_pos": "2026-12-06T22:53"
 }
 },
-"updated": "2026-12-06T15:05",
-"runs": 9,
+"updated": "2026-12-06T22:53",
+"runs": 10,
 "log": [
 [
 "2026-12-01T13:35",
@@ -236,6 +249,16 @@
 0,
 27,
 8
+],
+[
+"2026-12-06T22:53",
+1500,
+697,
+91,
+12,
+1,
+26,
+9
 ]
 ]
 }
