@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-05",
+  "generated": "2026-12-06",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
    "www.kyst.no": "ok 86 articles, 2 kept",
@@ -8,21 +8,21 @@
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 59 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 2 kept",
-   "news.google.com (NO no #1)": "ok 14 articles, 10 kept",
-   "news.google.com (NO no #2)": "ok 9 articles, 1 kept",
-   "news.google.com (CL es #3)": "ok 47 articles, 16 kept",
-   "news.google.com (CL es #4)": "ok 5 articles, 1 kept",
+   "news.google.com (NO no #1)": "ok 13 articles, 9 kept",
+   "news.google.com (NO no #2)": "ok 8 articles, 0 kept",
+   "news.google.com (CL es #3)": "ok 46 articles, 16 kept",
+   "news.google.com (CL es #4)": "ok 4 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
    "news.google.com (IS en #6)": "ok 39 articles, 11 kept",
    "news.google.com (GB en #7)": "ok 54 articles, 8 kept",
    "news.google.com (FO en #8)": "ok 4 articles, 1 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 41 articles, 10 kept",
-   "news.google.com (multi en #11)": "ok 51 articles, 5 kept",
+   "news.google.com (CA en #10)": "ok 42 articles, 12 kept",
+   "news.google.com (multi en #11)": "ok 49 articles, 6 kept",
    "news.google.com (CA en #12)": "ok 32 articles, 11 kept",
    "news.google.com (CA en #13)": "ok 2 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 4 articles, 1 kept",
-   "news.google.com (multi en #15)": "ok 100 articles, 9 kept",
+   "news.google.com (multi en #15)": "ok 89 articles, 10 kept",
    "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
@@ -156,6 +156,20 @@
   }
  ],
  "news": [
+  {
+   "date": "2026-12-05",
+   "title": "Capitanía de Puerto de Quellón lideró simulacro ante mortalidad masiva de más de 1,1 millones de salmones",
+   "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNVlRhajdaTk14UTRacWhmTExhUEdEdGJrdXNsTGJMazE5NEtuMHkzcm5KalVwWWhtQ0NoSG10ZEk0RTk1R2hyQ0szT2ZOZndYQmVMcUEzQ0ViVXFnaWtXdlJDdFF1NG9XRWxnUzVhTVl1LXZVdU41aWUyRkhqTndneFktREpsaDlUbExteG15bTl5MktHNXJpWTgxak9xOVJvb3ZGa1kxRElVYy1lR09xYzNBVWo3VU0zbzRpTXJzNFVfNUtsWmxDTXFmbHl6VVZvd2pkTi1QWQ?oc=5",
+   "source": "Diario Digital El Calbucano",
+   "lang": "es",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "92b6a2ef244c"
+  },
   {
    "date": "2026-12-01",
    "title": "Kutter slakteprognosen etter fiskedød",
@@ -2101,11 +2115,11 @@
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
    "2023-11": {
-    "reports": 54,
+    "reports": 49,
     "causes": {
      "gill": 42,
      "jellyfish": 2,
-     "unspecified": 10,
+     "unspecified": 5,
      "disease": 12,
      "treatment": 1
     }
@@ -28371,65 +28385,24 @@
     ],
     "n": null,
     "pct": 9.9
-   },
-   {
-    "date": "2023-11-15",
-    "site": "Inverkerry Smolt Unit",
-    "company": "Landcatch Natural Selection Ltd",
-    "cause": "Vaccination mortality and associated Saprolegnia infection",
-    "causes": [
-     "unspecified"
-    ],
-    "n": null,
-    "pct": 2.97
-   },
-   {
-    "date": "2023-11-15",
-    "site": "Inverkerry Smolt Unit",
-    "company": "Landcatch Natural Selection Ltd",
-    "cause": "Vaccination mortality and associated Saprolegnia infection",
-    "causes": [
-     "unspecified"
-    ],
-    "n": null,
-    "pct": 2
-   },
-   {
-    "date": "2023-11-15",
-    "site": "Inverkerry Smolt Unit",
-    "company": "Landcatch Natural Selection Ltd",
-    "cause": "Post-vaccination mortality and Saprolegnia infection",
-    "causes": [
-     "unspecified"
-    ],
-    "n": null,
-    "pct": 1.67
-   },
-   {
-    "date": "2023-11-15",
-    "site": "Inverkerry Smolt Unit",
-    "company": "Landcatch Natural Selection Ltd",
-    "cause": "Post-vaccination mortality and Saprolegnia infection",
-    "causes": [
-     "unspecified"
-    ],
-    "n": null,
-    "pct": 1.57
-   },
-   {
-    "date": "2023-11-15",
-    "site": "Inverkerry Smolt Unit",
-    "company": "Landcatch Natural Selection Ltd",
-    "cause": "Continuation of post-vaccination mortality & associated Saprolegnia infection. ",
-    "causes": [
-     "unspecified"
-    ],
-    "n": null,
-    "pct": 1.6
    }
   ]
  },
  "auto": [
+  {
+   "date": "2026-12",
+   "basin": "CL",
+   "region": "",
+   "cause": "unspecified",
+   "agent": "press (automatic)",
+   "fish_m": 1.1,
+   "tonnes": null,
+   "company": "",
+   "note": "1 article: Capitanía de Puerto de Quellón lideró simulacro ante mortalidad masiva de más de 1,1 millones de salmones",
+   "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNVlRhajdaTk14UTRacWhmTExhUEdEdGJrdXNsTGJMazE5NEtuMHkzcm5KalVwWWhtQ0NoSG10ZEk0RTk1R2hyQ0szT2ZOZndYQmVMcUEzQ0ViVXFnaWtXdlJDdFF1NG9XRWxnUzVhTVl1LXZVdU41aWUyRkhqTndneFktREpsaDlUbExteG15bTl5MktHNXJpWTgxak9xOVJvb3ZGa1kxRElVYy1lR09xYzNBVWo3VU0zbzRpTXJzNFVfNUtsWmxDTXFmbHl6VVZvd2pkTi1QWQ?oc=5",
+   "src": "Diario Digital El Calbucano",
+   "auto": "press"
+  },
   {
    "date": "2026-12",
    "basin": "IS",
