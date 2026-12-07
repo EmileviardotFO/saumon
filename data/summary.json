@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-06T16:36+00:00",
+  "built": "2026-12-07T21:00+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA and Israel are flat or down.",
@@ -8,11 +8,11 @@
   {
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
-   "value": "+3.4 °C",
-   "text": "Niño 3.4 index (week of 2026-11-25); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: El Niño continues to strengthen, with a strong-to-very strong El Niño likely through January-March 2027 (remaining greater than a 79% chance).",
+   "value": "+3.5 °C",
+   "text": "Niño 3.4 index (week of 2026-12-02); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: El Niño continues to strengthen, with a strong-to-very strong El Niño likely through January-March 2027 (remaining greater than a 79% chance).",
    "effect": "risk",
    "tab": "seatemp",
-   "score": 4.42
+   "score": 4.55
   },
   {
    "basin": "Chile",
@@ -114,7 +114,7 @@
   ]
  },
  "demand": {
-  "world": 7.4,
+  "world": 7.5,
   "to": 202610,
   "markets": [
    [
@@ -131,7 +131,7 @@
    ],
    [
     "EU",
-    7.9
+    8.0
    ],
    [
     "Thailand",
@@ -489,15 +489,13 @@
    "lang": "en"
   },
   {
-   "date": "2026-12-03",
-   "title": "Another jump for salmon prices",
-   "url": "https://www.fishfarmingexpert.com/akvafakta-farmed-cod-norwegian-salmon/another-jump-for-salmon-prices/2220147",
-   "source": "fishfarmingexpert.com",
+   "date": "2026-12-04",
+   "title": "Norway salmon spot prices climb for fourth week in a row",
+   "url": "https://www.undercurrentnews.com/2026/12/04/norway-salmon-spot-prices-climb-for-fourth-week-in-a-row/",
+   "source": "undercurrentnews.com",
    "n_sources": 2,
    "basins": [
-    "NO",
-    "US",
-    "GB"
+    "NO"
    ],
    "themes": [
     "market"
@@ -637,16 +635,16 @@
   },
   "pulse": [
    {
-    "yw": 202647,
-    "yoy_pct": -17.7,
-    "cage_deliveries": 188,
-    "slaughter_boat_visits": 63
-   },
-   {
     "yw": 202648,
     "yoy_pct": -12.9,
     "cage_deliveries": 193,
     "slaughter_boat_visits": 50
+   },
+   {
+    "yw": 202649,
+    "yoy_pct": -14.5,
+    "cage_deliveries": 191,
+    "slaughter_boat_visits": 57
    }
   ],
   "hi": {
@@ -656,7 +654,6 @@
    "level_en": "low"
   },
   "fx": {
-   "202439": 11.7575,
    "202440": 11.7145,
    "202441": 11.7321,
    "202442": 11.7998,
@@ -770,39 +767,40 @@
    "202646": 10.579,
    "202647": 10.6239,
    "202648": 10.7289,
-   "202649": 10.7019
+   "202649": 10.7019,
+   "202650": 10.744
   }
  },
  "mainnews": [
   {
    "kind": "story",
-   "title": "Peru's ENFEN says extraordinary coastal El Niño will last until February 2027",
-   "text": "Peru's ENFEN committee reaffirmed that the extraordinary coastal El Niño will persist through February 2027, with some reports saying it could extend to July 2027. Forecasts point to heavy rain and record temperatures, with 686 districts at risk according to one report.",
-   "src": "28 articles · 12-03",
-   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPVktJWkhiWjEyN0hxNHcxbHlRYk1Icm93cm41Qm01dDE1X3RYbGd1ZTIxN0dLTUx0TmlXM0FaUFJia19JZko5TWQtZWprNXBhcTFrbHJTWThPdnZiSW5aSll3SGRBakJneXhBd0VBd1dueUwyRG1VaDdhQ3ZjWDR4WjBOMHV5VGNrWmFFblg1d3J3NjNIUHRJQ0VZQ2dKNzlBdUhic1JmVFRNT0RO?oc=5",
-   "basin": "global",
-   "who": "Sector",
-   "n": 28
-  },
-  {
-   "kind": "story",
-   "title": "Community, training and events: salmon firms run schools, alliances and outreach.",
-   "text": "Camanchaca, Marine Farm, SalmonChile, Capitan Williams and Universidad Adolfo Ibanez have announced community, training and innovation initiatives.",
-   "src": "9 articles · 12-04",
-   "url": "https://www.mundoacuicola.cl/new/camanchaca-y-lota-schwager-reunen-a-mas-de-540-escolares-en-coronel/",
-   "basin": "CL",
-   "who": "Sector",
-   "n": 9
-  },
-  {
-   "kind": "story",
-   "title": "Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after mortality and storm losses.",
-   "text": "Kaldvík cut its 2028 harvest target by about 5,000 tonnes after smolt deaths, storms and jellyfish. Reports cite around one million fish lost in two incidents, and the company will not stock more fish from the 2026 generation. Revised guidance is 25,000 tonnes for 2027 and 28,500 tonnes for 2028.",
+   "title": "Kaldvík cuts 2028 harvest guidance by 5,000 tonnes after smolt deaths and storm losses.",
+   "text": "Kaldvík will not stock any more fish from the 2026 generation and now expects harvest volumes of 25,000 tonnes in 2027 and 28,500 tonnes in 2028. The company reported about one million fish lost in two incidents, including smolt mortality, storms and jellyfish.",
    "src": "8 articles · 12-04",
    "url": "https://www.salmonexpert.cl/cosechas-islandia-kaldvik/productor-de-salmon-reduce-su-plan-en-5000-toneladas-tras-la-muerte-de-smolts/2220529",
    "basin": "IS",
    "who": "Kaldvík",
    "n": 8
+  },
+  {
+   "kind": "story",
+   "title": "Scottish Parliament censures Salmon Scotland for breaching lobbying rules over unregistered meeting.",
+   "text": "A parliamentary committee recommended censure after Salmon Scotland's chief failed to register a meeting with an MSP, and Holyrood voted to confirm it. Coverage also raised the antibiotics issue at the heart of the reprimand.",
+   "src": "8 articles · 12-06",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOTE1rZ3BQQXAwTFo2N2xfbzlDcnRPNHg1S2xwMmVJbVZ1MDZhNVV0emQybnZkZUZvWkxFOHFZak5WQUM4UXNCcnpSeWlmWHhuN09pZmVnZzZfLWdXM3NBTHNxWGhEV3ZERjV5Ukh3QUFqbnpJNTI3aTBMUFRMaVd6YVJyNTdVcVZYTENLd254c1Z0UEllTVo3Z0huNS1qVWNuR2tWNk9wVQ?oc=5",
+   "basin": "GB",
+   "who": "Salmon Scotland",
+   "n": 8
+  },
+  {
+   "kind": "story",
+   "title": "Assorted salmon farming news on people, pay, rankings and investment",
+   "text": "A group of items covers salary and wealth tables, a Mowi ranking, a Gaia Salmon valuation, investor preferences and a people profile.",
+   "src": "7 articles · 12-05",
+   "url": "https://ilaks.no/vet-fremdeles-ikke-hva-gaia-salmon-anlegget-er-verdt/?mtm_campaign=feed_click&mtm_kwd=vet-fremdeles-ikke-hva-gaia-salmon-anlegget-er-verdt&mtm_source=RSS2&mtm_medium=feed",
+   "basin": "NO",
+   "who": "Sector",
+   "n": 7
   }
  ],
  "monthly": [
