@@ -1,28 +1,28 @@
 {
  "meta": {
-  "generated": "2026-12-06",
+  "generated": "2026-12-07",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "ok 86 articles, 2 kept",
+   "www.kyst.no": "ok 93 articles, 2 kept",
    "www.fishfarmingexpert.com": "ok 67 articles, 2 kept",
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 59 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 2 kept",
-   "news.google.com (NO no #1)": "ok 14 articles, 9 kept",
-   "news.google.com (NO no #2)": "ok 8 articles, 0 kept",
-   "news.google.com (CL es #3)": "ok 41 articles, 15 kept",
-   "news.google.com (CL es #4)": "ok 4 articles, 1 kept",
+   "news.google.com (NO no #1)": "ok 14 articles, 8 kept",
+   "news.google.com (NO no #2)": "ok 9 articles, 0 kept",
+   "news.google.com (CL es #3)": "ok 44 articles, 16 kept",
+   "news.google.com (CL es #4)": "ok 5 articles, 3 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 38 articles, 11 kept",
-   "news.google.com (GB en #7)": "ok 55 articles, 8 kept",
-   "news.google.com (FO en #8)": "ok 5 articles, 1 kept",
+   "news.google.com (IS en #6)": "ok 38 articles, 8 kept",
+   "news.google.com (GB en #7)": "ok 52 articles, 8 kept",
+   "news.google.com (FO en #8)": "ok 4 articles, 1 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 43 articles, 12 kept",
-   "news.google.com (multi en #11)": "ok 50 articles, 6 kept",
-   "news.google.com (CA en #12)": "ok 32 articles, 11 kept",
+   "news.google.com (CA en #10)": "ok 41 articles, 11 kept",
+   "news.google.com (multi en #11)": "ok 47 articles, 5 kept",
+   "news.google.com (CA en #12)": "ok 33 articles, 12 kept",
    "news.google.com (CA en #13)": "ok 2 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 4 articles, 1 kept",
-   "news.google.com (multi en #15)": "ok 88 articles, 10 kept",
+   "news.google.com (multi en #15)": "ok 86 articles, 9 kept",
    "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
@@ -156,6 +156,48 @@
   }
  ],
  "news": [
+  {
+   "date": "2026-12-07",
+   "title": "En Quellón simuló mortalidad de 1,1 millones de salmones",
+   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPZ0xuT1A2b19GR3VMT3VLRDU0LU92elBnSFFsMExpZHdsMW41RWxadjhQczJBQm5VQ3V3cURCb0oyaGljNi1oMTdEcEhqN1h2NHFfZU9PSWk3U21Pano5MU91MlNtQ0JxWUdtNlY0MWtnWjZtNjhDbDZRcTd1cFlUdk9BSWxma0pvR2ZhUA?oc=5",
+   "source": "Revista AQUA",
+   "lang": "es",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "a67abc4a785f"
+  },
+  {
+   "date": "2026-12-07",
+   "title": "Estrés oxidativo y daño branquial: medir antes de que aparezcan las pérdidas",
+   "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNUzdRZTI2NkNzRU5DamNUc0l1eHFMSElkMXJ1Yzk2RTQ5Vl9OVjZqZzktNXhMMTBlWkwyaEltSDlaSVRXbGMyV0YweUU2eWlHRE9tME9zQ19QUVk3TGw0UFBvNVVrZ2wxUW1TakYxMWpVY280LXRpNjJNSjBoQUtSZUF6THVzSXJscHlXanVrMktNblF1Rk1hU0ljVGlYSkwyQ2t5ZzBSVnNIRGRJUlk4b2J6RThBbjA3dEVEN3Rwb3h3VUFiY2VNNjgwVGVWMTNTem5yQWx2R1dOdGU5LUJLNldqQ0dwQQ?oc=5",
+   "source": "Salmonexpert",
+   "lang": "es",
+   "causes": [
+    "gill"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "cdfc7602ec20"
+  },
+  {
+   "date": "2026-12-07",
+   "title": "New Zealand’s Mahinerangi wind farm plans 40 additional turbines after 15 years without recorded falcon deaths",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1wTExMTUFaWjg1dXB5a2NYUXBrUm1kY2tDeEJVT1BBdmRRbmpYY0hzVHRFMHZHVFRTN2Y4bWVyT1Nkdl9uVzZySXZBRW16X0RTRlpkTEZOaGRuNlhNR2dteG5HZkx3MmhfYWNqNnBKdXJPNjdLSHdES04tZmtDZw?oc=5",
+   "source": "Energies Media",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "NZ"
+   ],
+   "id": "e8d243f1fbda"
+  },
   {
    "date": "2026-12-05",
    "title": "Capitanía de Puerto de Quellón lideró simulacro ante mortalidad masiva de más de 1,1 millones de salmones",
@@ -1393,6 +1435,20 @@
    "id": "e044c4609581"
   },
   {
+   "date": "2026-10-13",
+   "title": "1000 tonn tapt etter algeangrep hos Chilensk oppdretter",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQVEJpWDFEWDVTTVV2U3FVXzlWbm5DQmdMV3p5TXczYjVfSzJ2QjVXZEVnd0dhYlJXSVR0RWM0cTJOVmFmbFRZXzNGNmUwdEVjVXJTZjZvUXlUazhkdFdjMTdpY0g4MUdvNVM4Vm91ZHRVdG9nSDVBS1prc3ZlUUFoX1FSZGZHNTc4TTQyUXFpMkJYNkdVWGVMeGhWZUxWc0Z1MmhoUVlR?oc=5",
+   "source": "Intrafish",
+   "lang": "no",
+   "causes": [
+    "algae"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "9774ca5a81aa"
+  },
+  {
    "date": "2026-10-12",
    "title": "Giftig algeoppblomstring har doblet tap på en uke",
    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE4tOHRaM001bjQ1SjhidlFMNk40NHRSeUJxcFBNamUtelJ1T1Z4SWdPVUQ0VGgwMkV3Z2wzTWUta2xnSHFXR1YycXB6T1Vjdnd1NkxyRHBfZ1N3T1JQWTZjeWY5TTc3clBmbnpsUjh4cld3NjNPbEE?oc=5",
@@ -2115,9 +2171,9 @@
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
    "2023-11": {
-    "reports": 49,
+    "reports": 43,
     "causes": {
-     "gill": 42,
+     "gill": 36,
      "jellyfish": 2,
      "unspecified": 5,
      "disease": 12,
@@ -28319,72 +28375,6 @@
     ],
     "n": null,
     "pct": 3.24
-   },
-   {
-    "date": "2023-11-16",
-    "site": "Tanera",
-    "company": "Scottish Sea Farms Ltd",
-    "cause": " Gill Health related",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 7.1
-   },
-   {
-    "date": "2023-11-16",
-    "site": "Fada",
-    "company": "Scottish Sea Farms Ltd",
-    "cause": " Gill Health related",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.6
-   },
-   {
-    "date": "2023-11-16",
-    "site": "Slocka Ronas Voe",
-    "company": "Scottish Sea Farms Ltd",
-    "cause": " Gill Health related; Environment",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.4
-   },
-   {
-    "date": "2023-11-16",
-    "site": "Fiunary",
-    "company": "Scottish Sea Farms Ltd",
-    "cause": " Gill Health related",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.4
-   },
-   {
-    "date": "2023-11-16",
-    "site": "Hunda",
-    "company": "Scottish Sea Farms Ltd",
-    "cause": " Gill Health related",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.1
-   },
-   {
-    "date": "2023-11-16",
-    "site": "Scallastle",
-    "company": "Scottish Sea Farms Ltd",
-    "cause": " Gill Health related",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 9.9
    }
   ]
  },
@@ -28398,7 +28388,7 @@
    "fish_m": 1.1,
    "tonnes": null,
    "company": "",
-   "note": "1 article: Capitanía de Puerto de Quellón lideró simulacro ante mortalidad masiva de más de 1,1 millones de salmones",
+   "note": "2 articles: Capitanía de Puerto de Quellón lideró simulacro ante mortalidad masiva de más de 1,1 millones de salmones · En Quellón simuló mortalidad de 1,1 millones de salmones",
    "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNVlRhajdaTk14UTRacWhmTExhUEdEdGJrdXNsTGJMazE5NEtuMHkzcm5KalVwWWhtQ0NoSG10ZEk0RTk1R2hyQ0szT2ZOZndYQmVMcUEzQ0ViVXFnaWtXdlJDdFF1NG9XRWxnUzVhTVl1LXZVdU41aWUyRkhqTndneFktREpsaDlUbExteG15bTl5MktHNXJpWTgxak9xOVJvb3ZGa1kxRElVYy1lR09xYzNBVWo3VU0zbzRpTXJzNFVfNUtsWmxDTXFmbHl6VVZvd2pkTi1QWQ?oc=5",
    "src": "Diario Digital El Calbucano",
    "auto": "press"
