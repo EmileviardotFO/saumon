@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-08T19:25",
-"last_pos": "2026-12-08T19:25"
+"last_seen": "2026-12-09T04:43",
+"last_pos": "2026-12-09T04:43"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -75,7 +75,7 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
-"last_seen": "2026-12-07T17:54",
+"last_seen": "2026-12-09T04:43",
 "last_pos": "2026-12-07T17:54"
 },
 "257125430": {
@@ -88,8 +88,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-08T19:25",
-"last_pos": "2026-12-08T19:25"
+"last_seen": "2026-12-09T04:43",
+"last_pos": "2026-12-09T04:43"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -102,7 +102,7 @@
 "why": "name",
 "first_seen": "2026-12-04T18:45",
 "last_seen": "2026-12-08T19:25",
-"last_pos": "2026-12-08T19:25"
+"last_pos": "2026-12-09T04:43"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -115,7 +115,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
 "last_seen": "2026-12-08T19:25",
-"last_pos": "2026-12-08T19:25"
+"last_pos": "2026-12-09T04:43"
 },
 "258211000": {
 "name": "INTER CALEDONIA",
@@ -128,7 +128,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T15:05",
 "last_seen": "2026-12-08T19:25",
-"last_pos": "2026-12-08T19:25"
+"last_pos": "2026-12-09T04:43"
 },
 "257624000": {
 "name": "AQUA SOLUNDOY",
@@ -140,25 +140,38 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
-"last_seen": "2026-12-08T06:12",
+"last_seen": "2026-12-09T04:43",
 "last_pos": "2026-12-08T19:25"
 },
 "232043585": {
 "name": "ELOISE ESLEA",
 "cs": "MMEA9",
 "type": 90,
-"dest": "FISHFARMS",
+"dest": "EDAY",
 "imo": 9969572,
 "len": 27,
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-06T22:53",
-"last_seen": "2026-12-06T22:53",
-"last_pos": "2026-12-06T22:53"
+"last_seen": "2026-12-09T04:43",
+"last_pos": "2026-12-09T04:43"
+},
+"258085000": {
+"name": "RONJA CHALLENGER",
+"cs": "LDMF",
+"type": 70,
+"dest": "MALLAIG",
+"imo": 9765067,
+"len": 70,
+"flag": "NO",
+"why": "name",
+"first_seen": "2026-12-09T04:43",
+"last_seen": "2026-12-09T04:43",
+"last_pos": "2026-12-09T04:43"
 }
 },
-"updated": "2026-12-08T19:25",
-"runs": 13,
+"updated": "2026-12-09T04:43",
+"runs": 14,
 "log": [
 [
 "2026-12-01T13:35",
@@ -289,6 +302,16 @@
 0,
 16,
 6
+],
+[
+"2026-12-09T04:43",
+1500,
+818,
+110,
+13,
+1,
+21,
+7
 ]
 ]
 }
