@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-08T19:46+00:00",
+  "built": "2026-12-09T22:45+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA and Israel are flat or down.",
@@ -35,11 +35,11 @@
   {
    "basin": "Norway",
    "title": "Fewer 6 kg+ than last year in Nov",
-   "value": "15.6 %",
+   "value": "15.3 %",
    "text": "of the harvest in 6 kg+ (16.9 % a year earlier), adjusted with harvest-boat visits: zone 11 27 → 23 %, zone 8 5 → 8 %.",
    "effect": "supports",
    "tab": "genmap",
-   "score": 1.65
+   "score": 1.8
   },
   {
    "basin": "Chile",
@@ -461,18 +461,18 @@
    "lang": "en"
   },
   {
-   "date": "2026-11-30",
-   "title": "Experto presenta modelo para que la salmonicultura chilena supere US$20.000 millones en exportaciones",
-   "url": "https://www.salmonexpert.cl/cluster-exportaciones-innovacion/experto-presenta-modelo-para-que-la-salmonicultura-chilena-supere-us20000-millones-en-exportaciones/2217546",
-   "source": "salmonexpert.cl",
-   "n_sources": 3,
+   "date": "2026-12-08",
+   "title": "US robbers steal $170,000 shipment of Icelandic salmon from PAFCO",
+   "url": "https://www.undercurrentnews.com/2026/12/08/us-robbers-steal-170000-shipment-of-icelandic-salmon-from-pafco/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
    "basins": [
-    "CL"
+    "IS"
    ],
    "themes": [
-    "market"
+    "companies"
    ],
-   "lang": "es"
+   "lang": "en"
   },
   {
    "date": "2026-12-07",
@@ -532,17 +532,17 @@
   },
   {
    "date": "2026-12-03",
-   "title": "Pro-salmon farming MPs stonewalled by Canadian government",
-   "url": "https://www.fishfarmingexpert.com/british-columbia-canada-federal-government/pro-salmon-farming-mps-stonewalled-by-canadian-government/2220425",
-   "source": "fishfarmingexpert.com",
+   "title": "El bienestar del salmón no empieza cuando se detecta la enfermedad... comienza mucho antes",
+   "url": "https://www.salmonexpert.cl/bienestar-bienestar-animal-estres-ambiental/el-bienestar-del-salmon-no-empieza-cuando-se-detecta-la-enfermedad-comienza-mucho-antes/2219825",
+   "source": "salmonexpert.cl",
    "n_sources": 2,
    "basins": [
-    "CA"
+    "CL"
    ],
    "themes": [
-    "regulation"
+    "biology"
    ],
-   "lang": "en"
+   "lang": "es"
   }
  ],
  "week": {
@@ -615,20 +615,20 @@
    }
   },
   "bw": {
-   "yw": 202648,
+   "yw": 202649,
    "now": {
+    "lice": 0.15,
+    "t": 8.59,
+    "over_limit": 6.5
+   },
+   "prev": {
     "lice": 0.155,
     "t": 8.87,
     "over_limit": 6.5
    },
-   "prev": {
-    "lice": 0.147,
-    "t": 9.28,
-    "over_limit": 6.5
-   },
    "ly": {
-    "lice": 0.171,
-    "t": 8.98,
+    "lice": 0.168,
+    "t": 8.76,
     "over_limit": 6.5
    }
   },
@@ -767,39 +767,39 @@
    "202647": 10.6239,
    "202648": 10.7289,
    "202649": 10.7019,
-   "202650": 10.7197
+   "202650": 10.7142
   }
  },
  "mainnews": [
   {
    "kind": "story",
-   "title": "Mowi: aims to supply all its Scottish salmon farms with eggs from its own breeding stock",
-   "text": "8 articles since 12-01; latest: Mowi: aims to supply all its Scottish salmon farms with eggs from its own breeding stock (Salmon Business).",
-   "src": "8 articles · 12-08",
-   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQVjJzWFNESTdTZnFnTkdoQXhXaU0zTWZYVHotVWpGZ2V3ZlVWZDUzb2tMeldQeE5ySHc3NVFGV1ZfcE5VNFJKelNocmx0eGZGM2ZlUkxCVnhxVXJMSUhIRTdJUHRIbjVZYTEwLWdVRGRGZzBsQi1UM1lydjI3eVR5M2R4ckFUczl4UFh6MEVDVUJoakRsTkRzbnFDbUJLY3FJSklhVk1FcWprYmFqd2ZPSzJacjFHZS1SYzNV?oc=5",
+   "title": "Bakkafrost Scotland managing director Ian Laister steps down with immediate effect.",
+   "text": "Ian Laister has stepped down with immediate effect as managing director of Bakkafrost Scotland, having led the business since March 2021. Group CEO Regin Jacobsen has taken direct control of the Scottish business, which lost DKK 683 million (EUR 91.4 million) in the 21 months to September on Bakkafrost's operational EBIT measure.",
+   "src": "9 articles · 12-09",
+   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPaWRnX3U0ZVgxUEQ0ejlMN2JvT2IyVHg1Qk5GV0VOeXphVXZpZDdrcTJLY3BOVkdZdUw2THBHa1NYVHlQU3JIYjlOZlNEbmUtbHFwUTN5eDRVQTRIeHJBaExxUHFIQVNMUWhILW1DblE4b0lQamV5bHNlbW5fRWdjdzZiZmxzUks2TFlOQ0xvcjFnWjgtNFhmbmVkMHp0NmdSM0o5cy1qb2F1YzhWaUNIS3NjR0tqcUozZ3c?oc=5",
+   "basin": "FO",
+   "who": "Bakkafrost",
+   "n": 9
+  },
+  {
+   "kind": "story",
+   "title": "Norwegian salmon spot prices rise for a fourth week, reaching their highest since early summer.",
+   "text": "Prices have climbed for several consecutive weeks, with Norway's price at its highest since early summer. Volumes remained steady, and US wholesale prices rose for a third week as the Oslo rally lifted replacement costs. Arctic Securities says a Christmas rally in the salmon price has now started.",
+   "src": "7 articles · 12-09",
+   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNWW1id2hWbUFQTUx3dDNhd0xSZlVRamZnSnVDbkpMNWp5NnI4R1N1QV84dTNLRjgyM0hFejR5cW03eEdSSkpnTVBRZUpHa0JIWkdpTGd2YXlhMnVVOWtSdVFQUE1pMGRZdFc2WUJwdm92YXJuZm9BMXIza3pKQndUWDhVaDI5QWQtaUV3MG1NNU9wdHJCUmNlSnluemFVcldtZWdHZlNVcTJhWkRhTlFn?oc=5",
    "basin": "NO",
-   "who": "Mowi",
-   "n": 8
-  },
-  {
-   "kind": "story",
-   "title": "Camanchaca e IP San Sebastián sellan alianza estratégica para conectar formación técnico-profesional",
-   "text": "5 articles since 12-03; latest: Camanchaca stock: nine-month revenue rises 4% to USD 685 million (AD HOC NEWS).",
-   "src": "5 articles · 12-07",
-   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOX1N6M3NyM2Q3YmZzMDJxYktfVVV4QjRJeWs0RU9mbk83NHhIa2N5MzhGalZsRV8zZ0FDUjM3UEZtRzN1TzJQdEhCNElhNGF6Z2hNYk1NaFNFNFJDTmJlN1FYZE1JTDhaWDZlM3pQa0U1MDYzdU9KS3BLZEQxSXNJYVQ0ejBHMjl1cmFXQzNlUVZ3MldpOFZfT0JqUExQR2pFaGpXbGZaSEdSZ01sTEtTakhnNzZUOUZUdS1yRUdn?oc=5",
-   "basin": "CL",
-   "who": "Camanchaca",
-   "n": 5
-  },
-  {
-   "kind": "story",
-   "title": "Perú amplía su oferta pesquera exportable con el acceso de la harina de anchoveta blanca al mercado chino",
-   "text": "3 articles since 12-01; latest: Perú exportará harina de anchoveta blanca al mercado chino (tvperu.gob.pe).",
-   "src": "3 articles · 12-02",
-   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxObjdERS1oUUxBNnQ4NlJkTWM5SElFSWxIbEoybjN3eFdLaUtfdTJZNHBoMFdodko3X3FvcG1QempFeWdWSVBEckxSbGpHcVZGSGJwaHVLa2ZpdENTRi15NEVoX1dVS2tIQnFFa0tTOUxnbmZNMlBxZFR3SlBGb0dOS2YtN2xBSnI0TDBjNG5DdlJFVWJUenhpRFoxZjVtSHctRkxn?oc=5",
-   "basin": "global",
    "who": "Sector",
-   "n": 3
+   "n": 7
+  },
+  {
+   "kind": "story",
+   "title": "Scottish Parliament censures Salmon Scotland for lobbying law breach.",
+   "text": "Holyrood has confirmed a censure of Salmon Scotland for failing to register a meeting with an MSP. Reports describe it as the first censure of its kind by the Parliament, and The Herald has explained the antibiotics issue behind the case.",
+   "src": "6 articles · 12-06",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOTE1rZ3BQQXAwTFo2N2xfbzlDcnRPNHg1S2xwMmVJbVZ1MDZhNVV0emQybnZkZUZvWkxFOHFZak5WQUM4UXNCcnpSeWlmWHhuN09pZmVnZzZfLWdXM3NBTHNxWGhEV3ZERjV5Ukh3QUFqbnpJNTI3aTBMUFRMaVd6YVJyNTdVcVZYTENLd254c1Z0UEllTVo3Z0huNS1qVWNuR2tWNk9wVQ?oc=5",
+   "basin": "GB",
+   "who": "Salmon Scotland",
+   "n": 6
   }
  ],
  "monthly": [
