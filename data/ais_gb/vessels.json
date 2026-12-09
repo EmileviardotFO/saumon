@@ -24,7 +24,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-08T06:12",
-"last_pos": "2026-12-08T06:12"
+"last_pos": "2026-12-09T19:48"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-09T04:43",
-"last_pos": "2026-12-09T04:43"
+"last_seen": "2026-12-09T19:48",
+"last_pos": "2026-12-09T19:48"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -63,7 +63,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-06T22:53",
-"last_pos": "2026-12-07T17:54"
+"last_pos": "2026-12-09T19:48"
 },
 "235040075": {
 "name": "MARGARET SINCLAIR",
@@ -75,8 +75,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
-"last_seen": "2026-12-09T04:43",
-"last_pos": "2026-12-07T17:54"
+"last_seen": "2026-12-09T19:48",
+"last_pos": "2026-12-09T19:48"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,20 +88,20 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-09T04:43",
-"last_pos": "2026-12-09T04:43"
+"last_seen": "2026-12-09T19:48",
+"last_pos": "2026-12-09T19:48"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
 "cs": "MIOR4",
 "type": 90,
-"dest": "SCAPA FLOW",
+"dest": "KIRKWALL",
 "imo": null,
 "len": 26,
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-04T18:45",
-"last_seen": "2026-12-08T19:25",
+"last_seen": "2026-12-09T19:48",
 "last_pos": "2026-12-09T04:43"
 },
 "258015890": {
@@ -114,8 +114,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
-"last_seen": "2026-12-08T19:25",
-"last_pos": "2026-12-09T04:43"
+"last_seen": "2026-12-09T19:48",
+"last_pos": "2026-12-09T19:48"
 },
 "258211000": {
 "name": "INTER CALEDONIA",
@@ -128,7 +128,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T15:05",
 "last_seen": "2026-12-08T19:25",
-"last_pos": "2026-12-09T04:43"
+"last_pos": "2026-12-09T19:48"
 },
 "257624000": {
 "name": "AQUA SOLUNDOY",
@@ -154,7 +154,7 @@
 "why": "destination",
 "first_seen": "2026-12-06T22:53",
 "last_seen": "2026-12-09T04:43",
-"last_pos": "2026-12-09T04:43"
+"last_pos": "2026-12-09T19:48"
 },
 "258085000": {
 "name": "RONJA CHALLENGER",
@@ -168,10 +168,49 @@
 "first_seen": "2026-12-09T04:43",
 "last_seen": "2026-12-09T04:43",
 "last_pos": "2026-12-09T04:43"
+},
+"258118000": {
+"name": "RONJA COMMANDER",
+"cs": "LAGR",
+"type": 90,
+"dest": "MALLAIG",
+"imo": 9276183,
+"len": 54,
+"flag": "NO",
+"why": "name",
+"first_seen": "2026-12-09T19:48",
+"last_seen": "2026-12-09T19:48",
+"last_pos": "2026-12-09T19:48"
+},
+"257930000": {
+"name": "NJORD PIONER",
+"cs": "LGIJ",
+"type": 79,
+"dest": "FISHFARMS",
+"imo": 9905813,
+"len": 58,
+"flag": "NO",
+"why": "destination",
+"first_seen": "2026-12-09T19:48",
+"last_seen": "2026-12-09T19:48",
+"last_pos": "2026-12-09T19:48"
+},
+"257508000": {
+"name": "RONJAFISK",
+"cs": "LFIM",
+"type": 70,
+"dest": "ULLAPOOL",
+"imo": 9845582,
+"len": 70,
+"flag": "NO",
+"why": "name",
+"first_seen": "2026-12-09T19:48",
+"last_seen": "2026-12-09T19:48",
+"last_pos": "2026-12-09T19:48"
 }
 },
-"updated": "2026-12-09T04:43",
-"runs": 14,
+"updated": "2026-12-09T19:48",
+"runs": 15,
 "log": [
 [
 "2026-12-01T13:35",
@@ -312,6 +351,16 @@
 1,
 21,
 7
+],
+[
+"2026-12-09T19:48",
+1500,
+957,
+117,
+16,
+3,
+30,
+11
 ]
 ]
 }
