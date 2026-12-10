@@ -6233,19 +6233,27 @@ function clWbw() {
   const ps = v => v == null ? '—' : (v > 0 ? '+' : '') + v + ' %', pcol = v => v == null ? '#a9bfcc' : v > 5 ? '#81c784' : v < -5 ? '#ffb74d' : '#a9bfcc';
   const last = W.meta.last, LY = +last.slice(0, 4), Y3 = [LY - 2, LY - 1, LY], O = W.ll_official, E = W.ll_estimate, S = W.stops;
   // indicateurs
-  const ek = Object.keys(E).sort(), kpi = [];
+  const ek = Object.keys(E).sort(), kpi = [], HV = W.cl_harvest;
+  // recolte nationale d'atlantique estimee par les bateaux (mesure de reference ; Los Lagos ensuite, en controle)
+  if (HV && HV.estimate && Object.keys(HV.estimate).length) {
+    const hk = Object.keys(HV.estimate).sort().pop(), hl = (+hk.slice(0, 4) - 1) + hk.slice(4), ref = HV.official[hl] ?? (HV.official_two_month_avg || {})[hl], d = pc(HV.estimate[hk], ref);
+    kpi.push([`Atlantic salmon harvested in Chile, ${MO[+hk.slice(5) - 1]} ${hk.slice(0, 4)} (estimate from the boats)`, `≈ ${HV.estimate[hk].toFixed(0)} kt`, `${ps(d)} vs ${MO[+hk.slice(5) - 1]} ${hl.slice(0, 4)}${ref != null ? ` (${ref.toFixed(0)} kt)` : ''} · ±${Math.round(100 * HV.fit.mape)} %`, pcol(d)]);
+  }
   ek.slice(W.ll_projection ? -3 : -2).reverse().forEach(k => { const ly = (+k.slice(0, 4) - 1) + k.slice(4), d = pc(E[k], O[ly]);
     const PJ = W.ll_projection && W.ll_projection.month === k ? W.ll_projection : null;
     kpi.push([`Los Lagos plants, ${MO[+k.slice(5) - 1]} ${k.slice(0, 4)} (${PJ ? `projection from the first ${PJ.to_day} days` : 'estimate'})`, `≈ ${Math.round(E[k] / 1000)} kt`, `${ps(d)} vs ${MO[+k.slice(5) - 1]} ${ly.slice(0, 4)} (${Math.round(O[ly] / 1000)} kt)${PJ ? ` · ${f0(PJ.stops)} stops vs ${f0(PJ.stops_ly)} on the same days` : ''}`, pcol(d)]); });
   const lm = +last.slice(5, 7) - (last.slice(8, 10) < '25' ? 1 : 0), ytd = y => ['LL', 'AY', 'MA'].reduce((t, r) => t + Object.entries(S[r]).filter(([k]) => +k.slice(0, 4) === y && +k.slice(5) <= lm).reduce((a, [, v]) => a + v, 0), 0);
   const y1 = ytd(LY), y0 = ytd(LY - 1);
   kpi.push([`Wellboat stops, Jan–${MO[lm - 1]} ${LY}`, f0(y1), `${ps(pc(y1, y0))} vs Jan–${MO[lm - 1]} ${LY - 1}`, pcol(pc(y1, y0))]);
-  kpi.push(['How well stops track harvest', `r = ${W.ll_fit.r.toFixed(2)}`, `${W.ll_fit.n} months; blind test on ${W.ll_fit.n_test}: ${Math.round(100 * W.ll_fit.mape)} % average error`, '#a9bfcc']);
+  if (HV && HV.fit) kpi.push(['How well stops track the Atlantic harvest', `±${Math.round(100 * HV.fit.mape)} %`, `blind test on ${HV.fit.n_test} months, worst ${Math.round(100 * HV.fit.worst)} %; repeating the previous month: ±${Math.round(100 * HV.fit.naive_mape)} %`, '#a9bfcc']);
+  else kpi.push(['How well stops track harvest', `r = ${W.ll_fit.r.toFixed(2)}`, `${W.ll_fit.n} months; blind test on ${W.ll_fit.n_test}: ${Math.round(100 * W.ll_fit.mape)} % average error`, '#a9bfcc']);
   $('clWbKpi').innerHTML = kpi.map(([a, b, c, col]) => `<div style="padding:14px;border-radius:10px;background:#102231;border:1px solid #223642"><div style="font-size:12px;color:#8fa4b0">${a}</div><div style="font-size:26px;font-weight:700;margin:4px 0">${b}</div><div style="font-size:12.5px;font-weight:600;color:${col}">${c}</div></div>`).join('');
   const kl = ek.length ? ek[ek.length - 1] : null;
   $('clS9Sum').textContent = kl ? `${MO[+kl.slice(5) - 1]} ${kl.slice(0, 4)} ≈ ${Math.round(E[kl] / 1000)} kt${W.ll_projection && W.ll_projection.month === kl ? ' (projection)' : ''} in Los Lagos plants, ${ps(pc(E[kl], O[(+kl.slice(0, 4) - 1) + kl.slice(4)]))} y/y` : '';
   $('clWbSub').innerHTML = `Every live salmon harvested in Chile travels by wellboat from the farm to the processing plant. Global Fishing Watch records each stop these ${W.meta.boats} boats make (AIS), so counting the stops gives the harvest weeks before the official figures (Sernapesca via INE, about two months late). ` +
-    `<b>The estimate is not a statistic</b>: it averages a fit on ${W.ll_fit.n} months and the change against the same month a year earlier.`;
+    `<b>The estimate is not a statistic</b>.` + (HV && HV.fit ? ` The Atlantic harvest estimate is fitted on the national monthly harvest (Subpesca, ${HV.fit.n} months); each past month was re-estimated with earlier months only to measure the error. ` +
+    `Trips are getting fuller (${Object.values(HV.per_trip_t).pop()} t of harvest per Atlantic trip lately, ${Object.values(HV.per_trip_t)[0]} t early ${Object.keys(HV.per_trip_t)[0].slice(0, 4)}), so comparing trips with a year earlier understates the harvest. ` : ' ') +
+    `Los Lagos plant output below is kept as a check: it averages a fit on ${W.ll_fit.n} months and the change against the same month a year earlier.`;
   // 1. recolte des usines, 3 ans par mois, estimation en clair
   const LSP = window.CL_WB_LSP && W.ll_species && W.ll_species[window.CL_WB_LSP] ? window.CL_WB_LSP : 'all';
   const OS = LSP === 'all' ? O : W.ll_species[LSP], ES = LSP === 'all' ? E : ((W.ll_species_estimate || {})[LSP] || {});

@@ -1,6 +1,6 @@
 // Service worker — dashboard saumon
 // Change VERSION à chaque modification de ce fichier pour forcer la mise à jour.
-const VERSION = 'saumon-v4';
+const VERSION = 'saumon-v5';
 
 const SHELL = [
   'production.html',

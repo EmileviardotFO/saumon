@@ -126,7 +126,13 @@ async function build() {
       const J = await getJSON('chile_wellboats.json');
       header(w, 'Chile · wellboat watch', '');
       if (!J) continue;
-      const E = J.ll_estimate || {}, O = J.ll_official || {}, k = Object.keys(E).sort().pop();
+      const HV = J.cl_harvest, hk = HV && HV.estimate ? Object.keys(HV.estimate).sort().pop() : null;
+      const E = J.ll_estimate || {}, O = J.ll_official || {}, k = hk ? null : Object.keys(E).sort().pop();
+      if (hk) {     // recolte nationale d'atlantique estimee par les bateaux
+        const ly = (+hk.slice(0, 4) - 1) + hk.slice(4), ref = HV.official[ly] ?? (HV.official_two_month_avg || {})[ly], d = ref ? Math.round(100 * (HV.estimate[hk] / ref - 1)) : null;
+        const t = w.addText(`${day(hk + '-01').split(' ')[1]} ${hk.slice(0, 4)}: ≈ ${Math.round(HV.estimate[hk])} kt`); t.font = Font.boldSystemFont(small ? 18 : 20); t.textColor = C.ink;
+        const s = w.addText(`${d !== null ? `${d > 0 ? '+' : ''}${d} % vs a year earlier · ` : ''}Atlantic harvest, ±${Math.round(100 * HV.fit.mape)} %`); s.font = Font.systemFont(11); s.textColor = d === null || d >= 0 ? C.up : C.down;
+      }
       if (k) {
         const ly = (+k.slice(0, 4) - 1) + k.slice(4), d = O[ly] ? Math.round(100 * (E[k] / O[ly] - 1)) : null;
         const t = w.addText(`${day(k + '-01').split(' ')[1]} ${k.slice(0, 4)}: ≈ ${Math.round(E[k] / 1000)} kt`); t.font = Font.boldSystemFont(small ? 18 : 20); t.textColor = C.ink;
