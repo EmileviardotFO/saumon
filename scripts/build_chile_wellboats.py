@@ -134,22 +134,26 @@ def national_harvest():
                 cum[int(r['k'])] = float(v)
     except Exception as e:  # noqa: BLE001
         print('ATTENTION rapports Subpesca illisibles', repr(e)[:100])
-    out = {}
+    out, gaps = {}, {}
     for k, v in sorted(cum.items()):
         y, m = divmod(k, 100)
         if m == 1:
             out[f'{y}-01'] = round(v, 1)
         elif k - 1 in cum and v > cum[k - 1]:
             out[f'{y}-{m:02d}'] = round(v - cum[k - 1], 1)
-    return out
+        elif m > 2 and k - 2 in cum and v > cum[k - 2]:
+            # un rapport manque : on ne connait que la somme des deux mois ; moyenne gardee a part (pas dans le test)
+            gaps[f'{y}-{m - 1:02d}'] = gaps[f'{y}-{m:02d}'] = round((v - cum[k - 2]) / 2, 1)
+    return out, gaps
 
 
-def harvest_estimate(H, stops_ll, atl, cur_month):
+def harvest_estimate(HG, stops_ll, atl, cur_month):
     """Recolte nationale d'atlantique estimee par les bateaux. Deux droites, ajustees sur les mois publies :
     toutes les escales de Los Lagos, et les trajets classes « atlantique » de Los Lagos ; l'estimation est leur
     moyenne. Erreur testee a l'aveugle : chaque mois est estime avec les seuls mois precedents (a partir du 9e).
     Charge par trajet = recolte / trajets d'atlantique des trois regions : si elle derive, comparer les trajets a
     ceux d'un an plus tot trompe."""
+    H, gaps = HG
     X = (stops_ll, atl['LL'])
     ks = sorted(k for k in H if all(x.get(k) for x in X))
     if len(ks) < 10:
@@ -165,13 +169,14 @@ def harvest_estimate(H, stops_ll, atl, cur_month):
     est = {k: round(pred(ks, k), 1) for k in sorted(stops_ll) if k > ks[-1] and k < cur_month and all(x.get(k) for x in X)}
     trips = lambda k: sum(atl[r].get(k, 0) for r in ('LL', 'AY', 'MA'))
     return {'unit': 'kt, national Atlantic salmon harvest (Subpesca monthly reports, cumulative figures differenced)',
-            'official': {k: H[k] for k in sorted(H)}, 'estimate': est,
+            'official': {k: H[k] for k in sorted(H)}, 'official_two_month_avg': gaps, 'estimate': est,
             'fit': {'n': len(ks), 'n_test': len(test), 'mape': round(sum(err) / len(err), 3), 'worst': round(max(err), 3),
                     'bias': round(sum(p / t - 1 for _, p, t in test) / len(test), 3), 'naive_mape': round(sum(naive) / len(naive), 3)},
             'test': [[k, round(p, 1), t] for k, p, t in test],
             'per_trip_t': {k: round(1000 * H[k] / trips(k)) for k in sorted(H) if trips(k)},
             'note': 'Estimate = mean of two lines fitted on published months: all wellboat stops in Los Lagos, and stops classified Atlantic in Los Lagos. '
-                    'Blind test: each month estimated from earlier months only. per_trip_t = harvest per Atlantic stop (three regions), tonnes.'}
+                    'Blind test: each month estimated from earlier months only. per_trip_t = harvest per Atlantic stop (three regions), tonnes. '
+                    'official_two_month_avg: months whose report is missing, half of the two-month total (not used in the fit).'}
 
 
 def summarize():
