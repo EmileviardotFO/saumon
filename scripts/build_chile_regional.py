@@ -6,6 +6,9 @@ le saumon, region par region, d'apres les chiffres provisoires du Sernapesca :
   - Magallanes (Region XII), chaque mois : recolte des centres de culture par espece ;
   - Aysen (Region XI), chaque trimestre : recolte des centres de culture par espece.
 Chaque bulletin donne le mois (ou trimestre) et le meme mois un an plus tot : l'historique se reconstitue.
+Ce chiffre d'il y a un an est REVISE (souvent de 5 a 10 % a la hausse pour le saumon atlantique) : il est garde a
+cote du premier chiffre publie, sous 'rev' (et 'rev_url'), sans le remplacer. Le premier chiffre reste dans 't'.
+Un bulletin attendu mais introuvable, ou trouve mais illisible, est signale dans le journal (ATTENTION ...).
 Les PDF sont lus en texte (pdfplumber). Sources : https://regiones.ine.cl/<region>/estadisticas-regionales/economia/...
 """
 import io, json, os, re, time, unicodedata
@@ -30,9 +33,13 @@ def num(s):
     return float(s.replace('.', '').replace(',', '.'))
 
 
+LAST = {}          # dernier essai de telechargement : url, code HTTP, debut de la reponse (pour le journal)
+
+
 def pdf_text(url):
     import pdfplumber
     r = requests.get(url, headers=H, timeout=120)
+    LAST.update(url=url, status=r.status_code, head=r.content[:8])
     if not r.ok or not r.content.startswith(b'%PDF'): return None
     with pdfplumber.open(io.BytesIO(r.content)) as pdf:
         return '\n'.join((p.extract_text() or '') for p in pdf.pages)
@@ -109,13 +116,23 @@ def main():
     def put(region, key, text, url, what):
         rows = species_rows(text, WANT[region])
         if region == 'los_lagos': rows = next(iter(rows.values()), {}) if rows else {}
-        if not rows: return False
+        if not rows:
+            print(f'ATTENTION {region} {key} : bulletin telecharge mais aucune ligne d\'espece lue ({url.split("?")[0][-60:]})')
+            return False
         y, p = key.split('-')
         prev = f'{int(y) - 1}-{p}'
-        data[region][key] = {'t': {k: v[1] for k, v in rows.items()}, 'what': what, 'url': url.split('?')[0]}
+        keep = {k: data[region][key][k] for k in ('rev', 'rev_url') if k in data[region].get(key, {})}
+        data[region][key] = {'t': {k: v[1] for k, v in rows.items()}, 'what': what, 'url': url.split('?')[0], **keep}
         if prev not in data[region]:
             data[region][prev] = {'t': {k: v[0] for k, v in rows.items()}, 'what': what, 'url': url.split('?')[0], 'from_next_year': True}
+        elif not data[region][prev].get('from_next_year'):       # chiffre revise un an plus tard, garde a cote du premier
+            data[region][prev]['rev'] = {k: v[0] for k, v in rows.items()}; data[region][prev]['rev_url'] = url.split('?')[0]
         return True
+    def due(y, mth, days=55):
+        """Le bulletin du mois (y, mth) devrait etre sorti (il parait environ 6 semaines apres la fin du mois) et
+        le mois est assez recent pour que l'alerte serve (moins de 200 jours)."""
+        end = time.mktime((y + (mth == 12), mth % 12 + 1, 1, 0, 0, 0, 0, 0, -1))
+        return days * 86400 < time.time() - end < 200 * 86400
     for u in extra['los_lagos']:
         m = re.search(r'acu%c3%adcola-(\w+)-(\d{4})', u, re.I)
         if m and m.group(1).lower() in MES:
@@ -133,18 +150,33 @@ def main():
             if k not in data['los_lagos'] or data['los_lagos'][k].get('from_next_year'):
                 t, u = los_lagos(y, mth)
                 if t: put('los_lagos', k, t, u, 'processing plant output')
+                elif k not in data['los_lagos'] and due(y, mth):
+                    print(f'ATTENTION los_lagos {k} : bulletin attendu mais introuvable (HTTP {LAST.get("status")}, debut {LAST.get("head")!r}, {str(LAST.get("url"))[-70:]})')
             if k not in data['magallanes'] or data['magallanes'][k].get('from_next_year'):
                 t, u = magallanes(y, mth)
                 if t: put('magallanes', k, t, u, 'farm harvest')
+                elif k not in data['magallanes'] and due(y, mth, 75):
+                    print(f'ATTENTION magallanes {k} : bulletin attendu mais introuvable (HTTP {LAST.get("status")})')
         for q in range(1, 5):
             k = f'{y}-Q{q}'
             if (y, q * 3) >= (now.tm_year, now.tm_mon): break
             if k not in data['aysen'] or data['aysen'][k].get('from_next_year'):
                 t, u = aysen(y, q)
                 if t: put('aysen', k, t, u, 'farm harvest (quarter)')
+    # revisions : pour chaque mois dont le bulletin de l'annee suivante existe deja, on relit ce bulletin une fois
+    # pour garder le chiffre revise (au plus 14 relectures par passage, pour ne pas charger le site)
+    n = 0
+    for region, get, what in (('los_lagos', los_lagos, 'processing plant output'), ('magallanes', magallanes, 'farm harvest')):
+        for k in sorted(data[region], reverse=True):
+            v = data[region][k]; y, mth = int(k[:4]), int(k[5:]); nxt = f'{y + 1}-{mth:02d}'
+            if 'rev' in v or v.get('from_next_year') or nxt not in data[region] or data[region][nxt].get('from_next_year') or n >= 14:
+                continue
+            t, u = get(y + 1, mth); n += 1
+            if t: put(region, nxt, t, u, what)
+    print('revisions connues :', {r: sum(1 for v in data[r].values() if 'rev' in v) for r in ('los_lagos', 'magallanes')})
     out = {'meta': {'built': time.strftime('%Y-%m-%d'), 'unit': 'tonnes (Sernapesca provisional figures, via INE regional bulletins)',
                     'note': 'Los Lagos = output of processing plants (monthly); Magallanes = harvest at farms (monthly); Aysén = harvest at farms (quarterly). '
-                            'Each bulletin also gives the same period a year earlier.'},
+                            'Each bulletin also gives the same period a year earlier, revised: kept under rev, next to the first figure (t).'},
            **{k: dict(sorted(v.items())) for k, v in data.items()}}
     json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     for k in ('los_lagos', 'magallanes', 'aysen'):
