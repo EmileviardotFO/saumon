@@ -12,6 +12,11 @@ Ecrit sonde_out/sites_<zone>_<part>.json.gz : par site, les lignes [MMSI, date o
       avec les noms des navires ; et un resume dans le journal.
 Rien n'est publie. Cle GFW : secrets S_GGLOBALFISHING_KEY ou S_GFW_TOKEN.
 
+Zone « ports » : ports des wellboats et usines du Canada (data/canada_facilities_manual.json), carre double,
+pour voir aussi les bateaux qui restent a quai a cote de l'usine. Zone « grid » : quadrillage de la cote sud de
+Terre-Neuve (mailles de 0,2 x 0,3 degre, pas journalier), pour trouver les mouillages qui ne sont ni un port ni
+une usine : la ou un bateau passe ses heures sans que le lieu soit dans nos listes.
+
 Pas de temps : horaire si GFW l'accepte (teste au debut, message complet dans le journal), sinon journalier.
 Un rapport par site et par tranche de 366 jours au plus (2023, 2024, 2025, 2026). Une zone peut etre coupee en
 parts (variables SITE_ZONE et SITE_PART « k/n ») pour tenir dans l'heure d'un job. Arret propre apres BUDGET.
@@ -52,6 +57,34 @@ def sites_fo():
     return S
 
 
+def sites_ports():
+    """Ports des wellboats et usines du Canada, du fichier tenu a la main ; un seul point par position."""
+    S, seen = [], set()
+    try:
+        M = json.load(open(ROOT / 'data' / 'canada_facilities_manual.json', encoding='utf-8'))
+        for kind, L in (('port', M.get('ports', [])), ('station', M.get('plants', []))):
+            for x in L:
+                key = (round(x['lat'], 2), round(x['lon'], 2))
+                if key in seen:
+                    continue
+                seen.add(key)
+                nm = x['name'] if kind == 'port' else f"{x['town']} (usine {x.get('ref', '')})"
+                S.append((x.get('prov', ''), kind, nm, x.get('co', ''), 'approx.', x['lat'], x['lon'], 0, 2 * P.D))
+    except Exception as e:  # noqa: BLE001
+        print('ATTENTION ports : fichier illisible,', str(e)[:120])
+    return S
+
+
+def sites_grid():
+    """Quadrillage de la cote sud de Terre-Neuve (baie d'Espoir, baie de Fortune, baie de Plaisance)."""
+    S, d = [], 0.1
+    for i in range(6):
+        for j in range(14):
+            la, lo = round(46.9 + 0.2 * i, 2), round(-57.65 + 0.3 * j, 2)
+            S.append(('NL', 'grid', f'{la:.1f}N {-lo:.2f}W', '', '', la, lo, 0, d))
+    return S
+
+
 def site_list(zone):
     if zone == 'nl':
         S, _ = P.sites_nl()
@@ -63,6 +96,10 @@ def site_list(zone):
         S = [x + (P.D,) for x in S]
     elif zone == 'fo':
         S = sites_fo()
+    elif zone == 'ports':
+        S = sites_ports()
+    elif zone == 'grid':
+        S = sites_grid()
     else:
         raise SystemExit(f'zone inconnue : {zone}')
     return [tuple(x) + (P.D,) if len(x) == 8 else tuple(x) for x in S]
@@ -105,9 +142,9 @@ def main():
     OUT.mkdir(exist_ok=True)
     print(f'zone {zone} part {k}/{n} : {len(S)} sites, du {START} au {END}')
     # pas horaire accepte ? essai sur le premier site, une semaine
-    res = 'HOURLY'
-    rows, err = report(S[0][5], S[0][6], END - dt.timedelta(days=7), END, 'HOURLY', S[0][8])
-    if rows is None:
+    res = 'DAILY' if zone == 'grid' else 'HOURLY'
+    rows, err = report(S[0][5], S[0][6], END - dt.timedelta(days=7), END, res, S[0][8])
+    if rows is None and res == 'HOURLY':
         print('pas horaire refuse :', err); res = 'DAILY'
         rows, err = report(S[0][5], S[0][6], END - dt.timedelta(days=7), END, 'DAILY', S[0][8])
         if rows is None:
