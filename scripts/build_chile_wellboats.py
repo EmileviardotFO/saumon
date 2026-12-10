@@ -5,6 +5,11 @@ partir de l'AIS ; les 'anchorages' incluent les usines, les ports et les points 
 On garde les navires classes 'carrier' et 'cargo' par GFW dans la zone salmonicole (41-55.5 S).
 Sortie : data/chile_wellboats_raw.json (escales compactes + fiche des navires). Les mois anciens sont
 gardes en cache, seuls les 2 derniers mois sont relus.
+
+Le resume (data/chile_wellboats.json, option --resume) donne deux estimations a partir des escales :
+  - ll_estimate : production des usines de Los Lagos, toutes especes (bulletins INE) ; controle secondaire ;
+  - cl_harvest  : recolte nationale de saumon atlantique (rapports mensuels Subpesca), la mesure de reference,
+                  avec son test a l'aveugle et la charge par trajet. ll_revised = chiffres INE revises un an apres.
 """
 import os, re, json, math, time, datetime as dt, requests
 from collections import Counter, defaultdict
@@ -116,6 +121,57 @@ def corr(a, b):
     n = len(a); ma = sum(a) / n; mb = sum(b) / n
     va = sum((x - ma) ** 2 for x in a); vb = sum((y - mb) ** 2 for y in b)
     return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(va * vb)
+
+
+def national_harvest():
+    """Recolte nationale de saumon atlantique par mois, en kt : difference des cumuls depuis janvier des rapports
+    mensuels de Subpesca (data/chile_subpesca.json). Un mois dont le cumul precedent manque est saute."""
+    cum = {}
+    try:
+        for r in json.load(open('data/chile_subpesca.json')).get('reports', []):
+            v = ((r.get('species') or {}).get('salar') or {}).get('cum_kt')
+            if r.get('k') and v:
+                cum[int(r['k'])] = float(v)
+    except Exception as e:  # noqa: BLE001
+        print('ATTENTION rapports Subpesca illisibles', repr(e)[:100])
+    out = {}
+    for k, v in sorted(cum.items()):
+        y, m = divmod(k, 100)
+        if m == 1:
+            out[f'{y}-01'] = round(v, 1)
+        elif k - 1 in cum and v > cum[k - 1]:
+            out[f'{y}-{m:02d}'] = round(v - cum[k - 1], 1)
+    return out
+
+
+def harvest_estimate(H, stops_ll, atl, cur_month):
+    """Recolte nationale d'atlantique estimee par les bateaux. Deux droites, ajustees sur les mois publies :
+    toutes les escales de Los Lagos, et les trajets classes « atlantique » de Los Lagos ; l'estimation est leur
+    moyenne. Erreur testee a l'aveugle : chaque mois est estime avec les seuls mois precedents (a partir du 9e).
+    Charge par trajet = recolte / trajets d'atlantique des trois regions : si elle derive, comparer les trajets a
+    ceux d'un an plus tot trompe."""
+    X = (stops_ll, atl['LL'])
+    ks = sorted(k for k in H if all(x.get(k) for x in X))
+    if len(ks) < 10:
+        return None
+    def pred(keys, k):
+        ps = []
+        for x in X:
+            a, b = fit([x[q] for q in keys], [H[q] for q in keys]); ps.append(a + b * x[k])
+        return sum(ps) / len(ps)
+    test = [(k, pred(ks[:i], k), H[k]) for i, k in enumerate(ks) if i >= 8]
+    err = [abs(p / t - 1) for _, p, t in test]
+    naive = [abs(H[ks[i - 1]] / H[ks[i]] - 1) for i in range(8, len(ks))]
+    est = {k: round(pred(ks, k), 1) for k in sorted(stops_ll) if k > ks[-1] and k < cur_month and all(x.get(k) for x in X)}
+    trips = lambda k: sum(atl[r].get(k, 0) for r in ('LL', 'AY', 'MA'))
+    return {'unit': 'kt, national Atlantic salmon harvest (Subpesca monthly reports, cumulative figures differenced)',
+            'official': {k: H[k] for k in sorted(H)}, 'estimate': est,
+            'fit': {'n': len(ks), 'n_test': len(test), 'mape': round(sum(err) / len(err), 3), 'worst': round(max(err), 3),
+                    'bias': round(sum(p / t - 1 for _, p, t in test) / len(test), 3), 'naive_mape': round(sum(naive) / len(naive), 3)},
+            'test': [[k, round(p, 1), t] for k, p, t in test],
+            'per_trip_t': {k: round(1000 * H[k] / trips(k)) for k in sorted(H) if trips(k)},
+            'note': 'Estimate = mean of two lines fitted on published months: all wellboat stops in Los Lagos, and stops classified Atlantic in Los Lagos. '
+                    'Blind test: each month estimated from earlier months only. per_trip_t = harvest per Atlantic stop (three regions), tonnes.'}
 
 
 def summarize():
@@ -274,6 +330,10 @@ def summarize():
                 if sp in exp_sp: exp_sp[sp][kk] = round(exp_sp[sp].get(kk, 0) + v[0])
     except Exception as e:  # noqa: BLE001
         print('douanes illisibles', repr(e)[:100])
+    # recolte nationale d'atlantique (Subpesca) : la mesure que les bateaux transportent ; la production des usines
+    # de Los Lagos (INE) reste affichee et sert de controle
+    cl_h = harvest_estimate(national_harvest(), mon['LL'], spm['Atlantic'], cur_month)
+    ll_rev = {k: sum(v['rev'].values()) for k, v in sorted(R['los_lagos'].items()) if v.get('rev')}
     out = {'meta': {'built': dt.date.today().isoformat(), 'last': last, 'boats': len(by), 'source': d['meta']['source'],
                     'note': 'Wellboat stops (port visits detected from AIS by Global Fishing Watch) in the Chilean salmon area, 41-55.5 S.'},
            'same_days': same, 'll_projection': proj,
@@ -281,12 +341,14 @@ def summarize():
            'species': {sp: {r: dict(sorted(c.items())) for r, c in v.items()} for sp, v in spm.items()}, 'species_same_days': spsame,
            'species_cover': {'classified': n_cls, 'all': len(ev), 'centres': len(hist)},
            'stops': {r: dict(sorted(c.items())) for r, c in mon.items()}, 'weeks': {r: dict(sorted(c.items())) for r, c in wk.items()},
-           'll_official': LL, 'll_estimate': est,
+           'll_official': LL, 'll_estimate': est, 'll_revised': ll_rev, 'cl_harvest': cl_h,
            'll_fit': {'r': round(corr(xs, ys), 3), 'n': len(ks), 'mape': round(sum(errs) / len(errs), 3) if errs else None, 'n_test': len(errs)},
            'ma_official': MA, 'ma_fit': {'r': round(corr([mon['MA'][k] for k in km], [MA[k] for k in km]), 3), 'n': len(km)} if len(km) > 3 else None,
            'hot': hot[:25], 'fleet': dict(sorted(fl.items(), key=lambda x: -x[1]['cur']))}
     json.dump(out, open('data/chile_wellboats.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print('resume ecrit : estimation', est, 'r', out['ll_fit'])
+    if cl_h:
+        print('recolte nationale atlantique : estimation', cl_h['estimate'], cl_h['fit'])
 
 
 if __name__ == '__main__':
