@@ -10,7 +10,11 @@ pendant AIS_SECONDS secondes sur les regions salmonicoles, puis garde :
 Un bateau est repere comme wellboat si :
   - son indicatif d'appel est dans la liste Mattilsynet des transports de poisson vivant (data/wellboats_no.json), ou
   - sa destination AIS parle de ferme ("FISHFARM", "FISH FARMS", "MERD", "OPPDRETT"...) et son type est 70-79/90-99, ou
-  - son nom correspond a une flotte connue de wellboats (Ronja, Ro ..., Gaso, Aqua ..., Migdale, Kallista...).
+  - son nom correspond a une flotte connue de wellboats (Ronja, Ro ..., Gaso, Aqua ..., Migdale, Kallista...), ou
+  - son nom est celui d'un wellboat deja suivi par les escales Global Fishing Watch au Canada, aux Feroe ou au Chili
+    (data/canada_wellboats.json, faroe_wellboats.json, chile_wellboats.json) et il est vu dans cette region.
+Le registre garde aussi, a chaque ecoute, le nombre de messages et de navires (tous types) recus par region
+('coverage') : il dit si le flux gratuit couvre une zone, independamment du reperage des wellboats.
 Les positions des autres navires ne sont pas gardees.
 
     AISSTREAM_KEY=... python3 scripts/collect_ais.py
@@ -42,6 +46,25 @@ DEST = re.compile(r'(?i)fish\s*-?\s*farm|fiskeoppdr|oppdrett|\bmerd|lokalitet|sm
 NAME = re.compile(r'(?i)^(ronja\b|ro (venture|fortune|fjell|vision|arctic|server|master|sea|chief|pioneer|north|west|south|east)|g[åa]s[øo]\b|aqua [a-zæøå]|seihav|novatrans|migdale|kallista|inverlussa|steigen|havtrans|bj[øo]rg pauline|vestfjord|frøy|froy|viking saga|tanja|ronja)')
 
 
+def fleet():
+    """Noms des wellboats deja suivis par les escales GFW hors Norvege et Ecosse -> prefixe de region ou ils comptent."""
+    F = {}
+    def rd(f):
+        try:
+            return json.load(open(ROOT / 'data' / f, encoding='utf-8'))
+        except Exception:  # noqa: BLE001  fichier absent ou illisible : pas de flotte pour cette region
+            return {}
+    for st in rd('canada_wellboats.json').get('stops', []):
+        F[str(st[1]).upper().strip()] = 'CA'
+    for n in rd('faroe_wellboats.json').get('boats', {}):
+        F[n.upper().strip()] = 'FO'
+    for g in rd('chile_wellboats.json').get('fleet', {}).values():
+        for b in g.get('boats', []):
+            if not str(b[0]).isdigit():
+                F[str(b[0]).upper().strip()] = 'CL'
+    return F
+
+
 def region(lat, lon):
     for k, ((a, b), (c, d)) in BOX.items():
         if a <= lat <= c and b <= lon <= d:
@@ -51,7 +74,7 @@ def region(lat, lon):
 
 async def listen(wb_cs):
     import websockets
-    static, pos = {}, {}
+    static, pos, cov = {}, {}, {}
     t0 = time.time(); n = 0
     while time.time() - t0 < SEC:
         try:
@@ -64,16 +87,18 @@ async def listen(wb_cs):
                     except asyncio.TimeoutError:
                         continue
                     if 'error' in m:
-                        print('erreur aisstream :', m); return static, pos, n
+                        print('erreur aisstream :', m); return static, pos, n, cov
                     n += 1
                     md = m.get('MetaData', {}); mm = str(md.get('MMSI') or '')
                     if not mm:
                         continue
+                    rg = region(md['latitude'], md['longitude']) if md.get('latitude') is not None and md.get('longitude') is not None else ''
+                    c = cov.setdefault(rg or '?', [0, set()]); c[0] += 1; c[1].add(mm)   # couverture : tous navires
                     if m.get('MessageType') == 'ShipStaticData':
                         s = m['Message']['ShipStaticData']
                         static[mm] = {'name': (s.get('Name') or '').strip(), 'cs': (s.get('CallSign') or '').strip().upper().replace(' ', ''), 'type': s.get('Type'),
                                       'dest': (s.get('Destination') or '').strip(), 'imo': s.get('ImoNumber') or None,
-                                      'len': (s.get('Dimension') or {}).get('A', 0) + (s.get('Dimension') or {}).get('B', 0) or None}
+                                      'len': (s.get('Dimension') or {}).get('A', 0) + (s.get('Dimension') or {}).get('B', 0) or None, 'reg': rg}
                     else:
                         p = m['Message'].get('PositionReport') or m['Message'].get('StandardClassBPositionReport') or {}
                         la, lo = md.get('latitude'), md.get('longitude')
@@ -86,7 +111,7 @@ async def listen(wb_cs):
                         L.append([ts, round(la, 5), round(lo, 5), p.get('Sog'), p.get('Cog'), p.get('NavigationalStatus')])
         except Exception as e:  # noqa: BLE001  connexion coupee : on se reconnecte
             print('reconnexion :', str(e)[:120]); await asyncio.sleep(5)
-    return static, pos, n
+    return static, pos, n, cov
 
 
 def main():
@@ -96,11 +121,14 @@ def main():
     wb = json.load(open(ROOT / 'data' / 'wellboats_no.json', encoding='utf-8'))['vessels']
     reg = json.load(open(REG, encoding='utf-8')) if REG.exists() else {'vessels': {}}
     V = reg['vessels']
-    static, pos, n = asyncio.run(listen(set(wb)))
+    FL = fleet()
+    static, pos, n, cov = asyncio.run(listen(set(wb)))
     now = time.strftime('%Y-%m-%dT%H:%M', time.gmtime())
     new = 0
     for mm, s in static.items():
-        why = 'mattilsynet' if s['cs'] in wb else 'destination' if (DEST.search(s['dest']) and (s['type'] or 0) in range(70, 100)) else 'name' if NAME.search(s['name']) else ''
+        why = 'mattilsynet' if s['cs'] in wb else 'destination' if (DEST.search(s['dest']) and (s['type'] or 0) in range(70, 100)) else 'name' if NAME.search(s['name']) else \
+            'fleet' if FL.get(s['name'].upper()) and (s.get('reg') or '').startswith(FL[s['name'].upper()]) else ''
+        s.pop('reg', None)
         if mm in V:
             v = V[mm]; v.update({k: s[k] for k in ('name', 'cs', 'type', 'dest', 'imo', 'len') if s.get(k)}); v['last_seen'] = now
             if why and why != v.get('why'):
@@ -124,6 +152,8 @@ def main():
     reg['runs'] = reg.get('runs', 0) + 1
     reg.setdefault('log', []).append([now, SEC, n, len(static), len(V), new, len(rows), len({r[1] for r in rows})])
     reg['log'] = reg['log'][-400:]
+    reg.setdefault('coverage', []).append([now, {k: [c[0], len(c[1])] for k, c in sorted(cov.items())}])   # messages, navires par region
+    reg['coverage'] = reg['coverage'][-400:]
     json.dump(reg, open(REG, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     seen = {r[1] for r in rows}
     by = {}
