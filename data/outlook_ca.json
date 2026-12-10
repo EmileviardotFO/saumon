@@ -2,36 +2,36 @@
 "basin": "ca",
 "name": "Canada",
 "meta": {
-"updated": "2026-12-07",
-"data_to": "exports by province to Sep 2026 (Statistics Canada), US imports to Sep (US Census), British Columbia farms to Jun (federal fisheries department)",
+"updated": "2026-12-10",
+"data_to": "exports by province to Oct 2026 (Statistics Canada), US imports to Oct (US Census), British Columbia farms to Jun (federal fisheries department)",
 "next": "October trade data, early December"
 },
 "headline": {
 "label": "Harvest 2027, thousand tonnes gutted",
-"value": 92.6,
+"value": 92.1,
 "change": 0.1,
-"cur": 92.6,
+"cur": 92.0,
 "cur_label": "2026 estimate",
 "range": [
-86.2106,
-97.3226
+85.652,
+96.692
 ]
 },
 "tiles": [
 [
-"Exports, Jul–Sep",
-"12.0 kt",
-"-26 %"
+"Exports, Aug–Oct",
+"10.9 kt",
+"-30 %"
 ],
 [
-"To the US, Aug–Sep",
-"6.5 kt",
-"-35 %"
+"To the US, Sep–Oct",
+"7.5 kt",
+"-32 %"
 ],
 [
 "Price at the US border",
-"10.20 $/kg",
-"+30 %"
+"9.58 $/kg",
+"+23 %"
 ],
 [
 "BC farms stocked",
@@ -40,18 +40,18 @@
 ]
 ],
 "summary": [
-"Canada matters for the US market first. Latest three months of fresh whole exports (Jul–Sep 2026): 12.0 kt against 16.2 kt a year earlier (-26 %). British Columbia 8.5 kt (-19 %), New Brunswick 3.0 kt (-38 %).",
-"The year turned in August. British Columbia shipped 31 kt from February to July against 18 kt a year earlier, then 1.5 kt in Sep against 3.3 kt: the farms were emptied early in the year and little is left for the autumn.",
-"Seen from the US border (Aug–Sep): 6.5 kt of Canadian fresh whole salmon against 9.9 kt a year earlier (-35 %), at 10.20 $/kg against 7.87 $/kg (+30 %). Norwegian whole fish entered at 9.54 $/kg over the same months.",
-"British Columbia, next quarters (our farm-by-farm model): Q4 2026 5.0 kt (+1 %), Q1 2027 7.3 kt (-12 %), Q2 2027 10.4 kt (-27 %), Q3 2027 9.9 kt (+34 %). Low until spring, then a recovery that depends on fish not yet big enough to count on.",
+"Canada matters for the US market first. Latest three months of fresh whole exports (Aug–Oct 2026): 10.9 kt against 15.6 kt a year earlier (-30 %). British Columbia 5.7 kt (-37 %), New Brunswick 4.7 kt (-18 %).",
+"The year turned in August. British Columbia shipped 31 kt from February to July against 18 kt a year earlier, then 1.9 kt in Oct against 2.8 kt: the farms were emptied early in the year and little is left for the autumn.",
+"Seen from the US border (Sep–Oct): 7.5 kt of Canadian fresh whole salmon against 11.0 kt a year earlier (-32 %), at 9.58 $/kg against 7.79 $/kg (+23 %). Norwegian whole fish entered at 10.21 $/kg over the same months.",
+"British Columbia, next quarters (our farm-by-farm model): Q1 2027 7.3 kt (-12 %), Q2 2027 10.4 kt (-27 %), Q3 2027 9.9 kt (+34 %), Q4 2027 7.4 kt (+49 %). Low until spring, then a recovery that depends on fish not yet big enough to count on.",
 "On the farms (federal fisheries data, to Jun 2026, five months late): 26 farms stocked against 30 a year earlier; mortality 4.5 % of fish in the month against 1.8 % a year earlier; 9 farms harvesting, 11 with more than 20 % lost since stocking.",
-"East coast: 16 detections of infectious salmon anaemia in New Brunswick in 2026 (10 in 2025); New Brunswick exports are down 34 % since January. Newfoundland harvests from December to May: 6.2 kt in January–May 2026 against 4.0 kt.",
+"East coast: 16 detections of infectious salmon anaemia in New Brunswick in 2026 (10 in 2025); New Brunswick exports are down 30 % since January. Newfoundland harvests from December to May: 6.2 kt in January–May 2026 against 4.0 kt.",
 "How much is Newfoundland: the province reported 30.6 kt of Atlantic salmon produced in 2025 (15.6 kt in 2023), about 29 % of Canadian salmon once added to Statistics Canada's figure for the other provinces (73.7 kt). But only about 10 % of Canadian exports are recorded as coming from Newfoundland: much of its fish is processed in or shipped through New Brunswick and counted there. Read New Brunswick and Newfoundland exports together as the east coast. The industry's own report puts all Canadian farmed salmon at just over 109 kt in 2024, against 148 kt in 2016.",
 "Ownership: Mowi agreed in June 2026 to sell its Canada East business (about 9 kt a year, Newfoundland and New Brunswick) to Cooke. After the sale Cooke holds most of the east coast and publishes no volumes: the east coast becomes harder to read, not easier."
 ],
 "charts": [
 {
-"title": "Fresh whole exports by province, Jul–Sep, thousand tonnes",
+"title": "Fresh whole exports by province, Aug–Oct, thousand tonnes",
 "series": [
 [
 "2025",
@@ -66,29 +66,29 @@
 {
 "label": "British Columbia",
 "vals": [
-10.435103,
-8.455363
+8.980986,
+5.680810000000001
 ]
 },
 {
 "label": "New Brunswick",
 "vals": [
-4.807555000000001,
-2.983727
+5.747852,
+4.696001
 ]
 },
 {
 "label": "Newfoundland",
 "vals": [
-0.284352,
-0.11742400000000001
+0.44789699999999993,
+0.128971
 ]
 },
 {
 "label": "Nova Scotia",
 "vals": [
-0.67405,
-0.39567500000000005
+0.418794,
+0.36151900000000003
 ]
 }
 ],
@@ -107,13 +107,6 @@
 ]
 ],
 "groups": [
-{
-"label": "Q4 2026",
-"vals": [
-4.938,
-4.973
-]
-},
 {
 "label": "Q1 2027",
 "vals": [
@@ -134,6 +127,13 @@
 7.366,
 9.9
 ]
+},
+{
+"label": "Q4 2027*",
+"vals": [
+4.973,
+7.405
+]
 }
 ],
 "dec": 1,
@@ -143,7 +143,7 @@
 "last_year": [
 "A year ago, October–December 2025: British Columbia exported 5.9 kt of fresh whole salmon (only 0.6 kt in December) and Newfoundland started its season in November (3.4 kt from November to January). Canadian fish entered the US at 8.37 $/kg.",
 "What happened then: British Columbia came back strongly from February 2026, harvesting early and heavily until July, which pushed Canadian volume to the US up by more than half in the spring.",
-"Why this winter should be thinner: British Columbia has fewer farms stocked (26 against 30), higher mortality, and our model gives 5.0 kt for Q4 2026 and 7.3 kt for Q1 2027. New Brunswick is held back by the disease. Newfoundland is the unknown: its winter harvest decides whether the US east coast is short of Canadian fish from December to March."
+"Why this winter should be thinner: British Columbia has fewer farms stocked (26 against 30), higher mortality, and our model gives 7.3 kt for Q1 2027 and 10.4 kt for Q2 2027. New Brunswick is held back by the disease. Newfoundland is the unknown: its winter harvest decides whether the US east coast is short of Canadian fish from December to March."
 ],
 "drivers": [
 [
@@ -189,14 +189,14 @@
 "rows": [
 [
 "Dec 2026",
-"1",
-"2",
-"1"
+"6",
+"4",
+"2"
 ],
 [
 "Nov 2026",
 "24",
-"27",
+"28",
 "10"
 ],
 [
@@ -266,7 +266,7 @@
 "1"
 ]
 ],
-"note": "Stops of an hour or more by the wellboats at the Cooke plant of Blacks Harbour and at British Columbia harvest stations (Global Fishing Watch, to 2026-12-02; the latest month is incomplete). Not yet calibrated against tonnes: read the direction. Newfoundland: only calls at Cashel Cove are detected, during the harvest season (December–May); the rest of the south coast is not covered."
+"note": "Stops of an hour or more by the wellboats at the Cooke plant of Blacks Harbour and at British Columbia harvest stations (Global Fishing Watch, to 2026-12-05; the latest month is incomplete). Not yet calibrated against tonnes: read the direction. Newfoundland: only calls at Cashel Cove are detected, during the harvest season (December–May); the rest of the south coast is not covered."
 },
 {
 "title": "Newfoundland · plants licensed for farmed salmon",

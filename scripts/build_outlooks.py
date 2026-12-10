@@ -13,6 +13,7 @@ drivers (ce qui peut faire basculer la prevision), sections (tableaux de detail)
 
     python3 scripts/build_outlooks.py
 """
+import calendar
 import collections
 import datetime as dt
 import json
@@ -184,7 +185,19 @@ def mur_txt():
 
 def chile():
     W, OWN, CU, FE = L('chile_wellboats.json'), L('own_supply.json')['basins']['CL'], L('chile_customs.json'), L('chile_feed.json')['months']
-    SD = W['species_same_days']; P = W['ll_projection']; mon = P['month']; Y = int(mon[:4]); m = int(mon[5:])
+    SD = W['species_same_days']; P = W.get('ll_projection')
+    if not P:
+        # pas de projection (debut de mois : moins de 7 jours d'escales) : on lit le dernier mois complet, compare au
+        # meme mois un an plus tot, a partir des escales mensuelles par espece
+        lastd = W['meta']['last'][:10]; Yl, ml_ = int(lastd[:4]), int(lastd[5:7])
+        if int(lastd[8:10]) >= 7:
+            P = {'month': lastd[:7], 'to_day': int(lastd[8:10])}
+        else:
+            Yp, mp = (Yl, ml_ - 1) if ml_ > 1 else (Yl - 1, 12)
+            k0, k1 = f'{Yp}-{mp:02d}', f'{Yp - 1}-{mp:02d}'
+            P = {'month': k0, 'to_day': calendar.monthrange(Yp, mp)[1]}
+            SD = {sp: {r: {**SD[sp][r], 'month': W['species'][sp][r].get(k0, 0), 'month_ly': W['species'][sp][r].get(k1, 0)} for r in SD[sp]} for sp in SD}
+    mon = P['month']; Y = int(mon[:4]); m = int(mon[5:])
     at = {r: SD['Atlantic'][r] for r in ('LL', 'AY', 'MA')}
     a_now, a_ly = sum(v['month'] for v in at.values()), sum(v['month_ly'] for v in at.values())
     a_ytd, a_ytd_ly = sum(v['ytd'] for v in at.values()), sum(v['ytd_ly'] for v in at.values())
@@ -238,21 +251,37 @@ def chile():
     BR = barrios_cl()
     if BR:
         summary.append(BR[0]); drivers.insert(1, BR[1])
+    # recolte nationale d'atlantique estimee par les bateaux (cl_harvest, build_chile_wellboats.py) : tuile, graphique
+    HV = W.get('cl_harvest') or {}
+    hv_tile, hv_chart = None, None
+    if HV.get('estimate') and HV.get('official'):
+        Ho, He, Fh = HV['official'], HV['estimate'], HV['fit']
+        ke = max(He); kl = f"{int(ke[:4]) - 1}{ke[4:]}"
+        ref = Ho.get(kl) or (HV.get('official_two_month_avg') or {}).get(kl)   # rapport manquant : moitie des deux mois
+        hv_tile = [f"Atlantic harvest, {MN[int(ke[5:]) - 1]} {ke[:4]} (from the boats)", f"{He[ke]:.0f} kt",
+                   (sg(pc(He[ke], ref)) + ' on a year' if ref else '') + f" · ±{100 * Fh['mape']:.0f} %"]
+        ks = sorted(set(Ho) | set(He))[-9:]
+        hv_chart = {'title': 'Atlantic salmon harvested in Chile each month, thousand tonnes', 'series': [['official (Subpesca)', '#c9d6cd'], ['estimated from the boats', '#0d5a44']],
+                    'groups': [{'label': f"{MN[int(k[5:]) - 1]} {k[2:4]}", 'vals': [Ho.get(k), He.get(k) if k in He else next((x[1] for x in HV.get('test', []) if x[0] == k), None)]} for k in ks], 'dec': 0,
+                    'note': f"Green bars on published months: the estimate made with earlier months only (blind test). Average error {100 * Fh['mape']:.0f} %, worst month {100 * Fh['worst']:.0f} % over {Fh['n_test']} months; "
+                            f"repeating the previous month would be off by {100 * Fh['naive_mape']:.0f} %. Harvest per Atlantic trip: {list(HV['per_trip_t'].values())[-1]} t, against {list(HV['per_trip_t'].values())[0]} t early {min(HV['per_trip_t'])[:4]}: fewer but fuller trips."}
+        summary.insert(1, f"From the boats: about {He[ke]:.0f} kt of Atlantic salmon harvested in {MN[int(ke[5:]) - 1]} {ke[:4]}"
+                          + (f" ({sg(pc(He[ke], ref))} on a year)" if ref else '') + f", ahead of the official figure. Tested blind over {Fh['n_test']} months, this estimate was off by {100 * Fh['mape']:.0f} % on average (worst {100 * Fh['worst']:.0f} %).")
     return {'basin': 'cl', 'name': 'Chile', 'meta': {'updated': W['meta']['built'], 'data_to': f"wellboats to {W['meta']['last'][:10]}, customs to {ml(kc)}, official harvest to {OWN['ytd']['to']}", 'next': 'customs mid-month; Aquabench around the 25th'},
             'headline': {'label': f'Atlantic salmon harvest {Y + 1}, thousand tonnes gutted', 'value': v27, 'change': OWN['chg2027'], 'cur': OWN['e2026'], 'cur_label': f'{Y} estimate',
                          'range': [OWN['e2026'] * (1 + OWN['lo'] / 100), OWN['e2026'] * (1 + OWN['hi'] / 100)]},
-            'tiles': [[f"Wellboat trips, Atlantic salmon, {MN[m - 1]} 1–{P['to_day']}", str(a_now), sg(pc(a_now, a_ly))],
+            'tiles': ([hv_tile] if hv_tile else []) + [[f"Wellboat trips, Atlantic salmon, {MN[m - 1]} 1–{P['to_day']}", str(a_now), sg(pc(a_now, a_ly))],
                       [f"Wellboat trips, coho salmon, {MN[m - 1]} 1–{P['to_day']}", str(co['month']), sg(pc(co['month'], co['month_ly']))],
                       [f"Fish in the sea (Aquabench), {MN[int(fk[5:]) - 1]}", f"{fv['biomass_yoy_pct']:+.1f} %", 'on a year earlier'],
                       [f"Exports of 6 kg+ fish, {ml(kc)}", f"{b_now[1]:.1f} kt" if b_now else '—', sg(pc(b_now[1], b_ly[1])) if b_now and b_ly else '']],
             'summary': summary,
-            'charts': [{'title': f"Wellboat trips, {MN[m - 1]} to the {P['to_day']}th, same days as {Y - 1}", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'groups': g, 'dec': 0,
+            'charts': ([hv_chart] if hv_chart else []) + [{'title': f"Wellboat trips, {MN[m - 1]} to the {P['to_day']}th, same days as {Y - 1}", 'series': [[str(Y - 1), '#c9d6cd'], [str(Y), '#0d5a44']], 'groups': g, 'dec': 0,
                         'note': 'Aysén and Magallanes farm Atlantic salmon almost only. Trips are attributed to a species by the farm visited.'},
                        {'title': f"Next two months · Los Lagos plant intake {MN[m - 1]}–{MN[m % 12]}, thousand tonnes", 'series': [['same period last year (official)', '#c9d6cd'], ['at this month\'s wellboat pace', '#0d5a44'], ['at the last three months\' harvest pace', '#e8a13a']], 'groups': g2,
                         'note': 'Official intake by species is published two months late; the green bar applies this month\'s change in trips to last year\'s tonnes.'}],
             'last_year': last_year, 'drivers': drivers, 'sections': BR[2] if BR else [],
             'links': [['Wellboats by farm and species', 'production.html#chile'], ['Exports by size and market', 'production.html#chile'], ['Caligus list', 'production.html#chile']],
-            'method': 'Official Atlantic salmon harvest (Subpesca) to date, the rest carried at the pace of the last three months. Wellboat trips: Global Fishing Watch port visits, calibrated on official Los Lagos intake (error about 9 % a month). Sizes: customs declarations, scaled up for the share without a declared size. Feed and biomass: Aquabench as quoted by brokers, not an official series.'}
+            'method': 'Official Atlantic salmon harvest (Subpesca) to date, the rest carried at the pace of the last three months. Wellboat trips: Global Fishing Watch port visits, calibrated on the official national Atlantic harvest (Subpesca monthly reports; blind-test error about 5 % a month, worst month 13 %); Los Lagos plant intake (INE) kept as a check. Sizes: customs declarations, scaled up for the share without a declared size. Feed and biomass: Aquabench as quoted by brokers, not an official series.'}
 
 
 def faroe_six(H, FA, intel):

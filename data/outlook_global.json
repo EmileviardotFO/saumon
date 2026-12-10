@@ -2,15 +2,15 @@
 "basin": "global",
 "name": "All basins",
 "meta": {
-"updated": "2026-12-07",
+"updated": "2026-12-10",
 "data_to": "latest of each basin",
 "next": ""
 },
 "headline": {
 "label": "Atlantic salmon harvest 2027, seven basins, thousand tonnes gutted",
-"value": 2887.584,
-"change": -0.9133549813482245,
-"cur": 2914.2009999999996,
+"value": 2887.084,
+"change": -0.9101108902694777,
+"cur": 2913.601,
 "cur_label": "2026 estimate"
 },
 "tiles": [
@@ -36,10 +36,10 @@
 ]
 ],
 "summary": [
-"World farmed Atlantic salmon, seven basins: about 2888 kt gutted in 2027 against 2914 kt in 2026 (-0.9 %). Norway +2.1 %, Chile -5.8 %, Scotland -10 %, Faroe Islands +0 %, Iceland -7 %.",
+"World farmed Atlantic salmon, seven basins: about 2887 kt gutted in 2027 against 2914 kt in 2026 (-0.9 %). Norway +2.1 %, Chile -5.8 %, Scotland -10 %, Faroe Islands +0 %, Iceland -7 %.",
 "Flat volume, different fish. Norway makes the market and its fish are bigger: 5 kg+ +29 % and 6 kg+ +44 % in the first quarter of 2027 if this year's exceptional biology holds, still +12 % and +18 % if growth falls back to normal.",
 "2026 was an exceptional year for biology, and that is the first thing to watch. Mortality ran at 0.78 % of the fish a month from January to Oct, against 1.06 % on average since 2019 (never under 1.01 %). Growth per degree-day from August to October was 2.48 against 2.15 (+15 %), the best of the series. The projection assumes this advance is partly kept; a normal year would give less.",
-"Chile: Now, from the wellboats (Nov to the 26th, same days as 2025): 388 trips for Atlantic salmon against 430 (-10 %). Los Lagos 329 against 343, Aysén 25 against 26, Magallanes 34 against 61 (-44 %). The rise in total wellboat traffic is coho: 487 trips against 401 (+21 %).",
+"Chile: From the boats: about 82 kt of Atlantic salmon harvested in Nov 2026 (-1 % on a year), ahead of the official figure. Tested blind over 12 months, this estimate was off by 5 % on average (worst 13 %).",
 "Scotland: At the farmers' recent pace, the five main farmers would harvest about 167.7 kt in 2027, -10 % on 2026 (about 185.8 kt). By half year, dated by when farms are emptied (harvest starts some weeks before): first half about 87.4 kt (+17 % on the first half of 2026 measured the same way), second half about 80.7 kt (-28 %).",
 "Scotland, next two months: about 38 kt at the usual pace, 26 kt if mortality and early harvests repeat last year's (27 kt a year ago)."
 ],
@@ -88,8 +88,8 @@
 {
 "label": "Canada",
 "vals": [
-92.6,
-92.6
+92.0,
+92.1
 ]
 },
 {
@@ -148,7 +148,7 @@
 "vals": [
 86.9,
 125.4,
-102.50000000000001
+102.5
 ]
 }
 ],
@@ -170,7 +170,7 @@
 [
 "down",
 "Chile · Algae and El Niño, January to March",
-"The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points). Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: Los Lagos +1.8 °C (+0.8 on 2025, +1.8 on the five years before), Aysén +2.3 °C (+0.7 on 2025, +1.7 on the five years before), Magallanes +1.5 °C (+1.5 on 2025, +1.8 on the five years before)."
+"The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points). Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: Los Lagos +1.8 °C (+0.8 on 2025, +1.8 on the five years before), Aysén +2.4 °C (+0.7 on 2025, +1.7 on the five years before), Magallanes +1.5 °C (+1.5 on 2025, +1.8 on the five years before)."
 ],
 [
 "either",
@@ -219,8 +219,8 @@
 },
 {
 "name": "Canada",
-"cur": 92.6,
-"next": 92.6,
+"cur": 92.0,
+"next": 92.1,
 "href": "outlook.html?b=ca",
 "outlook": true
 },
