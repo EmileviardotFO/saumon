@@ -1,4 +1,4 @@
-"""Sonde Colombie-Britannique et Ecosse : les positions horaires de Global Fishing Watch (jeu « presence », AIS
+"""Sonde Terre-Neuve, Ecosse et Colombie-Britannique : les positions horaires de Global Fishing Watch (jeu « presence », AIS
 satellite et terrestre, une position par heure et par navire) voient-elles les wellboats AUX FERMES et aux
 stations d'abattage, la ou les escales (port visits) ne voient presque rien ?
 (probe_gfw_presence.py, plus ancien, interrogeait toute la zone ecossaise d'un coup, par navire.)
@@ -14,7 +14,12 @@ Methode : un rapport 4Wings par site (carre de +-0,015 degre, environ 1,5 km), g
 comparer aux recoltes trimestrielles publiees. Les fermes ecossaises videes depuis juin sont interrogees aussi.
 Le rapport ne rend que des MMSI : les noms viennent des escales deja collectees, des registres AIS du depot,
 puis de la recherche de navires GFW pour les MMSI les plus presents. Le jeu s'arrete 4 jours avant aujourd'hui. Un seul rapport a la fois est permis.
-Ordre : C.-B., Scottish Sea Farms, usines ecossaises, puis les autres fermes ecossaises ; arret propre apres
+Terre-Neuve : sites marins de saumon atlantique du registre provincial (data/canada_atl.json), stations vues par
+les escales et les trois usines de la cote sud (coordonnees approximatives du port, carre deux fois plus large),
+plus les stations du Nouveau-Brunswick ou passe une partie du poisson de Terre-Neuve ; 365 jours, pour couvrir
+une saison d'abattage entiere (decembre a mai).
+Ordre : Terre-Neuve, Scottish Sea Farms, usines et fermes videes d'Ecosse, C.-B., puis les autres fermes
+ecossaises ; arret propre apres
 BUDGET secondes (les sites restants sont notes « non interroge »).
 
     workflow « Sonde ponctuelle », script : probe_gfw_presence_sites.py
@@ -56,6 +61,30 @@ def sites_bc():
         if k.startswith('BC|') and v['calls'] >= 10:
             S.append(('BC', 'station', k[3:], '', '', v['pos'][0], v['pos'][1], 150))
     return S, {str(s[1]).upper() for s in wb['stops'] if s[0] == 'BC'}
+
+
+NL_PLANTS = (('Harbour Breton (usine)', 47.477, -55.798), ('Hermitage (usine)', 47.558, -55.930), ("St. Alban's (usine)", 47.875, -55.841))
+
+
+def sites_nl():
+    """Terre-Neuve : sites marins de saumon atlantique, stations des escales, usines de la cote sud ; stations du N.-B."""
+    S, known = [], set()
+    try:
+        at = json.load(open(ROOT / 'data' / 'canada_atl.json', encoding='utf-8'))
+        for s in at['sites']:
+            if s['prov'] == 'NL' and s.get('type') == 'marine' and 'Atlantic Salmon' in (s.get('species') or '') and s.get('lat'):
+                S.append(('NL', 'farm', s['name'], s.get('group') or '', 'recent' if s.get('recent') else '', s['lat'], s['lon'], 365, D))
+        wb = json.load(open(ROOT / 'data' / 'canada_wellboats.json', encoding='utf-8'))
+        for k, v in sorted(wb['stations'].items(), key=lambda x: -x[1]['calls']):
+            if k[:2] in ('NL', 'NB') and v['calls'] >= 20:
+                S.append(('NL', 'station', k.replace('|', ' '), '', '', v['pos'][0], v['pos'][1], 365, D))
+        for n, la, lo in NL_PLANTS:
+            S.append(('NL', 'station', n, '', 'approx.', la, lo, 365, 2 * D))
+        known = {str(s[1]).upper() for s in wb['stops'] if s[0] in ('NL', 'NB')}
+    except Exception as e:  # noqa: BLE001
+        print('ATTENTION Terre-Neuve : sites illisibles,', str(e)[:160])
+    S.sort(key=lambda x: (x[1] != 'station', x[4] != 'recent'))     # stations, puis sites recents, puis le reste
+    return S, known
 
 
 def sites_gb():
@@ -160,7 +189,7 @@ def rows_of(r):
     return out
 
 
-def report(lat, lon, days):
+def report(lat, lon, days, D=D):
     a = b - dt.timedelta(days=days)
     gj = {'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {}, 'geometry': {'type': 'Polygon', 'coordinates': [[
         [lon - D * 1.5, lat - D], [lon + D * 1.5, lat - D], [lon + D * 1.5, lat + D], [lon - D * 1.5, lat + D], [lon - D * 1.5, lat - D]]]}}]}
@@ -183,17 +212,18 @@ def main():
     if not tok:
         print('pas de cle GFW'); return
     OUT.mkdir(exist_ok=True)
-    Sb, kb_ = sites_bc(); Sg, kg_ = sites_gb()
-    known = {'BC': kb_, 'GB': kg_}
+    Sb, kb_ = sites_bc(); Sg, kg_ = sites_gb(); Sn, kn_ = sites_nl()
+    known = {'BC': kb_, 'GB': kg_, 'NL': kn_}
     NM = names()
-    S = Sb + Sg
-    print(f'{len(Sb)} sites en C.-B., {len(Sg)} en Ecosse, jusqu\'au {b}')
-    print('wellboats connus : C.-B.', sorted(kb_), '| Ecosse', sorted(kg_))
+    g1 = [x for x in Sg if x[7] == 365]; g2 = [x for x in Sg if x[7] != 365]
+    S = Sn + g1 + Sb + g2
+    print(f'{len(Sn)} sites a Terre-Neuve et au N.-B., {len(Sg)} en Ecosse, {len(Sb)} en C.-B., jusqu\'au {b}')
+    print('wellboats connus : Terre-Neuve', sorted(kn_), '| C.-B.', sorted(kb_), '| Ecosse', sorted(kg_))
     res, first = [], True
-    for reg, kind, name, co, st, lat, lon, days in S:
+    for reg, kind, name, co, st, lat, lon, days, *bx in S:
         if time.time() - T0 > BUDGET:
             res.append({'reg': reg, 'kind': kind, 'name': name, 'co': co, 'err': 'non interroge (temps ecoule)'}); continue
-        rows, err = report(lat, lon, days)
+        rows, err = report(lat, lon, days, *bx)
         if rows is None:
             print(f'ATTENTION {reg} {kind} {name} : {err}'); res.append({'reg': reg, 'kind': kind, 'name': name, 'co': co, 'err': err}); time.sleep(3); continue
         if first and rows:
@@ -214,7 +244,8 @@ def main():
     for r in res:
         for x in r.get('boats', []):
             tot[(r['reg'], x[0])] += x[2]
-    todo = [(reg, m) for (reg, m), n in tot.most_common() if m not in NM and m.isdigit() and n >= (10 if reg == 'BC' else 25)][:400]
+    todo = [(reg, m) for (reg, m), n in tot.most_common() if m not in NM and m.isdigit() and n >= (25 if reg == 'GB' else 10)]
+    todo = [x for x in todo if x[0] == 'NL'][:200] + [x for x in todo if x[0] == 'BC'][:150] + [x for x in todo if x[0] == 'GB'][:100]
     typ, done = {}, 0
     for reg, m in todo:
         if time.time() - T0 > BUDGET + 300:
@@ -228,7 +259,7 @@ def main():
         for x in r.get('boats', []):
             x[5] = NM.get(x[0], '') in known[r['reg']]
     # candidats : navires vus a la fois aux fermes et aux stations
-    for reg in ('BC', 'GB'):
+    for reg in ('NL', 'BC', 'GB'):
         fa, hv, sn, nf = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
         for r in res:
             if r['reg'] == reg and 'boats' in r:
@@ -242,7 +273,7 @@ def main():
         print(f'\n{reg} : navires les plus presents (jours aux fermes / dont fermes en recolte ou videes / jours aux stations / nb de fermes)')
         for m, n in sorted(fa.items(), key=lambda x: -(x[1] + sn[x[0]]))[:45]:
             print(f"  {m} {NM.get(m, '?')[:24]:24} {typ.get(m, '')[:18]:18} fermes {n:4} recolte {hv[m]:4} stations {sn[m]:4} sur {nf[m]:3} fermes{' *connu' if NM.get(m, '') in known[reg] else ''}")
-    for reg in ('BC', 'GB'):
+    for reg in ('NL', 'BC', 'GB'):
         ok = [r for r in res if r['reg'] == reg and 'boats' in r]
         farms = [r for r in ok if r['kind'] == 'farm']
         miss = sum(1 for r in res if r['reg'] == reg and 'boats' not in r)
