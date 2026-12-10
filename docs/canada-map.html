@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canada · salmon farming map · Salmon Outlook</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#ebe4d6; --card:rgba(251,247,239,.96); --line:#dbd0bd; --ink:#16241f; --mut:#5f6b64; --green:#0d5a44; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1a16; --card:rgba(22,34,29,.96); --line:#2a3a33; --ink:#e9efe9; --mut:#9aa8a0; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 Inter, system-ui, -apple-system, sans-serif; }
+  #wrap { display: flex; flex-direction: column; height: 100%; }
+  header { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); background: var(--card); }
+  h1 { margin: 0; font: 600 17px/1.2 "Inter Tight", Inter, system-ui, sans-serif; }
+  #sub { color: var(--mut); font-size: 12px; margin-top: 2px; }
+  #bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .chip.off { opacity: .4; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .chip i.sq { border-radius: 2px; }
+  .chip i.di { border-radius: 1px; transform: rotate(45deg); }
+  select.chip { appearance: none; padding-right: 12px; }
+  #map { flex: 1; min-height: 300px; }
+  .leaflet-popup-content { font: 13px/1.45 Inter, system-ui, sans-serif; margin: 10px 12px; }
+  .leaflet-popup-content b { font-weight: 600; }
+  .pm { color: #5f6b64; font-size: 12px; }
+  .mk { display: block; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  #foot { padding: 6px 14px; font-size: 11.5px; color: var(--mut); border-top: 1px solid var(--line); background: var(--card); }
+  #foot a { color: var(--green); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>Canada · salmon farming sites, hatcheries, plants and wellboat ports</h1>
+    <div id="sub">Loading…</div>
+    <div id="bar"></div>
+  </header>
+  <div id="map"></div>
+  <div id="foot"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// Carte des etablissements d'aquaculture du Canada (data/canada_facilities.json <- scripts/build_canada_facilities.py)
+const KINDS = [
+  ['farm', 'Sea farm', '#2f7ea8', 'dot', 6],
+  ['hatchery', 'Hatchery / land-based', '#3aa35c', 'dot', 9],
+  ['smolt', 'Smolt loading port', '#8a4fc9', 'di', 13],
+  ['plant', 'Harvest / processing plant', '#d1432f', 'sq', 13],
+  ['landing', 'Harvest landing port', '#e8891a', 'sq', 13],
+  ['base', 'Wellboat home port', '#3b3b3b', 'di', 12]];
+const VIEWS = { all: [[42.5, -131], [55, -52]], BC: [[48.2, -129.5], [53, -122.5]], NL: [[46.6, -59.5], [49, -52.5]], NB: [[43.3, -67.6], [46.5, -59.5]] };
+const state = { off: new Set(), co: 'all', salmon: true }, layers = {}; let MAP = null, DATA = null;
+const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function icon(k) {
+  const [, , col, shape, sz] = KINDS.find(x => x[0] === k);
+  const st = `width:${sz}px;height:${sz}px;background:${col};` + (shape === 'dot' ? 'border-radius:50%;' : shape === 'di' ? 'transform:rotate(45deg);' : 'border-radius:2px;');
+  return L.divIcon({ className: '', html: `<span class="mk" style="${st}"></span>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
+}
+function popup(s) {
+  const lab = KINDS.find(x => x[0] === s.kind)[1];
+  return `<b>${e(s.name)}</b><br><span class="pm">${e(lab)} · ${e(s.prov)}${s.co && s.co !== 'Other' ? ' · ' + e(s.co) : ''}</span>` +
+    (s.holder && s.holder !== s.co ? `<br>${e(s.holder)}` : '') + (s.id ? `<br>Licence / registration: ${e(s.id)}` : '') + (s.town ? `<br>${e(s.town)}` : '') +
+    (s.species ? `<br>${e(s.species)}` : '') + (s.status ? `<br>Status: ${e(s.status)}` : '') + (s.area ? `<br>Area: ${e(s.area)}` : '') +
+    (s.role ? `<br>${e(s.role)}` : '') + (s.inferred ? `<br><span class="pm">Role inferred from wellboat calls, not yet confirmed.</span>` : '') +
+    (s.approx ? `<br><span class="pm">Placed at the town or wharf.</span>` : '');
+}
+function draw() {
+  KINDS.forEach(([k]) => { if (layers[k]) MAP.removeLayer(layers[k]); layers[k] = L.layerGroup(); });
+  let n = 0;
+  DATA.sites.forEach(s => {
+    if (state.off.has(s.kind) || (state.co !== 'all' && s.co !== state.co) || (state.salmon && s.salmon === false)) return;
+    L.marker([s.lat, s.lon], { icon: icon(s.kind), zIndexOffset: s.kind === 'farm' ? 0 : 500 }).bindPopup(popup(s)).addTo(layers[s.kind]); n++;
+  });
+  KINDS.forEach(([k]) => layers[k].addTo(MAP));
+  document.getElementById('sub').textContent = `${n} sites shown · built ${DATA.meta.built} · tap a point for its licence, owner and role`;
+}
+function bar() {
+  const cos = [...new Set(DATA.sites.map(s => s.co))].filter(c => c && c !== 'Other').sort();
+  const cnt = k => DATA.sites.filter(s => s.kind === k).length;
+  document.getElementById('bar').innerHTML =
+    KINDS.map(([k, lab, col, shape]) => `<button class="chip${state.off.has(k) ? ' off' : ''}" data-k="${k}"><i class="${shape === 'dot' ? '' : shape}" style="background:${col}"></i>${lab} (${cnt(k)})</button>`).join('') +
+    `<select class="chip" id="co"><option value="all">All companies</option>${cos.map(c => `<option${state.co === c ? ' selected' : ''}>${e(c)}</option>`).join('')}<option${state.co === 'Other' ? ' selected' : ''}>Other</option></select>` +
+    `<select class="chip" id="vw"><option value="all">All Canada</option><option value="NL">Newfoundland</option><option value="NB">New Brunswick · Nova Scotia</option><option value="BC">British Columbia</option></select>` +
+    `<button class="chip${state.salmon ? '' : ' off'}" id="sal">Salmon only</button>`;
+  document.querySelectorAll('#bar button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; state.off.has(k) ? state.off.delete(k) : state.off.add(k); bar(); draw(); });
+  document.getElementById('co').onchange = ev => { state.co = ev.target.value; draw(); };
+  document.getElementById('vw').onchange = ev => MAP.fitBounds(VIEWS[ev.target.value]);
+  document.getElementById('sal').onclick = () => { state.salmon = !state.salmon; bar(); draw(); };
+}
+const URLS = ['../data/canada_facilities.json', 'https://raw.githubusercontent.com/EmileviardotFO/saumon/main/data/canada_facilities.json'];
+(async () => {
+  for (const u of URLS) { try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { DATA = await r.json(); break; } } catch (err) { /* source suivante */ } }
+  if (!DATA) { document.getElementById('sub').textContent = 'Data not available (data/canada_facilities.json).'; return; }
+  MAP = L.map('map', { scrollWheelZoom: true }); MAP.fitBounds(VIEWS.all);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 14, attribution: 'Tiles © Esri' }).addTo(MAP);
+  document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' ' + e(DATA.meta.note) + ' <a href="production.html#canada">Canada page</a>';
+  bar(); draw();
+})();
+</script>
+</body>
+</html>
