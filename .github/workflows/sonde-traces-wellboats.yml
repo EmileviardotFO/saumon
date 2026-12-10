@@ -1,0 +1,57 @@
+name: Sonde - traces des wellboats depuis 2023 (toutes les zones a la suite)
+
+# Lancement manuel, sans rien publier : execute scripts/sondes/probe_gfw_tracks.py pour chaque zone, l'une apres
+# l'autre (Global Fishing Watch n'accepte qu'un rapport a la fois). Chaque zone donne son artefact
+# « traces-<zone> » (tracks_<zone>.json.gz et le journal), garde 7 jours. Une zone en echec n'arrete pas les autres.
+on:
+  workflow_dispatch:
+    inputs:
+      zones:
+        description: "Zones, separees par des virgules (nl, gb, gb2, bc, fo, cl)"
+        required: true
+        default: 'nl,gb,gb2,bc,fo,cl'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonde-traces-wellboats
+  cancel-in-progress: false
+
+jobs:
+  traces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        zone: [nl, gb, gb2, bc, fo, cl]
+    steps:
+      - name: Zone demandee ?
+        id: want
+        run: echo "go=$(echo ',${{ inputs.zones }},' | tr -d ' ' | grep -q ',${{ matrix.zone }},' && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.want.outputs.go == '1'
+      - uses: actions/setup-python@v5
+        if: steps.want.outputs.go == '1'
+        with:
+          python-version: '3.11'
+      - name: Dependances
+        if: steps.want.outputs.go == '1'
+        run: pip install -q requests
+      - name: Traces ${{ matrix.zone }}
+        if: steps.want.outputs.go == '1'
+        env:
+          S_GGLOBALFISHING_KEY: ${{ secrets.GGLOBALFISHING_KEY }}
+          S_GFW_TOKEN: ${{ secrets.GFW_TOKEN }}
+          TRACK_ZONE: ${{ matrix.zone }}
+        run: |
+          mkdir -p sonde_out
+          python3 scripts/sondes/probe_gfw_tracks.py 2>&1 | tee sonde_out/log_${{ matrix.zone }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.want.outputs.go == '1'
+        with:
+          name: traces-${{ matrix.zone }}
+          path: sonde_out/
+          retention-days: 7
