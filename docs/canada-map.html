@@ -14,7 +14,17 @@
   header { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); background: var(--card); }
   h1 { margin: 0; font: 600 17px/1.2 "Inter Tight", Inter, system-ui, sans-serif; }
   #sub { color: var(--mut); font-size: 12px; margin-top: 2px; }
-  #bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .row { display: flex; gap: 6px; margin-top: 7px; overflow-x: auto; white-space: nowrap; align-items: center; scrollbar-width: none; }
+  .row::-webkit-scrollbar { display: none; }
+  .row > span.lb { color: var(--mut); font-size: 11.5px; min-width: 44px; }
+  .chip { flex: 0 0 auto; }
+  .chip.on { background: var(--green); color: #fff; border-color: var(--green); }
+  .ph { display: block; width: 100%; max-width: 280px; aspect-ratio: 26/15; object-fit: cover; border-radius: 8px; margin: 7px 0 3px; background: #d5d8d0; }
+  .inf { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid #0d5a44; color: #0d5a44; font: 600 11px/1 Georgia, serif; font-style: italic; cursor: help; margin-left: 6px; position: relative; vertical-align: 1px; }
+  .inf .tip { display: none; position: absolute; left: -8px; top: 22px; z-index: 9; width: 250px; white-space: normal; background: #16241f; color: #f3efe6; font: 400 12px/1.4 Inter, system-ui, sans-serif; font-style: normal; padding: 9px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: default; }
+  .inf:hover .tip, .inf:focus .tip, .inf.open .tip { display: block; }
+  .tip b { display: block; margin-bottom: 4px; } .tip div { margin-top: 4px; } .tip em { color: #b9c4bc; font-style: normal; }
+  .leaflet-popup-content-wrapper { overflow: visible; }
   .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
   .chip.off { opacity: .4; }
   .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -35,7 +45,9 @@
   <header>
     <h1>Canada · salmon farming sites, hatcheries, plants and wellboat ports</h1>
     <div id="sub">Loading…</div>
-    <div id="bar"></div>
+    <div class="row" id="rz"></div>
+    <div class="row" id="rf"></div>
+    <div class="row" id="bar"></div>
   </header>
   <div id="map"></div>
   <div id="foot"></div>
@@ -50,17 +62,41 @@ const KINDS = [
   ['plant', 'Harvest / processing plant', '#d1432f', 'sq', 13],
   ['landing', 'Harvest landing port', '#e8891a', 'sq', 13],
   ['base', 'Wellboat home port', '#3b3b3b', 'di', 12]];
-const VIEWS = { all: [[42.5, -131], [55, -52]], BC: [[48.2, -129.5], [53, -122.5]], NL: [[46.6, -59.5], [49, -52.5]], NB: [[43.3, -67.6], [46.5, -59.5]] };
-const state = { off: new Set(), co: 'all', salmon: true }, layers = {}; let MAP = null, DATA = null;
+const ZONES = [
+  ['all', 'All Canada', [[42.5, -131], [55, -52]]],
+  ['NL', 'Newfoundland', [[46.6, -59.5], [49, -52.5]]],
+  ['NLS', 'NL · south coast', [[47.2, -56.6], [48.0, -55.0]]],
+  ['NLP', 'NL · Placentia Bay', [[47.0, -55.3], [47.95, -53.8]]],
+  ['NB', 'Bay of Fundy', [[44.4, -67.3], [45.3, -66.3]]],
+  ['NS', 'Nova Scotia', [[43.3, -66.6], [47.1, -59.7]]],
+  ['BC', 'British Columbia', [[48.2, -129.5], [53, -122.5]]],
+  ['BCN', 'BC · North Island', [[50.3, -128.3], [51.0, -126.2]]],
+  ['BCD', 'BC · Campbell River', [[49.9, -126.1], [50.6, -124.8]]],
+  ['BCW', 'BC · west coast', [[49.0, -127.0], [49.95, -125.6]]]];
+const PHOTO = new Set(['hatchery', 'plant', 'smolt', 'landing', 'base']);
+const state = { off: new Set(), co: 'all', salmon: true, zone: 'all' }, layers = {}; let MAP = null, DATA = null;
 const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function icon(k) {
   const [, , col, shape, sz] = KINDS.find(x => x[0] === k);
   const st = `width:${sz}px;height:${sz}px;background:${col};` + (shape === 'dot' ? 'border-radius:50%;' : shape === 'di' ? 'transform:rotate(45deg);' : 'border-radius:2px;');
   return L.divIcon({ className: '', html: `<span class="mk" style="${st}"></span>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
 }
+function aerial(s) {                       // vue aerienne (Esri World Imagery) centree sur le point ; champ photo prioritaire
+  if (s.photo) return s.photo;
+  const w = 0.006, h = w * Math.cos(s.lat * Math.PI / 180) * 15 / 26;
+  return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=' +
+    [s.lon - w, s.lat - h, s.lon + w, s.lat + h].map(v => v.toFixed(5)).join(',') + '&bboxSR=4326&imageSR=3857&size=520,300&format=jpg&f=image';
+}
+function hist(s) {
+  if (!s.history) return '';
+  return `<span class="inf" tabindex="0" onclick="this.classList.toggle('open')">i<span class="tip"><b>Ownership history</b>` +
+    s.history.map(([d, t]) => `<div>${d ? '<em>' + e(d) + '</em> · ' : ''}${e(t)}</div>`).join('') +
+    `<div><em>Company level, not licence by licence.</em></div></span></span>`;
+}
 function popup(s) {
   const lab = KINDS.find(x => x[0] === s.kind)[1];
-  return `<b>${e(s.name)}</b><br><span class="pm">${e(lab)} · ${e(s.prov)}${s.co && s.co !== 'Other' ? ' · ' + e(s.co) : ''}</span>` +
+  return `<b>${e(s.name)}</b>${hist(s)}` + (PHOTO.has(s.kind) ? `<img class="ph" loading="lazy" alt="" src="${e(aerial(s))}" onerror="this.remove()">` +
+    `<span class="pm">${s.photo ? e(s.credit || 'Photo') : 'Aerial view, Esri World Imagery' + (s.approx || s.inferred ? ' (approximate position)' : '')}</span>` : '') + `<br><span class="pm">${e(lab)} · ${e(s.prov)}${s.co && s.co !== 'Other' ? ' · ' + e(s.co) : ''}</span>` +
     (s.holder && s.holder !== s.co ? `<br>${e(s.holder)}` : '') + (s.id ? `<br>Licence / registration: ${e(s.id)}` : '') + (s.town ? `<br>${e(s.town)}` : '') +
     (s.species ? `<br>${e(s.species)}` : '') + (s.status ? `<br>Status: ${e(s.status)}` : '') + (s.area ? `<br>Area: ${e(s.area)}` : '') +
     (s.role ? `<br>${e(s.role)}` : '') + (s.inferred ? `<br><span class="pm">Role inferred from wellboat calls, not yet confirmed.</span>` : '') +
@@ -71,30 +107,34 @@ function draw() {
   let n = 0;
   DATA.sites.forEach(s => {
     if (state.off.has(s.kind) || (state.co !== 'all' && s.co !== state.co) || (state.salmon && s.salmon === false)) return;
-    L.marker([s.lat, s.lon], { icon: icon(s.kind), zIndexOffset: s.kind === 'farm' ? 0 : 500 }).bindPopup(popup(s)).addTo(layers[s.kind]); n++;
+    L.marker([s.lat, s.lon], { icon: icon(s.kind), zIndexOffset: s.kind === 'farm' ? 0 : 500 }).bindPopup(() => popup(s), { maxWidth: 300 }).addTo(layers[s.kind]); n++;
   });
   KINDS.forEach(([k]) => layers[k].addTo(MAP));
-  document.getElementById('sub').textContent = `${n} sites shown · built ${DATA.meta.built} · tap a point for its licence, owner and role`;
+  document.getElementById('sub').textContent = `${n} sites shown · built ${DATA.meta.built} · tap a point for its licence, owner and role · “i” = ownership history`;
 }
 function bar() {
-  const cos = [...new Set(DATA.sites.map(s => s.co))].filter(c => c && c !== 'Other').sort();
-  const cnt = k => DATA.sites.filter(s => s.kind === k).length;
-  document.getElementById('bar').innerHTML =
+  const vis = x => !(state.salmon && x.salmon === false);
+  const cos = [...new Set(DATA.sites.map(x => x.co))].filter(c => c && c !== 'Other').sort((a, b) => DATA.sites.filter(x => x.co === b).length - DATA.sites.filter(x => x.co === a).length).concat('Other');
+  const cnt = k => DATA.sites.filter(x => x.kind === k && vis(x) && (state.co === 'all' || x.co === state.co)).length;
+  document.getElementById('rz').innerHTML = '<span class="lb">Zoom</span>' + ZONES.map(([k, lab]) => `<button class="chip${state.zone === k ? ' on' : ''}" data-z="${k}">${lab}</button>`).join('');
+  document.getElementById('rf').innerHTML = '<span class="lb">Farmer</span>' + [['all', 'All']].concat(cos.map(c => [c, c])).map(([k, lab]) =>
+    `<button class="chip${state.co === k ? ' on' : ''}" data-c="${e(k)}">${e(lab)} (${DATA.sites.filter(x => vis(x) && (k === 'all' || x.co === k)).length})</button>`).join('');
+  document.getElementById('bar').innerHTML = '<span class="lb">Show</span>' +
     KINDS.map(([k, lab, col, shape]) => `<button class="chip${state.off.has(k) ? ' off' : ''}" data-k="${k}"><i class="${shape === 'dot' ? '' : shape}" style="background:${col}"></i>${lab} (${cnt(k)})</button>`).join('') +
-    `<select class="chip" id="co"><option value="all">All companies</option>${cos.map(c => `<option${state.co === c ? ' selected' : ''}>${e(c)}</option>`).join('')}<option${state.co === 'Other' ? ' selected' : ''}>Other</option></select>` +
-    `<select class="chip" id="vw"><option value="all">All Canada</option><option value="NL">Newfoundland</option><option value="NB">New Brunswick · Nova Scotia</option><option value="BC">British Columbia</option></select>` +
     `<button class="chip${state.salmon ? '' : ' off'}" id="sal">Salmon only</button>`;
   document.querySelectorAll('#bar button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; state.off.has(k) ? state.off.delete(k) : state.off.add(k); bar(); draw(); });
-  document.getElementById('co').onchange = ev => { state.co = ev.target.value; draw(); };
-  document.getElementById('vw').onchange = ev => MAP.fitBounds(VIEWS[ev.target.value]);
+  document.querySelectorAll('#rz button').forEach(b => b.onclick = () => { state.zone = b.dataset.z; MAP.fitBounds(ZONES.find(z => z[0] === state.zone)[2]); bar(); });
+  document.querySelectorAll('#rf button').forEach(b => b.onclick = () => { state.co = b.dataset.c; bar(); draw(); });
   document.getElementById('sal').onclick = () => { state.salmon = !state.salmon; bar(); draw(); };
 }
 const URLS = ['../data/canada_facilities.json', 'https://raw.githubusercontent.com/EmileviardotFO/saumon/main/data/canada_facilities.json'];
 (async () => {
   for (const u of URLS) { try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { DATA = await r.json(); break; } } catch (err) { /* source suivante */ } }
   if (!DATA) { document.getElementById('sub').textContent = 'Data not available (data/canada_facilities.json).'; return; }
-  MAP = L.map('map', { scrollWheelZoom: true }); MAP.fitBounds(VIEWS.all);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 14, attribution: 'Tiles © Esri' }).addTo(MAP);
+  MAP = L.map('map', { scrollWheelZoom: true }); MAP.fitBounds(ZONES[0][2]);
+  const gray = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, maxNativeZoom: 15, attribution: 'Tiles © Esri' }).addTo(MAP);
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, attribution: 'Imagery © Esri' });
+  L.control.layers({ 'Map': gray, 'Satellite': sat }, null, { position: 'topright', collapsed: false }).addTo(MAP);
   document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' ' + e(DATA.meta.note) + ' <a href="production.html#canada">Canada page</a>';
   bar(); draw();
 })();

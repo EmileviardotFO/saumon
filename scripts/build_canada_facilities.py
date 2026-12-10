@@ -9,6 +9,7 @@ data/canada_facilities.json : tous les etablissements d'aquaculture de saumon du
   smolt     chargement des smolts
   landing   debarquement de la recolte      } data/canada_facilities_manual.json (escales des wellboats)
   base      port d'attache de wellboats
+Les fermes et ecloseries recoivent l'historique des cessions de leur titulaire (cle 'ownership' du fichier manuel).
 Seul data/canada_facilities_manual.json est tenu a la main. Rien n'est telecharge.
 
     python3 scripts/build_canada_facilities.py
@@ -60,6 +61,13 @@ def main():
     for p in M['ports']:
         out.append({'kind': p['kind'], 'name': p['name'], 'co': p['co'], 'prov': p['prov'], 'role': p['why'], 'inferred': p['inferred'], 'salmon': True,
                     'lat': p['lat'], 'lon': p['lon']})
+    # historique des cessions, au niveau de la societe titulaire (fichier tenu a la main)
+    for x in out:
+        if x['kind'] in ('farm', 'hatchery'):
+            h = (x.get('holder') or '').lower()
+            for c in M.get('ownership', {}).get('chains', []):
+                if c['match'] in h and x['prov'] in c['prov']:
+                    x['history'] = c['events']; break
     n = collections.Counter(x['kind'] for x in out)
     json.dump({'meta': {'built': dt.date.today().isoformat(), 'counts': dict(n),
                         'sources': 'Provincial aquaculture registers (NB, NS, NL); Fisheries and Oceans Canada (BC sites); Canadian Food Inspection Agency '
