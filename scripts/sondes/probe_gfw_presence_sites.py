@@ -10,8 +10,10 @@ Ecrit sonde_out/gfw_presence.json (heures de presence par site, par navire et pa
 Rien n'est publie. La cle GFW vient des secrets (S_GGLOBALFISHING_KEY ou S_GFW_TOKEN).
 
 Methode : un rapport 4Wings par site (carre de +-0,015 degre, environ 1,5 km), group-by MMSI, pas journalier.
-150 jours en general ; 480 jours pour Scottish Sea Farms et les usines ecossaises, pour comparer aux recoltes
-trimestrielles publiees. Le jeu s'arrete 4 jours avant aujourd'hui. Un seul rapport a la fois est permis.
+150 jours en general ; 365 jours (le maximum accepte) pour Scottish Sea Farms et les usines ecossaises, pour
+comparer aux recoltes trimestrielles publiees. Les fermes ecossaises videes depuis juin sont interrogees aussi.
+Le rapport ne rend que des MMSI : les noms viennent des escales deja collectees, des registres AIS du depot,
+puis de la recherche de navires GFW pour les MMSI les plus presents. Le jeu s'arrete 4 jours avant aujourd'hui. Un seul rapport a la fois est permis.
 Ordre : C.-B., Scottish Sea Farms, usines ecossaises, puis les autres fermes ecossaises ; arret propre apres
 BUDGET secondes (les sites restants sont notes « non interroge »).
 
@@ -74,17 +76,63 @@ def sites_gb():
                         except ValueError:
                             pass
         farms = [('GB', 'farm', s['name'], s['co'], f"{round(100 * s['bio'] / s['cap'])} % plein" if s.get('bio') and s.get('cap') else '',
-                  round(xy[s['site']][0], 5), round(xy[s['site']][1], 5), 480 if s['co'] == 'Scottish Sea Farms' else 150)
+                  round(xy[s['site']][0], 5), round(xy[s['site']][1], 5), 365 if s['co'] == 'Scottish Sea Farms' else 150)
                  for s in now if s['site'] in xy]
         fac = json.load(open(ROOT / 'data' / 'scotland_facilities.json', encoding='utf-8'))
-        plants = [('GB', 'station', p['name'][:22], p['co'], '', p['lat'], p['lon'], 480) for p in fac.get('plants', [])
+        plants = [('GB', 'station', p['name'][:22], p['co'], '', p['lat'], p['lon'], 365) for p in fac.get('plants', [])
                   if p.get('lat') and p.get('co') and p['kind'].startswith('harvest')]
         S = [x for x in farms if x[3] == 'Scottish Sea Farms'] + plants + [x for x in farms if x[3] != 'Scottish Sea Farms']
         g = json.load(open(ROOT / 'data' / 'scotland_gfw.json', encoding='utf-8'))
+        cyc = json.load(open(ROOT / 'data' / 'scotland_cycles.json', encoding='utf-8')).get('sites', {})
+        have = {s['site'] for s in now}
+        for site, d, *_ in g.get('cross', {}).get('end', []):          # fermes videes depuis juin : la fin de cycle est datee
+            if d >= '2026-06-01' and site in xy and site not in have:
+                have.add(site); c = cyc.get(site) if isinstance(cyc.get(site), dict) else {}
+                S.append(('GB', 'farm', str(c.get('name') or site), str(c.get('co') or ''), f'fin {d}', round(xy[site][0], 5), round(xy[site][1], 5), 365))
         known = {str(x[0]).upper() for x in g['stops'] if x[1] >= '2025-01'}
         return S, known
     except Exception as e:  # noqa: BLE001  une source ecossaise manque : on garde la C.-B.
         print('ATTENTION Ecosse : sites illisibles,', str(e)[:160]); return S, set()
+
+
+def names():
+    """MMSI -> nom, d'apres ce que le depot a deja : escales GFW d'Ecosse et registres AIS."""
+    M = {}
+    try:
+        for rows in json.load(open(ROOT / 'data' / 'scotland_gfw_raw.json', encoding='utf-8'))['months'].values():
+            for r in rows:
+                if r[0] and r[1]:
+                    M[str(r[1])] = str(r[0]).upper().strip()
+    except Exception as e:  # noqa: BLE001
+        print('ATTENTION noms Ecosse :', str(e)[:100])
+    for f in ('ais/vessels.json', 'ais_gb/vessels.json'):
+        try:
+            for k, v in json.load(open(ROOT / 'data' / f, encoding='utf-8'))['vessels'].items():
+                if v.get('name'):
+                    M.setdefault(str(k), str(v['name']).upper().strip())
+        except Exception as e:  # noqa: BLE001
+            print('ATTENTION noms', f, ':', str(e)[:100])
+    return M
+
+
+def lookup(mmsi):
+    """Nom et type d'un MMSI par la recherche de navires GFW ; ('', '') si rien."""
+    try:
+        r = requests.get('https://gateway.api.globalfishingwatch.org/v3/vessels/search', headers=H, timeout=60,
+                         params={'query': mmsi, 'datasets[0]': 'public-global-vessel-identity:latest', 'limit': 5})
+        if not r.ok:
+            return '', f'HTTP {r.status_code}'
+        best = ('', '', '')
+        for e in r.json().get('entries', []):
+            typ = ','.join(sorted({str(t.get('name')) for t in ((e.get('combinedSourcesInfo') or [{}])[0].get('shiptypes') or []) if t.get('name')}))
+            for si in e.get('selfReportedInfo') or []:
+                if str(si.get('ssvid')) == str(mmsi) and si.get('shipname'):
+                    t = str(si.get('transmissionDateTo') or '')
+                    if t >= best[2]:
+                        best = (str(si['shipname']).upper().strip(), typ, t)
+        return best[0], best[1]
+    except Exception as e:  # noqa: BLE001
+        return '', str(e)[:60]
 
 
 def rows_of(r):
@@ -137,6 +185,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     Sb, kb_ = sites_bc(); Sg, kg_ = sites_gb()
     known = {'BC': kb_, 'GB': kg_}
+    NM = names()
     S = Sb + Sg
     print(f'{len(Sb)} sites en C.-B., {len(Sg)} en Ecosse, jusqu\'au {b}')
     print('wellboats connus : C.-B.', sorted(kb_), '| Ecosse', sorted(kg_))
@@ -151,15 +200,48 @@ def main():
             print('exemple de ligne :', json.dumps(rows[0], ensure_ascii=False)[:400]); first = False
         V = collections.defaultdict(lambda: {'hours': 0.0, 'days': set(), 'type': '', 'flag': ''})
         for x in rows:
-            n = (x.get('shipName') or x.get('shipname') or str(x.get('mmsi') or '?')).upper().strip()
+            n = str(x.get('mmsi') or x.get('shipName') or '?').strip()          # le rapport rend le MMSI, pas le nom
             v = V[n]; v['hours'] += float(x.get('hours') or 0); v['days'].add(str(x.get('date'))[:10])
             v['type'] = x.get('vessel_type') or x.get('vesselType') or v['type']; v['flag'] = x.get('flag') or v['flag']
-        boats = sorted(([n, round(v['hours'], 1), len(v['days']), v['type'], v['flag'], n in known[reg], sorted(v['days'])] for n, v in V.items()), key=lambda x: -x[1])
+        boats = sorted(([n, round(v['hours'], 1), len(v['days']), v['type'], v['flag'], NM.get(n, '') in known[reg], sorted(v['days'])] for n, v in V.items()), key=lambda x: -x[1])
         kb = [x for x in boats if x[5]]
         print(f"{reg} {kind:7} {name[:22]:22} {(co or '')[:14]:14} {st:10} {days:3} j | navires {len(boats):3} | wellboats connus {len(kb)} : "
-              + ', '.join(f'{x[0]} {x[1]} h sur {x[2]} j' for x in kb) + ' | autres : ' + ', '.join(f'{x[0]} ({x[3]}) {x[1]} h/{x[2]} j' for x in boats if not x[5])[:220])
+              + ', '.join(f'{NM.get(x[0], x[0])} {x[1]} h sur {x[2]} j' for x in kb) + ' | autres : ' + ', '.join(f'{NM.get(x[0], x[0])} {x[1]} h/{x[2]} j' for x in boats if not x[5])[:220])
         res.append({'reg': reg, 'kind': kind, 'name': name, 'co': co, 'st': st, 'lat': lat, 'lon': lon, 'days': days, 'boats': boats})
         time.sleep(2)
+    # noms des MMSI inconnus les plus presents (recherche GFW), tant qu'il reste du temps
+    tot = collections.Counter()
+    for r in res:
+        for x in r.get('boats', []):
+            tot[(r['reg'], x[0])] += x[2]
+    todo = [(reg, m) for (reg, m), n in tot.most_common() if m not in NM and m.isdigit() and n >= (10 if reg == 'BC' else 25)][:400]
+    typ, done = {}, 0
+    for reg, m in todo:
+        if time.time() - T0 > BUDGET + 300:
+            break
+        nm, t = lookup(m); done += 1
+        if nm:
+            NM[m] = nm; typ[m] = t
+        time.sleep(0.25)
+    print(f'\nnoms cherches pour {done} MMSI sur {len(todo)}, trouves : {len(typ)}')
+    for r in res:                       # les wellboats connus sont re-marques avec les noms trouves
+        for x in r.get('boats', []):
+            x[5] = NM.get(x[0], '') in known[r['reg']]
+    # candidats : navires vus a la fois aux fermes et aux stations
+    for reg in ('BC', 'GB'):
+        fa, hv, sn, nf = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
+        for r in res:
+            if r['reg'] == reg and 'boats' in r:
+                for x in r['boats']:
+                    if r['kind'] == 'farm':
+                        fa[x[0]] += x[2]; nf[x[0]] += 1
+                        if r['st'] == 'harvest' or str(r['st']).startswith('fin'):
+                            hv[x[0]] += x[2]
+                    else:
+                        sn[x[0]] += x[2]
+        print(f'\n{reg} : navires les plus presents (jours aux fermes / dont fermes en recolte ou videes / jours aux stations / nb de fermes)')
+        for m, n in sorted(fa.items(), key=lambda x: -(x[1] + sn[x[0]]))[:45]:
+            print(f"  {m} {NM.get(m, '?')[:24]:24} {typ.get(m, '')[:18]:18} fermes {n:4} recolte {hv[m]:4} stations {sn[m]:4} sur {nf[m]:3} fermes{' *connu' if NM.get(m, '') in known[reg] else ''}")
     for reg in ('BC', 'GB'):
         ok = [r for r in res if r['reg'] == reg and 'boats' in r]
         farms = [r for r in ok if r['kind'] == 'farm']
@@ -177,7 +259,7 @@ def main():
                                 mo[r['co'] or '?'][d[:7]] += 1
             for co, c in sorted(mo.items()):
                 print(f"  {reg} {kind} {co} : jours-bateau par mois", dict(sorted(c.items())))
-    json.dump({'to': str(b), 'box_deg': D, 'known': {k: sorted(v) for k, v in known.items()}, 'sites': res}, open(OUT / 'gfw_presence.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    json.dump({'to': str(b), 'box_deg': D, 'names': NM, 'types': typ, 'known': {k: sorted(v) for k, v in known.items()}, 'sites': res}, open(OUT / 'gfw_presence.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
 
 if __name__ == '__main__':
