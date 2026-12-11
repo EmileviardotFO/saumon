@@ -36,8 +36,8 @@
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-01T13:35",
-"last_pos": "2026-12-01T13:35"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "232058095": {
 "name": "MOWI STORR",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-11T02:24",
-"last_pos": "2026-12-11T02:24"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -76,7 +76,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-10T08:59",
-"last_pos": "2026-12-11T02:24"
+"last_pos": "2026-12-11T22:46"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,21 +88,21 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-11T02:24",
-"last_pos": "2026-12-11T02:24"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
 "cs": "MIOR4",
 "type": 90,
-"dest": "KIRKWALL",
+"dest": "SCRABSTER",
 "imo": null,
 "len": 26,
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-04T18:45",
-"last_seen": "2026-12-09T19:48",
-"last_pos": "2026-12-11T02:24"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -114,8 +114,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
-"last_seen": "2026-12-09T19:48",
-"last_pos": "2026-12-09T19:48"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "258211000": {
 "name": "INTER CALEDONIA",
@@ -140,8 +140,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
-"last_seen": "2026-12-11T02:24",
-"last_pos": "2026-12-10T08:59"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "232043585": {
 "name": "ELOISE ESLEA",
@@ -153,8 +153,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-06T22:53",
-"last_seen": "2026-12-11T02:24",
-"last_pos": "2026-12-11T02:24"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "258085000": {
 "name": "RONJA CHALLENGER",
@@ -173,14 +173,14 @@
 "name": "RONJA COMMANDER",
 "cs": "LAGR",
 "type": 90,
-"dest": "MALLAIG",
+"dest": "KYLE",
 "imo": 9276183,
 "len": 54,
 "flag": "NO",
 "why": "name",
 "first_seen": "2026-12-09T19:48",
-"last_seen": "2026-12-09T19:48",
-"last_pos": "2026-12-09T19:48"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "257930000": {
 "name": "NJORD PIONER",
@@ -192,8 +192,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-09T19:48",
-"last_seen": "2026-12-09T19:48",
-"last_pos": "2026-12-11T02:24"
+"last_seen": "2026-12-11T22:46",
+"last_pos": "2026-12-11T22:46"
 },
 "257508000": {
 "name": "RONJAFISK",
@@ -209,8 +209,8 @@
 "last_pos": "2026-12-09T19:48"
 }
 },
-"updated": "2026-12-11T02:24",
-"runs": 17,
+"updated": "2026-12-11T22:46",
+"runs": 18,
 "log": [
 [
 "2026-12-01T13:35",
@@ -381,6 +381,16 @@
 0,
 22,
 8
+],
+[
+"2026-12-11T22:46",
+1500,
+820,
+102,
+16,
+0,
+23,
+10
 ]
 ],
 "coverage": [
@@ -390,6 +400,15 @@
 "GB": [
 918,
 209
+]
+}
+],
+[
+"2026-12-11T22:46",
+{
+"GB": [
+819,
+200
 ]
 }
 ]
