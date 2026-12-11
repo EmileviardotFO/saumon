@@ -4,140 +4,214 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada · salmon farming map · Salmon Outlook</title>
+<link rel="icon" href="site/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-  :root { --bg:#ebe4d6; --card:rgba(251,247,239,.96); --line:#dbd0bd; --ink:#16241f; --mut:#5f6b64; --green:#0d5a44; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0f1a16; --card:rgba(22,34,29,.96); --line:#2a3a33; --ink:#e9efe9; --mut:#9aa8a0; } }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 Inter, system-ui, -apple-system, sans-serif; }
-  #wrap { display: flex; flex-direction: column; height: 100%; }
-  header { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); background: var(--card); }
-  h1 { margin: 0; font: 600 17px/1.2 "Inter Tight", Inter, system-ui, sans-serif; }
-  #sub { color: var(--mut); font-size: 12px; margin-top: 2px; }
-  .row { display: flex; gap: 6px; margin-top: 7px; overflow-x: auto; white-space: nowrap; align-items: center; scrollbar-width: none; }
-  .row::-webkit-scrollbar { display: none; }
-  .row > span.lb { color: var(--mut); font-size: 11.5px; min-width: 44px; }
-  .chip { flex: 0 0 auto; }
-  .chip.on { background: var(--green); color: #fff; border-color: var(--green); }
-  .ph { display: block; width: 100%; max-width: 280px; aspect-ratio: 26/15; object-fit: cover; border-radius: 8px; margin: 7px 0 3px; background: #d5d8d0; }
-  .inf { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid #0d5a44; color: #0d5a44; font: 600 11px/1 Georgia, serif; font-style: italic; cursor: help; margin-left: 6px; position: relative; vertical-align: 1px; }
-  .inf .tip { display: none; position: absolute; left: -8px; top: 22px; z-index: 9; width: 250px; white-space: normal; background: #16241f; color: #f3efe6; font: 400 12px/1.4 Inter, system-ui, sans-serif; font-style: normal; padding: 9px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: default; }
-  .inf:hover .tip, .inf:focus .tip, .inf.open .tip { display: block; }
-  .tip b { display: block; margin-bottom: 4px; } .tip div { margin-top: 4px; } .tip em { color: #b9c4bc; font-style: normal; }
-  .leaflet-popup-content-wrapper { overflow: visible; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
-  .chip.off { opacity: .4; }
-  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .chip i.sq { border-radius: 2px; }
-  .chip i.di { border-radius: 1px; transform: rotate(45deg); }
-  select.chip { appearance: none; padding-right: 12px; }
-  #map { flex: 1; min-height: 300px; }
-  .leaflet-popup-content { font: 13px/1.45 Inter, system-ui, sans-serif; margin: 10px 12px; }
-  .leaflet-popup-content b { font-weight: 600; }
-  .pm { color: #5f6b64; font-size: 12px; }
-  .mk { display: block; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
-  #foot { padding: 6px 14px; font-size: 11.5px; color: var(--mut); border-top: 1px solid var(--line); background: var(--card); }
-  #foot a { color: var(--green); }
+:root{--bg:#ebe4d6;--card:rgba(251,247,239,.95);--line:#dbd0bd;--glass:rgba(250,245,235,.62);--pill:#f2e9d7;--ink:#16221c;--sec:#5f5b50;--deep:#0d5a44;--up:#17754f;--down:#a53f1a;--tight:"Inter Tight",Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background-color:var(--bg);
+  background-image:radial-gradient(900px 520px at 78% -8%,rgba(205,160,95,.14),transparent 70%),radial-gradient(700px 500px at 0% 100%,rgba(190,140,80,.16),transparent 70%);background-attachment:fixed}
+a{color:var(--deep);text-decoration:none}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border:1px solid rgba(255,255,255,.75);box-shadow:0 12px 34px rgba(60,45,20,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px}
+#app{display:flex;flex-direction:column;gap:14px;height:100%;padding:14px;max-width:1700px;margin:0 auto}
+header.top{border-radius:28px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:9px}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:12px;box-shadow:0 4px 12px rgba(22,34,28,.22)}
+h1{margin:0;font:800 22px/1.15 var(--tight);letter-spacing:-.01em}
+.stamp{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto;font-size:12px}
+.stamp span,.stamp a{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:rgba(22,34,28,.06);font-weight:600;color:#3c4a43}
+.stamp i{width:6px;height:6px;border-radius:3px;background:var(--up)}
+.tabs{position:relative;display:flex;padding:5px 6px;border-radius:26px;max-width:100%;overflow-x:auto;scrollbar-width:none;align-self:flex-start}
+.tabs::-webkit-scrollbar,.pills::-webkit-scrollbar{display:none}
+.tabs .bub{position:absolute;top:5px;bottom:5px;left:0;border-radius:20px;background:linear-gradient(180deg,rgba(253,249,240,.98),rgba(250,244,232,.62));border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(22,34,28,.16),inset 0 1px 0 #fff;transition:transform .45s cubic-bezier(.3,1.45,.5,1),width .3s ease}
+.tabs button{position:relative;border:0;background:none;cursor:pointer;height:40px;padding:0 16px;border-radius:18px;font:500 13px Inter,system-ui;white-space:nowrap}
+.tabs button.on{font-weight:700}
+.pills{display:flex;gap:7px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.pills .lb{flex:none;font:700 10.5px Inter,system-ui;letter-spacing:.6px;text-transform:uppercase;color:var(--sec);min-width:52px}
+.pl{flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:17px;border:0;background:var(--pill);box-shadow:inset 0 0 0 1px rgba(22,34,28,.10);font:600 12.5px Inter,system-ui;cursor:pointer;transition:background .15s,transform .15s,opacity .15s}
+.pl:hover{transform:translateY(-1px)}
+.pl.on{background:var(--deep);color:#fff;box-shadow:0 6px 14px rgba(13,90,68,.28)}
+.pl.off{opacity:.42}
+.pl.st{cursor:default;background:transparent;box-shadow:none;padding:0 4px;font-weight:500;color:var(--sec)}
+.pl i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.pl i.sq{border-radius:3px}.pl i.di{border-radius:2px;transform:rotate(45deg)}
+.pl small{font:700 11px var(--tight);opacity:.7}
+main{flex:1;display:flex;gap:14px;min-height:0}
+#map{flex:1;min-height:320px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 34px rgba(60,45,20,.10);background:#dfe5e1}
+#panel{flex:0 0 430px;width:430px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+.insight{border-radius:24px;padding:18px 20px;background:rgba(13,90,68,.10);display:flex;flex-direction:column;gap:8px}
+.eye{font:700 11px Inter,system-ui;letter-spacing:.6px;color:var(--deep);text-transform:uppercase}
+.insight h2{margin:0;font:700 19px/1.3 var(--tight)}
+.insight p{margin:0;font-size:13.5px;line-height:1.5}
+h3{margin:0 0 2px;font:700 14px Inter,system-ui}
+.sub{font-size:12px;color:var(--sec)}
+.vb{display:flex;align-items:stretch;gap:8px;height:190px;margin-top:10px}
+.vb .g{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.vb .val{height:22px;text-align:center;font:800 13px var(--tight);white-space:nowrap}
+.vb .col{flex:1;display:flex;align-items:flex-end}
+.vb .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:9px 9px 3px 3px;overflow:hidden;min-height:3px;transform-origin:bottom;animation:rise .5s cubic-bezier(.2,.9,.25,1) both}
+.vb .stk.est{outline:2px dashed rgba(22,34,28,.45);outline-offset:-2px;opacity:.82}
+.vb .stk.cur{box-shadow:0 0 0 2px var(--ink)}
+.vb .stk b{display:block;min-height:1px}
+.vb .lab{height:22px;padding-top:5px;text-align:center;font-size:10.5px;font-weight:600;color:var(--sec);white-space:nowrap;overflow:hidden}
+.vb.mini{height:74px;gap:4px;margin-top:6px}.vb.mini .val{height:14px;font-size:10px}.vb.mini .lab{height:14px;padding-top:2px;font-size:9px}.vb.mini .stk{border-radius:5px 5px 2px 2px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:11px;background:rgba(22,34,28,.05);font-size:11px;font-weight:600}
+.legend i{width:9px;height:9px;border-radius:50%}
+.zn{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.zn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(22,34,28,.12)}
+.zn.na{opacity:.38;cursor:default;transform:none;box-shadow:none}
+.zn.sel{box-shadow:inset 0 0 0 2px var(--deep)}
+.zh{display:flex;align-items:center;gap:10px}
+.zh b{font:700 15px var(--tight)}
+.vp{margin-left:auto;flex:none;min-width:54px;text-align:center;padding:4px 10px;border-radius:13px;color:#fff;font:800 14px var(--tight)}
+.ar{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}
+.ar:first-of-type{margin-top:8px}.ar b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar .vp{min-width:46px;font-size:12px;padding:2px 8px}
+.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;font-size:13px}
+.it:first-of-type{border-top:0}.it b{font-weight:600}.it small{display:block;color:var(--sec);font-size:11.5px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(22,34,28,.18)}.dot.sq{border-radius:3px}.dot.di{border-radius:2px;transform:rotate(45deg)}
+.foot{font-size:11.5px;color:var(--sec);line-height:1.5}
+.mk{display:block;border:2px solid #fff;box-shadow:0 1px 4px rgba(22,34,28,.45)}
+.leaflet-popup-content-wrapper{border-radius:20px;background:#fdf9f1;box-shadow:0 18px 40px rgba(22,34,28,.22);overflow:visible}
+.leaflet-popup-tip{background:#fdf9f1}
+.leaflet-popup-content{font:13px/1.45 Inter,system-ui,sans-serif;margin:14px 16px;min-width:240px;color:#16221c}
+.leaflet-popup-content .t{font:700 16px var(--tight)}
+.leaflet-popup-content .sub{color:#5f5b50}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:10px;background:rgba(22,34,28,.07);font-size:11px;font-weight:700;margin:4px 4px 0 0}
+.ph{display:block;width:100%;aspect-ratio:26/15;object-fit:cover;border-radius:14px;margin:8px 0 3px;background:#d5d8d0}
+.inf{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(22,34,28,.4);color:#5f5b50;font:italic 700 11px/1 Georgia,serif;cursor:help;margin-left:7px;position:relative;vertical-align:2px}
+.inf .tip{display:none;position:absolute;left:-10px;top:24px;z-index:9;width:260px;white-space:normal;background:#16221c;color:#f3efe6;font:400 12px/1.45 Inter,system-ui,sans-serif;font-style:normal;padding:11px 12px;border-radius:14px;box-shadow:0 12px 26px rgba(0,0,0,.3);cursor:default}
+.inf:hover .tip,.inf:focus .tip,.inf.open .tip{display:block}
+.tip b{display:block;margin-bottom:4px}.tip div{margin-top:5px}.tip em{color:#b9c4bc;font-style:normal}
+.leaflet-control-layers{border-radius:16px!important;border:1px solid rgba(255,255,255,.75)!important;background:rgba(250,245,235,.82)!important;backdrop-filter:blur(18px);font:600 12px Inter,system-ui;padding:4px 8px!important;box-shadow:0 8px 20px rgba(22,34,28,.14)!important}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (max-width:900px){html,body{height:auto}#app{height:auto;padding:10px;gap:10px}main{flex-direction:column}#map{flex:none;height:52vh}#panel{flex:none;width:auto;overflow:visible}h1{font-size:18px}.stamp{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.vb .stk{animation:none}.tabs .bub,.pl,.zn{transition:none}}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <header>
-    <h1>Canada · salmon farming sites, hatcheries, plants and wellboat ports</h1>
-    <div id="sub">Loading…</div>
-    <div class="row" id="rz"></div>
-    <div class="row" id="rf"></div>
-    <div class="row" id="bar"></div>
+<div id="app">
+  <header class="top glass">
+    <div class="hd"><img class="logo" src="site/logo.png" alt=""><h1>Canada · farms, hatcheries, plants and wellboat ports</h1><div class="stamp" id="stamp"></div></div>
+    <div class="tabs glass" id="tabs"></div>
+    <div class="pills" id="rf"></div>
+    
+    <div class="pills" id="rk"></div>
   </header>
-  <div id="map"></div>
-  <div id="foot"></div>
+  <main><div id="map"></div><div id="panel"></div></main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-// Carte des etablissements d'aquaculture du Canada (data/canada_facilities.json <- scripts/build_canada_facilities.py)
-const KINDS = [
-  ['farm', 'Sea farm', '#2f7ea8', 'dot', 6],
-  ['hatchery', 'Hatchery / land-based', '#3aa35c', 'dot', 9],
-  ['smolt', 'Smolt loading port', '#8a4fc9', 'di', 13],
-  ['plant', 'Harvest / processing plant', '#d1432f', 'sq', 13],
-  ['landing', 'Harvest landing port', '#e8891a', 'sq', 13],
-  ['base', 'Wellboat home port', '#3b3b3b', 'di', 12]];
-const ZONES = [
-  ['all', 'All Canada', [[42.5, -131], [55, -52]]],
-  ['NL', 'Newfoundland', [[46.6, -59.5], [49, -52.5]]],
-  ['NLS', 'NL · south coast', [[47.2, -56.6], [48.0, -55.0]]],
-  ['NLP', 'NL · Placentia Bay', [[47.0, -55.3], [47.95, -53.8]]],
-  ['NB', 'Bay of Fundy', [[44.4, -67.3], [45.3, -66.3]]],
-  ['NS', 'Nova Scotia', [[43.3, -66.6], [47.1, -59.7]]],
-  ['BC', 'British Columbia', [[48.2, -129.5], [53, -122.5]]],
-  ['BCN', 'BC · North Island', [[50.3, -128.3], [51.0, -126.2]]],
-  ['BCD', 'BC · Campbell River', [[49.9, -126.1], [50.6, -124.8]]],
-  ['BCW', 'BC · west coast', [[49.0, -127.0], [49.95, -125.6]]]];
-const PHOTO = new Set(['hatchery', 'plant', 'smolt', 'landing', 'base']);
-const state = { off: new Set(), co: 'all', salmon: true, zone: 'all' }, layers = {}; let MAP = null, DATA = null;
+
 const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function icon(k) {
-  const [, , col, shape, sz] = KINDS.find(x => x[0] === k);
-  const st = `width:${sz}px;height:${sz}px;background:${col};` + (shape === 'dot' ? 'border-radius:50%;' : shape === 'di' ? 'transform:rotate(45deg);' : 'border-radius:2px;');
-  return L.divIcon({ className: '', html: `<span class="mk" style="${st}"></span>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(Math.round(n));
+const $ = id => document.getElementById(id);
+function bubble() { const t = $('tabs'), a = t.querySelector('button.on'), b = t.querySelector('.bub'); if (a && b) { b.style.width = a.offsetWidth + 'px'; b.style.transform = 'translateX(' + a.offsetLeft + 'px)'; } }
+function tabs(items, cur, on) {          // onglets en verre avec bulle qui glisse
+  const t = $('tabs');
+  if (!t.querySelector('.bub')) { t.innerHTML = '<span class="bub"></span>' + items.map(([k, lab]) => `<button data-z="${e(k)}">${e(lab)}</button>`).join(''); t.querySelectorAll('button').forEach(b => b.onclick = () => on(b.dataset.z)); }
+  t.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.z === cur)); bubble();
 }
-function aerial(s) {                       // vue aerienne (Esri World Imagery) centree sur le point ; champ photo prioritaire
+window.addEventListener('resize', bubble);
+function vbars(B, opt = {}) {             // barres verticales empilees : B = [{lab, v, txt, parts:[[couleur, part]], est, cur}]
+  const mx = Math.max(opt.min || 1, ...B.map(b => b.v || 0));
+  return `<div class="vb${opt.mini ? ' mini' : ''}">` + B.map((b, i) => `<div class="g" title="${e(b.tip || '')}"><div class="val">${b.v == null ? '–' : e(b.txt)}</div><div class="col">` +
+    (b.v == null ? '' : `<div class="stk${b.est ? ' est' : ''}${b.cur ? ' cur' : ''}" style="height:${Math.max(2, 100 * b.v / mx)}%;animation-delay:${i * 40}ms">${b.parts.map(([c, s]) => `<b style="flex:${s} 0 0;background:${c}"></b>`).join('')}</div>`) +
+    `</div><div class="lab">${e(b.lab)}</div></div>`).join('') + '</div>';
+}
+function aerial(s) {
   if (s.photo) return s.photo;
   const w = 0.006, h = w * Math.cos(s.lat * Math.PI / 180) * 15 / 26;
-  return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=' +
-    [s.lon - w, s.lat - h, s.lon + w, s.lat + h].map(v => v.toFixed(5)).join(',') + '&bboxSR=4326&imageSR=3857&size=520,300&format=jpg&f=image';
+  return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=' + [s.lon - w, s.lat - h, s.lon + w, s.lat + h].map(v => v.toFixed(5)).join(',') + '&bboxSR=4326&imageSR=3857&size=520,300&format=jpg&f=image';
 }
+function mkIcon(col, shape, sz) {
+  const st = `width:${sz}px;height:${sz}px;background:${col};` + (shape === 'dot' ? 'border-radius:50%;' : shape === 'di' ? 'border-radius:3px;transform:rotate(45deg);' : 'border-radius:4px;');
+  return L.divIcon({ className: '', html: `<span class="mk" style="${st}"></span>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
+}
+function baseMap() {
+  const m = L.map('map', { scrollWheelZoom: true });
+  const gray = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, maxNativeZoom: 15, attribution: 'Tiles © Esri' }).addTo(m);
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, attribution: 'Imagery © Esri' });
+  L.control.layers({ 'Map': gray, 'Satellite': sat }, null, { position: 'topright', collapsed: false }).addTo(m);
+  return m;
+}
+async function load(name) {
+  for (const u of ['../data/' + name, 'https://raw.githubusercontent.com/EmileviardotFO/saumon/main/data/' + name]) { try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (err) { /* source suivante */ } }
+  return null;
+}
+
+// Carte des etablissements d'aquaculture du Canada (data/canada_facilities.json <- scripts/build_canada_facilities.py)
+const KINDS = [['farm', 'Sea farms', '#2f7fe0', 'dot', 11], ['hatchery', 'Hatcheries, land-based', '#3aa35c', 'dot', 13], ['smolt', 'Smolt loading ports', '#8a4fc9', 'di', 14],
+  ['plant', 'Harvest / processing plants', '#d1432f', 'sq', 15], ['landing', 'Harvest landing ports', '#f08a24', 'sq', 15], ['base', 'Wellboat home ports', '#16221c', 'di', 14]];
+const ZONES = [['all', 'All Canada', [[42.5, -131], [55, -52]]], ['NL', 'Newfoundland', [[46.6, -59.5], [49, -52.5]]], ['NLS', 'NL · south coast', [[47.2, -56.6], [48.0, -55.0]]], ['NLP', 'NL · Placentia Bay', [[47.0, -55.3], [47.95, -53.8]]],
+  ['NB', 'Bay of Fundy', [[44.4, -67.3], [45.3, -66.3]]], ['NS', 'Nova Scotia', [[43.3, -66.6], [47.1, -59.7]]], ['BC', 'British Columbia', [[48.2, -129.5], [53, -122.5]]], ['BCN', 'BC · North Island', [[50.3, -128.3], [51.0, -126.2]]],
+  ['BCD', 'BC · Campbell River', [[49.9, -126.1], [50.6, -124.8]]], ['BCW', 'BC · west coast', [[49.0, -127.0], [49.95, -125.6]]]];
+const PROV = { NL: 'Newfoundland', NB: 'New Brunswick', NS: 'Nova Scotia', PE: 'P.E.I.', BC: 'British Columbia' };
+const state = { off: new Set(), co: 'all', salmon: true, zone: 'all' }, layers = {}, marks = new Map(); let MAP, DATA;
+const kd = k => KINDS.find(x => x[0] === k), SING = { farm: 'Sea farm', hatchery: 'Hatchery / land-based', smolt: 'Smolt loading port', plant: 'Harvest / processing plant', landing: 'Harvest landing port', base: 'Wellboat home port' };
+const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const inZone = s => { const b = ZONES.find(z => z[0] === state.zone)[2]; return s.lat >= b[0][0] && s.lat <= b[1][0] && s.lon >= b[0][1] && s.lon <= b[1][1]; };
+const base = s => (state.co === 'all' || s.co === state.co) && !(state.salmon && s.salmon === false);
+const shown = s => base(s) && !state.off.has(s.kind);
 function hist(s) {
   if (!s.history) return '';
-  return `<span class="inf" tabindex="0" onclick="this.classList.toggle('open')">i<span class="tip"><b>Ownership history</b>` +
-    s.history.map(([d, t]) => `<div>${d ? '<em>' + e(d) + '</em> · ' : ''}${e(t)}</div>`).join('') +
-    `<div><em>Company level, not licence by licence.</em></div></span></span>`;
+  return `<span class="inf" tabindex="0" onclick="this.classList.toggle('open')">i<span class="tip"><b>Ownership history</b>` + s.history.map(([d, t]) => `<div>${d ? '<em>' + e(d) + '</em> · ' : ''}${e(t)}</div>`).join('') + `<div><em>Company level, not licence by licence.</em></div></span></span>`;
 }
 function popup(s) {
-  const lab = KINDS.find(x => x[0] === s.kind)[1];
-  return `<b>${e(s.name)}</b>${hist(s)}` + (PHOTO.has(s.kind) ? `<img class="ph" loading="lazy" alt="" src="${e(aerial(s))}" onerror="this.remove()">` +
-    `<span class="pm">${s.photo ? e(s.credit || 'Photo') : 'Aerial view, Esri World Imagery' + (s.approx || s.inferred ? ' (approximate position)' : '')}</span>` : '') + `<br><span class="pm">${e(lab)} · ${e(s.prov)}${s.co && s.co !== 'Other' ? ' · ' + e(s.co) : ''}</span>` +
-    (s.holder && s.holder !== s.co ? `<br>${e(s.holder)}` : '') + (s.id ? `<br>Licence / registration: ${e(s.id)}` : '') + (s.town ? `<br>${e(s.town)}` : '') +
-    (s.species ? `<br>${e(s.species)}` : '') + (s.status ? `<br>Status: ${e(s.status)}` : '') + (s.area ? `<br>Area: ${e(s.area)}` : '') +
-    (s.role ? `<br>${e(s.role)}` : '') + (s.inferred ? `<br><span class="pm">Role inferred from wellboat calls, not yet confirmed.</span>` : '') +
-    (s.approx ? `<br><span class="pm">Placed at the town or wharf.</span>` : '');
+  return `<div class="t">${e(s.name)}${hist(s)}</div><span class="tag">${e(SING[s.kind])}</span><span class="tag">${e(PROV[s.prov] || s.prov)}</span>${s.co && s.co !== 'Other' ? `<span class="tag">${e(s.co)}</span>` : ''}` +
+    (s.kind !== 'farm' ? `<img class="ph" loading="lazy" alt="" src="${e(aerial(s))}" onerror="this.remove()"><div class="sub">${s.photo ? e(s.credit || 'Photo') : 'Aerial view, Esri World Imagery' + (s.approx || s.inferred ? ' (approximate position)' : '')}</div>` : '') +
+    (s.holder && s.holder !== s.co ? `<div style="margin-top:6px">${e(s.holder)}</div>` : '') + (s.id ? `<div>Licence / registration: ${e(s.id)}</div>` : '') + (s.town ? `<div>${e(s.town)}</div>` : '') +
+    (s.species ? `<div class="sub">${e(s.species)}</div>` : '') + (s.status ? `<div class="sub">Status: ${e(s.status)}</div>` : '') + (s.area ? `<div class="sub">Area: ${e(s.area)}</div>` : '') + (s.role ? `<div style="margin-top:4px">${e(cap(s.role))}</div>` : '') +
+    (s.inferred ? `<div class="sub">Role inferred from wellboat calls, not yet confirmed.</div>` : '') + (s.approx ? `<div class="sub">Placed at the town or wharf.</div>` : '');
 }
 function draw() {
-  KINDS.forEach(([k]) => { if (layers[k]) MAP.removeLayer(layers[k]); layers[k] = L.layerGroup(); });
-  let n = 0;
-  DATA.sites.forEach(s => {
-    if (state.off.has(s.kind) || (state.co !== 'all' && s.co !== state.co) || (state.salmon && s.salmon === false)) return;
-    L.marker([s.lat, s.lon], { icon: icon(s.kind), zIndexOffset: s.kind === 'farm' ? 0 : 500 }).bindPopup(() => popup(s), { maxWidth: 300 }).addTo(layers[s.kind]); n++;
-  });
+  KINDS.forEach(([k]) => { if (layers[k]) MAP.removeLayer(layers[k]); layers[k] = L.layerGroup(); }); marks.clear(); let n = 0;
+  DATA.sites.forEach((s, i) => { if (!shown(s)) return; const k = kd(s.kind); const m = L.marker([s.lat, s.lon], { icon: mkIcon(k[2], k[3], k[4]), zIndexOffset: s.kind === 'farm' ? 0 : 500 }).bindPopup(() => popup(s), { maxWidth: 320 }).addTo(layers[s.kind]); marks.set(i, m); n++; });
   KINDS.forEach(([k]) => layers[k].addTo(MAP));
-  document.getElementById('sub').textContent = `${n} sites shown · built ${DATA.meta.built} · tap a point for its licence, owner and role · “i” = ownership history`;
+  $('stamp').innerHTML = `<span><i></i>${n} sites shown</span><span>Built ${e(DATA.meta.built)}</span>`;
 }
+function panel() {
+  const S = DATA.sites.map((s, i) => [s, i]).filter(([s]) => base(s) && inZone(s)), cnt = k => S.filter(([s]) => s.kind === k).length;
+  const zn = ZONES.find(z => z[0] === state.zone)[1], who = state.co === 'all' ? 'All farmers' : state.co;
+  const provs = [...new Set(S.map(([s]) => s.prov))].sort((a, b) => S.filter(([s]) => s.prov === b).length - S.filter(([s]) => s.prov === a).length);
+  const others = S.filter(([s]) => s.kind !== 'farm' && !state.off.has(s.kind)).sort((a, b) => KINDS.findIndex(k => k[0] === a[0].kind) - KINDS.findIndex(k => k[0] === b[0].kind));
+  const nh = S.filter(([s]) => s.history && s.history.some(h => /sold|sale|buys|purchase/i.test(h[1]))).length;
+  let h = `<div class="insight"><div class="eye">${e(who)} · ${e(zn)}</div><h2>${pl(cnt('farm'), 'sea farm', 'sea farms')}, ${pl(cnt('hatchery'), 'hatchery', 'hatcheries')}, ${pl(cnt('plant'), 'plant', 'plants')}</h2><p>${pl(cnt('smolt') + cnt('landing') + cnt('base'), 'wellboat port', 'wellboat ports')} identified from the boats' calls (smolt loading, harvest landing, home ports). ` +
+    (nh ? `${nh} sites changed owner or are being sold: open a farm and hover the “i”.` : '') + `</p></div>` +
+    `<div class="card"><h3>${provs.length > 1 ? 'Sites by province' : 'Sites in this view'}</h3><div class="sub">Colours: nature of the site.</div>` +
+    (provs.length < 2 ? '' : vbars(provs.map(p => { const G = S.filter(([s]) => s.prov === p); return { lab: p, v: G.length, txt: String(G.length), parts: KINDS.map(([k, , c]) => [c, G.filter(([s]) => s.kind === k).length]).filter(x => x[1] > 0) }; }))) +
+    `<div class="legend">${KINDS.filter(([k]) => cnt(k)).map(([k, lab, c]) => `<span><i style="background:${c}"></i>${lab} ${cnt(k)}</span>`).join('')}</div></div>` +
+    `<div class="card"><h3>Hatcheries, plants and ports in this view</h3><div class="sub">Tap one to open it on the map.</div>` +
+    (others.length ? others.slice(0, 60).map(([s, i]) => `<div class="it" data-i="${i}"><span class="dot ${kd(s.kind)[3] === 'dot' ? '' : kd(s.kind)[3]}" style="background:${kd(s.kind)[2]}"></span><span><b>${e(s.name)}</b><small>${e(SING[s.kind])} · ${e(s.town || PROV[s.prov] || s.prov)}${s.co && s.co !== 'Other' ? ' · ' + e(s.co) : ''}${s.id ? ' · ' + e(s.id) : ''}</small></span></div>`).join('') : '<div class="sub" style="margin-top:8px">None for this selection.</div>') + `</div>` +
+    `<div class="foot">${e(DATA.meta.sources)} ${e(DATA.meta.note)} <a href="production.html#canada">Canada page</a> · <a href="scotland-map.html">Scotland map</a></div>`;
+  $('panel').innerHTML = h;
+  $('panel').querySelectorAll('.it').forEach(d => d.onclick = () => { const s = DATA.sites[+d.dataset.i], m = marks.get(+d.dataset.i); MAP.setView([s.lat, s.lon], Math.max(MAP.getZoom ? MAP.getZoom() : 11, 11)); if (m && m.openPopup) m.openPopup(); });
+}
+function setZone(z) { state.zone = z; MAP.fitBounds(ZONES.find(x => x[0] === z)[2]); bar(); panel(); }
 function bar() {
+  tabs(ZONES.map(z => [z[0], z[1]]), state.zone, setZone);
   const vis = x => !(state.salmon && x.salmon === false);
   const cos = [...new Set(DATA.sites.map(x => x.co))].filter(c => c && c !== 'Other').sort((a, b) => DATA.sites.filter(x => x.co === b).length - DATA.sites.filter(x => x.co === a).length).concat('Other');
-  const cnt = k => DATA.sites.filter(x => x.kind === k && vis(x) && (state.co === 'all' || x.co === state.co)).length;
-  document.getElementById('rz').innerHTML = '<span class="lb">Zoom</span>' + ZONES.map(([k, lab]) => `<button class="chip${state.zone === k ? ' on' : ''}" data-z="${k}">${lab}</button>`).join('');
-  document.getElementById('rf').innerHTML = '<span class="lb">Farmer</span>' + [['all', 'All']].concat(cos.map(c => [c, c])).map(([k, lab]) =>
-    `<button class="chip${state.co === k ? ' on' : ''}" data-c="${e(k)}">${e(lab)} (${DATA.sites.filter(x => vis(x) && (k === 'all' || x.co === k)).length})</button>`).join('');
-  document.getElementById('bar').innerHTML = '<span class="lb">Show</span>' +
-    KINDS.map(([k, lab, col, shape]) => `<button class="chip${state.off.has(k) ? ' off' : ''}" data-k="${k}"><i class="${shape === 'dot' ? '' : shape}" style="background:${col}"></i>${lab} (${cnt(k)})</button>`).join('') +
-    `<button class="chip${state.salmon ? '' : ' off'}" id="sal">Salmon only</button>`;
-  document.querySelectorAll('#bar button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; state.off.has(k) ? state.off.delete(k) : state.off.add(k); bar(); draw(); });
-  document.querySelectorAll('#rz button').forEach(b => b.onclick = () => { state.zone = b.dataset.z; MAP.fitBounds(ZONES.find(z => z[0] === state.zone)[2]); bar(); });
-  document.querySelectorAll('#rf button').forEach(b => b.onclick = () => { state.co = b.dataset.c; bar(); draw(); });
-  document.getElementById('sal').onclick = () => { state.salmon = !state.salmon; bar(); draw(); };
+  $('rf').innerHTML = '<span class="lb">Farmer</span>' + [['all', 'All']].concat(cos.map(c => [c, c])).map(([k, lab]) => `<button class="pl${state.co === k ? ' on' : ''}" data-c="${e(k)}">${e(lab)}<small>${DATA.sites.filter(x => vis(x) && (k === 'all' || x.co === k)).length}</small></button>`).join('');
+  $('rk').innerHTML = '<span class="lb">Show</span>' + KINDS.map(([k, lab, c, shape]) => `<button class="pl${state.off.has(k) ? ' off' : ''}" data-k="${k}"><i class="${shape === 'dot' ? '' : shape}" style="background:${c}"></i>${lab}<small>${DATA.sites.filter(x => x.kind === k && base(x)).length}</small></button>`).join('') +
+    `<button class="pl${state.salmon ? ' on' : ''}" id="sal">Salmon only</button>`;
+  document.querySelectorAll('#rf button').forEach(b => b.onclick = () => { state.co = b.dataset.c; bar(); draw(); panel(); });
+  document.querySelectorAll('#rk button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; state.off.has(k) ? state.off.delete(k) : state.off.add(k); bar(); draw(); panel(); });
+  $('sal').onclick = () => { state.salmon = !state.salmon; bar(); draw(); panel(); };
 }
-const URLS = ['../data/canada_facilities.json', 'https://raw.githubusercontent.com/EmileviardotFO/saumon/main/data/canada_facilities.json'];
 (async () => {
-  for (const u of URLS) { try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { DATA = await r.json(); break; } } catch (err) { /* source suivante */ } }
-  if (!DATA) { document.getElementById('sub').textContent = 'Data not available (data/canada_facilities.json).'; return; }
-  MAP = L.map('map', { scrollWheelZoom: true }); MAP.fitBounds(ZONES[0][2]);
-  const gray = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, maxNativeZoom: 15, attribution: 'Tiles © Esri' }).addTo(MAP);
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, attribution: 'Imagery © Esri' });
-  L.control.layers({ 'Map': gray, 'Satellite': sat }, null, { position: 'topright', collapsed: false }).addTo(MAP);
-  document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' ' + e(DATA.meta.note) + ' <a href="production.html#canada">Canada page</a> · <a href="scotland-map.html">Scotland map</a>';
-  bar(); draw();
+  DATA = await load('canada_facilities.json');
+  if (!DATA) { $('panel').innerHTML = '<div class="card">Data not available (data/canada_facilities.json).</div>'; return; }
+  MAP = baseMap(); MAP.fitBounds(ZONES[0][2]); bar(); draw(); panel();
 })();
+
 </script>
 </body>
 </html>

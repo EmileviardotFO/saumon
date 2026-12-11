@@ -4,181 +4,284 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scotland · farms, hatcheries, plants and mortality · Salmon Outlook</title>
+<link rel="icon" href="site/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-  :root { --bg:#ebe4d6; --card:rgba(251,247,239,.96); --line:#dbd0bd; --ink:#16241f; --mut:#5f6b64; --green:#0d5a44; --bar:#0d5a44; --bar2:#d5d8d0; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0f1a16; --card:rgba(22,34,29,.96); --line:#2a3a33; --ink:#e9efe9; --mut:#9aa8a0; --bar:#4fb596; --bar2:#3a4a43; } }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 Inter, system-ui, -apple-system, sans-serif; }
-  #wrap { display: flex; flex-direction: column; height: 100%; }
-  header { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); background: var(--card); }
-  h1 { margin: 0; font: 600 17px/1.2 "Inter Tight", Inter, system-ui, sans-serif; }
-  #sub { color: var(--mut); font-size: 12px; margin-top: 2px; }
-  .row { display: flex; gap: 6px; margin-top: 7px; overflow-x: auto; white-space: nowrap; align-items: center; scrollbar-width: none; }
-  .row::-webkit-scrollbar { display: none; }
-  .row > span.lb { color: var(--mut); font-size: 11.5px; min-width: 44px; }
-  .chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
-  .chip.off { opacity: .4; } .chip.on { background: var(--green); color: #fff; border-color: var(--green); }
-  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; } .chip i.sq { border-radius: 2px; }
-  #main { flex: 1; display: flex; min-height: 0; }
-  #map { flex: 1; min-height: 280px; }
-  #zones { width: 380px; overflow-y: auto; border-left: 1px solid var(--line); background: var(--card); padding: 10px 12px; }
-  @media (max-width: 800px) { #main { flex-direction: column; } #zones { width: auto; max-height: 42%; border-left: 0; border-top: 1px solid var(--line); } }
-  #zones h2 { margin: 0 0 2px; font: 600 14px/1.2 "Inter Tight", Inter, sans-serif; }
-  .zn { padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
-  .zn b { font-weight: 600; } .zn .big { float: right; font: 600 14px "Inter Tight", Inter, sans-serif; }
-  .bars { display: grid; grid-template-columns: 40px 1fr 46px; gap: 2px 6px; align-items: center; font-size: 11.5px; margin-top: 4px; }
-  .bars span.b { height: 9px; border-radius: 2px; background: var(--bar2); } .bars span.b.cur { background: var(--bar); }
-  .bars span.v { text-align: right; } .pm { color: #5f6b64; font-size: 12px; } #zones .pm { color: var(--mut); }
-  .sub { margin: 4px 0 0 10px; }
-  .leaflet-popup-content { font: 13px/1.45 Inter, system-ui, sans-serif; margin: 10px 12px; min-width: 230px; }
-  .leaflet-popup-content .bars span.b { background: #d5d8d0; } .leaflet-popup-content .bars span.b.cur { background: #0d5a44; }
-  .ph { display: block; width: 100%; max-width: 280px; aspect-ratio: 26/15; object-fit: cover; border-radius: 8px; margin: 7px 0 3px; background: #d5d8d0; }
-  .mk { display: block; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
-  #foot { padding: 6px 14px; font-size: 11.5px; color: var(--mut); border-top: 1px solid var(--line); background: var(--card); }
-  #foot a { color: var(--green); }
-  @media (max-width: 800px) { #foot .nt { display: none; } }
+:root{--bg:#ebe4d6;--card:rgba(251,247,239,.95);--line:#dbd0bd;--glass:rgba(250,245,235,.62);--pill:#f2e9d7;--ink:#16221c;--sec:#5f5b50;--deep:#0d5a44;--up:#17754f;--down:#a53f1a;--tight:"Inter Tight",Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background-color:var(--bg);
+  background-image:radial-gradient(900px 520px at 78% -8%,rgba(205,160,95,.14),transparent 70%),radial-gradient(700px 500px at 0% 100%,rgba(190,140,80,.16),transparent 70%);background-attachment:fixed}
+a{color:var(--deep);text-decoration:none}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border:1px solid rgba(255,255,255,.75);box-shadow:0 12px 34px rgba(60,45,20,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px}
+#app{display:flex;flex-direction:column;gap:14px;height:100%;padding:14px;max-width:1700px;margin:0 auto}
+header.top{border-radius:28px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:9px}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:12px;box-shadow:0 4px 12px rgba(22,34,28,.22)}
+h1{margin:0;font:800 22px/1.15 var(--tight);letter-spacing:-.01em}
+.stamp{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto;font-size:12px}
+.stamp span,.stamp a{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:rgba(22,34,28,.06);font-weight:600;color:#3c4a43}
+.stamp i{width:6px;height:6px;border-radius:3px;background:var(--up)}
+.tabs{position:relative;display:flex;padding:5px 6px;border-radius:26px;max-width:100%;overflow-x:auto;scrollbar-width:none;align-self:flex-start}
+.tabs::-webkit-scrollbar,.pills::-webkit-scrollbar{display:none}
+.tabs .bub{position:absolute;top:5px;bottom:5px;left:0;border-radius:20px;background:linear-gradient(180deg,rgba(253,249,240,.98),rgba(250,244,232,.62));border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(22,34,28,.16),inset 0 1px 0 #fff;transition:transform .45s cubic-bezier(.3,1.45,.5,1),width .3s ease}
+.tabs button{position:relative;border:0;background:none;cursor:pointer;height:40px;padding:0 16px;border-radius:18px;font:500 13px Inter,system-ui;white-space:nowrap}
+.tabs button.on{font-weight:700}
+.pills{display:flex;gap:7px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.pills .lb{flex:none;font:700 10.5px Inter,system-ui;letter-spacing:.6px;text-transform:uppercase;color:var(--sec);min-width:52px}
+.pl{flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:17px;border:0;background:var(--pill);box-shadow:inset 0 0 0 1px rgba(22,34,28,.10);font:600 12.5px Inter,system-ui;cursor:pointer;transition:background .15s,transform .15s,opacity .15s}
+.pl:hover{transform:translateY(-1px)}
+.pl.on{background:var(--deep);color:#fff;box-shadow:0 6px 14px rgba(13,90,68,.28)}
+.pl.off{opacity:.42}
+.pl.st{cursor:default;background:transparent;box-shadow:none;padding:0 4px;font-weight:500;color:var(--sec)}
+.pl i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.pl i.sq{border-radius:3px}.pl i.di{border-radius:2px;transform:rotate(45deg)}
+.pl small{font:700 11px var(--tight);opacity:.7}
+main{flex:1;display:flex;gap:14px;min-height:0}
+#map{flex:1;min-height:320px;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 34px rgba(60,45,20,.10);background:#dfe5e1}
+#panel{flex:0 0 430px;width:430px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+.insight{border-radius:24px;padding:18px 20px;background:rgba(13,90,68,.10);display:flex;flex-direction:column;gap:8px}
+.eye{font:700 11px Inter,system-ui;letter-spacing:.6px;color:var(--deep);text-transform:uppercase}
+.insight h2{margin:0;font:700 19px/1.3 var(--tight)}
+.insight p{margin:0;font-size:13.5px;line-height:1.5}
+h3{margin:0 0 2px;font:700 14px Inter,system-ui}
+.sub{font-size:12px;color:var(--sec)}
+.vb{display:flex;align-items:stretch;gap:8px;height:190px;margin-top:10px}
+.vb .g{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.vb .val{height:22px;text-align:center;font:800 13px var(--tight);white-space:nowrap}
+.vb .col{flex:1;display:flex;align-items:flex-end}
+.vb .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:9px 9px 3px 3px;overflow:hidden;min-height:3px;transform-origin:bottom;animation:rise .5s cubic-bezier(.2,.9,.25,1) both}
+.vb .stk.est{outline:2px dashed rgba(22,34,28,.45);outline-offset:-2px;opacity:.82}
+.vb .stk.cur{box-shadow:0 0 0 2px var(--ink)}
+.vb .stk b{display:block;min-height:1px}
+.vb .lab{height:22px;padding-top:5px;text-align:center;font-size:10.5px;font-weight:600;color:var(--sec);white-space:nowrap;overflow:hidden}
+.vb.mini{height:74px;gap:4px;margin-top:6px}.vb.mini .val{height:14px;font-size:10px}.vb.mini .lab{height:14px;padding-top:2px;font-size:9px}.vb.mini .stk{border-radius:5px 5px 2px 2px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:11px;background:rgba(22,34,28,.05);font-size:11px;font-weight:600}
+.legend i{width:9px;height:9px;border-radius:50%}
+.zn{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.zn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(22,34,28,.12)}
+.zn.na{opacity:.38;cursor:default;transform:none;box-shadow:none}
+.zn.sel{box-shadow:inset 0 0 0 2px var(--deep)}
+.zh{display:flex;align-items:center;gap:10px}
+.zh b{font:700 15px var(--tight)}
+.vp{margin-left:auto;flex:none;min-width:54px;text-align:center;padding:4px 10px;border-radius:13px;color:#fff;font:800 14px var(--tight)}
+.ar{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}
+.ar:first-of-type{margin-top:8px}.ar b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar .vp{min-width:46px;font-size:12px;padding:2px 8px}
+.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;font-size:13px}
+.it:first-of-type{border-top:0}.it b{font-weight:600}.it small{display:block;color:var(--sec);font-size:11.5px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(22,34,28,.18)}.dot.sq{border-radius:3px}.dot.di{border-radius:2px;transform:rotate(45deg)}
+.foot{font-size:11.5px;color:var(--sec);line-height:1.5}
+.mk{display:block;border:2px solid #fff;box-shadow:0 1px 4px rgba(22,34,28,.45)}
+.leaflet-popup-content-wrapper{border-radius:20px;background:#fdf9f1;box-shadow:0 18px 40px rgba(22,34,28,.22);overflow:visible}
+.leaflet-popup-tip{background:#fdf9f1}
+.leaflet-popup-content{font:13px/1.45 Inter,system-ui,sans-serif;margin:14px 16px;min-width:240px;color:#16221c}
+.leaflet-popup-content .t{font:700 16px var(--tight)}
+.leaflet-popup-content .sub{color:#5f5b50}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:10px;background:rgba(22,34,28,.07);font-size:11px;font-weight:700;margin:4px 4px 0 0}
+.ph{display:block;width:100%;aspect-ratio:26/15;object-fit:cover;border-radius:14px;margin:8px 0 3px;background:#d5d8d0}
+.inf{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(22,34,28,.4);color:#5f5b50;font:italic 700 11px/1 Georgia,serif;cursor:help;margin-left:7px;position:relative;vertical-align:2px}
+.inf .tip{display:none;position:absolute;left:-10px;top:24px;z-index:9;width:260px;white-space:normal;background:#16221c;color:#f3efe6;font:400 12px/1.45 Inter,system-ui,sans-serif;font-style:normal;padding:11px 12px;border-radius:14px;box-shadow:0 12px 26px rgba(0,0,0,.3);cursor:default}
+.inf:hover .tip,.inf:focus .tip,.inf.open .tip{display:block}
+.tip b{display:block;margin-bottom:4px}.tip div{margin-top:5px}.tip em{color:#b9c4bc;font-style:normal}
+.leaflet-control-layers{border-radius:16px!important;border:1px solid rgba(255,255,255,.75)!important;background:rgba(250,245,235,.82)!important;backdrop-filter:blur(18px);font:600 12px Inter,system-ui;padding:4px 8px!important;box-shadow:0 8px 20px rgba(22,34,28,.14)!important}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (max-width:900px){html,body{height:auto}#app{height:auto;padding:10px;gap:10px}main{flex-direction:column}#map{flex:none;height:52vh}#panel{flex:none;width:auto;overflow:visible}h1{font-size:18px}.stamp{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.vb .stk{animation:none}.tabs .bub,.pl,.zn{transition:none}}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <header>
-    <h1>Scotland · salmon farms, hatcheries, plants and mortality</h1>
-    <div id="sub">Loading…</div>
-    <div class="row" id="rz"></div>
-    <div class="row" id="rf"></div>
-    <div class="row" id="bar"></div>
+<div id="app">
+  <header class="top glass">
+    <div class="hd"><img class="logo" src="site/logo.png" alt=""><h1>Scotland · farms, plants and mortality</h1><div class="stamp" id="stamp"></div></div>
+    <div class="tabs glass" id="tabs"></div>
+    <div class="pills" id="rf"></div>
+    <div class="pills" id="rp"></div>
+    <div class="pills" id="rk"></div>
   </header>
-  <div id="main"><div id="map"></div><div id="zones"></div></div>
-  <div id="foot"></div>
+  <main><div id="map"></div><div id="panel"></div></main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-// Carte des etablissements d'Ecosse et mortalite par ferme et par zone (data/scotland_register.json <- scripts/build_scotland_register.py)
-const KINDS = [['farm', 'Sea farm', '#2f7ea8', 'dot', 9], ['hatchery', 'Hatchery / smolt / freshwater', '#8a4fc9', 'dot', 9], ['plant', 'Harvest / processing plant', '#16241f', 'sq', 13]];
-const CLS = [[10, '#3aa35c', 'under 10 %'], [20, '#e3b23c', '10–20 %'], [35, '#e8891a', '20–35 %'], [1e9, '#d1432f', 'over 35 %']];
-const YEARS = ['2022', '2023', '2024', '2025', '2026'];
-const pct = (s, y) => y === '2026' ? (s.est26 ? s.est26.pct : null) : (s.mort && s.mort[y] ? s.mort[y].pct : null);
-const yl = y => y === '2026' ? '2026e' : y;
-const state = { off: new Set(), co: 'all', zone: 'all', active: true, year: '2026', bym: true }, layers = {}; let MAP = null, DATA = null;
+
 const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(n);
-const mcol = p => p == null ? '#9aa39d' : CLS.find(c => p < c[0])[1];
-function icon(s) {
-  const [, , col, shape, sz] = KINDS.find(x => x[0] === s.kind);
-  const c = s.kind === 'farm' && state.bym ? mcol(pct(s, state.year)) : col;
-  const st = `width:${sz}px;height:${sz}px;background:${c};` + (shape === 'dot' ? 'border-radius:50%;' : 'border-radius:2px;');
-  return L.divIcon({ className: '', html: `<span class="mk" style="${st}"></span>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(Math.round(n));
+const $ = id => document.getElementById(id);
+function bubble() { const t = $('tabs'), a = t.querySelector('button.on'), b = t.querySelector('.bub'); if (a && b) { b.style.width = a.offsetWidth + 'px'; b.style.transform = 'translateX(' + a.offsetLeft + 'px)'; } }
+function tabs(items, cur, on) {          // onglets en verre avec bulle qui glisse
+  const t = $('tabs');
+  if (!t.querySelector('.bub')) { t.innerHTML = '<span class="bub"></span>' + items.map(([k, lab]) => `<button data-z="${e(k)}">${e(lab)}</button>`).join(''); t.querySelectorAll('button').forEach(b => b.onclick = () => on(b.dataset.z)); }
+  t.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.z === cur)); bubble();
 }
-function bars(rows, cur) {              // rows : [libelle, valeur en %, texte a droite]
-  const mx = Math.max(40, ...rows.map(r => r[1] || 0));
-  return '<div class="bars">' + rows.map(r => `<span>${e(r[0])}</span><span class="b${r[0] === cur ? ' cur' : ''}" style="width:${r[1] == null ? 0 : Math.max(2, 100 * r[1] / mx)}%"></span><span class="v">${r[1] == null ? '–' : r[1].toFixed(0) + ' %'}</span>`).join('') + '</div>';
+window.addEventListener('resize', bubble);
+function vbars(B, opt = {}) {             // barres verticales empilees : B = [{lab, v, txt, parts:[[couleur, part]], est, cur}]
+  const mx = Math.max(opt.min || 1, ...B.map(b => b.v || 0));
+  return `<div class="vb${opt.mini ? ' mini' : ''}">` + B.map((b, i) => `<div class="g" title="${e(b.tip || '')}"><div class="val">${b.v == null ? '–' : e(b.txt)}</div><div class="col">` +
+    (b.v == null ? '' : `<div class="stk${b.est ? ' est' : ''}${b.cur ? ' cur' : ''}" style="height:${Math.max(2, 100 * b.v / mx)}%;animation-delay:${i * 40}ms">${b.parts.map(([c, s]) => `<b style="flex:${s} 0 0;background:${c}"></b>`).join('')}</div>`) +
+    `</div><div class="lab">${e(b.lab)}</div></div>`).join('') + '</div>';
 }
 function aerial(s) {
+  if (s.photo) return s.photo;
   const w = 0.006, h = w * Math.cos(s.lat * Math.PI / 180) * 15 / 26;
   return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=' + [s.lon - w, s.lat - h, s.lon + w, s.lat + h].map(v => v.toFixed(5)).join(',') + '&bboxSR=4326&imageSR=3857&size=520,300&format=jpg&f=image';
 }
+function mkIcon(col, shape, sz) {
+  const st = `width:${sz}px;height:${sz}px;background:${col};` + (shape === 'dot' ? 'border-radius:50%;' : shape === 'di' ? 'border-radius:3px;transform:rotate(45deg);' : 'border-radius:4px;');
+  return L.divIcon({ className: '', html: `<span class="mk" style="${st}"></span>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
+}
+function baseMap() {
+  const m = L.map('map', { scrollWheelZoom: true });
+  const gray = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, maxNativeZoom: 15, attribution: 'Tiles © Esri' }).addTo(m);
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, attribution: 'Imagery © Esri' });
+  L.control.layers({ 'Map': gray, 'Satellite': sat }, null, { position: 'topright', collapsed: false }).addTo(m);
+  return m;
+}
+async function load(name) {
+  for (const u of ['../data/' + name, 'https://raw.githubusercontent.com/EmileviardotFO/saumon/main/data/' + name]) { try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (err) { /* source suivante */ } }
+  return null;
+}
+
+// Carte de l'Ecosse : etablissements, mortalite par ferme, par fermier et par zone (data/scotland_register.json <- scripts/build_scotland_register.py)
+const KINDS = [['farm', 'Sea farms', '#2f7fe0', 'dot', 13], ['hatchery', 'Hatcheries, smolt units', '#8a4fc9', 'dot', 11], ['plant', 'Harvest / processing', '#16221c', 'sq', 15]];
+const CAUSE = { 'gills': '#f08a24', 'viral': '#2f7fe0', 'bacterial': '#8a4fc9', 'jellyfish / plankton': '#17a2a2', 'lice': '#d1432f', 'treatment / handling': '#e3b23c', 'environment': '#3aa35c', 'predators': '#8b5e3c', 'maturation': '#e06aa3', 'other': '#8f958f', 'not stated': '#c9c6bb' };
+const CLS_Y = [[10, '#3aa35c', 'under 10 %'], [20, '#e3b23c', '10–20 %'], [35, '#f08a24', '20–35 %'], [1e9, '#d1432f', 'over 35 %']];
+const CLS_M = [[1, '#3aa35c', 'under 1 %'], [3, '#e3b23c', '1–3 %'], [6, '#f08a24', '3–6 %'], [1e9, '#d1432f', 'over 6 %']];
+const YEARS = ['2022', '2023', '2024', '2025', '2026'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const state = { off: new Set(), co: 'all', zone: 'all', active: true, mode: '2026' }, layers = {}; let MAP, DATA, FARMS, LAST, WIN;
+const yl = y => y === '2026' ? '2026e' : y, ml = ym => MN[+ym.slice(4) - 1] + ' ' + ym.slice(2, 4);
+const isM = () => state.mode === 'month', cls = v => (isM() ? CLS_M : CLS_Y).find(c => v < c[0]);
+const col = v => v == null ? '#b9b6ad' : cls(v)[1];
+const mOf = (f, ym) => { const r = (f.ssm || []).find(x => x[0] === ym); return r ? r[1] : null; };
+const fval = f => isM() ? mOf(f, LAST) : state.mode === '2026' ? (f.est26 ? f.est26.pct : null) : (f.mort && f.mort[state.mode] ? f.mort[state.mode].pct : null);
+const parts = c => { const E = Object.entries(c).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), t = E.reduce((s, x) => s + x[1], 0); return t ? E.map(([k, v]) => [CAUSE[k] || CAUSE.other, v / t, k]) : [[CAUSE['not stated'], 1, 'not stated']]; };
+function yearAgg(F) {                     // % de la biomasse moyenne par annee (SEPA), 2026 estime par les rapports mensuels, causes en nombre de poissons
+  const o = {};
+  YEARS.slice(0, 4).forEach(y => {
+    let t = 0, b = 0, n = 0; const c = {};
+    F.forEach(f => { const m = f.mort && f.mort[y]; if (m) { t += m.t; b += m.bio; if (m.bio > 0) n++; } (f.causes && f.causes[y] || []).forEach(([k, v]) => c[k] = (c[k] || 0) + v); });
+    if (b > 0) o[y] = { t: Math.round(t), bio: Math.round(b), pct: b >= 200 ? 100 * t / b : null, farms: n, c };
+  });
+  const s = { '2025': [0, 0], '2026': [0, 0] }, c26 = {}; const n26 = new Set();
+  F.forEach(f => { (f.ssm || []).forEach(r => { const y = r[0].slice(0, 4); if (WIN.has(r[0].slice(4))) { s[y][0] += r[1]; s[y][1]++; if (y === '2026') n26.add(f.id); } }); (f.causes && f.causes['2026'] || []).forEach(([k, v]) => c26[k] = (c26[k] || 0) + v); });
+  if (s['2025'][1] >= 5 && s['2026'][1] >= 5 && s['2025'][0] > 0 && o['2025'] && o['2025'].pct != null) {
+    const r = (s['2026'][0] / s['2026'][1]) / (s['2025'][0] / s['2025'][1]);
+    o['2026'] = { est: true, pct: o['2025'].pct * r, vs25: Math.round(100 * (r - 1)), farms: n26.size, c: c26 };
+  }
+  return o;
+}
+function monthAgg(F) {                    // perte mensuelle moyenne par ferme (% des poissons), 13 derniers mois, causes citees ponderees par la perte
+  const M = [...new Set(F.flatMap(f => (f.ssm || []).map(r => r[0])))].sort().slice(-13);
+  return M.map(ym => { let s = 0, n = 0, hi = []; const c = {};
+    F.forEach(f => { const r = (f.ssm || []).find(x => x[0] === ym); if (!r) return; s += r[1]; n++; if (r[1] >= 5) hi.push([f.name, r[1]]); const k = r.slice(2); (k.length ? k : ['not stated']).forEach(x => c[x] = (c[x] || 0) + r[1] / Math.max(1, k.length)); });
+    return { ym, v: n >= 2 ? s / n : null, n, hi: hi.sort((a, b) => b[1] - a[1]), c }; });
+}
+const inScope = (f, zone = state.zone, co = state.co) => (co === 'all' || f.co === co) && (zone === 'all' || f.region === zone) && !(state.active && f.active === 'No');
+const scopeName = (zone = state.zone) => (state.co === 'all' ? 'All farmers' : state.co) + ' · ' + (zone === 'all' ? 'Scotland' : zone);
+const pctT = v => v == null ? '–' : (isM() ? v.toFixed(1) : v.toFixed(0)) + ' %';
+function chartFor(F, mini) {
+  if (isM()) return vbars(monthAgg(F).map(m => ({ lab: mini ? MN[+m.ym.slice(4) - 1][0] : MN[+m.ym.slice(4) - 1], v: m.v, txt: mini ? '' : m.v == null ? '' : m.v.toFixed(1), parts: parts(m.c), cur: m.ym === LAST && !mini, tip: `${ml(m.ym)}: ${m.n} farms` })), { mini, min: 2 });
+  const A = yearAgg(F);
+  return vbars(YEARS.map(y => ({ lab: mini ? "'" + y.slice(2) : yl(y), v: A[y] ? A[y].pct : null, txt: A[y] && A[y].pct != null ? A[y].pct.toFixed(0) + (mini ? '' : ' %') : '', parts: parts(A[y] ? A[y].c : {}), est: A[y] && A[y].est, cur: y === state.mode && !mini })), { mini, min: 30 });
+}
+function legendFor(F) {
+  const c = {}; if (isM()) monthAgg(F).forEach(m => Object.entries(m.c).forEach(([k, v]) => c[k] = (c[k] || 0) + v)); else Object.values(yearAgg(F)).forEach(a => Object.entries(a.c).forEach(([k, v]) => c[k] = (c[k] || 0) + v));
+  return '<div class="legend">' + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => `<span><i style="background:${CAUSE[k] || CAUSE.other}"></i>${e(cap(k))}</span>`).join('') + '</div>';
+}
+function story(F) {                       // deux phrases sur l'evolution
+  if (isM()) {
+    const M = monthAgg(F), a = M[M.length - 1], b = M[M.length - 2], y = M.find(m => m.ym === String(+LAST - 100));
+    if (!a || a.v == null) return ['No monthly report', 'Not enough farms reported for this selection.'];
+    const top = Object.entries(a.c).sort((x, z) => z[1] - x[1]).filter(x => x[0] !== 'not stated')[0];
+    return [`${a.v.toFixed(1)} % of the fish lost in ${MF[+LAST.slice(4) - 1]}`, `Average of ${a.n} farms` + (b && b.v != null ? `, against ${b.v.toFixed(1)} % the month before` : '') + (y && y.v != null ? ` and ${y.v.toFixed(1)} % in ${MF[+LAST.slice(4) - 1]} ${+LAST.slice(0, 4) - 1}` : '') + '. ' +
+      (a.hi.length ? `${a.hi.length} farm${a.hi.length > 1 ? 's' : ''} above 5 %: ${a.hi.slice(0, 3).map(x => `${e(x[0].trim())} ${x[1].toFixed(1)} %`).join(', ')}. ` : 'No farm above 5 %. ') + (top ? `Most cited cause: ${top[0]}.` : '')];
+  }
+  const A = yearAgg(F), y = state.mode, v = A[y], p = A[String(+y - 1)];
+  if (!v || v.pct == null) return ['No figure for ' + yl(y), y === '2026' ? 'Too few monthly reports to estimate 2026 for this selection.' : 'No SEPA return for this selection.'];
+  const top = Object.entries(v.c).sort((x, z) => z[1] - x[1])[0], tot = Object.values(v.c).reduce((s, x) => s + x, 0);
+  const ys = YEARS.filter(k => A[k] && A[k].pct != null), worst = ys.reduce((m, k) => A[k].pct > A[m].pct ? k : m, ys[0]), best = ys.reduce((m, k) => A[k].pct < A[m].pct ? k : m, ys[0]);
+  const d = p && p.pct != null ? v.pct - p.pct : null;
+  return [`${v.pct.toFixed(0)} % of the average biomass lost in ${y}${v.est ? ' (estimate)' : ''}`,
+    (d == null ? '' : `${Math.abs(d) < 1.5 ? 'Stable on' : d > 0 ? 'Up ' + d.toFixed(0) + ' points on' : 'Down ' + (-d).toFixed(0) + ' points on'} ${+y - 1} (${p.pct.toFixed(0)} %). `) +
+    (ys.length > 2 ? `${worst === y ? 'Worst year' : best === y ? 'Best year' : 'Worst was ' + yl(worst) + ' at ' + A[worst].pct.toFixed(0) + ' %, best ' + yl(best) + ' at ' + A[best].pct.toFixed(0) + ' %'} since 2022. ` : '') +
+    (v.est ? `Monthly losses run ${v.vs25 >= 0 ? '+' : ''}${v.vs25} % against the same months of 2025. ` : `${v.t.toLocaleString('en')} t of dead fish for ${v.bio.toLocaleString('en')} t of average biomass, ${v.farms} farms. `) +
+    (top ? `Main reported cause: ${top[0]}, ${Math.round(100 * top[1] / tot)} % of the fish reported.` : '')];
+}
+function panel() {
+  const F = FARMS.filter(f => inScope(f)), [hd, tx] = story(F);
+  const regs = [...new Set(FARMS.map(f => f.region))].filter(Boolean).map(r => { const G = FARMS.filter(f => inScope(f, r)); const A = isM() ? monthAgg(G) : yearAgg(G); const v = isM() ? (A.find(m => m.ym === LAST) || {}).v : (A[state.mode] || {}).pct; return [r, G, v == null ? null : v]; })
+    .sort((a, b) => (b[1].length ? 1 : 0) - (a[1].length ? 1 : 0) || (b[2] ?? -1) - (a[2] ?? -1));
+  let h = `<div class="insight"><div class="eye">${e(scopeName())} · ${isM() ? ml(LAST) : yl(state.mode)}</div><h2>${hd}</h2><p>${tx}</p></div>` +
+    `<div class="card"><h3>${isM() ? 'Fish lost each month, % of the fish on the farms' : 'Dead fish removed each year, % of the average biomass'}</h3><div class="sub">${isM() ? 'Salmon Scotland monthly reports, average per farm. Colours: causes cited by the farmers.' : 'SEPA returns; 2026e estimated from the monthly reports. Colours: share of each cause in the fish reported to the Fish Health Inspectorate.'}</div>${chartFor(F)}${legendFor(F)}</div>`;
+  regs.forEach(([r, G, v]) => {
+    if (!G.length) { h += `<div class="card zn na"><div class="zh"><b>${e(r)}</b><span class="vp" style="background:#b9b6ad">–</span></div><div class="sub">${state.co === 'all' ? 'No active farm' : e(state.co) + ' has no active farm here'}</div></div>`; return; }
+    h += `<div class="card zn${state.zone === r ? ' sel' : ''}" data-z="${e(r)}"><div class="zh"><b>${e(r)}</b><span class="sub">${G.length} farms</span><span class="vp" style="background:${col(v)}">${pctT(v)}</span></div>${chartFor(G, true)}`;
+    if (state.zone === r) {
+      const A = [...new Set(G.map(f => f.area).filter(Boolean))].map(a => { const H = G.filter(f => f.area === a); const X = isM() ? monthAgg(H) : yearAgg(H); const w = isM() ? (X.find(m => m.ym === LAST) || {}).v : (X[state.mode] || {}).pct; return [a, H.length, w == null ? null : w]; }).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1));
+      h += A.map(([a, n, w]) => `<div class="ar"><b>${e(a)}</b><span class="sub">${n} farm${n > 1 ? 's' : ''}</span><span class="vp" style="background:${col(w)}">${pctT(w)}</span></div>`).join('');
+    }
+    h += '</div>';
+  });
+  h += `<div class="foot">${e(DATA.meta.sources)} ${e(DATA.meta.note)} A value over 100 % means a farm that lost most of its fish and stood empty part of the year. <a href="scotland.html">Scotland</a> · <a href="scotland-mortality.html">Mortality by farm</a> · <a href="canada-map.html">Canada map</a></div>`;
+  $('panel').innerHTML = h;
+  $('panel').querySelectorAll('.zn[data-z]').forEach(d => d.onclick = () => setZone(state.zone === d.dataset.z ? 'all' : d.dataset.z));
+}
 function popup(s) {
-  const lab = KINDS.find(x => x[0] === s.kind)[1];
-  let h = `<b>${e(s.name)}</b><br><span class="pm">${e(lab)}${s.sub ? ' · ' + e(s.sub) : ''}${s.co && s.co !== 'Other' ? ' · ' + e(s.co) : ''}</span>`;
-  if (s.kind !== 'farm') return h + `<img class="ph" loading="lazy" alt="" src="${e(aerial(s))}" onerror="this.remove()"><span class="pm">Aerial view, Esri World Imagery</span>` +
-    (s.approx ? ' <span class="pm">(approximate position)</span>' : '') + (s.id ? `<br>Approval: ${e(s.id)}` : '') + (s.status ? `<br>${e(cap(s.status))}` : '') + (s.town ? `<br>${e(s.town)}` : '') + (s.activities ? `<br><span class="pm">${e(s.activities)}</span>` : '') + (s.active ? `<br>Producing in the last 3 years: ${e(s.active)}` : '');
-  h += `<br>${e(s.id)} · ${e(s.area || s.region)}${s.water ? ' · ' + e(s.water) : ''}` + (s.active === 'No' ? '<br><span class="pm">Not producing in the last 3 years.</span>' : '');
-  if (s.mort || s.est26) {
-    h += `<br><b style="display:block;margin-top:6px">Dead fish removed, % of average biomass (SEPA)</b>` + bars(YEARS.map(y => [yl(y), pct(s, y)]), yl(state.year)) +
-      `<span class="pm">${YEARS.filter(y => s.mort && s.mort[y]).map(y => `${y}: ${s.mort[y].t} t of ${s.mort[y].bio} t`).join(' · ')}` +
-      (s.est26 ? `${s.mort ? '<br>' : ''}2026e: estimate from ${s.est26.months} monthly reports (Salmon Scotland), not a SEPA figure` : '') + '</span>';
-  } else h += '<br><span class="pm">No SEPA return matched to this site since 2022.</span>';
-  if (s.ss) h += `<br><b style="display:block;margin-top:6px">Sum of monthly losses, % of fish (Salmon Scotland)</b>` +
-    Object.entries(s.ss).map(([y, v]) => `${y}: ${v.sum_pct} % over ${v.months} months${v.causes.length ? ' · ' + e(v.causes.join(', ')) : ''}`).join('<br>');
-  if (s.causes) h += `<br><b style="display:block;margin-top:6px">Reported causes (fish, Fish Health Inspectorate)</b>` +
-    Object.entries(s.causes).map(([y, c]) => `${y}: ${c.map(([k, n]) => e(cap(k)) + ' ' + fmt(n)).join(', ')}`).join('<br>');
+  const k = KINDS.find(x => x[0] === s.kind);
+  let h = `<div class="t">${e(s.name)}</div><span class="tag">${e({ farm: 'Sea farm', hatchery: 'Freshwater site', plant: 'Plant' }[s.kind])}</span>${s.co && s.co !== 'Other' ? `<span class="tag">${e(s.co)}</span>` : ''}${s.sub ? `<span class="tag">${e(s.sub)}</span>` : ''}`;
+  if (s.kind !== 'farm') return h + `<img class="ph" loading="lazy" alt="" src="${e(aerial(s))}" onerror="this.remove()"><div class="sub">Aerial view, Esri World Imagery${s.approx ? ' (approximate position)' : ''}</div>` +
+    (s.id ? `<div>Approval: ${e(s.id)}</div>` : '') + (s.status ? `<div>${e(cap(s.status))}</div>` : '') + (s.town ? `<div>${e(s.town)}</div>` : '') + (s.activities ? `<div class="sub">${e(s.activities)}</div>` : '') + (s.active ? `<div class="sub">Producing in the last 3 years: ${e(s.active)}</div>` : '');
+  h += `<div class="sub" style="margin-top:4px">${e(s.id)} · ${e(s.area || s.region)}${s.water ? ' · ' + e(s.water) : ''}${s.active === 'No' ? ' · not producing in the last 3 years' : ''}</div>`;
+  const A = yearAgg([s]); if (s.est26) A['2026'] = { est: true, pct: s.est26.pct, c: Object.fromEntries((s.causes && s.causes['2026']) || []) };
+  if (YEARS.some(y => A[y] && A[y].pct != null)) h += `<div style="font-weight:700;margin-top:10px">Dead fish, % of average biomass</div>` +
+    vbars(YEARS.map(y => ({ lab: yl(y), v: A[y] ? A[y].pct : null, txt: A[y] && A[y].pct != null ? A[y].pct.toFixed(0) + ' %' : '', parts: parts(A[y] ? A[y].c : {}), est: A[y] && A[y].est })), { min: 30 }).replace('class="vb"', 'class="vb" style="height:140px"') +
+    `<div class="sub">${YEARS.filter(y => s.mort && s.mort[y]).map(y => `${y}: ${s.mort[y].t} t of ${s.mort[y].bio} t`).join(' · ')}</div>`;
+  else h += '<div class="sub" style="margin-top:8px">No SEPA return matched to this site since 2022.</div>';
+  const m = (s.ssm || []).slice(-6);
+  if (m.length) h += `<div style="font-weight:700;margin-top:10px">Last months, % of fish lost</div><div class="sub">${m.map(r => `${ml(r[0])}: <b style="color:#16221c">${r[1].toFixed(1)}</b>${r.length > 2 ? ' (' + e(r.slice(2).join(', ')) + ')' : ''}`).join(' · ')}</div>`;
+  if (s.causes) h += `<div style="font-weight:700;margin-top:10px">Reported causes, fish</div><div class="sub">${Object.entries(s.causes).map(([y, c]) => `${y}: ${c.slice(0, 3).map(([k, n]) => e(cap(k)) + ' ' + fmt(n)).join(', ')}`).join('<br>')}</div>`;
   return h;
 }
-const shown = s => !(state.off.has(s.kind) || (state.co !== 'all' && s.co !== state.co) || (state.zone !== 'all' && s.kind === 'farm' && s.region !== state.zone) || (state.active && s.active === 'No'));
+const shown = s => !state.off.has(s.kind) && (state.co === 'all' || s.co === state.co) && !(state.active && s.active === 'No') && (s.kind !== 'farm' || state.zone === 'all' || s.region === state.zone);
 function draw() {
   KINDS.forEach(([k]) => { if (layers[k]) MAP.removeLayer(layers[k]); layers[k] = L.layerGroup(); });
   let n = 0;
-  DATA.sites.forEach(s => { if (!shown(s)) return; L.marker([s.lat, s.lon], { icon: icon(s), zIndexOffset: s.kind === 'farm' ? 0 : 500 }).bindPopup(() => popup(s), { maxWidth: 310 }).addTo(layers[s.kind]); n++; });
+  DATA.sites.forEach(s => { if (!shown(s)) return; const k = KINDS.find(x => x[0] === s.kind);
+    L.marker([s.lat, s.lon], { icon: mkIcon(s.kind === 'farm' ? col(fval(s)) : k[2], k[3], k[4]), zIndexOffset: s.kind === 'farm' ? 0 : 500 }).bindPopup(() => popup(s), { maxWidth: 330 }).addTo(layers[s.kind]); n++; });
   KINDS.forEach(([k]) => layers[k].addTo(MAP));
-  document.getElementById('sub').textContent = `${n} sites shown · built ${DATA.meta.built} · tap a farm for its mortality by year and the reported causes`;
+  $('stamp').innerHTML = `<span><i></i>${n} sites shown</span><span>SEPA to ${DATA.meta.sepa_last_complete_month ? ml(String(DATA.meta.sepa_last_complete_month)) : '2025'}</span><span>Monthly reports to ${ml(LAST)}</span>`;
 }
 function fit() {
-  const P = DATA.sites.filter(s => s.kind === 'farm' && s.active !== 'No' && (state.zone === 'all' || s.region === state.zone));
+  const P = FARMS.filter(s => s.active !== 'No' && (state.zone === 'all' || s.region === state.zone));
   if (P.length) MAP.fitBounds([[Math.min(...P.map(s => s.lat)) - .05, Math.min(...P.map(s => s.lon)) - .1], [Math.max(...P.map(s => s.lat)) + .05, Math.max(...P.map(s => s.lon)) + .1]]);
 }
-function agg(F) {                       // meme bilan que les zones, calcule ici pour un fermier (liste de fermes)
-  const o = {};
-  ['2022', '2023', '2024', '2025'].forEach(y => {
-    let t = 0, b = 0, n = 0; const c = {};
-    F.forEach(f => { const m = f.mort && f.mort[y]; if (m) { t += m.t; b += m.bio; if (m.bio > 0) n++; } (f.causes && f.causes[y] || []).forEach(([k, v]) => c[k] = (c[k] || 0) + v); });
-    if (b > 0 || Object.keys(c).length) o[y] = { t: Math.round(t), bio: Math.round(b), pct: b >= 200 ? Math.round(1000 * t / b) / 10 : null, farms: n, causes: Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4) };
-  });
-  const ss = y => F.filter(f => f.ss && f.ss[y]).map(f => f.ss[y].same_months), a = ss('2025'), b = ss('2026'), mean = v => v.reduce((x, y) => x + y, 0) / v.length;
-  const c26 = {}; F.forEach(f => (f.causes && f.causes['2026'] || []).forEach(([k, v]) => c26[k] = (c26[k] || 0) + v));
-  const cz = Object.entries(c26).sort((x, y) => y[1] - x[1]).slice(0, 4);
-  if (a.length >= 2 && b.length >= 2 && mean(a) > 0) {
-    const r = mean(b) / mean(a);
-    o['2026'] = { est: true, pct: o['2025'] && o['2025'].pct != null ? Math.round(10 * o['2025'].pct * r) / 10 : null, ss25: Math.round(10 * mean(a)) / 10, ss26: Math.round(10 * mean(b)) / 10, farms: b.length, vs25: Math.round(100 * (r - 1)), causes: cz };
-  } else if (cz.length) o['2026'] = { causes: cz };
-  return o;
-}
-function zones() {
-  const Z = DATA.zones, y = state.year, R = Object.keys(Z.region).sort((a, b) => ((Z.region[b][y] || {}).pct || 0) - ((Z.region[a][y] || {}).pct || 0));
-  const block = (name, v, sub) => {
-    const cz = (y === '2026' ? ['2025', '2026'] : [y, String(+y + 1)]).filter(k => v[k] && v[k].causes.length).map(k => `${k}: ${v[k].causes.slice(0, 3).map(([c, n]) => e(cap(c)) + ' ' + fmt(n)).join(', ')}`).join('<br>');
-    return `<div class="${sub ? 'sub' : 'zn'}" ${sub ? '' : `data-z="${e(name)}"`}><span class="big">${v[y] && v[y].pct != null ? v[y].pct.toFixed(0) + ' %' : '–'}</span><b>${e(name)}</b>` +
-      `<div class="pm">${!v[y] ? 'no return' : v[y].est ? `Estimate: monthly losses ${v[y].vs25 >= 0 ? '+' : ''}${v[y].vs25} % on 2025 over the same months (${v[y].ss26} % of fish against ${v[y].ss25} %) · about ${v[y].farms} farms reporting` : y === '2026' ? 'not enough monthly reports for an estimate' : `${v[y].t.toLocaleString('en')} t dead of ${v[y].bio.toLocaleString('en')} t average biomass · ${v[y].farms} farms`}</div>` +
-      (sub ? '' : bars(YEARS.map(k => [yl(k), v[k] && v[k].pct != null ? v[k].pct : null]), yl(y))) + (cz ? `<div class="pm" style="margin-top:3px">Causes (fish reported)<br>${cz}</div>` : '') + '</div>';
-  };
-  const co = state.co, mine = DATA.sites.filter(s => s.kind === 'farm' && s.co === co);
-  const zr = r => co === 'all' ? Z.region[r] : agg(mine.filter(s => s.region === r)), za = a => co === 'all' ? Z.area[a] : agg(mine.filter(s => s.area === a));
-  if (co !== 'all') R.sort((a, b) => ((zr(b)[y] || {}).pct || -1) - ((zr(a)[y] || {}).pct || -1));
-  let h = `<h2>${co === 'all' ? 'Mortality by zone' : e(co) + ' · mortality'}, ${yl(y)}</h2><div class="pm">Dead fish removed in the year, % of average biomass (SEPA). ${y === '2025' ? 'Late 2025 returns may still be revised. ' : ''}${y === '2026' ? 'SEPA has not published 2026: estimate from the Salmon Scotland monthly reports, January to ' + new Date(2026, DATA.meta.est26.months.length - 1, 1).toLocaleString('en', { month: 'long' }) + '. ' : ''}Tap a zone to zoom and list its management areas.</div>`;
-  if (co !== 'all') h += block(co + ' · all Scotland', agg(mine)).replace('class="zn"', 'class="zn" style="cursor:default"').replace(/data-z="[^"]*"/, '');
-  R.forEach(r => {
-    const v = zr(r);
-    if (co !== 'all' && !mine.some(s => s.region === r && s.active !== 'No')) { h += `<div class="zn" style="opacity:.35;cursor:default"><span class="big">–</span><b>${e(r)}</b><div class="pm">${e(co)} has no active farm here</div></div>`; return; }
-    h += block(r, v);
-    if (state.zone === r) {
-      const A = [...new Set(DATA.sites.filter(s => s.kind === 'farm' && s.region === r && s.area && (co === 'all' || s.co === co)).map(s => s.area))].map(a => [a, za(a) || {}]).filter(([a, w]) => w[y] && w[y].pct != null).sort((a, b) => b[1][y].pct - a[1][y].pct);
-      h += A.map(([a, w]) => block(a, w, true)).join('');
-    }
-  });
-  const el = document.getElementById('zones'); el.innerHTML = h;
-  el.querySelectorAll('.zn[data-z]').forEach(d => d.onclick = () => { state.zone = state.zone === d.dataset.z ? 'all' : d.dataset.z; bar(); draw(); fit(); zones(); });
-}
+function setZone(z) { state.zone = z; bar(); draw(); fit(); panel(); }
 function bar() {
   const act = x => !(state.active && x.active === 'No');
-  const regs = Object.keys(DATA.zones.region).sort();
-  const cos = [...new Set(DATA.sites.filter(act).map(x => x.co))].filter(c => c && c !== 'Other').sort((a, b) => DATA.sites.filter(x => act(x) && x.co === b).length - DATA.sites.filter(x => act(x) && x.co === a).length).concat('Other');
-  document.getElementById('rz').innerHTML = '<span class="lb">Zoom</span>' + ['all'].concat(regs).map(k => `<button class="chip${state.zone === k ? ' on' : ''}" data-z="${e(k)}">${k === 'all' ? 'All Scotland' : e(k)}</button>`).join('');
-  document.getElementById('rf').innerHTML = '<span class="lb">Farmer</span>' + [['all', 'All']].concat(cos.map(c => [c, c])).map(([k, lab]) =>
-    `<button class="chip${state.co === k ? ' on' : ''}" data-c="${e(k)}">${e(lab)} (${DATA.sites.filter(x => act(x) && (k === 'all' || x.co === k)).length})</button>`).join('');
-  document.getElementById('bar').innerHTML = '<span class="lb">Show</span>' +
-    KINDS.map(([k, lab, col, shape]) => `<button class="chip${state.off.has(k) ? ' off' : ''}" data-k="${k}"><i class="${shape === 'dot' ? '' : shape}" style="background:${k === 'farm' && state.bym ? '#9aa39d' : col}"></i>${lab}</button>`).join('') +
-    `<button class="chip${state.active ? '' : ' off'}" id="act">Active only</button><button class="chip${state.bym ? ' on' : ''}" id="bym">Colour farms by mortality</button>` +
-    YEARS.map(y => `<button class="chip${state.year === y ? ' on' : ''}" data-y="${y}">${yl(y)}</button>`).join('') +
-    (state.bym ? CLS.map(c => `<span class="chip" style="cursor:default"><i style="background:${c[1]}"></i>${c[2]}</span>`).join('') + '<span class="chip" style="cursor:default"><i style="background:#9aa39d"></i>no return</span>' : '');
-  document.querySelectorAll('#bar button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; state.off.has(k) ? state.off.delete(k) : state.off.add(k); bar(); draw(); });
-  document.querySelectorAll('#bar button[data-y]').forEach(b => b.onclick = () => { state.year = b.dataset.y; bar(); draw(); zones(); });
-  document.querySelectorAll('#rz button').forEach(b => b.onclick = () => { state.zone = b.dataset.z; bar(); draw(); fit(); zones(); });
-  document.querySelectorAll('#rf button').forEach(b => b.onclick = () => { state.co = b.dataset.c; bar(); draw(); zones(); });
-  document.getElementById('act').onclick = () => { state.active = !state.active; bar(); draw(); };
-  document.getElementById('bym').onclick = () => { state.bym = !state.bym; bar(); draw(); };
+  tabs([['all', 'All Scotland']].concat([...new Set(FARMS.map(f => f.region))].filter(Boolean).sort().map(r => [r, r])), state.zone, setZone);
+  const cos = [...new Set(FARMS.filter(act).map(x => x.co))].filter(c => c && c !== 'Other').sort((a, b) => FARMS.filter(x => act(x) && x.co === b).length - FARMS.filter(x => act(x) && x.co === a).length).concat('Other');
+  $('rf').innerHTML = '<span class="lb">Farmer</span>' + [['all', 'All']].concat(cos.map(c => [c, c])).map(([k, lab]) => `<button class="pl${state.co === k ? ' on' : ''}" data-c="${e(k)}">${e(lab)}<small>${FARMS.filter(x => act(x) && (k === 'all' || x.co === k)).length}</small></button>`).join('');
+  $('rp').innerHTML = '<span class="lb">Period</span>' + `<button class="pl${isM() ? ' on' : ''}" data-m="month">Last month · ${ml(LAST)}</button>` + YEARS.slice().reverse().map(y => `<button class="pl${state.mode === y ? ' on' : ''}" data-m="${y}">${yl(y)}</button>`).join('') +
+    (isM() ? CLS_M : CLS_Y).map(c => `<span class="pl st"><i style="background:${c[1]}"></i>${c[2]}</span>`).join('') + '<span class="pl st"><i style="background:#b9b6ad"></i>no figure</span>';
+  $('rk').innerHTML = '<span class="lb">Show</span>' + KINDS.map(([k, lab, c, shape]) => `<button class="pl${state.off.has(k) ? ' off' : ''}" data-k="${k}"><i class="${shape === 'dot' ? '' : shape}" style="background:${k === 'farm' ? 'conic-gradient(#3aa35c,#e3b23c,#f08a24,#d1432f,#3aa35c)' : c}"></i>${lab}</button>`).join('') +
+    `<button class="pl${state.active ? ' on' : ''}" id="act">Active sites only</button>`;
+  document.querySelectorAll('#rf button').forEach(b => b.onclick = () => { state.co = b.dataset.c; bar(); draw(); panel(); });
+  document.querySelectorAll('#rp button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; bar(); draw(); panel(); });
+  document.querySelectorAll('#rk button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; state.off.has(k) ? state.off.delete(k) : state.off.add(k); bar(); draw(); });
+  $('act').onclick = () => { state.active = !state.active; bar(); draw(); panel(); };
 }
-const URLS = ['../data/scotland_register.json', 'https://raw.githubusercontent.com/EmileviardotFO/saumon/main/data/scotland_register.json'];
 (async () => {
-  for (const u of URLS) { try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { DATA = await r.json(); break; } } catch (err) { /* source suivante */ } }
-  if (!DATA) { document.getElementById('sub').textContent = 'Data not available (data/scotland_register.json).'; return; }
-  MAP = L.map('map', { scrollWheelZoom: true });
-  const gray = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, maxNativeZoom: 15, attribution: 'Tiles © Esri' }).addTo(MAP);
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, attribution: 'Imagery © Esri' });
-  L.control.layers({ 'Map': gray, 'Satellite': sat }, null, { position: 'topright', collapsed: false }).addTo(MAP);
-  document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' <span class="nt">' + e(DATA.meta.note) + '</span> <a href="scotland.html">Scotland</a> · <a href="scotland-mortality.html">Mortality by farm</a>';
-  bar(); draw(); fit(); zones();
+  DATA = await load('scotland_register.json');
+  if (!DATA) { $('panel').innerHTML = '<div class="card">Data not available (data/scotland_register.json).</div>'; return; }
+  FARMS = DATA.sites.filter(s => s.kind === 'farm'); LAST = FARMS.flatMap(f => (f.ssm || []).map(r => r[0])).sort().pop(); WIN = new Set(DATA.meta.est26.months);
+  MAP = baseMap(); bar(); draw(); fit(); panel();
 })();
+
 </script>
 </body>
 </html>

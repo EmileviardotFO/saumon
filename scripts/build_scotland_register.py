@@ -38,6 +38,21 @@ YEARS = ('2022', '2023', '2024', '2025')
 norm = lambda s: re.sub(r'[^a-z0-9]', '', (s or '').lower())
 
 
+def cause_keys(txt):
+    """Causes citees par Salmon Scotland, ramenees aux familles de la Fish Health Inspectorate."""
+    out = []
+    for part in re.split(r'[,;]', (txt or '').lower()):
+        part = part.strip()
+        if not part:
+            continue
+        k = ('gills' if 'gill' in part else 'viral' if 'viral' in part else 'bacterial' if 'bacter' in part else 'jellyfish / plankton' if 'jelly' in part or 'plankton' in part
+             else 'lice' if 'lice' in part else 'predators' if 'predat' in part else 'treatment / handling' if re.search('handl|transfer|smolt|treat', part)
+             else 'environment' if 'environ' in part else 'maturation' if 'matur' in part else 'other')
+        if k not in out:
+            out.append(k)
+    return out
+
+
 def num(x):
     try:
         return float(x)
@@ -129,6 +144,7 @@ def main():
                     continue
                 a = L[0].setdefault('_ss', {}).setdefault(m[:4], [0.0, 0, collections.Counter(), {}])
                 a[0] += x['m']; a[1] += 1; a[3][m[4:]] = x['m']
+                L[0].setdefault('_ssm', []).append([m, x['m']] + cause_keys(x.get('cause')))
                 if x.get('cause'):
                     a[2][x['cause'].strip().capitalize()] += 1
     except Exception as e:  # noqa: BLE001
@@ -163,13 +179,15 @@ def main():
                         z[2].add(f['id'])
         causes = {}
         for y, c in sorted(f.pop('_c', {}).items()):
-            causes[y] = [[k, round(v)] for k, v in c.most_common(3)]
+            causes[y] = [[k, round(v)] for k, v in c.most_common(8)]
             for lvl in ('region', 'area'):
                 if f[lvl]:
                     zon[lvl][f[lvl]].setdefault(y, [0.0, 0.0, set(), collections.Counter()])[3].update({k: round(v) for k, v in c.items()})
         ss = {y: {'sum_pct': round(a[0], 1), 'months': a[1], 'same_months': round(sum(v for k, v in a[3].items() if k in win), 1),
                   'causes': [k for k, _ in a[2].most_common(3)]} for y, a in sorted(f.pop('_ss', {}).items())}
         f.pop('_e'); f.pop('_n')
+        if f.get('_ssm'):
+            f['ssm'] = sorted(f.pop('_ssm'))            # [aaaamm, perte du mois en % des poissons, causes...]
         if mort:
             f['mort'] = mort
         if causes:
@@ -196,7 +214,7 @@ def main():
         zones[lvl] = {}
         for name, Y in Z.items():
             zones[lvl][name] = {y: {'t': round(v[0]), 'bio': round(v[1]), 'pct': round(100 * v[0] / v[1], 1) if v[1] >= 200 else None, 'farms': len(v[2]),
-                                    'causes': [[k, n] for k, n in v[3].most_common(4)]} for y, v in sorted(Y.items()) if v[1] > 0 or v[3]}
+                                    'causes': [[k, n] for k, n in v[3].most_common(8)]} for y, v in sorted(Y.items()) if v[1] > 0 or v[3]}
             a, b = zss[lvl][name]['2025'], zss[lvl][name]['2026']
             p25 = zones[lvl][name].get('2025', {}).get('pct')
             if a[1] >= 5 and b[1] >= 5 and a[0] > 0:
