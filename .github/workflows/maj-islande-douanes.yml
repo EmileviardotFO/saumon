@@ -1,0 +1,35 @@
+# Islande - exportations de saumon par destination (Hagstofa, table UTA02801, douanes islandaises).
+# Hagstofa publie un mois vers le 30 du mois suivant, a une date qui bouge de quelques jours : passage chaque jour
+# du 27 au 6 pour ne pas rater la publication. Hors de cette fenetre, le passage du lundi et du jeudi
+# (maj-international) suffit. Rien n'est enregistre quand rien n'a change.
+name: Islande - exportations par destination (douanes islandaises)
+on:
+  schedule:
+    - cron: '37 11 27-31,1-6 * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: maj-donnees
+  cancel-in-progress: false
+jobs:
+  douanes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q pycountry
+      - name: Lire les exportations islandaises (Hagstofa)
+        run: python3 -u scripts/update_national_trade.py --only IS
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add data/national_trade.json data/national_probe/
+          if git diff --staged --quiet; then echo "Aucun changement."; else
+            git commit -q -m "Islande : exportations par destination ($(date -u +%Y-%m-%d))"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done; fi

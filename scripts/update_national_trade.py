@@ -35,6 +35,7 @@ Les descriptions des tables sont enregistrees dans data/national_probe/ pour
 le depannage.
 
     python3 scripts/update_national_trade.py
+    python3 scripts/update_national_trade.py --only IS     (une seule source, les autres restent telles quelles)
 """
 import datetime as dt
 import io
@@ -715,12 +716,29 @@ def fetch_cn_imports(to_iso, fx):
 
 
 def main():
+    # --only IS (ou plusieurs codes separes par des virgules) : ne relit que ces sources, garde les autres telles
+    # quelles et saute les importations Chine / Etats-Unis. Sert au passage quotidien autour de la publication islandaise.
+    only = None
+    if '--only' in sys.argv[1:]:
+        i = sys.argv.index('--only')
+        only = {c.strip().upper() for c in (sys.argv[i + 1] if i + 1 < len(sys.argv) else '').split(',') if c.strip()}
+        unknown = only - set(SOURCES)
+        if unknown or not only:
+            sys.exit(f'--only : source inconnue {sorted(unknown)} ; sources possibles : {sorted(SOURCES)}')
     to_iso = iso_map()
     fx = {c: eur_rates(c) for c in ('ISK', 'GBP', 'NOK', 'USD')}
     old = json.load(io.open(OUT, encoding='utf-8')) if os.path.exists(OUT) else {'meta': {}, 'rows': []}
     rows, meta, failed, failed_opt = [], {}, [], []
+    carried = []    # echecs du passage precedent, pour les sources non relues (--only)
     # les sources lentes ou fragiles (run_last) passent apres les autres
     for key, src in sorted(SOURCES.items(), key=lambda kv: bool(kv[1].get('run_last'))):
+        if only and key not in only:
+            rows += [x for x in old['rows'] if x[1] == key]
+            if key in old.get('meta', {}).get('sources', {}):
+                meta[key] = old['meta']['sources'][key]
+            if key in old.get('meta', {}).get('failed', []):
+                carried.append(key)
+            continue
         print(f'{key} :')
         try:
             fn = {'hmrc': fetch_hmrc, 'comtrade': fetch_comtrade}.get(src.get('kind'))
@@ -755,13 +773,19 @@ def main():
     fxm = {c: {str(k): v for k, v in r.items()} for c, r in fx.items() if r}
     if not fxm and old.get('meta', {}).get('fx'):
         fxm = old['meta']['fx']
-    out = {'meta': {'fetched': dt.date.today().isoformat(), 'sources': meta, 'failed': failed, 'failed_optional': failed_opt, 'fx': fxm,
+    out = {'meta': {'fetched': dt.date.today().isoformat(), 'sources': meta, 'failed': failed + carried, 'failed_optional': failed_opt, 'fx': fxm,
                     'cols': ['ym', 'origin', 'destination', 'form', 'tonnes', 'k_local', 'k_eur'],
                     'forms': {'0': 'Fresh whole', '1': 'Frozen whole', '2': 'Fresh fillets', '3': 'Frozen fillets',
                               '5': 'Smoked', '6': 'Prepared / preserved'}},
            'rows': rows}
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     print(f'{len(rows)} lignes ecrites, echecs : {failed or "aucun"}')
+    if only:
+        for key in sorted(only):
+            print(f'  {key} : dernier mois {meta.get(key, {}).get("last")}')
+        if failed:
+            sys.exit(1)
+        return
     print('Importations de la Chine et de Hong Kong (UN Comtrade) :')
     try:
         os.makedirs(DBG, exist_ok=True)

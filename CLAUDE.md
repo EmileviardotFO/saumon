@@ -110,6 +110,9 @@ main chaque trimestre). Publie seulement pour les fermiers dont le test a l'aveu
 - les workflows qui acceptent des dépôts via l'interface web commencent par `bash scripts/ranger_depots.sh`
   (un seul script, ne pas recopier son contenu dans les workflows).
 
+Douanes islandaises (Hagstofa, UTA02801, dans `data/national_trade.json`) : `maj-islande-douanes` relit la seule
+source Islande (`update_national_trade.py --only IS`) chaque jour du 27 au 6, autour de la publication mensuelle.
+
 Outils manuels (pas de cron) : `sonde-ponctuelle` (lance un script de `scripts/sondes/`), `probe-barentswatch`,
 `test-notification`, `test-ssb`, `pdfs-chili` / `pdfs-chili-nettoyage`. Secrets Global Fishing Watch réellement
 lus : `GGLOBALFISHING_KEY` (avec deux G) et `GFW_TOKEN`.
