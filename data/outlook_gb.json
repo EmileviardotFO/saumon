@@ -3,7 +3,7 @@
 "name": "Scotland",
 "page": "scotland-outlook.html",
 "meta": {
-"updated": "2026-12-09",
+"updated": "2026-12-10",
 "data_to": "mortality to Oct 2026, lice reports to 2026-11-16",
 "next": "November mortality report"
 },
@@ -132,7 +132,147 @@
 "A buyer or new lender could change its harvest timing: small in tonnes, but in the same premium segment as Faroese salmon."
 ]
 ],
-"sections": [],
+"sections": [
+{
+"title": "Harvest seen from farm registers and wellboats, thousand tonnes gutted",
+"cols": [
+"Quarter",
+"Mowi est.",
+"Mowi reported",
+"SSF est.",
+"SSF reported"
+],
+"rows": [
+[
+"2025 Q3",
+"18.3",
+"17.5",
+"6.7",
+""
+],
+[
+"2025 Q4",
+"14.2",
+"12.5",
+"5.8",
+""
+],
+[
+"2026 Q1",
+"25.0",
+"20.5",
+"6.3",
+"5.4"
+],
+[
+"2026 Q2",
+"20.7",
+"26.5",
+"8.3",
+"8.1"
+],
+[
+"2026 Q3",
+"8.2",
+"11.6",
+"11.3",
+"13.0"
+],
+[
+"2026 Q4 (so far)",
+"6.4",
+"",
+"3.9",
+""
+]
+],
+"note": "Average error in a blind test against the harvest each farmer published: Mowi 21 %, SSF 11 %. The current quarter only counts farms already emptied or with trips seen: a floor, not a forecast. Wellboat positions arrive about four days late and some boats are missed. Cooke publishes no Scottish harvest, so it cannot be checked. Each finished cycle = licensed capacity x the farmer's usual share harvested (from SEPA biomass), spread over the months when wellboat trips from the farm to a harvest plant are seen, otherwise around the month the farm was emptied (weekly lice reports). Scaled to the harvest each farmer publishes. Error = blind test, each year fitted on the years before."
+},
+{
+"title": "Farms being harvested now (wellboat trips to a plant, last five weeks)",
+"cols": [
+"Farmer",
+"Farm",
+"trips",
+"licence kt"
+],
+"rows": [
+[
+"Mowi",
+"Loch Harport",
+"5",
+"2.0"
+],
+[
+"Mowi",
+"Kingairloch",
+"4",
+"1.4"
+],
+[
+"Mowi",
+"Scalpay",
+"4",
+"2.5"
+],
+[
+"Mowi",
+"Loch Duich",
+"2",
+"2.5"
+],
+[
+"Mowi",
+"Seaforth",
+"2",
+"2.1"
+],
+[
+"Mowi",
+"Invasion Bay",
+"1",
+"1.7"
+],
+[
+"SSF",
+"Easter Score Holms",
+"4",
+"3.9"
+],
+[
+"SSF",
+"Swarta Skerry, Dury Voe",
+"4",
+"2.0"
+],
+[
+"SSF",
+"Holms Geo",
+"3",
+"1.2"
+],
+[
+"SSF",
+"Slocka Ronas Voe",
+"3",
+"1.5"
+],
+[
+"SSF",
+"Bight of Bellister, Dury Voe",
+"3",
+"1.9"
+],
+[
+"SSF",
+"North Voe",
+"2",
+"1.9"
+]
+],
+"note": "Wellboat positions to 2026-12-06; lice reports to 2026-11-16."
+}
+],
 "links": [
 [
 "Full outlook by farmer",

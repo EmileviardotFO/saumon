@@ -548,6 +548,35 @@ def canada():
             'method': 'Level: Statistics Canada production, carried forward by exports. Short term: exports by province of origin (Statistics Canada) and US imports at the border (US Census), both about five weeks after the month. British Columbia farms: licences, monthly mortality, lice and treatments by farm from the federal fisheries department, five months late. East coast: provincial registers and disease notices; no monthly harvest or mortality by farm is published there, so exports are the only monthly measure.'}
 
 
+def gb_harvest_model():
+    """Ecosse : recolte par trimestre vue des registres et des wellboats (data/scotland_harvest_model.json), fermiers fiables seulement."""
+    try:
+        M = L('scotland_harvest_model.json')
+    except Exception as e:  # noqa: BLE001
+        print('ATTENTION modele de recolte Ecosse illisible :', repr(e)[:100]); return []
+    F = {c: r for c, r in M['farmers'].items() if r.get('reliable')}
+    if not F:
+        return []
+    sh = {'Scottish Sea Farms': 'SSF'}; cur = M['meta']['current_quarter']
+    qs = sorted({q[0] for r in F.values() for q in r['quarters']})[-6:]
+    f1 = lambda v: '' if v is None else f'{v:.1f}'
+    rows = []
+    for q in qs:
+        row = [q.replace('-', ' ') + (' (so far)' if q == cur else '')]
+        for c, r in F.items():
+            d = {x[0]: x for x in r['quarters']}.get(q, [q, None, None]); row += [f1(d[1]), f1(d[2])]
+        rows.append(row)
+    cols = ['Quarter'] + [x for c in F for x in (f'{sh.get(c, c)} est.', f'{sh.get(c, c)} reported')]
+    err = ', '.join(f"{sh.get(c, c)} {r['mean_error_pct']} %" for c, r in F.items())
+    out = [{'title': 'Harvest seen from farm registers and wellboats, thousand tonnes gutted', 'cols': cols, 'rows': rows,
+            'note': f"Average error in a blind test against the harvest each farmer published: {err}. {M['meta']['limits']} {M['meta']['method']}"}]
+    now = [[c and sh.get(c, c), x[0], str(x[1]), f"{x[2] / 1000:.1f}"] for c, r in F.items() for x in r['in_harvest_now'][:6]]
+    if now:
+        out.append({'title': 'Farms being harvested now (wellboat trips to a plant, last five weeks)', 'cols': ['Farmer', 'Farm', 'trips', 'licence kt'],
+                    'rows': now, 'note': f"Wellboat positions to {M['meta']['trips_to']}; lice reports to {M['meta']['lice_last_week']}."})
+    return out
+
+
 def scotland():
     S = L('scotland_outlook.json'); F = S['farmers']; Y = S['meta']['year']; y0, y1 = str(Y), str(Y + 1)
     t0 = sum(f['rows'][y0]['t_est'] for f in F.values()) / 1000; t1 = sum(f['rows'][y1]['t_est'] for f in F.values()) / 1000
@@ -562,7 +591,7 @@ def scotland():
             'tiles': [['Next two months', f'{tp:.0f} kt', f'{tl:.0f} kt if like last year'], [f"Q{list(F.values())[0]['next_q']['q'][-1]} {list(F.values())[0]['next_q']['q'][:4]}", f'{nq:.0f} kt', sg(pc(nq, nql))]],
             'summary': S['summary'][:6],
             'charts': [{'title': 'Next two months, thousand tonnes gutted', 'series': [['same two months last year', '#c9d6cd'], ['ready farms at the usual pace', '#0d5a44'], ["if mortality and early harvests repeat last year's", '#e8a13a']], 'groups': g}],
-            'last_year': [], 'drivers': S['drivers'], 'sections': [],
+            'last_year': [], 'drivers': S['drivers'], 'sections': gb_harvest_model(),
             'links': [['Full outlook by farmer', 'scotland-outlook.html'], ['Mortality by farm', 'scotland-mortality.html'], ['Stocking and cycles', 'scotland-cycles.html']], 'method': S['meta']['method'],
             '_two': [ta, tp, tl]}
 
