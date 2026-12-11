@@ -27,10 +27,17 @@ jobs:
           python3 scripts/build_faroe_wellboats.py || true
           python3 scripts/build_canada_wellboats.py || true
           python3 scripts/build_scotland_gfw.py
+      - name: Voyages ferme -> usine en Ecosse (une fois par semaine)
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          GGLOBALFISHING_KEY: ${{ secrets.GGLOBALFISHING_KEY }}
+          GFW_TOKEN: ${{ secrets.GFW_TOKEN }}
+        run: python3 scripts/fetch_gb_wellboat_trips.py
       - name: Enregistrer
         run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
-          git add data/scotland_gfw_raw.json data/scotland_gfw.json data/faroe_wellboats.json data/canada_wellboats.json
+          git add data/scotland_gfw_raw.json data/scotland_gfw.json data/scotland_wellboat_trips.json data/faroe_wellboats.json data/canada_wellboats.json
           if git diff --staged --quiet; then echo "Aucun changement."; else
             git commit -q -m "Ecosse wellboats GFW ($(date -u +%Y-%m-%d))"
             for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done; fi
