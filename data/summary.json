@@ -1,15 +1,15 @@
 {
  "meta": {
-  "built": "2026-12-10T05:49+00:00",
+  "built": "2026-12-11T00:40+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
- "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA and Israel are flat or down.",
+ "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
  "signals": [
   {
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
    "value": "+3.5 °C",
-   "text": "Niño 3.4 index (week of 2026-12-02); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: El Niño continues to strengthen, with a strong-to-very strong El Niño likely through January-March 2027 (remaining greater than a 79% chance).",
+   "text": "Niño 3.4 index (week of 2026-12-02); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.55
@@ -40,6 +40,15 @@
    "effect": "supports",
    "tab": "genmap",
    "score": 1.8
+  },
+  {
+   "basin": "Chile · Subpesca",
+   "title": "New rules on ISA",
+   "value": "2 documents",
+   "text": "Subpesca, 2026-12-10: RES. EX. Nº: DN - 03073/2026 Declara Zonificación en la Categoría de Zona Infectada por el Virus de la Anemia Infecciosa del Salmón (ISAV) El Área De Influencia Del Centro de Cultivo Luchín, Cód. 110930, en el Registro N.",
+   "effect": "watch",
+   "tab": "disease",
+   "score": 1.5
   },
   {
    "basin": "Chile",
@@ -79,7 +88,7 @@
   }
  ],
  "supply": {
-  "world": 5.9,
+  "world": 5.8,
   "world_next": -0.0,
   "world_kt": 2910,
   "basins": [
@@ -89,7 +98,7 @@
    ],
    [
     "Canada",
-    14.2
+    13.5
    ],
    [
     "Faroe Islands",
@@ -114,7 +123,7 @@
   ]
  },
  "demand": {
-  "world": 7.5,
+  "world": 7.6,
   "to": 202610,
   "markets": [
    [
@@ -131,11 +140,15 @@
    ],
    [
     "EU",
-    8.0
+    8.1
    ],
    [
     "Thailand",
     6.6
+   ],
+   [
+    "Israel",
+    5.4
    ],
    [
     "Canada",
@@ -144,10 +157,6 @@
    [
     "USA",
     1.2
-   ],
-   [
-    "Israel",
-    -0.6
    ]
   ]
  },
@@ -219,8 +228,8 @@
   },
   {
    "basin": "Canada",
-   "v2026": 92.6,
-   "chg2026": 14.2,
+   "v2026": 92.0,
+   "chg2026": 13.5,
    "chg2027": 0.1,
    "lo": -6.9,
    "hi": 5.1,
@@ -433,11 +442,11 @@
  },
  "news": [
   {
-   "date": "2026-12-02",
-   "title": "Venta de Salmones Blumar al holding Agrosuper se concretaría el segundo trimestre de 2027",
-   "url": "https://www.salmonexpert.cl/adquisicion-agrosuper-aranceles/venta-de-salmones-blumar-al-holding-agrosuper-se-concretaria-el-segundo-trimestre-de-2027/2218915",
+   "date": "2026-12-10",
+   "title": "Salmones Antártica-Yadran se encamina a tercer año consecutivo con 100% certificación ASC",
+   "url": "https://www.salmonexpert.cl/asc-certificacion-japon/salmones-antartica-yadran-se-encamina-a-tercer-ano-consecutivo-con-100-certificacion-asc/2222894",
    "source": "salmonexpert.cl",
-   "n_sources": 3,
+   "n_sources": 2,
    "basins": [
     "CL"
    ],
@@ -447,18 +456,46 @@
    "lang": "es"
   },
   {
-   "date": "2026-12-02",
-   "title": "First Nations warn Carney government to stay the course on open-net fish farm ban",
-   "url": "https://pentictonwesternnews.com/2026/12/02/first-nations-warn-carney-government-to-stay-the-course-on-open-net-fish-farm-ban/",
-   "source": "Penticton Western News",
-   "n_sources": 3,
+   "date": "2026-12-10",
+   "title": "118 jobs lost as Norway salmon processor goes bankrupt",
+   "url": "https://www.fishfarmingexpert.com/norway-processing-salmon/118-jobs-lost-as-norway-salmon-processor-goes-bankrupt/2223048",
+   "source": "fishfarmingexpert.com",
+   "n_sources": 2,
    "basins": [
-    "global"
+    "NO"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "en"
+  },
+  {
+   "date": "2026-12-10",
+   "title": "Hardest skattetrykk for mindre, norskeide oppdrettere: – Bør bekymre flere",
+   "url": "https://ilaks.no/hardest-skattetrykk-for-mindre-norskeide-oppdrettere-bor-bekymre-flere/?mtm_campaign=feed_click&mtm_kwd=hardest-skattetrykk-for-mindre-norskeide-oppdrettere-bor-bekymre-flere&mtm_source=RSS2&mtm_medium=feed",
+   "source": "ilaks.no",
+   "n_sources": 2,
+   "basins": [
+    "NO"
    ],
    "themes": [
     "regulation"
    ],
-   "lang": "en"
+   "lang": "no"
+  },
+  {
+   "date": "2026-12-10",
+   "title": "Se hvem av oppdretterne som betalte grunnrenteskatt",
+   "url": "https://ilaks.no/se-hvem-av-oppdretterne-som-betalte-grunnrenteskatt/?mtm_campaign=feed_click&mtm_kwd=se-hvem-av-oppdretterne-som-betalte-grunnrenteskatt&mtm_source=RSS2&mtm_medium=feed",
+   "source": "ilaks.no",
+   "n_sources": 2,
+   "basins": [
+    "NO"
+   ],
+   "themes": [
+    "regulation"
+   ],
+   "lang": "no"
   },
   {
    "date": "2026-12-09",
@@ -504,46 +541,18 @@
    "lang": "en"
   },
   {
-   "date": "2026-12-04",
-   "title": "Mowi og Salmar til topps i ny kåring",
-   "url": "https://www.kyst.no/mowi-salmar/mowi-og-salmar-far-toppkarakter-i-ny-karing/2220775",
-   "source": "kyst.no",
+   "date": "2026-12-03",
+   "title": "El bienestar del salmón no empieza cuando se detecta la enfermedad... comienza mucho antes",
+   "url": "https://www.salmonexpert.cl/bienestar-bienestar-animal-estres-ambiental/el-bienestar-del-salmon-no-empieza-cuando-se-detecta-la-enfermedad-comienza-mucho-antes/2219825",
+   "source": "salmonexpert.cl",
    "n_sources": 2,
    "basins": [
-    "NO"
+    "CL"
    ],
    "themes": [
-    "companies"
+    "biology"
    ],
-   "lang": "no"
-  },
-  {
-   "date": "2026-12-04",
-   "title": "Mowi and SalMar receive top marks in new sustainability chart",
-   "url": "https://www.fishfarmingexpert.com/mowi-salmar/mowi-and-salmar-receive-top-marks-in-new-sustainability-chart/2220835",
-   "source": "fishfarmingexpert.com",
-   "n_sources": 2,
-   "basins": [
-    "NO"
-   ],
-   "themes": [
-    "companies"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-04",
-   "title": "Norway salmon spot prices climb for fourth week in a row",
-   "url": "https://www.undercurrentnews.com/2026/12/04/norway-salmon-spot-prices-climb-for-fourth-week-in-a-row/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "NO"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "en"
+   "lang": "es"
   }
  ],
  "week": {
@@ -654,7 +663,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202440": 11.702,
+   "202440": 11.6925,
    "202441": 11.7321,
    "202442": 11.7998,
    "202443": 11.8297,
@@ -768,38 +777,38 @@
    "202647": 10.6239,
    "202648": 10.7289,
    "202649": 10.7019,
-   "202650": 10.7142
+   "202650": 10.6976
   }
  },
  "mainnews": [
   {
    "kind": "story",
-   "title": "Bakkafrost Scotland managing director Ian Laister steps down with immediate effect.",
-   "text": "Ian Laister has stepped down with immediate effect as managing director of Bakkafrost Scotland, having led the business since March 2021. Group CEO Regin Jacobsen has taken direct control of the Scottish business, which lost DKK 683 million (EUR 91.4 million) in the 21 months to September on Bakkafrost's operational EBIT measure.",
-   "src": "9 articles · 12-09",
-   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPaWRnX3U0ZVgxUEQ0ejlMN2JvT2IyVHg1Qk5GV0VOeXphVXZpZDdrcTJLY3BOVkdZdUw2THBHa1NYVHlQU3JIYjlOZlNEbmUtbHFwUTN5eDRVQTRIeHJBaExxUHFIQVNMUWhILW1DblE4b0lQamV5bHNlbW5fRWdjdzZiZmxzUks2TFlOQ0xvcjFnWjgtNFhmbmVkMHp0NmdSM0o5cy1qb2F1YzhWaUNIS3NjR0tqcUozZ3c?oc=5",
+   "title": "Bakkafrost Scotland chief quits with immediate effect as Jacobsen takes direct control",
+   "text": "9 articles since 12-04; latest: Why Bakkafrost's Faroese playbook is struggling in Scotland (IntraFish).",
+   "src": "9 articles · 12-10",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOczNpNVlLQ2ZOci1UZ0t2X1JJMkdDanJYTWhuMEhPaWhqcDhjaDhEc1NmNmFRMFdRQnJJUUMwLVpwRllPZ0t5MDJ4T1VNb1JCV1VYbVlMT1BORkJ6R0VlbmtsdXRmM2RjY1NEc1JpaExKUGdFUFhvdmVrOGNQRHpQazk0bi1PNnQyR0twdWdneHFJRVJVT3dtby1uakl5Y3RtcnRzS1UwNUYtUXFf?oc=5",
    "basin": "FO",
    "who": "Bakkafrost",
    "n": 9
   },
   {
    "kind": "story",
-   "title": "Norwegian salmon spot prices rise for a fourth week, reaching their highest since early summer.",
-   "text": "Prices have climbed for several consecutive weeks, with Norway's price at its highest since early summer. Volumes remained steady, and US wholesale prices rose for a third week as the Oslo rally lifted replacement costs. Arctic Securities says a Christmas rally in the salmon price has now started.",
-   "src": "6 articles · 12-09",
-   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNWW1id2hWbUFQTUx3dDNhd0xSZlVRamZnSnVDbkpMNWp5NnI4R1N1QV84dTNLRjgyM0hFejR5cW03eEdSSkpnTVBRZUpHa0JIWkdpTGd2YXlhMnVVOWtSdVFQUE1pMGRZdFc2WUJwdm92YXJuZm9BMXIza3pKQndUWDhVaDI5QWQtaUV3MG1NNU9wdHJCUmNlSnluemFVcldtZWdHZlNVcTJhWkRhTlFn?oc=5",
+   "title": "Mowi: aims to supply all its Scottish salmon farms with eggs from its own breeding stock",
+   "text": "7 articles since 12-04; latest: Nok et år uten grunnrenteskatt for Mowi og Salmar (+) (Fiskeribladet).",
+   "src": "7 articles · 12-10",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQUUxGSDdxMlF0RGJtZzhEcnI2RDZxcVBHalhsS05raUZRaHpscldvcmZkaWtNM0FuTnpNWDh1Ul9qTFMtUGI2TTNTZG1RZG52enRBWHJBUGVEX2FlMGwyY3FGdXZ5WWhycG9rX0w3elBlNHR5OW5RVVQwM1hzRWZfd2Z0YXYxbnltZmRLUGVVUmp2U1NnRm4yMmV5Z0w5bDA?oc=5",
    "basin": "NO",
-   "who": "Sector",
-   "n": 6
+   "who": "Mowi",
+   "n": 7
   },
   {
    "kind": "story",
-   "title": "Scottish Parliament censures Salmon Scotland for lobbying law breach.",
-   "text": "Holyrood has confirmed a censure of Salmon Scotland for failing to register a meeting with an MSP. Reports describe it as the first censure of its kind by the Parliament, and The Herald has explained the antibiotics issue behind the case.",
-   "src": "5 articles · 12-06",
-   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOTE1rZ3BQQXAwTFo2N2xfbzlDcnRPNHg1S2xwMmVJbVZ1MDZhNVV0emQybnZkZUZvWkxFOHFZak5WQUM4UXNCcnpSeWlmWHhuN09pZmVnZzZfLWdXM3NBTHNxWGhEV3ZERjV5Ukh3QUFqbnpJNTI3aTBMUFRMaVd6YVJyNTdVcVZYTENLd254c1Z0UEllTVo3Z0huNS1qVWNuR2tWNk9wVQ?oc=5",
-   "basin": "GB",
-   "who": "Salmon Scotland",
+   "title": "Camanchaca e IP San Sebastián sellan alianza estratégica para conectar formación técnico-profesional",
+   "text": "5 articles since 12-03; latest: Camanchaca stock: nine-month revenue rises 4% to USD 685 million (AD HOC NEWS).",
+   "src": "5 articles · 12-07",
+   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOX1N6M3NyM2Q3YmZzMDJxYktfVVV4QjRJeWs0RU9mbk83NHhIa2N5MzhGalZsRV8zZ0FDUjM3UEZtRzN1TzJQdEhCNElhNGF6Z2hNYk1NaFNFNFJDTmJlN1FYZE1JTDhaWDZlM3pQa0U1MDYzdU9KS3BLZEQxSXNJYVQ0ejBHMjl1cmFXQzNlUVZ3MldpOFZfT0JqUExQR2pFaGpXbGZaSEdSZ01sTEtTakhnNzZUOUZUdS1yRUdn?oc=5",
+   "basin": "CL",
+   "who": "Camanchaca",
    "n": 5
   }
  ],
@@ -814,8 +823,8 @@
   {
    "k": "us",
    "label": "US imports",
-   "when": "Sep 2026",
-   "text": "37.2 kt (+4 %); CL +3 %, NO +15 %, CA −33 %",
+   "when": "Oct 2026",
+   "text": "42.1 kt (+16 %); CL +11 %, NO +42 %, CA −16 %",
    "tab": "usa"
   },
   {
