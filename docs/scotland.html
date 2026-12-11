@@ -83,6 +83,7 @@ details[open] .chev{transform:rotate(180deg)}
   <a class="on" href="#"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/></svg>Scotland</a>
   <a href="scotland-mortality.html"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Mortality</a>
   <a href="scotland-cycles.html"><svg viewBox="0 0 24 24"><path d="M12 3v6M8 7l4 4 4-4M4 14c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2M4 19c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2"/></svg>Cycles</a>
+  <a href="scotland-map.html"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</a>
 </nav>
 <script>
 (function () {
@@ -140,6 +141,7 @@ details[open] .chev{transform:rotate(180deg)}
     // ---------- sous-pages
     const T = (href, nm, sb, nw) => `<a class="card tile" href="${href}"><div style="min-width:0"><div class="nm">${nm}${nw ? '<span class="new">new</span>' : '<span class="old">classic</span>'}</div><div class="sb">${sb}</div></div><div class="go">›</div></a>`;
     document.getElementById('right').innerHTML = `<div class="sec">Go deeper</div>` +
+      T('scotland-map.html', 'Map: farms, hatcheries, plants', 'Every site, mortality by farm and by zone 2022–2026, reported causes', 1) +
       T('scotland-mortality.html', 'Mortality by farm', `Monthly losses farm by farmer, rankings, history since 2002 · to ${M[+lm.slice(4) - 1]}`, 1) +
       T('scotland-outlook.html', 'Harvest outlook by farmer', `2027 projection built on the farms, with the reasons · ${M[+lm.slice(4) - 1]} update`, 1) +
       T('scotland-cycles.html', 'Stocking, harvest &amp; boats', `Fish at sea by age, stockings, farms emptied, wellboat visits · to ${dD(lw)}`, 1) +

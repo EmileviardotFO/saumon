@@ -135,7 +135,7 @@ const URLS = ['../data/canada_facilities.json', 'https://raw.githubusercontent.c
   const gray = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, maxNativeZoom: 15, attribution: 'Tiles © Esri' }).addTo(MAP);
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, attribution: 'Imagery © Esri' });
   L.control.layers({ 'Map': gray, 'Satellite': sat }, null, { position: 'topright', collapsed: false }).addTo(MAP);
-  document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' ' + e(DATA.meta.note) + ' <a href="production.html#canada">Canada page</a>';
+  document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' ' + e(DATA.meta.note) + ' <a href="production.html#canada">Canada page</a> · <a href="scotland-map.html">Scotland map</a>';
   bar(); draw();
 })();
 </script>

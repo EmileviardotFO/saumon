@@ -119,7 +119,7 @@ def gb_mortality():
                        ['A year earlier', f'{fmt(last, 2)} %', ym_label(prev)],
                        ['Emptied / stocked', f"{mo.get('emptied', 0)} / {mo.get('stocked', 0)}", 'farms this month']],
                 summary=summary, charts=charts, sections=sections,
-                links=[['Mortality by farm', 'scotland-mortality.html'], ['Scotland outlook', 'scotland-outlook.html']],
+                links=[['Mortality by farm', 'scotland-mortality.html'], ['Map: farms, hatcheries, plants', 'scotland-map.html'], ['Scotland outlook', 'scotland-outlook.html']],
                 method=f"{M['meta'].get('note', '')} Source: {M['meta'].get('source', '')}.",
                 intro='Each month, every Scottish farm reports the share of its fish that died. Above about 2 % in a '
                       'month is a bad month; above 5 % a farm is in serious trouble. Fewer fish surviving means less '
@@ -272,7 +272,7 @@ def ca_wellboats():
     prov = {'BC': 'British Columbia', 'NB': 'New Brunswick', 'NL': 'Newfoundland', 'NS': 'Nova Scotia'}
     v = wellboat_view('ca_wellboats', 'Canada · Wellboats', 'outlook.html?b=ca', W,
                       lambda k: prov.get(k.split('|')[0], k.split('|')[0]), 'wellboat trips', 'Province')
-    v['links'] = [['Canada outlook', 'outlook.html?b=ca']]
+    v['links'] = [['Canada outlook', 'outlook.html?b=ca'], ['Map: farms, hatcheries, plants, ports', 'canada-map.html']]
     return v
 
 
