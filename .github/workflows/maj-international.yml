@@ -159,6 +159,10 @@ jobs:
       continue-on-error: true
       timeout-minutes: 10
       run: pip install -q pdfplumber && python3 scripts/build_canada_atlantic.py
+    - name: Canada - releve des etablissements pour la carte (fermes, ecloseries, usines, ports)
+      continue-on-error: true
+      timeout-minutes: 5
+      run: python3 scripts/build_canada_facilities.py
     - name: Canada atlantique - alerte si nouvelle AIS ou nouvelle condition au Nouveau-Brunswick
       continue-on-error: true
       env:
