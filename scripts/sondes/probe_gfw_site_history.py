@@ -42,7 +42,8 @@ B = 'https://gateway.api.globalfishingwatch.org/v3/4wings/report'
 START, END = dt.date(2023, 1, 1), dt.date.today() - dt.timedelta(days=5)
 BUDGET = 52 * 60
 T0 = time.time()
-FO_PLANTS = (('Glyvrar / Toftir (usine)', 62.092, -6.74), ('Vagur (usine)', 61.472, -6.807))
+# Glyvrar : quai de l'usine Bakkafrost (l'ancien point, 62.092 / -6.74, etait le port de Toftir, 4 km au sud : livraisons manquees)
+FO_PLANTS = (('Glyvrar (usine Bakkafrost)', 62.133, -6.722), ('Toftir / Runavik (port)', 62.092, -6.74), ('Vagur (usine)', 61.472, -6.807))
 
 
 def sites_fo():
@@ -75,6 +76,18 @@ def sites_ports():
     return S
 
 
+def sites_gbplants():
+    """Ecosse : usines et stations d'abattage absentes de la liste des agrements (fichier tenu a la main)."""
+    S = []
+    try:
+        M = json.load(open(ROOT / 'data' / 'scotland_facilities_manual.json', encoding='utf-8'))
+        for x in M.get('plants', []):
+            S.append(('GB', 'station', x['name'], x.get('co', ''), 'approx.', x['lat'], x['lon'], 0, 2 * P.D))
+    except Exception as e:  # noqa: BLE001
+        print('ATTENTION Ecosse : fichier des usines illisible,', str(e)[:120])
+    return S
+
+
 def sites_grid():
     """Quadrillage de la cote sud de Terre-Neuve (baie d'Espoir, baie de Fortune, baie de Plaisance)."""
     S, d = [], 0.1
@@ -100,6 +113,10 @@ def site_list(zone):
         S = sites_ports()
     elif zone == 'grid':
         S = sites_grid()
+    elif zone == 'gbplants':
+        S = sites_gbplants()
+    elif zone == 'foplants':
+        S = [x for x in sites_fo() if x[1] == 'station']
     else:
         raise SystemExit(f'zone inconnue : {zone}')
     return [tuple(x) + (P.D,) if len(x) == 8 else tuple(x) for x in S]

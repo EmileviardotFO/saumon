@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       zones:
-        description: "Zones, separees par des virgules (ports, grid, nl, gb, bc, fo)"
+        description: "Zones, separees par des virgules (ports, grid, gbplants, foplants, nl, gb, bc, fo)"
         required: true
         default: 'ports,grid'
 
@@ -32,6 +32,8 @@ jobs:
           - {zone: ports, part: '1/1', tag: ports-1}
           - {zone: grid, part: '1/2', tag: grid-1}
           - {zone: grid, part: '2/2', tag: grid-2}
+          - {zone: gbplants, part: '1/1', tag: gbplants-1}
+          - {zone: foplants, part: '1/1', tag: foplants-1}
           - {zone: nl, part: '1/3', tag: nl-1}
           - {zone: nl, part: '2/3', tag: nl-2}
           - {zone: nl, part: '3/3', tag: nl-3}
