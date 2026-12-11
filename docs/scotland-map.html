@@ -108,6 +108,22 @@ function fit() {
   const P = DATA.sites.filter(s => s.kind === 'farm' && s.active !== 'No' && (state.zone === 'all' || s.region === state.zone));
   if (P.length) MAP.fitBounds([[Math.min(...P.map(s => s.lat)) - .05, Math.min(...P.map(s => s.lon)) - .1], [Math.max(...P.map(s => s.lat)) + .05, Math.max(...P.map(s => s.lon)) + .1]]);
 }
+function agg(F) {                       // meme bilan que les zones, calcule ici pour un fermier (liste de fermes)
+  const o = {};
+  ['2022', '2023', '2024', '2025'].forEach(y => {
+    let t = 0, b = 0, n = 0; const c = {};
+    F.forEach(f => { const m = f.mort && f.mort[y]; if (m) { t += m.t; b += m.bio; if (m.bio > 0) n++; } (f.causes && f.causes[y] || []).forEach(([k, v]) => c[k] = (c[k] || 0) + v); });
+    if (b > 0 || Object.keys(c).length) o[y] = { t: Math.round(t), bio: Math.round(b), pct: b >= 200 ? Math.round(1000 * t / b) / 10 : null, farms: n, causes: Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4) };
+  });
+  const ss = y => F.filter(f => f.ss && f.ss[y]).map(f => f.ss[y].same_months), a = ss('2025'), b = ss('2026'), mean = v => v.reduce((x, y) => x + y, 0) / v.length;
+  const c26 = {}; F.forEach(f => (f.causes && f.causes['2026'] || []).forEach(([k, v]) => c26[k] = (c26[k] || 0) + v));
+  const cz = Object.entries(c26).sort((x, y) => y[1] - x[1]).slice(0, 4);
+  if (a.length >= 2 && b.length >= 2 && mean(a) > 0) {
+    const r = mean(b) / mean(a);
+    o['2026'] = { est: true, pct: o['2025'] && o['2025'].pct != null ? Math.round(10 * o['2025'].pct * r) / 10 : null, ss25: Math.round(10 * mean(a)) / 10, ss26: Math.round(10 * mean(b)) / 10, farms: b.length, vs25: Math.round(100 * (r - 1)), causes: cz };
+  } else if (cz.length) o['2026'] = { causes: cz };
+  return o;
+}
 function zones() {
   const Z = DATA.zones, y = state.year, R = Object.keys(Z.region).sort((a, b) => ((Z.region[b][y] || {}).pct || 0) - ((Z.region[a][y] || {}).pct || 0));
   const block = (name, v, sub) => {
@@ -116,16 +132,22 @@ function zones() {
       `<div class="pm">${!v[y] ? 'no return' : v[y].est ? `Estimate: monthly losses ${v[y].vs25 >= 0 ? '+' : ''}${v[y].vs25} % on 2025 over the same months (${v[y].ss26} % of fish against ${v[y].ss25} %) · about ${v[y].farms} farms reporting` : y === '2026' ? 'not enough monthly reports for an estimate' : `${v[y].t.toLocaleString('en')} t dead of ${v[y].bio.toLocaleString('en')} t average biomass · ${v[y].farms} farms`}</div>` +
       (sub ? '' : bars(YEARS.map(k => [yl(k), v[k] && v[k].pct != null ? v[k].pct : null]), yl(y))) + (cz ? `<div class="pm" style="margin-top:3px">Causes (fish reported)<br>${cz}</div>` : '') + '</div>';
   };
-  let h = `<h2>Mortality by zone, ${yl(y)}</h2><div class="pm">Dead fish removed in the year, % of average biomass (SEPA). ${y === '2025' ? 'Late 2025 returns may still be revised. ' : ''}${y === '2026' ? 'SEPA has not published 2026: estimate from the Salmon Scotland monthly reports, January to ' + new Date(2026, DATA.meta.est26.months.length - 1, 1).toLocaleString('en', { month: 'long' }) + '. ' : ''}Tap a zone to zoom and list its management areas.</div>`;
+  const co = state.co, mine = DATA.sites.filter(s => s.kind === 'farm' && s.co === co);
+  const zr = r => co === 'all' ? Z.region[r] : agg(mine.filter(s => s.region === r)), za = a => co === 'all' ? Z.area[a] : agg(mine.filter(s => s.area === a));
+  if (co !== 'all') R.sort((a, b) => ((zr(b)[y] || {}).pct || -1) - ((zr(a)[y] || {}).pct || -1));
+  let h = `<h2>${co === 'all' ? 'Mortality by zone' : e(co) + ' · mortality'}, ${yl(y)}</h2><div class="pm">Dead fish removed in the year, % of average biomass (SEPA). ${y === '2025' ? 'Late 2025 returns may still be revised. ' : ''}${y === '2026' ? 'SEPA has not published 2026: estimate from the Salmon Scotland monthly reports, January to ' + new Date(2026, DATA.meta.est26.months.length - 1, 1).toLocaleString('en', { month: 'long' }) + '. ' : ''}Tap a zone to zoom and list its management areas.</div>`;
+  if (co !== 'all') h += block(co + ' · all Scotland', agg(mine)).replace('class="zn"', 'class="zn" style="cursor:default"').replace(/data-z="[^"]*"/, '');
   R.forEach(r => {
-    h += block(r, Z.region[r]);
+    const v = zr(r);
+    if (co !== 'all' && !mine.some(s => s.region === r && s.active !== 'No')) { h += `<div class="zn" style="opacity:.35;cursor:default"><span class="big">–</span><b>${e(r)}</b><div class="pm">${e(co)} has no active farm here</div></div>`; return; }
+    h += block(r, v);
     if (state.zone === r) {
-      const A = [...new Set(DATA.sites.filter(s => s.kind === 'farm' && s.region === r && s.area).map(s => s.area))].filter(a => Z.area[a] && Z.area[a][y] && Z.area[a][y].pct != null).sort((a, b) => (Z.area[b][y].pct || 0) - (Z.area[a][y].pct || 0));
-      h += A.map(a => block(a, Z.area[a], true)).join('');
+      const A = [...new Set(DATA.sites.filter(s => s.kind === 'farm' && s.region === r && s.area && (co === 'all' || s.co === co)).map(s => s.area))].map(a => [a, za(a) || {}]).filter(([a, w]) => w[y] && w[y].pct != null).sort((a, b) => b[1][y].pct - a[1][y].pct);
+      h += A.map(([a, w]) => block(a, w, true)).join('');
     }
   });
   const el = document.getElementById('zones'); el.innerHTML = h;
-  el.querySelectorAll('.zn').forEach(d => d.onclick = () => { state.zone = state.zone === d.dataset.z ? 'all' : d.dataset.z; bar(); draw(); fit(); zones(); });
+  el.querySelectorAll('.zn[data-z]').forEach(d => d.onclick = () => { state.zone = state.zone === d.dataset.z ? 'all' : d.dataset.z; bar(); draw(); fit(); zones(); });
 }
 function bar() {
   const act = x => !(state.active && x.active === 'No');
@@ -142,7 +164,7 @@ function bar() {
   document.querySelectorAll('#bar button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; state.off.has(k) ? state.off.delete(k) : state.off.add(k); bar(); draw(); });
   document.querySelectorAll('#bar button[data-y]').forEach(b => b.onclick = () => { state.year = b.dataset.y; bar(); draw(); zones(); });
   document.querySelectorAll('#rz button').forEach(b => b.onclick = () => { state.zone = b.dataset.z; bar(); draw(); fit(); zones(); });
-  document.querySelectorAll('#rf button').forEach(b => b.onclick = () => { state.co = b.dataset.c; bar(); draw(); });
+  document.querySelectorAll('#rf button').forEach(b => b.onclick = () => { state.co = b.dataset.c; bar(); draw(); zones(); });
   document.getElementById('act').onclick = () => { state.active = !state.active; bar(); draw(); };
   document.getElementById('bym').onclick = () => { state.bym = !state.bym; bar(); draw(); };
 }
@@ -154,7 +176,7 @@ const URLS = ['../data/scotland_register.json', 'https://raw.githubusercontent.c
   const gray = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, maxNativeZoom: 15, attribution: 'Tiles © Esri' }).addTo(MAP);
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, attribution: 'Imagery © Esri' });
   L.control.layers({ 'Map': gray, 'Satellite': sat }, null, { position: 'topright', collapsed: false }).addTo(MAP);
-  document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' <span class="nt">' + e(DATA.meta.note) + '</span> <a href="scotland-mortality.html">Scotland mortality page</a>';
+  document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' <span class="nt">' + e(DATA.meta.note) + '</span> <a href="scotland.html">Scotland</a> · <a href="scotland-mortality.html">Mortality by farm</a>';
   bar(); draw(); fit(); zones();
 })();
 </script>
