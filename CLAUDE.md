@@ -91,6 +91,13 @@ le nouveau site n'est pas validé.
   La recherche d'un pays ou d'un mois y mène (bouton et touche Entrée).
 - Logo du site : `docs/site/logo.png`, l'icône verte de l'app (dépôt saumonios, `AppIcon.png`).
 
+## Recolte en Ecosse vue des registres et des wellboats
+
+`build_scotland_harvest_model.py` : chaque cycle termine (releves de poux) = capacite SEPA x part habituelle du fermier,
+reparti sur les mois ou l'on voit des voyages ferme -> usine (`data/scotland_wellboat_trips.json`, collecte chaque semaine
+par `fetch_gb_wellboat_trips.py`), cale sur les recoltes publiees (`data/scotland_harvest_manual.json`, a completer a la
+main chaque trimestre). Publie seulement pour les fermiers dont le test a l'aveugle tient (Mowi, Scottish Sea Farms).
+
 ## Workflows GitHub Actions
 
 ~33 workflows dans `.github/workflows/`. Conventions à reprendre pour tout nouveau workflow :

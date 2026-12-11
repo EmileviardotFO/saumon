@@ -1,0 +1,11 @@
+{
+ "meta": {"updated": "2026-12-11", "unit": "thousand tonnes gutted (HOG / GWT)", "note": "Hand-kept. Quarterly harvest in Scotland published by each farmer (trading updates and quarterly reports). Scottish Sea Farms on a 100 % basis. Add each new quarter when it is published."},
+ "farmers": {
+  "Mowi": {"q": {"2024-Q1": 14.5, "2024-Q2": 19.591, "2025-Q1": 17.656, "2025-Q2": 24.199, "2025-Q3": 17.5, "2025-Q4": 12.5, "2026-Q1": 20.5, "2026-Q2": 26.5, "2026-Q3": 11.615},
+           "src": "Mowi quarterly trading updates (fishfarmingexpert.com, salmonbusiness.com)"},
+  "Scottish Sea Farms": {"q": {"2025-Q2": 11.641, "2026-Q1": 5.4, "2026-Q2": 8.144, "2026-Q3": 13.0},
+           "src": "Lerøy and SalMar quarterly reports (salmonbusiness.com, fishfarmingexpert.com)"},
+  "Bakkafrost Scotland": {"q": {"2023-Q2": 7.343, "2023-Q3": 4.1, "2024-Q1": 7.263, "2024-Q2": 11.4, "2024-Q3": 5.411, "2024-Q4": 3.84, "2025-Q2": 7.034, "2025-Q4": 4.579, "2026-Q1": 6.2, "2026-Q2": 3.2, "2026-Q3": 4.5},
+           "src": "Bakkafrost trading updates (cision, euronext)"}
+ }
+}
