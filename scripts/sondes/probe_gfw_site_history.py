@@ -43,7 +43,11 @@ START, END = dt.date(2023, 1, 1), dt.date.today() - dt.timedelta(days=5)
 BUDGET = 52 * 60
 T0 = time.time()
 # Glyvrar : quai de l'usine Bakkafrost (l'ancien point, 62.092 / -6.74, etait le port de Toftir, 4 km au sud : livraisons manquees)
-FO_PLANTS = (('Glyvrar (usine Bakkafrost)', 62.133, -6.722), ('Toftir / Runavik (port)', 62.092, -6.74), ('Vagur (usine)', 61.472, -6.807))
+# Bakkafrost abat a Glyvrar et a Vagur (Suduroy) ; Kollafjordur et Klaksvik sont d'anciens abattoirs, gardes pour verifier.
+# Suduroy elargi : tout le port de Vagur et Tvoroyri (Trongisvagsfjordur), ou peuvent decharger les fermes de Hov, Hvalba et Tvoroyri.
+FO_PLANTS = (('Glyvrar (usine Bakkafrost)', 62.133, -6.722), ('Toftir / Runavik (port)', 62.092, -6.74),
+             ('Vagur (usine)', 61.472, -6.807), ('Vagur (port, est)', 61.475, -6.79), ('Tvoroyri (port)', 61.556, -6.81),
+             ('Kollafjordur (ancien abattoir)', 62.115, -6.905), ('Klaksvik (ancien abattoir)', 62.228, -6.585))
 
 
 def sites_fo():
