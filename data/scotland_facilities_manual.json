@@ -1,0 +1,13 @@
+{
+ "meta": {"updated": "2026-12-11", "note": "Hand-kept. Harvest and processing sites of the salmon farmers that the Food Standards Scotland list does not bring out (closed, mothballed or filed under another name). Positions are approximate (pier or estate), status and dates from the trade press."},
+ "plants": [
+  {"name": "Scottish Sea Farms, South Shian", "co": "Scottish Sea Farms", "town": "South Shian, Loch Creran, Argyll", "sub": "harvest / primary processing", "status": "active: processes the fish of the mainland farms", "lat": 56.527, "lon": -5.386, "src": "https://scottishseafarms.com/about-us/our-farms/"},
+  {"name": "Scottish Sea Farms, Scalloway (Blacksness Pier)", "co": "Scottish Sea Farms", "town": "Scalloway, Shetland", "sub": "harvest / primary processing", "status": "hub for Shetland and Orkney until the end of 2023; processing moved to Lerwick, kept as back-up at peak volumes", "lat": 60.134, "lon": -1.277, "src": "https://www.shetnews.co.uk/2024/03/01/scottish-sea-farms-move-lerwick/"},
+  {"name": "Bakkafrost Scotland, Arnish harvest station", "co": "Bakkafrost Scotland", "town": "Arnish, Stornoway, Isle of Lewis", "sub": "harvest station", "status": "mothballed since mid-2024 with the Marybank plant (little or no activity announced for about 18 months)", "lat": 58.193, "lon": -6.372, "src": "https://thefishsite.com/articles/bakkafrost-scotland-confirms-closures"},
+  {"name": "Bakkafrost Scotland, Marybank", "co": "Bakkafrost Scotland", "town": "Marybank, Stornoway, Isle of Lewis", "sub": "processing", "status": "mothballed since mid-2024; fed by the Arnish harvest station", "lat": 58.217, "lon": -6.413, "src": "https://thefishsite.com/articles/bakkafrost-scotland-confirms-closures"}
+ ],
+ "notes": {
+  "Ardyne": "Bakkafrost harvest station for the southern farms; the fish go on by road to the Cairndow plant (no boat calls at Cairndow).",
+  "Lerwick": "Scottish Sea Farms, Gremista: main Northern Isles plant since the refit completed at the end of 2023 (capacity doubled to 50,000 t a year)."
+ }
+}

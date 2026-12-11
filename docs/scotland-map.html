@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scotland · farms, hatcheries, plants and mortality · Salmon Outlook</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#ebe4d6; --card:rgba(251,247,239,.96); --line:#dbd0bd; --ink:#16241f; --mut:#5f6b64; --green:#0d5a44; --bar:#0d5a44; --bar2:#d5d8d0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1a16; --card:rgba(22,34,29,.96); --line:#2a3a33; --ink:#e9efe9; --mut:#9aa8a0; --bar:#4fb596; --bar2:#3a4a43; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 Inter, system-ui, -apple-system, sans-serif; }
+  #wrap { display: flex; flex-direction: column; height: 100%; }
+  header { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); background: var(--card); }
+  h1 { margin: 0; font: 600 17px/1.2 "Inter Tight", Inter, system-ui, sans-serif; }
+  #sub { color: var(--mut); font-size: 12px; margin-top: 2px; }
+  .row { display: flex; gap: 6px; margin-top: 7px; overflow-x: auto; white-space: nowrap; align-items: center; scrollbar-width: none; }
+  .row::-webkit-scrollbar { display: none; }
+  .row > span.lb { color: var(--mut); font-size: 11.5px; min-width: 44px; }
+  .chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .chip.off { opacity: .4; } .chip.on { background: var(--green); color: #fff; border-color: var(--green); }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; } .chip i.sq { border-radius: 2px; }
+  #main { flex: 1; display: flex; min-height: 0; }
+  #map { flex: 1; min-height: 280px; }
+  #zones { width: 380px; overflow-y: auto; border-left: 1px solid var(--line); background: var(--card); padding: 10px 12px; }
+  @media (max-width: 800px) { #main { flex-direction: column; } #zones { width: auto; max-height: 42%; border-left: 0; border-top: 1px solid var(--line); } }
+  #zones h2 { margin: 0 0 2px; font: 600 14px/1.2 "Inter Tight", Inter, sans-serif; }
+  .zn { padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .zn b { font-weight: 600; } .zn .big { float: right; font: 600 14px "Inter Tight", Inter, sans-serif; }
+  .bars { display: grid; grid-template-columns: 40px 1fr 46px; gap: 2px 6px; align-items: center; font-size: 11.5px; margin-top: 4px; }
+  .bars span.b { height: 9px; border-radius: 2px; background: var(--bar2); } .bars span.b.cur { background: var(--bar); }
+  .bars span.v { text-align: right; } .pm { color: #5f6b64; font-size: 12px; } #zones .pm { color: var(--mut); }
+  .sub { margin: 4px 0 0 10px; }
+  .leaflet-popup-content { font: 13px/1.45 Inter, system-ui, sans-serif; margin: 10px 12px; min-width: 230px; }
+  .leaflet-popup-content .bars span.b { background: #d5d8d0; } .leaflet-popup-content .bars span.b.cur { background: #0d5a44; }
+  .ph { display: block; width: 100%; max-width: 280px; aspect-ratio: 26/15; object-fit: cover; border-radius: 8px; margin: 7px 0 3px; background: #d5d8d0; }
+  .mk { display: block; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  #foot { padding: 6px 14px; font-size: 11.5px; color: var(--mut); border-top: 1px solid var(--line); background: var(--card); }
+  #foot a { color: var(--green); }
+  @media (max-width: 800px) { #foot .nt { display: none; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>Scotland · salmon farms, hatcheries, plants and mortality</h1>
+    <div id="sub">Loading…</div>
+    <div class="row" id="rz"></div>
+    <div class="row" id="rf"></div>
+    <div class="row" id="bar"></div>
+  </header>
+  <div id="main"><div id="map"></div><div id="zones"></div></div>
+  <div id="foot"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// Carte des etablissements d'Ecosse et mortalite par ferme et par zone (data/scotland_register.json <- scripts/build_scotland_register.py)
+const KINDS = [['farm', 'Sea farm', '#2f7ea8', 'dot', 9], ['hatchery', 'Hatchery / smolt / freshwater', '#8a4fc9', 'dot', 9], ['plant', 'Harvest / processing plant', '#16241f', 'sq', 13]];
+const CLS = [[10, '#3aa35c', 'under 10 %'], [20, '#e3b23c', '10–20 %'], [35, '#e8891a', '20–35 %'], [1e9, '#d1432f', 'over 35 %']];
+const YEARS = ['2022', '2023', '2024', '2025', '2026'];
+const pct = (s, y) => y === '2026' ? (s.est26 ? s.est26.pct : null) : (s.mort && s.mort[y] ? s.mort[y].pct : null);
+const yl = y => y === '2026' ? '2026e' : y;
+const state = { off: new Set(), co: 'all', zone: 'all', active: true, year: '2026', bym: true }, layers = {}; let MAP = null, DATA = null;
+const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(n);
+const mcol = p => p == null ? '#9aa39d' : CLS.find(c => p < c[0])[1];
+function icon(s) {
+  const [, , col, shape, sz] = KINDS.find(x => x[0] === s.kind);
+  const c = s.kind === 'farm' && state.bym ? mcol(pct(s, state.year)) : col;
+  const st = `width:${sz}px;height:${sz}px;background:${c};` + (shape === 'dot' ? 'border-radius:50%;' : 'border-radius:2px;');
+  return L.divIcon({ className: '', html: `<span class="mk" style="${st}"></span>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
+}
+function bars(rows, cur) {              // rows : [libelle, valeur en %, texte a droite]
+  const mx = Math.max(40, ...rows.map(r => r[1] || 0));
+  return '<div class="bars">' + rows.map(r => `<span>${e(r[0])}</span><span class="b${r[0] === cur ? ' cur' : ''}" style="width:${r[1] == null ? 0 : Math.max(2, 100 * r[1] / mx)}%"></span><span class="v">${r[1] == null ? '–' : r[1].toFixed(0) + ' %'}</span>`).join('') + '</div>';
+}
+function aerial(s) {
+  const w = 0.006, h = w * Math.cos(s.lat * Math.PI / 180) * 15 / 26;
+  return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=' + [s.lon - w, s.lat - h, s.lon + w, s.lat + h].map(v => v.toFixed(5)).join(',') + '&bboxSR=4326&imageSR=3857&size=520,300&format=jpg&f=image';
+}
+function popup(s) {
+  const lab = KINDS.find(x => x[0] === s.kind)[1];
+  let h = `<b>${e(s.name)}</b><br><span class="pm">${e(lab)}${s.sub ? ' · ' + e(s.sub) : ''}${s.co && s.co !== 'Other' ? ' · ' + e(s.co) : ''}</span>`;
+  if (s.kind !== 'farm') return h + `<img class="ph" loading="lazy" alt="" src="${e(aerial(s))}" onerror="this.remove()"><span class="pm">Aerial view, Esri World Imagery</span>` +
+    (s.approx ? ' <span class="pm">(approximate position)</span>' : '') + (s.id ? `<br>Approval: ${e(s.id)}` : '') + (s.status ? `<br>${e(cap(s.status))}` : '') + (s.town ? `<br>${e(s.town)}` : '') + (s.activities ? `<br><span class="pm">${e(s.activities)}</span>` : '') + (s.active ? `<br>Producing in the last 3 years: ${e(s.active)}` : '');
+  h += `<br>${e(s.id)} · ${e(s.area || s.region)}${s.water ? ' · ' + e(s.water) : ''}` + (s.active === 'No' ? '<br><span class="pm">Not producing in the last 3 years.</span>' : '');
+  if (s.mort || s.est26) {
+    h += `<br><b style="display:block;margin-top:6px">Dead fish removed, % of average biomass (SEPA)</b>` + bars(YEARS.map(y => [yl(y), pct(s, y)]), yl(state.year)) +
+      `<span class="pm">${YEARS.filter(y => s.mort && s.mort[y]).map(y => `${y}: ${s.mort[y].t} t of ${s.mort[y].bio} t`).join(' · ')}` +
+      (s.est26 ? `${s.mort ? '<br>' : ''}2026e: estimate from ${s.est26.months} monthly reports (Salmon Scotland), not a SEPA figure` : '') + '</span>';
+  } else h += '<br><span class="pm">No SEPA return matched to this site since 2022.</span>';
+  if (s.ss) h += `<br><b style="display:block;margin-top:6px">Sum of monthly losses, % of fish (Salmon Scotland)</b>` +
+    Object.entries(s.ss).map(([y, v]) => `${y}: ${v.sum_pct} % over ${v.months} months${v.causes.length ? ' · ' + e(v.causes.join(', ')) : ''}`).join('<br>');
+  if (s.causes) h += `<br><b style="display:block;margin-top:6px">Reported causes (fish, Fish Health Inspectorate)</b>` +
+    Object.entries(s.causes).map(([y, c]) => `${y}: ${c.map(([k, n]) => e(cap(k)) + ' ' + fmt(n)).join(', ')}`).join('<br>');
+  return h;
+}
+const shown = s => !(state.off.has(s.kind) || (state.co !== 'all' && s.co !== state.co) || (state.zone !== 'all' && s.kind === 'farm' && s.region !== state.zone) || (state.active && s.active === 'No'));
+function draw() {
+  KINDS.forEach(([k]) => { if (layers[k]) MAP.removeLayer(layers[k]); layers[k] = L.layerGroup(); });
+  let n = 0;
+  DATA.sites.forEach(s => { if (!shown(s)) return; L.marker([s.lat, s.lon], { icon: icon(s), zIndexOffset: s.kind === 'farm' ? 0 : 500 }).bindPopup(() => popup(s), { maxWidth: 310 }).addTo(layers[s.kind]); n++; });
+  KINDS.forEach(([k]) => layers[k].addTo(MAP));
+  document.getElementById('sub').textContent = `${n} sites shown · built ${DATA.meta.built} · tap a farm for its mortality by year and the reported causes`;
+}
+function fit() {
+  const P = DATA.sites.filter(s => s.kind === 'farm' && s.active !== 'No' && (state.zone === 'all' || s.region === state.zone));
+  if (P.length) MAP.fitBounds([[Math.min(...P.map(s => s.lat)) - .05, Math.min(...P.map(s => s.lon)) - .1], [Math.max(...P.map(s => s.lat)) + .05, Math.max(...P.map(s => s.lon)) + .1]]);
+}
+function zones() {
+  const Z = DATA.zones, y = state.year, R = Object.keys(Z.region).sort((a, b) => ((Z.region[b][y] || {}).pct || 0) - ((Z.region[a][y] || {}).pct || 0));
+  const block = (name, v, sub) => {
+    const cz = (y === '2026' ? ['2025', '2026'] : [y, String(+y + 1)]).filter(k => v[k] && v[k].causes.length).map(k => `${k}: ${v[k].causes.slice(0, 3).map(([c, n]) => e(cap(c)) + ' ' + fmt(n)).join(', ')}`).join('<br>');
+    return `<div class="${sub ? 'sub' : 'zn'}" ${sub ? '' : `data-z="${e(name)}"`}><span class="big">${v[y] && v[y].pct != null ? v[y].pct.toFixed(0) + ' %' : '–'}</span><b>${e(name)}</b>` +
+      `<div class="pm">${!v[y] ? 'no return' : v[y].est ? `Estimate: monthly losses ${v[y].vs25 >= 0 ? '+' : ''}${v[y].vs25} % on 2025 over the same months (${v[y].ss26} % of fish against ${v[y].ss25} %) · about ${v[y].farms} farms reporting` : y === '2026' ? 'not enough monthly reports for an estimate' : `${v[y].t.toLocaleString('en')} t dead of ${v[y].bio.toLocaleString('en')} t average biomass · ${v[y].farms} farms`}</div>` +
+      (sub ? '' : bars(YEARS.map(k => [yl(k), v[k] && v[k].pct != null ? v[k].pct : null]), yl(y))) + (cz ? `<div class="pm" style="margin-top:3px">Causes (fish reported)<br>${cz}</div>` : '') + '</div>';
+  };
+  let h = `<h2>Mortality by zone, ${yl(y)}</h2><div class="pm">Dead fish removed in the year, % of average biomass (SEPA). ${y === '2025' ? 'Late 2025 returns may still be revised. ' : ''}${y === '2026' ? 'SEPA has not published 2026: estimate from the Salmon Scotland monthly reports, January to ' + new Date(2026, DATA.meta.est26.months.length - 1, 1).toLocaleString('en', { month: 'long' }) + '. ' : ''}Tap a zone to zoom and list its management areas.</div>`;
+  R.forEach(r => {
+    h += block(r, Z.region[r]);
+    if (state.zone === r) {
+      const A = [...new Set(DATA.sites.filter(s => s.kind === 'farm' && s.region === r && s.area).map(s => s.area))].filter(a => Z.area[a] && Z.area[a][y] && Z.area[a][y].pct != null).sort((a, b) => (Z.area[b][y].pct || 0) - (Z.area[a][y].pct || 0));
+      h += A.map(a => block(a, Z.area[a], true)).join('');
+    }
+  });
+  const el = document.getElementById('zones'); el.innerHTML = h;
+  el.querySelectorAll('.zn').forEach(d => d.onclick = () => { state.zone = state.zone === d.dataset.z ? 'all' : d.dataset.z; bar(); draw(); fit(); zones(); });
+}
+function bar() {
+  const act = x => !(state.active && x.active === 'No');
+  const regs = Object.keys(DATA.zones.region).sort();
+  const cos = [...new Set(DATA.sites.filter(act).map(x => x.co))].filter(c => c && c !== 'Other').sort((a, b) => DATA.sites.filter(x => act(x) && x.co === b).length - DATA.sites.filter(x => act(x) && x.co === a).length).concat('Other');
+  document.getElementById('rz').innerHTML = '<span class="lb">Zoom</span>' + ['all'].concat(regs).map(k => `<button class="chip${state.zone === k ? ' on' : ''}" data-z="${e(k)}">${k === 'all' ? 'All Scotland' : e(k)}</button>`).join('');
+  document.getElementById('rf').innerHTML = '<span class="lb">Farmer</span>' + [['all', 'All']].concat(cos.map(c => [c, c])).map(([k, lab]) =>
+    `<button class="chip${state.co === k ? ' on' : ''}" data-c="${e(k)}">${e(lab)} (${DATA.sites.filter(x => act(x) && (k === 'all' || x.co === k)).length})</button>`).join('');
+  document.getElementById('bar').innerHTML = '<span class="lb">Show</span>' +
+    KINDS.map(([k, lab, col, shape]) => `<button class="chip${state.off.has(k) ? ' off' : ''}" data-k="${k}"><i class="${shape === 'dot' ? '' : shape}" style="background:${k === 'farm' && state.bym ? '#9aa39d' : col}"></i>${lab}</button>`).join('') +
+    `<button class="chip${state.active ? '' : ' off'}" id="act">Active only</button><button class="chip${state.bym ? ' on' : ''}" id="bym">Colour farms by mortality</button>` +
+    YEARS.map(y => `<button class="chip${state.year === y ? ' on' : ''}" data-y="${y}">${yl(y)}</button>`).join('') +
+    (state.bym ? CLS.map(c => `<span class="chip" style="cursor:default"><i style="background:${c[1]}"></i>${c[2]}</span>`).join('') + '<span class="chip" style="cursor:default"><i style="background:#9aa39d"></i>no return</span>' : '');
+  document.querySelectorAll('#bar button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; state.off.has(k) ? state.off.delete(k) : state.off.add(k); bar(); draw(); });
+  document.querySelectorAll('#bar button[data-y]').forEach(b => b.onclick = () => { state.year = b.dataset.y; bar(); draw(); zones(); });
+  document.querySelectorAll('#rz button').forEach(b => b.onclick = () => { state.zone = b.dataset.z; bar(); draw(); fit(); zones(); });
+  document.querySelectorAll('#rf button').forEach(b => b.onclick = () => { state.co = b.dataset.c; bar(); draw(); });
+  document.getElementById('act').onclick = () => { state.active = !state.active; bar(); draw(); };
+  document.getElementById('bym').onclick = () => { state.bym = !state.bym; bar(); draw(); };
+}
+const URLS = ['../data/scotland_register.json', 'https://raw.githubusercontent.com/EmileviardotFO/saumon/main/data/scotland_register.json'];
+(async () => {
+  for (const u of URLS) { try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { DATA = await r.json(); break; } } catch (err) { /* source suivante */ } }
+  if (!DATA) { document.getElementById('sub').textContent = 'Data not available (data/scotland_register.json).'; return; }
+  MAP = L.map('map', { scrollWheelZoom: true });
+  const gray = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, maxNativeZoom: 15, attribution: 'Tiles © Esri' }).addTo(MAP);
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, attribution: 'Imagery © Esri' });
+  L.control.layers({ 'Map': gray, 'Satellite': sat }, null, { position: 'topright', collapsed: false }).addTo(MAP);
+  document.getElementById('foot').innerHTML = e(DATA.meta.sources) + ' <span class="nt">' + e(DATA.meta.note) + '</span> <a href="scotland-mortality.html">Scotland mortality page</a>';
+  bar(); draw(); fit(); zones();
+})();
+</script>
+</body>
+</html>
