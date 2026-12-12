@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-12T03:23+00:00",
+  "built": "2026-12-12T23:22+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
@@ -35,11 +35,11 @@
   {
    "basin": "Norway",
    "title": "Fewer 6 kg+ than last year in Nov",
-   "value": "15.3 %",
+   "value": "15.4 %",
    "text": "of the harvest in 6 kg+ (16.9 % a year earlier), adjusted with harvest-boat visits: zone 11 27 → 23 %, zone 8 5 → 8 %.",
    "effect": "supports",
    "tab": "genmap",
-   "score": 1.8
+   "score": 1.75
   },
   {
    "basin": "Chile · Subpesca",
@@ -442,6 +442,21 @@
  },
  "news": [
   {
+   "date": "2026-12-10",
+   "title": "Nok et år uten grunnrenteskatt for Mowi og Salmar (+)",
+   "url": "https://www.fiskeribladet.no/havbruk/nok-et-ar-uten-grunnrenteskatt-for-mowi-og-salmar/2-1-2086900",
+   "source": "Fiskeribladet",
+   "n_sources": 3,
+   "basins": [
+    "NO"
+   ],
+   "themes": [
+    "regulation",
+    "companies"
+   ],
+   "lang": "no"
+  },
+  {
    "date": "2026-12-11",
    "title": "Norway salmon spot prices see downturn after midweek peak",
    "url": "https://www.undercurrentnews.com/2026/12/11/norway-salmon-spot-prices-see-downturn-after-midweek-peak/",
@@ -482,20 +497,6 @@
     "companies"
    ],
    "lang": "en"
-  },
-  {
-   "date": "2026-12-10",
-   "title": "Hardest skattetrykk for mindre, norskeide oppdrettere: – Bør bekymre flere",
-   "url": "https://ilaks.no/hardest-skattetrykk-for-mindre-norskeide-oppdrettere-bor-bekymre-flere/?mtm_campaign=feed_click&mtm_kwd=hardest-skattetrykk-for-mindre-norskeide-oppdrettere-bor-bekymre-flere&mtm_source=RSS2&mtm_medium=feed",
-   "source": "ilaks.no",
-   "n_sources": 2,
-   "basins": [
-    "NO"
-   ],
-   "themes": [
-    "regulation"
-   ],
-   "lang": "no"
   },
   {
    "date": "2026-12-09",
@@ -541,18 +542,18 @@
    "lang": "en"
   },
   {
-   "date": "2026-12-11",
-   "title": "AquaChile parent submits plans for $75M juvenile salmon rearing site",
-   "url": "https://www.intrafish.com/salmon/aquachile-parent-submits-plans-for-75m-juvenile-salmon-rearing-site/2-1-2087440",
-   "source": "IntraFish",
+   "date": "2026-12-12",
+   "title": "Fenómeno El Niño: trabajadores de fábricas de harina de pescado piden subvención de sueldos",
+   "url": "https://radiorsd.pe/noticias/fenomeno-el-nino-trabajadores-de-fabricas-de-harina-de-pescado-piden-subvencion-de-sueldos",
+   "source": "Radio RSD",
    "n_sources": 1,
    "basins": [
-    "CL"
+    "global"
    ],
    "themes": [
-    "companies"
+    "feed"
    ],
-   "lang": "en"
+   "lang": "es"
   }
  ],
  "week": {
@@ -627,8 +628,8 @@
   "bw": {
    "yw": 202649,
    "now": {
-    "lice": 0.15,
-    "t": 8.59,
+    "lice": 0.151,
+    "t": 8.6,
     "over_limit": 6.5
    },
    "prev": {
@@ -784,21 +785,11 @@
   {
    "kind": "story",
    "title": "Bakkafrost Scotland chief quits with immediate effect as Jacobsen takes direct control",
-   "text": "9 articles since 12-04; latest: Why Bakkafrost's Faroese playbook is struggling in Scotland (IntraFish).",
-   "src": "9 articles · 12-10",
+   "text": "8 articles since 12-08; latest: Why Bakkafrost's Faroese playbook is struggling in Scotland (IntraFish).",
+   "src": "8 articles · 12-10",
    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOczNpNVlLQ2ZOci1UZ0t2X1JJMkdDanJYTWhuMEhPaWhqcDhjaDhEc1NmNmFRMFdRQnJJUUMwLVpwRllPZ0t5MDJ4T1VNb1JCV1VYbVlMT1BORkJ6R0VlbmtsdXRmM2RjY1NEc1JpaExKUGdFUFhvdmVrOGNQRHpQazk0bi1PNnQyR0twdWdneHFJRVJVT3dtby1uakl5Y3RtcnRzS1UwNUYtUXFf?oc=5",
-   "basin": "FO",
+   "basin": "GB",
    "who": "Bakkafrost",
-   "n": 9
-  },
-  {
-   "kind": "story",
-   "title": "Mowi: aims to supply all its Scottish salmon farms with eggs from its own breeding stock",
-   "text": "8 articles since 12-04; latest: What's New - Building state-of-the art infrastructure to build resilience in Mowi salmon (Fish Farmer).",
-   "src": "8 articles · 12-11",
-   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQY3J3WE1ZNEFWQ1VZc1BkejJvX2lpRW9xdHdNYUdSeU1uc2FtZHNwOFB3QUt4Ym9nOGFHcG1hOUhfb2JBSEpCWXlVRGtMSlBocTY0TEVkTlJKWUV4cWhpQ2dGcGVqTVVDcWVDWm44REV3aXJSTzY4UHJZeU1WMjA1ZFpnLWd2MV9GcGN5aEhiUlJtakdVMFlSclNTcjVhSTBXMENKQldMak95YUFpYl9xVzNQYVFacDJVOXBsVQ?oc=5",
-   "basin": "NO",
-   "who": "Mowi",
    "n": 8
   },
   {
@@ -810,6 +801,16 @@
    "basin": "GB",
    "who": "Cooke",
    "n": 4
+  },
+  {
+   "kind": "story",
+   "title": "Presidenta ejecutiva del Consejo del Salmón, Loreto Seguel, es reconocida entre las 100 Mujeres Líderes 2026",
+   "text": "3 articles since 12-07; latest: Presidenta ejecutiva del Consejo del Salmón es elegida entre las 100 Mujeres Líderes de Chile (Diario De Puerto Montt).",
+   "src": "3 articles · 12-08",
+   "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNQkpmWVVkOEtfaFM4dko3QlVnaEhZUU16Ukp1cXlYRkNZUzI4UzdaTF8yMXRIaHphMDJ3enBWRWJvZWZLU3BNdENxR01FM3VJbnJ2TlVGZU9jY3BFNHdrbW5iZE1qckRPNHVldkZ4ZXlFa1ExLVNjTUxuOG04cWEzZnVSa0hfbXdnQlAzOUxiRXF0Wk5td3ZuaTc4WlVFaFRxVlNKVE4yeGFTYVl4bWZzNmxHcE5JcGdNb2ZlR0E0cDdnLTZPUWF2VXFqUU5hSlBseXdRZ3hwYkhONEVWWE5CVU9pWUxJdmpoZF96ZmNfNUE?oc=5",
+   "basin": "CL",
+   "who": "Sector",
+   "n": 3
   }
  ],
  "monthly": [
