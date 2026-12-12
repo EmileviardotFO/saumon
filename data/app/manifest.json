@@ -1,6 +1,6 @@
 {
  "version": 3,
- "built": "2026-12-11",
+ "built": "2026-12-12",
  "categories": [
   {
    "id": "home",
@@ -172,6 +172,12 @@
      "file": "app/gb_stocking.json"
     },
     {
+     "id": "gb_smolts",
+     "title": "Smolts",
+     "icon": "drop.fill",
+     "file": "app/gb_smolts.json"
+    },
+    {
      "id": "gb_wellboats",
      "title": "Wellboats",
      "icon": "ferry.fill",
@@ -182,12 +188,6 @@
      "title": "Sea temp.",
      "icon": "thermometer.medium",
      "file": "app/temp_gb.json"
-    },
-    {
-     "id": "news_gb",
-     "title": "News",
-     "icon": "newspaper.fill",
-     "file": "app/news_gb.json"
     }
    ]
   },

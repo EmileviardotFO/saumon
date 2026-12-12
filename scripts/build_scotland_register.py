@@ -10,9 +10,8 @@ Pour chaque ferme, la mortalite des dernieres annees, sans melanger les mesures 
   - SEPA (declarations mensuelles, farming/donnees_gb/se_monthly_reports.csv) : tonnes de poissons morts retires
     et biomasse moyenne, par annee ; site SEPA rattache a la ferme par la position (moins de 1 km) ;
   - Salmon Scotland (data/scotland_mortality.json) : somme des pertes mensuelles en % du nombre de poissons, 2025-2026 ;
-  - 2026 (SEPA pas encore publie) : estimation dans l'unite SEPA a partir de Salmon Scotland. Par zone : SEPA 2025 x
-    (pertes Salmon Scotland 2026 / 2025 sur les memes mois). Par ferme : pertes 2026 x coefficient de passage cale sur
-    2025 (SEPA / Salmon Scotland, fermes ayant les deux) x mise a l'annee (annee 2025 entiere / memes mois de 2025) ;
+  - 2026 (SEPA pas encore publie) : aucune estimation. Seulement l'observe a ce jour (« 2026 so far ») dans la mesure
+    Salmon Scotland : somme des pertes mensuelles des mois de 2026 deja publies, comparee aux memes mois de 2025 ;
   - causes : evenements declares a la Fish Health Inspectorate (data/scotland_fhi.json), en nombre de poissons par cause,
     et cause citee par Salmon Scotland.
 Puis le meme bilan par region et par zone de gestion (Management Area).
@@ -149,12 +148,8 @@ def main():
                     a[2][x['cause'].strip().capitalize()] += 1
     except Exception as e:  # noqa: BLE001
         print('ATTENTION Salmon Scotland illisible :', repr(e)[:100])
-    # passage Salmon Scotland -> unite SEPA, cale sur 2025 ; fenetre = mois de 2026 deja publies
+    # 2026 a ce jour : fenetre = mois de 2026 deja publies par Salmon Scotland (aucune conversion, aucune mise a l'annee)
     win = sorted({mm for f in F.values() for mm in f.get('_ss', {}).get('2026', [0, 0, 0, {}])[3]})
-    cal = [(f['_y']['2025'][0], f['_y']['2025'][1], f['_ss']['2025'][0], sum(v for k, v in f['_ss']['2025'][3].items() if k in win))
-           for f in F.values() if f.get('_y', {}).get('2025', [0, 0])[1] >= 50 and f.get('_ss', {}).get('2025', [0, 0])[1] >= 6]
-    k_conv = (100 * sum(c[0] for c in cal) / sum(c[1] for c in cal)) / (sum(c[2] for c in cal) / len(cal)) if cal else None
-    k_year = sum(c[2] for c in cal) / sum(c[3] for c in cal) if cal and sum(c[3] for c in cal) else None
     zss = {'region': collections.defaultdict(lambda: {'2025': [0.0, 0], '2026': [0.0, 0]}), 'area': collections.defaultdict(lambda: {'2025': [0.0, 0], '2026': [0.0, 0]})}
     sites, zon = [], {'region': collections.defaultdict(dict), 'area': collections.defaultdict(dict)}
     for f in F.values():
@@ -164,9 +159,6 @@ def main():
                     for lvl in ('region', 'area'):
                         if f[lvl]:
                             zss[lvl][f[lvl]][y][0] += v; zss[lvl][f[lvl]][y][1] += 1
-        s26 = f.get('_ss', {}).get('2026')
-        if s26 and s26[1] >= 3 and k_conv and k_year:
-            f['est26'] = {'pct': round(s26[0] * k_conv * k_year, 1), 'months': s26[1]}
         mort = {}
         for y, (mt, bs, nb) in sorted(f.pop('_y', {}).items()):
             if bs > 0 or mt > 0:
@@ -216,23 +208,23 @@ def main():
             zones[lvl][name] = {y: {'t': round(v[0]), 'bio': round(v[1]), 'pct': round(100 * v[0] / v[1], 1) if v[1] >= 200 else None, 'farms': len(v[2]),
                                     'causes': [[k, n] for k, n in v[3].most_common(8)]} for y, v in sorted(Y.items()) if v[1] > 0 or v[3]}
             a, b = zss[lvl][name]['2025'], zss[lvl][name]['2026']
-            p25 = zones[lvl][name].get('2025', {}).get('pct')
             if a[1] >= 5 and b[1] >= 5 and a[0] > 0:
                 r25, r26 = a[0] / a[1], b[0] / b[1]           # perte mensuelle moyenne par ferme, memes mois
                 z = zones[lvl][name].setdefault('2026', {'causes': []})
-                z.update({'est': True, 'pct': round(p25 * r26 / r25, 1) if p25 is not None else None, 'ss25': round(r25 * len(win), 1), 'ss26': round(r26 * len(win), 1),
+                # observe seulement, dans la mesure Salmon Scotland : pas de 'pct' (mesure SEPA) pour 2026
+                z.update({'so_far': True, 'ss25': round(r25 * len(win), 1), 'ss26': round(r26 * len(win), 1),
                           'farms': round(b[1] / len(win)), 'vs25': round(100 * (r26 / r25 - 1))})
     n = collections.Counter(s['kind'] for s in sites)
     sm = json.load(open(D('scotland_sepa.json'), encoding='utf-8'))['meta']
     json.dump({'meta': {'built': dt.date.today().isoformat(), 'counts': dict(n), 'sepa_last_complete_month': sm.get('last_complete_month'),
                         'salmon_scotland_last_month': last_ss, 'sepa_sites': n_sepa, 'sepa_matched': n_ok,
-                        'est26': {'months': win, 'k_sepa_per_ss': round(k_conv, 2) if k_conv else None, 'k_year': round(k_year, 2) if k_year else None, 'farms_calibration': len(cal)},
+                        'so_far26': {'months': win},
                         'sources': 'Scottish Government aquaculture site register; SEPA monthly fish farm returns; Fish Health Inspectorate mortality events; '
                                    'Salmon Scotland monthly mortality reports; Food Standards Scotland approved establishments.',
                         'note': 'SEPA: tonnes of dead fish removed in the year, as % of the average biomass on site (12-month average, empty months counted '
-                                'as zero). Salmon Scotland: sum of the monthly losses in % of the number of fish, a different measure. 2026 is an estimate in the SEPA '
-                                'measure, from the Salmon Scotland monthly reports: by zone, SEPA 2025 x (2026 losses / 2025 losses over the same months); by farm, '
-                                '2026 losses x the 2025 ratio between the two measures, scaled to a full year. '
+                                'as zero). Salmon Scotland: sum of the monthly losses in % of the number of fish, a different measure. 2026 so far: no SEPA return is '
+                                'published yet for 2026 and nothing is estimated; the figure is the sum of the Salmon Scotland monthly losses over the months of 2026 '
+                                'already published, next to the same months of 2025. It cannot be compared with the yearly SEPA figures. '
                                 'Causes: fish reported to the Fish Health Inspectorate above the weekly thresholds, so small losses are not in it.'},
                'zones': zones, 'sites': sites}, open(D('scotland_register.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('scotland_register.json :', dict(n), '| sites SEPA rattaches', n_ok, 'sur', n_sepa)

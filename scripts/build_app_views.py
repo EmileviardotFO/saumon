@@ -126,6 +126,95 @@ def gb_mortality():
                       'salmon to sell a few months later.')
 
 
+# ---------------------------------------------------------------- Ecosse : smolts
+
+def gb_smolts():
+    """Smolts en Ecosse : mesure (enquete annuelle), annonce (producteurs), a ce jour (fermes remises en eau), puis
+    la recolte que ces smolts laissent attendre. Donnees : scripts/build_scotland_smolts.py."""
+    S = load('scotland_smolts.json')
+    M, A, F, B = S['measured'], S['announced'], S['so_far'], S['forecast']
+    ys = M['years']; y, yp = ys[-1], ys[-2]
+    tot, totp = M['total'][-1], M['total'][-2]
+    s1, sh = M['by_type']['S1'], M['by_type']['S½']
+    zones = sorted(M['by_zone'], key=lambda z: -(M['by_zone'][z][-1] or 0))
+    surv = [(yy, v) for yy, v in zip(ys, M['survival_national']) if v is not None]
+    fy = sorted(B['years'])
+    sg = lambda a, b: '–' if pct(a, b) is None else f'{pct(a, b):+.1f}'
+    err = B['backtest']['error_pct']
+    lw = (F or {}).get('to_week') or ''
+    try:
+        d = dt.date.fromisoformat(lw); lw = f'{d.day} {MONTHS[d.month - 1]} {d.year}'
+    except ValueError:
+        pass
+    tiles = [[f'Survival, {surv[-1][0]} smolts', f'{fmt(surv[-1][1])} %', f'{fmt(surv[-2][1])} % for {surv[-2][0]}'],
+             [f'S1 smolts, {y}', f'{fmt(s1[-1])} m', f'{fmt(s1[-2])} m in {yp}']]
+    if A.get('to_sea'):
+        k = sorted(A['to_sea'])[0]
+        tiles.append([f'Announced for {k}', f"{fmt(A['to_sea'][k])} m", 'producers, not measured'])
+    if F:
+        tiles.append([f"{F['year']} so far, farms stocked", str(F['farms'][1]), f"{F['farms'][0]} same weeks of {F['year'] - 1}"])
+    summary = [f'{fmt(tot)} million smolts were put to sea in {y}, {sg(tot, totp)} % on {yp} ({fmt(totp)} million). '
+               f'S1 smolts, stocked in spring, went from {fmt(s1[-2])} to {fmt(s1[-1])} million; S½ smolts, stocked in autumn, '
+               + (f'stayed at {fmt(sh[-1])} million.' if r(sh[-2]) == r(sh[-1]) else f'from {fmt(sh[-2])} to {fmt(sh[-1])} million.'),
+               f'{fmt(surv[-1][1])} % of the smolts put to sea in {surv[-1][0]} were harvested. It was {fmt(surv[0][1])} % for the '
+               f'{surv[0][0]} smolts: more smolts do not mean more harvest when fewer survive.']
+    if F:
+        summary.append(f"{F['year']} so far: {F['farms'][1]} farms stocked up to the week of {lw}, with a licence capacity of "
+                       f"{fmt(F['capacity_kt'][1])} kt, against {F['farms'][0]} farms and {fmt(F['capacity_kt'][0])} kt over the same weeks of "
+                       f"{F['year'] - 1} ({sg(F['capacity_kt'][1], F['capacity_kt'][0])} %). Observed; no number of smolts is derived from it.")
+    charts = [{'title': 'Smolts put to sea by type, million (measured, yearly survey)', 'series': [['S½ (autumn)', LAST], ['S1 (spring)', CUR]],
+               'groups': [{'label': str(yy), 'vals': [sh[i], s1[i]]} for i, yy in enumerate(ys)]},
+              {'title': f'Smolts put to sea by zone, million (measured)', 'series': [[str(yp), LAST], [str(y), CUR]],
+               'groups': [{'label': z, 'vals': [M['by_zone'][z][-2], M['by_zone'][z][-1]]} for z in zones]},
+              {'title': 'Share of each year class harvested, % of the smolts put to sea (measured)', 'series': [['Survival', CUR]],
+               'groups': [{'label': str(yy), 'vals': [v]} for yy, v in surv], 'note': 'Known two years after stocking. It also carries culls and escapes.'}]
+    if F:
+        charts.append({'title': f"{F['year']} so far: licence capacity of the farms stocked, thousand tonnes (observed)",
+                       'series': [[f"{F['year'] - 1}, same weeks", LAST], [f"{F['year']} so far", CUR]],
+                       'groups': [{'label': x['co'], 'vals': x['capacity_kt']} for x in F['by_farmer'] if max(x['capacity_kt']) > 0]})
+    sections = [{'title': 'Survival by zone, % of the smolts harvested', 'cols': ['Zone'] + [str(yy) for yy, _ in surv[-5:]],
+                 'rows': [[z] + [fmt(M['survival'][z][ys.index(yy)]) for yy, _ in surv[-5:]] for z in zones],
+                 'note': 'Measured by the yearly survey, by year the smolts were put to sea.'}]
+    ann = []
+    for k, v in sorted((A.get('to_sea') or {}).items()):
+        ann.append([k, 'Smolts to be put to sea, Scotland', f'{fmt(v)} m', 'Producers, yearly survey'])
+    for k, v in sorted((A.get('production') or {}).items()):
+        ann.append([k, 'Smolts to be produced, Scotland', f'{fmt(v)} m', 'Producers, yearly survey'])
+    for k, v in sorted((A.get('bakkafrost_scotland') or {}).items()):
+        ann.append([k, 'Bakkafrost Scotland smolts', f"{fmt(v.get('million'))} m at {fmt(v.get('avg_g'), 0)} g", 'Company reports'])
+    if ann:
+        sections.append({'title': 'Announced, not measured', 'cols': ['Year', 'What', 'Figure', 'Who says so'], 'rows': ann, 'note': A.get('note', '')})
+    if fy:
+        act = B.get('actual', {})
+        rows = [[k, fmt(B['years'][k]['central'] / 1000), f"{fmt(B['years'][k]['low'] / 1000)} to {fmt(B['years'][k]['high'] / 1000)}",
+                 'measured' if B['years'][k]['smolts_basis'] == 'measured' else 'announced'] for k in fy]
+        off = B.get('official_estimate') or {}
+        note = (f"Thousand tonnes live weight. Last harvest measured: {fmt(act[max(act)] / 1000)} kt in {max(act)}. " if act else '') + \
+               (f"Producers' own estimate for {sorted(off)[0]}: {fmt(off[sorted(off)[0]] / 1000)} kt. " if off else '') + \
+               f"Blind test over {len(B['backtest']['rows'])} years: average error {fmt(err.get('same_year'))} % for the current year and " \
+               f"{fmt(err.get('year_ahead'))} % a year ahead, against {fmt(err.get('naive'))} % for simply repeating the last known harvest. " \
+               'Counting smolts alone does not beat that: survival moves too much from one year class to the next.'
+        sections.append({'title': 'What these smolts would give at recent survival', 'cols': ['Harvest year', 'Central, kt', 'Range, kt', 'Smolts'],
+                         'rows': rows, 'note': note})
+        bt = B['backtest']['rows']
+        charts.append({'title': 'Blind test: harvest computed from the smolts against the real harvest, thousand tonnes live weight',
+                       'series': [['From smolts, same year', LAST], ['Real harvest', CUR]],
+                       'groups': [{'label': str(x['year']), 'vals': [r(x['same_year'] / 1000), r(x['actual'] / 1000)]} for x in bt],
+                       'note': 'Each year recomputed with only what was published at the time.'})
+    return view('gb_smolts', 'Scotland · Smolts', 'scotland-cycles.html', S['meta'].get('built', TODAY),
+                f"survey {S['meta']['survey_year']}" + (f', lice reports to {lw}' if lw else ''), S['meta'].get('next', ''),
+                {'label': f'Smolts put to sea in {y}, million (measured)', 'value': tot, 'change': pct(tot, totp), 'cur': totp, 'cur_label': str(yp)},
+                tiles=tiles, summary=summary, charts=charts, sections=sections,
+                drivers=[['watch', 'Survival decides', f'The {surv[-1][0]} smolts survived at {fmt(surv[-1][1])} %, the {surv[-2][0]} ones at {fmt(surv[-2][1])} %. '
+                          'A warm autumn takes a large part of a year class, whatever the number stocked.'],
+                         ['watch', 'Where the smolts went', 'Zones do not survive alike: see the table by zone. More smolts in a weak zone add less harvest.']],
+                links=[['Stocking and cycles', 'scotland-cycles.html'], ['Scotland outlook', 'scotland-outlook.html'], ['Map: farms, hatcheries, plants', 'scotland-map.html']],
+                method=B.get('method', '') + ' ' + B.get('limits', '') + ' ' + (F or {}).get('note', ''),
+                intro='Smolts are the young salmon put into sea farms. They are counted once a year by the official survey, by type and by zone. '
+                      'S1 smolts are about a year old and go to sea in spring; S½ smolts are about six months old and go to sea in autumn. '
+                      'This page keeps three things apart: what is measured, what the producers announce, and what is observed so far this year.')
+
+
 # ---------------------------------------------------------------- Ecosse : mises a l'eau
 
 def gb_stocking():
@@ -2980,7 +3069,7 @@ def brief_block(sp):
 
 # Ecrans generes ici : id -> fonction
 BUILDERS = {
-    'gb_mortality': gb_mortality, 'gb_stocking': gb_stocking, 'gb_wellboats': gb_wellboats,
+    'gb_mortality': gb_mortality, 'gb_stocking': gb_stocking, 'gb_smolts': gb_smolts, 'gb_wellboats': gb_wellboats,
     'fo_wellboats': fo_wellboats, 'ca_wellboats': ca_wellboats, 'us_prices': us_prices,
     'no_spot': no_spot, 'no_health': no_health,
     'temp_no': lambda: temp_view('NO', 'temp_no', 'Norway · Sea temperature'),
@@ -3277,6 +3366,7 @@ CATEGORIES = [
                                                ('gb', 'Outlook', OUTLOOK, 'outlook_gb.json'),
                                                ('gb_mortality', 'Mortality', 'cross.case.fill', None),
                                                ('gb_stocking', 'Stocking', 'arrow.down.to.line', None),
+                                               ('gb_smolts', 'Smolts', 'drop.fill', None),
                                                ('gb_wellboats', 'Wellboats', BOAT, None),
                                                ('temp_gb', 'Sea temp.', TEMP, None),
                                                ('news_gb', 'News', NEWS, None)]),

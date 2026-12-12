@@ -154,25 +154,28 @@ const CLS_Y = [[10, '#3aa35c', 'under 10 %'], [20, '#e3b23c', '10–20 %'], [35,
 const CLS_M = [[1, '#3aa35c', 'under 1 %'], [3, '#e3b23c', '1–3 %'], [6, '#f08a24', '3–6 %'], [1e9, '#d1432f', 'over 6 %']];
 const YEARS = ['2022', '2023', '2024', '2025', '2026'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const state = { off: new Set(), co: 'all', zone: 'all', active: true, mode: '2026' }, layers = {}; let MAP, DATA, FARMS, LAST, WIN;
-const yl = y => y === '2026' ? '2026e' : y, ml = ym => MN[+ym.slice(4) - 1] + ' ' + ym.slice(2, 4);
-const isM = () => state.mode === 'month', cls = v => (isM() ? CLS_M : CLS_Y).find(c => v < c[0]);
+const yl = y => y === '2026' ? '2026 so far' : y, ml = ym => MN[+ym.slice(4) - 1] + ' ' + ym.slice(2, 4);
+const isM = () => state.mode === 'month', isS = () => state.mode === '2026', SY = YEARS.slice(0, 4), cls = v => (isM() ? CLS_M : CLS_Y).find(c => v < c[0]);
 const col = v => v == null ? '#b9b6ad' : cls(v)[1];
 const mOf = (f, ym) => { const r = (f.ssm || []).find(x => x[0] === ym); return r ? r[1] : null; };
-const fval = f => isM() ? mOf(f, LAST) : state.mode === '2026' ? (f.est26 ? f.est26.pct : null) : (f.mort && f.mort[state.mode] ? f.mort[state.mode].pct : null);
+const fval = f => isM() ? mOf(f, LAST) : isS() ? farmSoFar(f, '2026') : (f.mort && f.mort[state.mode] ? f.mort[state.mode].pct : null);
 const parts = c => { const E = Object.entries(c).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), t = E.reduce((s, x) => s + x[1], 0); return t ? E.map(([k, v]) => [CAUSE[k] || CAUSE.other, v / t, k]) : [[CAUSE['not stated'], 1, 'not stated']]; };
-function yearAgg(F) {                     // % de la biomasse moyenne par annee (SEPA), 2026 estime par les rapports mensuels, causes en nombre de poissons
+const farmSoFar = (f, y) => { const R = (f.ssm || []).filter(r => r[0].slice(0, 4) === y && WIN.has(r[0].slice(4))); return R.length ? R.reduce((t, r) => t + r[1], 0) : null; };
+const winLab = () => { const w = [...WIN].sort(); return w.length ? MN[+w[0] - 1] + (w.length > 1 ? '–' + MN[+w[w.length - 1] - 1] : '') : ''; };
+function soFar(F) {                       // 2026 a ce jour, observe : somme des pertes mensuelles moyennes par ferme (% des poissons, Salmon Scotland), memes mois de 2025 a cote
+  const o = {};
+  ['2025', '2026'].forEach(y => { let v = 0, n = 0, nm = 0; const c = {}, ids = new Set();
+    [...WIN].forEach(mm => { let t = 0, k = 0; F.forEach(f => { const r = (f.ssm || []).find(x => x[0] === y + mm); if (!r) return; t += r[1]; k++; ids.add(f.id); const q = r.slice(2); (q.length ? q : ['not stated']).forEach(x => c[x] = (c[x] || 0) + r[1] / Math.max(1, q.length)); }); if (k) { v += t / k; n += k; nm++; } });
+    if (nm) o[y] = { pct: v, farms: ids.size, months: nm, c }; });
+  return o;
+}
+function yearAgg(F) {                     // % de la biomasse moyenne par annee (SEPA, 2022-2025), causes en nombre de poissons ; 2026 n'y figure pas : rien n'est estime
   const o = {};
   YEARS.slice(0, 4).forEach(y => {
     let t = 0, b = 0, n = 0; const c = {};
     F.forEach(f => { const m = f.mort && f.mort[y]; if (m) { t += m.t; b += m.bio; if (m.bio > 0) n++; } (f.causes && f.causes[y] || []).forEach(([k, v]) => c[k] = (c[k] || 0) + v); });
     if (b > 0) o[y] = { t: Math.round(t), bio: Math.round(b), pct: b >= 200 ? 100 * t / b : null, farms: n, c };
   });
-  const s = { '2025': [0, 0], '2026': [0, 0] }, c26 = {}; const n26 = new Set();
-  F.forEach(f => { (f.ssm || []).forEach(r => { const y = r[0].slice(0, 4); if (WIN.has(r[0].slice(4))) { s[y][0] += r[1]; s[y][1]++; if (y === '2026') n26.add(f.id); } }); (f.causes && f.causes['2026'] || []).forEach(([k, v]) => c26[k] = (c26[k] || 0) + v); });
-  if (s['2025'][1] >= 5 && s['2026'][1] >= 5 && s['2025'][0] > 0 && o['2025'] && o['2025'].pct != null) {
-    const r = (s['2026'][0] / s['2026'][1]) / (s['2025'][0] / s['2025'][1]);
-    o['2026'] = { est: true, pct: o['2025'].pct * r, vs25: Math.round(100 * (r - 1)), farms: n26.size, c: c26 };
-  }
   return o;
 }
 function monthAgg(F) {                    // perte mensuelle moyenne par ferme (% des poissons), 13 derniers mois, causes citees ponderees par la perte
@@ -183,14 +186,16 @@ function monthAgg(F) {                    // perte mensuelle moyenne par ferme (
 }
 const inScope = (f, zone = state.zone, co = state.co) => (co === 'all' || f.co === co) && (zone === 'all' || f.region === zone) && !(state.active && f.active === 'No');
 const scopeName = (zone = state.zone) => (state.co === 'all' ? 'All farmers' : state.co) + ' · ' + (zone === 'all' ? 'Scotland' : zone);
-const pctT = v => v == null ? '–' : (isM() ? v.toFixed(1) : v.toFixed(0)) + ' %';
+const pctT = v => v == null ? '–' : (isM() || isS() ? v.toFixed(1) : v.toFixed(0)) + ' %';
 function chartFor(F, mini) {
   if (isM()) return vbars(monthAgg(F).map(m => ({ lab: mini ? MN[+m.ym.slice(4) - 1][0] : MN[+m.ym.slice(4) - 1], v: m.v, txt: mini ? '' : m.v == null ? '' : m.v.toFixed(1), parts: parts(m.c), cur: m.ym === LAST && !mini, tip: `${ml(m.ym)}: ${m.n} farms` })), { mini, min: 2 });
+  if (isS()) { const S = soFar(F);       // deux barres dans la meme mesure : memes mois de 2025, puis 2026 a ce jour
+    return vbars(['2025', '2026'].map(y => ({ lab: mini ? "'" + y.slice(2) : y === '2026' ? '2026 so far' : '2025, ' + winLab(), v: S[y] ? S[y].pct : null, txt: S[y] ? S[y].pct.toFixed(1) + (mini ? '' : ' %') : '', parts: parts(S[y] ? S[y].c : {}), cur: y === '2026' && !mini, tip: S[y] ? `${S[y].farms} farms, ${S[y].months} months` : '' })), { mini, min: 20 }); }
   const A = yearAgg(F);
-  return vbars(YEARS.map(y => ({ lab: mini ? "'" + y.slice(2) : yl(y), v: A[y] ? A[y].pct : null, txt: A[y] && A[y].pct != null ? A[y].pct.toFixed(0) + (mini ? '' : ' %') : '', parts: parts(A[y] ? A[y].c : {}), est: A[y] && A[y].est, cur: y === state.mode && !mini })), { mini, min: 30 });
+  return vbars(SY.map(y => ({ lab: mini ? "'" + y.slice(2) : y, v: A[y] ? A[y].pct : null, txt: A[y] && A[y].pct != null ? A[y].pct.toFixed(0) + (mini ? '' : ' %') : '', parts: parts(A[y] ? A[y].c : {}), cur: y === state.mode && !mini })), { mini, min: 30 });
 }
 function legendFor(F) {
-  const c = {}; if (isM()) monthAgg(F).forEach(m => Object.entries(m.c).forEach(([k, v]) => c[k] = (c[k] || 0) + v)); else Object.values(yearAgg(F)).forEach(a => Object.entries(a.c).forEach(([k, v]) => c[k] = (c[k] || 0) + v));
+  const c = {}; if (isM()) monthAgg(F).forEach(m => Object.entries(m.c).forEach(([k, v]) => c[k] = (c[k] || 0) + v)); else Object.values(isS() ? soFar(F) : yearAgg(F)).forEach(a => Object.entries(a.c).forEach(([k, v]) => c[k] = (c[k] || 0) + v));
   return '<div class="legend">' + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => `<span><i style="background:${CAUSE[k] || CAUSE.other}"></i>${e(cap(k))}</span>`).join('') + '</div>';
 }
 function story(F) {                       // deux phrases sur l'evolution
@@ -201,28 +206,37 @@ function story(F) {                       // deux phrases sur l'evolution
     return [`${a.v.toFixed(1)} % of the fish lost in ${MF[+LAST.slice(4) - 1]}`, `Average of ${a.n} farms` + (b && b.v != null ? `, against ${b.v.toFixed(1)} % the month before` : '') + (y && y.v != null ? ` and ${y.v.toFixed(1)} % in ${MF[+LAST.slice(4) - 1]} ${+LAST.slice(0, 4) - 1}` : '') + '. ' +
       (a.hi.length ? `${a.hi.length} farm${a.hi.length > 1 ? 's' : ''} above 5 %: ${a.hi.slice(0, 3).map(x => `${e(x[0].trim())} ${x[1].toFixed(1)} %`).join(', ')}. ` : 'No farm above 5 %. ') + (top ? `Most cited cause: ${top[0]}.` : '')];
   }
+  if (isS()) {                             // 2026 a ce jour : observe, sans estimation
+    const S = soFar(F), a = S['2026'], b = S['2025'];
+    if (!a) return ['No figure for 2026 so far', 'No monthly report in 2026 for this selection.'];
+    const top = Object.entries(a.c).sort((x, z) => z[1] - x[1]).filter(x => x[0] !== 'not stated')[0], d = b ? a.pct - b.pct : null;
+    return [`${a.pct.toFixed(1)} % of the fish lost in 2026 so far`,
+      `${winLab()} 2026, sum of the monthly losses, average of the farms reporting each month (${a.farms} farms, Salmon Scotland). ` +
+      (b ? `Same months of 2025: ${b.pct.toFixed(1)} %, so ${Math.abs(d) < 0.5 ? 'about level' : d > 0 ? 'up ' + d.toFixed(1) + ' points' : 'down ' + (-d).toFixed(1) + ' points'}. ` : '') +
+      'Observed only: no estimate for the full year, and not comparable with the yearly SEPA figures, which stop in 2025. ' + (top ? `Most cited cause: ${top[0]}.` : '')];
+  }
   const A = yearAgg(F), y = state.mode, v = A[y], p = A[String(+y - 1)];
-  if (!v || v.pct == null) return ['No figure for ' + yl(y), y === '2026' ? 'Too few monthly reports to estimate 2026 for this selection.' : 'No SEPA return for this selection.'];
+  if (!v || v.pct == null) return ['No figure for ' + y, 'No SEPA return for this selection.'];
   const top = Object.entries(v.c).sort((x, z) => z[1] - x[1])[0], tot = Object.values(v.c).reduce((s, x) => s + x, 0);
-  const ys = YEARS.filter(k => A[k] && A[k].pct != null), worst = ys.reduce((m, k) => A[k].pct > A[m].pct ? k : m, ys[0]), best = ys.reduce((m, k) => A[k].pct < A[m].pct ? k : m, ys[0]);
+  const ys = SY.filter(k => A[k] && A[k].pct != null), worst = ys.reduce((m, k) => A[k].pct > A[m].pct ? k : m, ys[0]), best = ys.reduce((m, k) => A[k].pct < A[m].pct ? k : m, ys[0]);
   const d = p && p.pct != null ? v.pct - p.pct : null;
-  return [`${v.pct.toFixed(0)} % of the average biomass lost in ${y}${v.est ? ' (estimate)' : ''}`,
+  return [`${v.pct.toFixed(0)} % of the average biomass lost in ${y}`,
     (d == null ? '' : `${Math.abs(d) < 1.5 ? 'Stable on' : d > 0 ? 'Up ' + d.toFixed(0) + ' points on' : 'Down ' + (-d).toFixed(0) + ' points on'} ${+y - 1} (${p.pct.toFixed(0)} %). `) +
-    (ys.length > 2 ? `${worst === y ? 'Worst year' : best === y ? 'Best year' : 'Worst was ' + yl(worst) + ' at ' + A[worst].pct.toFixed(0) + ' %, best ' + yl(best) + ' at ' + A[best].pct.toFixed(0) + ' %'} since 2022. ` : '') +
-    (v.est ? `Monthly losses run ${v.vs25 >= 0 ? '+' : ''}${v.vs25} % against the same months of 2025. ` : `${v.t.toLocaleString('en')} t of dead fish for ${v.bio.toLocaleString('en')} t of average biomass, ${v.farms} farms. `) +
+    (ys.length > 2 ? `${worst === y ? 'Worst year' : best === y ? 'Best year' : 'Worst was ' + worst + ' at ' + A[worst].pct.toFixed(0) + ' %, best ' + best + ' at ' + A[best].pct.toFixed(0) + ' %'} from 2022 to 2025. ` : '') +
+    `${v.t.toLocaleString('en')} t of dead fish for ${v.bio.toLocaleString('en')} t of average biomass, ${v.farms} farms. ` +
     (top ? `Main reported cause: ${top[0]}, ${Math.round(100 * top[1] / tot)} % of the fish reported.` : '')];
 }
 function panel() {
   const F = FARMS.filter(f => inScope(f)), [hd, tx] = story(F);
-  const regs = [...new Set(FARMS.map(f => f.region))].filter(Boolean).map(r => { const G = FARMS.filter(f => inScope(f, r)); const A = isM() ? monthAgg(G) : yearAgg(G); const v = isM() ? (A.find(m => m.ym === LAST) || {}).v : (A[state.mode] || {}).pct; return [r, G, v == null ? null : v]; })
+  const regs = [...new Set(FARMS.map(f => f.region))].filter(Boolean).map(r => { const G = FARMS.filter(f => inScope(f, r)); const A = isM() ? monthAgg(G) : isS() ? soFar(G) : yearAgg(G); const v = isM() ? (A.find(m => m.ym === LAST) || {}).v : (A[state.mode] || {}).pct; return [r, G, v == null ? null : v]; })
     .sort((a, b) => (b[1].length ? 1 : 0) - (a[1].length ? 1 : 0) || (b[2] ?? -1) - (a[2] ?? -1));
   let h = `<div class="insight"><div class="eye">${e(scopeName())} · ${isM() ? ml(LAST) : yl(state.mode)}</div><h2>${hd}</h2><p>${tx}</p></div>` +
-    `<div class="card"><h3>${isM() ? 'Fish lost each month, % of the fish on the farms' : 'Dead fish removed each year, % of the average biomass'}</h3><div class="sub">${isM() ? 'Salmon Scotland monthly reports, average per farm. Colours: causes cited by the farmers.' : 'SEPA returns; 2026e estimated from the monthly reports. Colours: share of each cause in the fish reported to the Fish Health Inspectorate.'}</div>${chartFor(F)}${legendFor(F)}</div>`;
+    `<div class="card"><h3>${isM() ? 'Fish lost each month, % of the fish on the farms' : isS() ? 'Fish lost since January, % of the fish on the farms' : 'Dead fish removed each year, % of the average biomass'}</h3><div class="sub">${isM() ? 'Salmon Scotland monthly reports, average per farm. Colours: causes cited by the farmers.' : isS() ? `Salmon Scotland monthly reports, ${winLab()}: sum of the monthly losses, average per farm, same months of both years. Observed, nothing estimated. Colours: causes cited by the farmers.` : 'SEPA returns, 2022 to 2025 (no SEPA return yet for 2026). Colours: share of each cause in the fish reported to the Fish Health Inspectorate.'}</div>${chartFor(F)}${legendFor(F)}</div>`;
   regs.forEach(([r, G, v]) => {
     if (!G.length) { h += `<div class="card zn na"><div class="zh"><b>${e(r)}</b><span class="vp" style="background:#b9b6ad">–</span></div><div class="sub">${state.co === 'all' ? 'No active farm' : e(state.co) + ' has no active farm here'}</div></div>`; return; }
     h += `<div class="card zn${state.zone === r ? ' sel' : ''}" data-z="${e(r)}"><div class="zh"><b>${e(r)}</b><span class="sub">${G.length} farms</span><span class="vp" style="background:${col(v)}">${pctT(v)}</span></div>${chartFor(G, true)}`;
     if (state.zone === r) {
-      const A = [...new Set(G.map(f => f.area).filter(Boolean))].map(a => { const H = G.filter(f => f.area === a); const X = isM() ? monthAgg(H) : yearAgg(H); const w = isM() ? (X.find(m => m.ym === LAST) || {}).v : (X[state.mode] || {}).pct; return [a, H.length, w == null ? null : w]; }).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1));
+      const A = [...new Set(G.map(f => f.area).filter(Boolean))].map(a => { const H = G.filter(f => f.area === a); const X = isM() ? monthAgg(H) : isS() ? soFar(H) : yearAgg(H); const w = isM() ? (X.find(m => m.ym === LAST) || {}).v : (X[state.mode] || {}).pct; return [a, H.length, w == null ? null : w]; }).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1));
       h += A.map(([a, n, w]) => `<div class="ar"><b>${e(a)}</b><span class="sub">${n} farm${n > 1 ? 's' : ''}</span><span class="vp" style="background:${col(w)}">${pctT(w)}</span></div>`).join('');
     }
     h += '</div>';
@@ -237,11 +251,14 @@ function popup(s) {
   if (s.kind !== 'farm') return h + `<img class="ph" loading="lazy" alt="" src="${e(aerial(s))}" onerror="this.remove()"><div class="sub">Aerial view, Esri World Imagery${s.approx ? ' (approximate position)' : ''}</div>` +
     (s.id ? `<div>Approval: ${e(s.id)}</div>` : '') + (s.status ? `<div>${e(cap(s.status))}</div>` : '') + (s.town ? `<div>${e(s.town)}</div>` : '') + (s.activities ? `<div class="sub">${e(s.activities)}</div>` : '') + (s.active ? `<div class="sub">Producing in the last 3 years: ${e(s.active)}</div>` : '');
   h += `<div class="sub" style="margin-top:4px">${e(s.id)} · ${e(s.area || s.region)}${s.water ? ' · ' + e(s.water) : ''}${s.active === 'No' ? ' · not producing in the last 3 years' : ''}</div>`;
-  const A = yearAgg([s]); if (s.est26) A['2026'] = { est: true, pct: s.est26.pct, c: Object.fromEntries((s.causes && s.causes['2026']) || []) };
-  if (YEARS.some(y => A[y] && A[y].pct != null)) h += `<div style="font-weight:700;margin-top:10px">Dead fish, % of average biomass</div>` +
-    vbars(YEARS.map(y => ({ lab: yl(y), v: A[y] ? A[y].pct : null, txt: A[y] && A[y].pct != null ? A[y].pct.toFixed(0) + ' %' : '', parts: parts(A[y] ? A[y].c : {}), est: A[y] && A[y].est })), { min: 30 }).replace('class="vb"', 'class="vb" style="height:140px"') +
-    `<div class="sub">${YEARS.filter(y => s.mort && s.mort[y]).map(y => `${y}: ${s.mort[y].t} t of ${s.mort[y].bio} t`).join(' · ')}</div>`;
+  const A = yearAgg([s]);
+  if (SY.some(y => A[y] && A[y].pct != null)) h += `<div style="font-weight:700;margin-top:10px">Dead fish, % of average biomass (SEPA)</div>` +
+    vbars(SY.map(y => ({ lab: y, v: A[y] ? A[y].pct : null, txt: A[y] && A[y].pct != null ? A[y].pct.toFixed(0) + ' %' : '', parts: parts(A[y] ? A[y].c : {}) })), { min: 30 }).replace('class="vb"', 'class="vb" style="height:140px"') +
+    `<div class="sub">${SY.filter(y => s.mort && s.mort[y]).map(y => `${y}: ${s.mort[y].t} t of ${s.mort[y].bio} t`).join(' · ')}</div>`;
   else h += '<div class="sub" style="margin-top:8px">No SEPA return matched to this site since 2022.</div>';
+  const R26 = (s.ssm || []).filter(r => r[0].slice(0, 4) === '2026' && WIN.has(r[0].slice(4))), f26 = farmSoFar(s, '2026'), M26 = new Set(R26.map(r => r[0].slice(4)));
+  const R25 = (s.ssm || []).filter(r => r[0].slice(0, 4) === '2025' && M26.has(r[0].slice(4))), f25 = R25.length === R26.length && R25.length ? R25.reduce((t, r) => t + r[1], 0) : null;   // memes mois seulement
+  if (f26 != null) h += `<div style="font-weight:700;margin-top:10px">2026 so far, % of fish lost</div><div class="sub"><b style="color:#16221c">${f26.toFixed(1)} %</b> over ${R26.length} monthly report${R26.length > 1 ? 's' : ''} (${R26.map(r => MN[+r[0].slice(4) - 1]).join(', ')})${f25 != null ? ` · same months of 2025: ${f25.toFixed(1)} %` : ''}. Observed, not an estimate.</div>`;
   const m = (s.ssm || []).slice(-6);
   if (m.length) h += `<div style="font-weight:700;margin-top:10px">Last months, % of fish lost</div><div class="sub">${m.map(r => `${ml(r[0])}: <b style="color:#16221c">${r[1].toFixed(1)}</b>${r.length > 2 ? ' (' + e(r.slice(2).join(', ')) + ')' : ''}`).join(' · ')}</div>`;
   if (s.causes) h += `<div style="font-weight:700;margin-top:10px">Reported causes, fish</div><div class="sub">${Object.entries(s.causes).map(([y, c]) => `${y}: ${c.slice(0, 3).map(([k, n]) => e(cap(k)) + ' ' + fmt(n)).join(', ')}`).join('<br>')}</div>`;
@@ -278,7 +295,7 @@ function bar() {
 (async () => {
   DATA = await load('scotland_register.json');
   if (!DATA) { $('panel').innerHTML = '<div class="card">Data not available (data/scotland_register.json).</div>'; return; }
-  FARMS = DATA.sites.filter(s => s.kind === 'farm'); LAST = FARMS.flatMap(f => (f.ssm || []).map(r => r[0])).sort().pop(); WIN = new Set(DATA.meta.est26.months);
+  FARMS = DATA.sites.filter(s => s.kind === 'farm'); LAST = FARMS.flatMap(f => (f.ssm || []).map(r => r[0])).sort().pop(); WIN = new Set(((DATA.meta.so_far26 || DATA.meta.est26 || {}).months) || []);
   MAP = baseMap(); bar(); draw(); fit(); panel();
 })();
 
