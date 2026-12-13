@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-12",
+  "generated": "2026-12-13",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
    "www.kyst.no": "ok 114 articles, 4 kept",
@@ -10,20 +10,20 @@
    "thefishsite.com": "ok 50 articles, 3 kept",
    "news.google.com (NO no #1)": "ok 13 articles, 7 kept",
    "news.google.com (NO no #2)": "ok 10 articles, 0 kept",
-   "news.google.com (CL es #3)": "ok 30 articles, 9 kept",
+   "news.google.com (CL es #3)": "ok 31 articles, 10 kept",
    "news.google.com (CL es #4)": "ok 2 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
    "news.google.com (IS en #6)": "ok 42 articles, 6 kept",
-   "news.google.com (GB en #7)": "ok 32 articles, 6 kept",
-   "news.google.com (FO en #8)": "ok 8 articles, 0 kept",
+   "news.google.com (GB en #7)": "ok 31 articles, 6 kept",
+   "news.google.com (FO en #8)": "ok 7 articles, 0 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
    "news.google.com (CA en #10)": "ok 9 articles, 0 kept",
-   "news.google.com (multi en #11)": "ok 45 articles, 3 kept",
-   "news.google.com (CA en #12)": "ok 31 articles, 12 kept",
+   "news.google.com (multi en #11)": "ok 45 articles, 4 kept",
+   "news.google.com (CA en #12)": "ok 30 articles, 12 kept",
    "news.google.com (CA en #13)": "ok 1 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 4 articles, 1 kept",
-   "news.google.com (multi en #15)": "ok 100 articles, 7 kept",
-   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
+   "news.google.com (multi en #15)": "ok 100 articles, 8 kept",
+   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -2241,12 +2241,10 @@
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
    "2023-11": {
-    "reports": 30,
+    "reports": 25,
     "causes": {
-     "gill": 27,
-     "treatment": 1,
-     "disease": 11,
-     "jellyfish": 1,
+     "gill": 22,
+     "disease": 9,
      "unspecified": 2
     }
    },
@@ -28242,65 +28240,6 @@
     ],
     "n": null,
     "pct": 2.3
-   },
-   {
-    "date": "2023-11-22",
-    "site": "Shuna Castle ",
-    "company": "Kames Fish Farming Ltd",
-    "cause": "compromised gills from plankton/ jellyfish ",
-    "causes": [
-     "jellyfish",
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.6
-   },
-   {
-    "date": "2023-11-21",
-    "site": "Culnacnoc Salmon Farm",
-    "company": "Organic Sea Harvest Ltd",
-    "cause": "Post Handling AGD Treatments / Seals",
-    "causes": [
-     "gill",
-     "treatment"
-    ],
-    "n": null,
-    "pct": 1.2
-   },
-   {
-    "date": "2023-11-21",
-    "site": "Vatsetter",
-    "company": "Cooke Aquaculture Scotland Ltd",
-    "cause": "Gill Health + CMS",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.18
-   },
-   {
-    "date": "2023-11-21",
-    "site": "Sandwick",
-    "company": "Cooke Aquaculture Scotland Ltd",
-    "cause": "Gill Health + CMS",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.24
-   },
-   {
-    "date": "2023-11-21",
-    "site": "Vestness",
-    "company": "Cooke Aquaculture Scotland Ltd",
-    "cause": "Gill Health",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.42
    }
   ]
  },
