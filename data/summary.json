@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-13T23:07+00:00",
+  "built": "2026-12-15T04:02+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
@@ -8,11 +8,11 @@
   {
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
-   "value": "+3.5 °C",
-   "text": "Niño 3.4 index (week of 2026-12-02); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+   "value": "+3.6 °C",
+   "text": "Niño 3.4 index (week of 2026-12-09); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
-   "score": 4.55
+   "score": 4.68
   },
   {
    "basin": "Chile",
@@ -123,7 +123,7 @@
   ]
  },
  "demand": {
-  "world": 7.6,
+  "world": 7.7,
   "to": 202610,
   "markets": [
    [
@@ -234,7 +234,7 @@
    "lo": -6.9,
    "hi": 5.1,
    "sea": [
-    -1.1,
+    -1.2,
     0.1
    ],
    "tab": "canada"
@@ -457,6 +457,35 @@
    "lang": "no"
   },
   {
+   "date": "2026-12-14",
+   "title": "AquaChile suscribe contrato con Blumar para la compra de su filial salmonicultora: los detalles",
+   "url": "https://www.salmonexpert.cl/adquisicion-aquachile-blumar/aquachile-suscribe-contrato-con-blumar-para-la-compra-de-su-filial-salmonicultora-los-detalles/2224806",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "es"
+  },
+  {
+   "date": "2026-12-14",
+   "title": "El salmón chileno es parte de la solución: proyectan buenos precios y más adquisiciones",
+   "url": "https://www.salmonexpert.cl/adquisicion-compra-costes-de-produccion/el-salmon-chileno-es-parte-de-la-solucion-proyectan-buenos-precios-y-mas-adquisiciones/2223996",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "market",
+    "companies"
+   ],
+   "lang": "es"
+  },
+  {
    "date": "2026-12-11",
    "title": "Norway salmon spot prices see downturn after midweek peak",
    "url": "https://www.undercurrentnews.com/2026/12/11/norway-salmon-spot-prices-see-downturn-after-midweek-peak/",
@@ -524,34 +553,6 @@
    ],
    "themes": [
     "companies"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-07",
-   "title": "Chilean salmon prices to Brazil jump as holiday tightens supply",
-   "url": "https://www.undercurrentnews.com/2026/12/07/chilean-salmon-prices-to-brazil-jump-as-holiday-tightens-supply/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-13",
-   "title": "This ‘David vs Goliath’ salmon farming court case in Dunoon could have serious implications for activism",
-   "url": "https://www.scottishnews.com/articles/this-david-vs-goliath-salmon-farming-court-case-in-dunoon-could-have-serious-implications-for-activism",
-   "source": "ScottishNews.com",
-   "n_sources": 1,
-   "basins": [
-    "FO"
-   ],
-   "themes": [
-    "regulation"
    ],
    "lang": "en"
   }
@@ -645,16 +646,16 @@
   },
   "pulse": [
    {
-    "yw": 202648,
-    "yoy_pct": -12.9,
-    "cage_deliveries": 193,
-    "slaughter_boat_visits": 50
-   },
-   {
     "yw": 202649,
     "yoy_pct": -14.5,
     "cage_deliveries": 191,
     "slaughter_boat_visits": 57
+   },
+   {
+    "yw": 202650,
+    "yoy_pct": 6.6,
+    "cage_deliveries": 213,
+    "slaughter_boat_visits": 47
    }
   ],
   "hi": {
@@ -664,7 +665,6 @@
    "level_en": "low"
   },
   "fx": {
-   "202440": 11.6845,
    "202441": 11.7321,
    "202442": 11.7998,
    "202443": 11.8297,
@@ -778,7 +778,8 @@
    "202647": 10.6239,
    "202648": 10.7289,
    "202649": 10.7019,
-   "202650": 10.7033
+   "202650": 10.7033,
+   "202651": 10.7695
   }
  },
  "mainnews": [
@@ -794,23 +795,23 @@
   },
   {
    "kind": "story",
-   "title": "Cooke Scotland's new workboat is built for the rough stuff",
-   "text": "4 articles since 12-08; latest: Cooke Scotland's new workboat is built for the rough stuff (fishfarmingexpert.com).",
-   "src": "4 articles · 12-09",
-   "url": "https://www.fishfarmingexpert.com/cooke-challenger-cooke-scotland-kj-hydraulik/cooke-scotlands-new-workboat-is-built-for-the-rough-stuff/2222380",
-   "basin": "GB",
-   "who": "Cooke",
-   "n": 4
+   "title": "Mowi: aims to supply all its Scottish salmon farms with eggs from its own breeding stock",
+   "text": "7 articles since 12-08; latest: Activist barred from more Mowi Scotland farms (fishfarmingexpert.com).",
+   "src": "7 articles · 12-14",
+   "url": "https://www.fishfarmingexpert.com/bakkafrost-scotland-don-staniford-interdict/activist-barred-from-more-mowi-scotland-farms/2224668",
+   "basin": "NO",
+   "who": "Mowi",
+   "n": 7
   },
   {
    "kind": "story",
-   "title": "Presidenta ejecutiva del Consejo del Salmón, Loreto Seguel, es reconocida entre las 100 Mujeres Líderes 2026",
-   "text": "3 articles since 12-07; latest: Presidenta ejecutiva del Consejo del Salmón es elegida entre las 100 Mujeres Líderes de Chile (Diario De Puerto Montt).",
-   "src": "3 articles · 12-08",
-   "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNQkpmWVVkOEtfaFM4dko3QlVnaEhZUU16Ukp1cXlYRkNZUzI4UzdaTF8yMXRIaHphMDJ3enBWRWJvZWZLU3BNdENxR01FM3VJbnJ2TlVGZU9jY3BFNHdrbW5iZE1qckRPNHVldkZ4ZXlFa1ExLVNjTUxuOG04cWEzZnVSa0hfbXdnQlAzOUxiRXF0Wk5td3ZuaTc4WlVFaFRxVlNKVE4yeGFTYVl4bWZzNmxHcE5JcGdNb2ZlR0E0cDdnLTZPUWF2VXFqUU5hSlBseXdRZ3hwYkhONEVWWE5CVU9pWUxJdmpoZF96ZmNfNUE?oc=5",
+   "title": "AquaChile suscribe contrato con Blumar para la compra de su filial salmonicultora: los detalles",
+   "text": "7 articles since 12-10; latest: AquaChile suscribe contrato con Blumar para la compra de su filial salmonicultora: los detalles (salmonexpert.cl).",
+   "src": "7 articles · 12-14",
+   "url": "https://www.salmonexpert.cl/adquisicion-aquachile-blumar/aquachile-suscribe-contrato-con-blumar-para-la-compra-de-su-filial-salmonicultora-los-detalles/2224806",
    "basin": "CL",
-   "who": "Sector",
-   "n": 3
+   "who": "AquaChile",
+   "n": 7
   }
  ],
  "monthly": [
