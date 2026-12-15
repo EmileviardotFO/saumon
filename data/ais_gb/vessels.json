@@ -23,8 +23,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-14T09:33",
-"last_pos": "2026-12-14T09:33"
+"last_seen": "2026-12-15T07:25",
+"last_pos": "2026-12-15T07:25"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-14T09:33",
-"last_pos": "2026-12-14T09:33"
+"last_seen": "2026-12-15T07:25",
+"last_pos": "2026-12-15T07:25"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -76,7 +76,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-14T09:33",
-"last_pos": "2026-12-14T09:33"
+"last_pos": "2026-12-15T07:25"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,21 +88,21 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-14T09:33",
-"last_pos": "2026-12-14T09:33"
+"last_seen": "2026-12-15T07:25",
+"last_pos": "2026-12-15T07:25"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
 "cs": "MIOR4",
 "type": 90,
-"dest": "SCRABSTER",
+"dest": "SCAPA FLOW",
 "imo": null,
 "len": 26,
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-04T18:45",
-"last_seen": "2026-12-14T09:33",
-"last_pos": "2026-12-14T09:33"
+"last_seen": "2026-12-15T07:25",
+"last_pos": "2026-12-15T07:25"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -114,7 +114,7 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
-"last_seen": "2026-12-11T22:46",
+"last_seen": "2026-12-15T07:25",
 "last_pos": "2026-12-11T22:46"
 },
 "258211000": {
@@ -154,7 +154,7 @@
 "why": "destination",
 "first_seen": "2026-12-06T22:53",
 "last_seen": "2026-12-14T09:33",
-"last_pos": "2026-12-14T09:33"
+"last_pos": "2026-12-15T07:25"
 },
 "258085000": {
 "name": "RONJA CHALLENGER",
@@ -193,7 +193,7 @@
 "why": "destination",
 "first_seen": "2026-12-09T19:48",
 "last_seen": "2026-12-13T20:44",
-"last_pos": "2026-12-14T09:33"
+"last_pos": "2026-12-15T07:25"
 },
 "257508000": {
 "name": "RONJAFISK",
@@ -207,10 +207,23 @@
 "first_seen": "2026-12-09T19:48",
 "last_seen": "2026-12-09T19:48",
 "last_pos": "2026-12-09T19:48"
+},
+"257294000": {
+"name": "INTER SCOTIA",
+"cs": "LGSZ",
+"type": 70,
+"dest": "FISHFARM",
+"imo": 9933391,
+"len": 76,
+"flag": "NO",
+"why": "destination",
+"first_seen": "2026-12-15T07:25",
+"last_seen": "2026-12-15T07:25",
+"last_pos": "2026-12-15T07:25"
 }
 },
-"updated": "2026-12-14T09:33",
-"runs": 21,
+"updated": "2026-12-15T07:25",
+"runs": 22,
 "log": [
 [
 "2026-12-01T13:35",
@@ -421,6 +434,16 @@
 0,
 29,
 9
+],
+[
+"2026-12-15T07:25",
+1500,
+1143,
+111,
+17,
+1,
+28,
+8
 ]
 ],
 "coverage": [
@@ -466,6 +489,15 @@
 "GB": [
 1397,
 229
+]
+}
+],
+[
+"2026-12-15T07:25",
+{
+"GB": [
+1142,
+221
 ]
 }
 ]
