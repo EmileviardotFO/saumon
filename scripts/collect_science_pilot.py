@@ -18,7 +18,7 @@ s3=boto3.client("s3",endpoint_url="https://"+os.environ["R2_ACCOUNT_ID"]+".r2.cl
 def remaining():
     return time.monotonic()-START<480
 def get(url,params=None):
-    r=requests.get(url,params=params,timeout=15)
+    r=requests.get(url,params=params,timeout=30)
     r.raise_for_status()
     return r.json()
 def put(key,data):
@@ -36,13 +36,13 @@ def safe(label,fn):
         errors.append(label+":"+type(e).__name__)
         print("ATTENTION",label,type(e).__name__)
 def openalex():
-    for topic in ["growth temperature","feed nutrition","mortality disease","oxygen sea lice"]:
+    for topic in ["smolt seawater adaptation","thermal growth coefficient","hypoxia feeding physiology","gill disease harmful algae","salinity welfare stress"]:
         if not remaining(): break
         data=get("https://api.openalex.org/works",{"search":"Atlantic salmon aquaculture "+topic,"per_page":20,"api_key":os.environ["OPENALEX_API_KEY"]})
         for w in data["results"]:
             add(w.get("doi"),w.get("title"),w.get("publication_year"),[a["author"]["display_name"] for a in w.get("authorships",[])],"OpenAlex")
 def epmc():
-    data=get("https://www.ebi.ac.uk/europepmc/webservices/rest/search",{"query":'("Atlantic salmon" OR "Salmo salar") AND (aquaculture OR farmed) AND OPEN_ACCESS:Y',"format":"json","pageSize":100,"resultType":"core"})
+    data=get("https://www.ebi.ac.uk/europepmc/webservices/rest/search",{"query":'("Atlantic salmon" OR "Salmo salar") AND (aquaculture OR farmed) AND OPEN_ACCESS:Y',"format":"json","pageSize":25,"resultType":"core"})
     for w in data["resultList"]["result"]:
         add(w.get("doi"),w.get("title"),w.get("pubYear"),w.get("authorString"),"Europe PMC",w.get("pmcid"),w.get("license"))
 def archive():
@@ -53,7 +53,7 @@ def archive():
         pmc=row["pmcid"]
         if not pmc or not re.fullmatch(r"PMC\d+",pmc): continue
         try:
-            with requests.get("https://www.ebi.ac.uk/europepmc/webservices/rest/"+pmc+"/fullTextXML",stream=True,timeout=10) as r:
+            with requests.get("https://www.ebi.ac.uk/europepmc/webservices/rest/"+pmc+"/fullTextXML",stream=True,timeout=25) as r:
                 r.raise_for_status()
                 buf=bytearray()
                 for chunk in r.iter_content(65536):
@@ -89,8 +89,9 @@ def sync():
     r=requests.put(url,headers=headers,json={"message":"chatgpt: registre pilote scientifique","sha":f["sha"],"content":base64.b64encode((old+"\n".join(lines)+"\n").encode()).decode()},timeout=20);r.raise_for_status()
 run=os.environ.get("GITHUB_RUN_ID","local")+"-"+os.environ.get("GITHUB_RUN_ATTEMPT","1")
 catalog="catalog/pilot/"+run+".json.gz"
-safe("OpenAlex",openalex)
 safe("Europe PMC",epmc)
+safe("OpenAlex",openalex)
+safe("catalogue initial R2",lambda:put(catalog,gzip.compress(json.dumps(list(rows.values()),ensure_ascii=False).encode(),mtime=0)))
 safe("XML R2",archive)
 safe("catalogue R2",lambda:put(catalog,gzip.compress(json.dumps(list(rows.values()),ensure_ascii=False).encode(),mtime=0)))
 safe("Cerveau",sync)
