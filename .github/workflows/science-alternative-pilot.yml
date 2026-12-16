@@ -1,0 +1,85 @@
+name: Science alternative archive pilot
+on:
+  push:
+    paths:
+      - '.github/workflows/science-alternative-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install boto3 requests pypdf
+      - env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          python - <<'PY'
+          import os, io, hashlib, json, time
+          import requests, boto3
+          from pypdf import PdfReader
+          from botocore.config import Config
+          from urllib.parse import urlparse
+          from botocore.exceptions import ClientError
+          s=boto3.client("s3",endpoint_url="https://"+os.environ["R2_ACCOUNT_ID"]+".r2.cloudflarestorage.com",aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],region_name="auto",config=Config(connect_timeout=5,read_timeout=15,retries={"total_max_attempts":2}))
+          bucket=os.environ["R2_BUCKET"]
+          rows=[]; seen=set(); used=0
+          for topic in ["Atlantic salmon aquaculture growth","Atlantic salmon sea lice"]:
+              if len(rows)>=3: break
+              try:
+                  r=requests.get("https://api.openalex.org/works",params={"search":topic,"filter":"is_oa:true","per_page":30,"api_key":os.environ["OPENALEX_API_KEY"]},timeout=30)
+                  if not r.ok:
+                      print("OPENALEX_HTTP",r.status_code); continue
+                  works=r.json()["results"]
+              except Exception as e:
+                  print("OPENALEX_ERROR",type(e).__name__); continue
+              for w in works:
+                  if len(rows)>=3: break
+                  doi=(w.get("doi") or "").lower().removeprefix("https://doi.org/")
+                  if not doi or doi in seen: continue
+                  seen.add(doi)
+                  for loc in w.get("locations",[]):
+                      url=loc.get("pdf_url") or ""
+                      host=urlparse(url).hostname or ""
+                      lic=loc.get("license")
+                      if not url.startswith("https://") or not loc.get("is_oa") or lic not in {"cc-by","cc-by-sa","cc0"} or loc.get("version") not in {"publishedVersion","acceptedVersion"}: continue
+                      if any(x in host for x in ["ncbi.nlm.nih.gov","europepmc","ebi.ac.uk"]): continue
+                      try:
+                          with requests.get(url,timeout=(8,20),stream=True) as r:
+                              if not r.ok: print("PDF_HTTP",host,r.status_code); continue
+                              finalhost=urlparse(r.url).hostname or ""
+                              if any(x in finalhost for x in ["ncbi.nlm.nih.gov","europepmc","ebi.ac.uk"]): continue
+                              data=bytearray()
+                              for chunk in r.iter_content(65536):
+                                  data.extend(chunk)
+                                  if len(data)>3000000: raise ValueError("size limit")
+                          if not data.startswith(b"%PDF-"): continue
+                          pdf=PdfReader(io.BytesIO(data))
+                          if len(pdf.pages)<3: continue
+                          first=" ".join((p.extract_text() or "") for p in pdf.pages[:2]).lower()
+                          if doi not in first: continue
+                          digest=hashlib.sha256(data).hexdigest()
+                          key="science/alternative/"+digest+".pdf"
+                          if used+len(data)>9000000: break
+                          s.put_object(Bucket=bucket,Key=key,Body=bytes(data),ContentType="application/pdf")
+                          used+=len(data)
+                          actual=s.get_object(Bucket=bucket,Key=key)["Body"].read()
+                          if hashlib.sha256(actual).hexdigest()!=digest: raise ValueError("integrity")
+                          row=dict(doi=doi,title=w.get("title"),license=lic,license_source="OpenAlex location",source_host=finalhost,key=key,sha256=digest,bytes=len(data),pages=len(pdf.pages))
+                          rows.append(row); print("VERIFIED",json.dumps(row,ensure_ascii=False),flush=True); break
+                      except ClientError as e:
+                          print("R2_ERROR",e.response.get("Error",{}).get("Code")); raise SystemExit(1)
+                      except Exception as e:
+                          print("SKIP",host,type(e).__name__)
+                      time.sleep(0.5)
+          print("ALTERNATIVE_RESULT",json.dumps({"verified":len(rows),"bytes":used}))
+          if len(rows)<3: raise SystemExit(1)
+          PY
