@@ -23,8 +23,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-15T07:25",
-"last_pos": "2026-12-15T07:25"
+"last_seen": "2026-12-16T03:34",
+"last_pos": "2026-12-16T03:34"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-15T07:25",
-"last_pos": "2026-12-15T07:25"
+"last_seen": "2026-12-16T03:34",
+"last_pos": "2026-12-16T03:34"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -89,7 +89,7 @@
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
 "last_seen": "2026-12-15T07:25",
-"last_pos": "2026-12-15T07:25"
+"last_pos": "2026-12-16T03:34"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -141,7 +141,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
 "last_seen": "2026-12-13T20:44",
-"last_pos": "2026-12-14T09:33"
+"last_pos": "2026-12-16T03:34"
 },
 "232043585": {
 "name": "ELOISE ESLEA",
@@ -153,8 +153,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-06T22:53",
-"last_seen": "2026-12-14T09:33",
-"last_pos": "2026-12-15T07:25"
+"last_seen": "2026-12-16T03:34",
+"last_pos": "2026-12-16T03:34"
 },
 "258085000": {
 "name": "RONJA CHALLENGER",
@@ -179,8 +179,8 @@
 "flag": "NO",
 "why": "name",
 "first_seen": "2026-12-09T19:48",
-"last_seen": "2026-12-13T20:44",
-"last_pos": "2026-12-13T20:44"
+"last_seen": "2026-12-16T03:34",
+"last_pos": "2026-12-16T03:34"
 },
 "257930000": {
 "name": "NJORD PIONER",
@@ -193,7 +193,7 @@
 "why": "destination",
 "first_seen": "2026-12-09T19:48",
 "last_seen": "2026-12-13T20:44",
-"last_pos": "2026-12-15T07:25"
+"last_pos": "2026-12-16T03:34"
 },
 "257508000": {
 "name": "RONJAFISK",
@@ -220,10 +220,24 @@
 "first_seen": "2026-12-15T07:25",
 "last_seen": "2026-12-15T07:25",
 "last_pos": "2026-12-15T07:25"
+},
+"259170000": {
+"name": "RONJA STAR",
+"cs": "LGNL",
+"type": 90,
+"dest": "FISHFARM",
+"imo": 9921726,
+"len": 87,
+"flag": "NO",
+"why": "mattilsynet",
+"first_seen": "2026-12-16T03:34",
+"last_seen": "2026-12-16T03:34",
+"owner": "SØLVTRANS REDERI AS",
+"last_pos": "2026-12-16T03:34"
 }
 },
-"updated": "2026-12-15T07:25",
-"runs": 22,
+"updated": "2026-12-16T03:34",
+"runs": 23,
 "log": [
 [
 "2026-12-01T13:35",
@@ -444,6 +458,16 @@
 1,
 28,
 8
+],
+[
+"2026-12-16T03:34",
+1500,
+925,
+127,
+18,
+1,
+20,
+8
 ]
 ],
 "coverage": [
@@ -498,6 +522,15 @@
 "GB": [
 1142,
 221
+]
+}
+],
+[
+"2026-12-16T03:34",
+{
+"GB": [
+924,
+218
 ]
 }
 ]
