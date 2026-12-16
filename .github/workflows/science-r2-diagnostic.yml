@@ -1,0 +1,55 @@
+name: Science R2 diagnostic
+on:
+  push:
+    paths:
+      - '.github/workflows/science-r2-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install boto3
+      - name: Write and read 1 KiB diagnostic object
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          python - <<'PY'
+          import os, hashlib
+          import boto3
+          from botocore.config import Config
+          from botocore.exceptions import ClientError
+          names = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+          if not all(os.getenv(n) for n in names):
+              raise SystemExit("Missing configuration: " + ",".join(n for n in names if not os.getenv(n)))
+          s = boto3.client("s3", endpoint_url="https://" + os.environ["R2_ACCOUNT_ID"] + ".r2.cloudflarestorage.com",
+              aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+              region_name="auto", config=Config(connect_timeout=5, read_timeout=10, retries={"total_max_attempts":2}))
+          bucket = os.environ["R2_BUCKET"]
+          key = "diagnostics/science/" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"] + ".bin"
+          data = b"R2TEST00" * 128
+          def check(label, fn):
+              try:
+                  result = fn()
+                  print(label + ": OK")
+                  return result
+              except ClientError as e:
+                  print(label + ": " + str(e.response.get("Error", {}).get("Code", "unknown")) + " HTTP " + str(e.response.get("ResponseMetadata", {}).get("HTTPStatusCode", "unknown")))
+                  raise SystemExit(1)
+              except Exception as e:
+                  print(label + ": " + type(e).__name__)
+                  raise SystemExit(1)
+          check("PUT", lambda: s.put_object(Bucket=bucket, Key=key, Body=data))
+          actual = check("GET", lambda: s.get_object(Bucket=bucket, Key=key)["Body"].read())
+          if actual != data:
+              raise SystemExit("Integrity mismatch")
+          print("Verified bytes:", len(actual), "SHA256:", hashlib.sha256(actual).hexdigest(), "key:", key)
+          PY
