@@ -10,8 +10,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-07T17:54",
-"last_pos": "2026-12-07T17:54"
+"last_seen": "2026-12-16T16:42",
+"last_pos": "2026-12-16T16:42"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -23,8 +23,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-16T03:34",
-"last_pos": "2026-12-16T03:34"
+"last_seen": "2026-12-16T16:42",
+"last_pos": "2026-12-16T16:42"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-16T03:34",
-"last_pos": "2026-12-16T03:34"
+"last_seen": "2026-12-16T16:42",
+"last_pos": "2026-12-16T16:42"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -89,7 +89,7 @@
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
 "last_seen": "2026-12-15T07:25",
-"last_pos": "2026-12-16T03:34"
+"last_pos": "2026-12-16T16:42"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -102,7 +102,7 @@
 "why": "name",
 "first_seen": "2026-12-04T18:45",
 "last_seen": "2026-12-15T07:25",
-"last_pos": "2026-12-15T07:25"
+"last_pos": "2026-12-16T16:42"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -154,7 +154,7 @@
 "why": "destination",
 "first_seen": "2026-12-06T22:53",
 "last_seen": "2026-12-16T03:34",
-"last_pos": "2026-12-16T03:34"
+"last_pos": "2026-12-16T16:42"
 },
 "258085000": {
 "name": "RONJA CHALLENGER",
@@ -179,8 +179,8 @@
 "flag": "NO",
 "why": "name",
 "first_seen": "2026-12-09T19:48",
-"last_seen": "2026-12-16T03:34",
-"last_pos": "2026-12-16T03:34"
+"last_seen": "2026-12-16T16:42",
+"last_pos": "2026-12-16T16:42"
 },
 "257930000": {
 "name": "NJORD PIONER",
@@ -193,7 +193,7 @@
 "why": "destination",
 "first_seen": "2026-12-09T19:48",
 "last_seen": "2026-12-13T20:44",
-"last_pos": "2026-12-16T03:34"
+"last_pos": "2026-12-16T16:42"
 },
 "257508000": {
 "name": "RONJAFISK",
@@ -233,11 +233,11 @@
 "first_seen": "2026-12-16T03:34",
 "last_seen": "2026-12-16T03:34",
 "owner": "SØLVTRANS REDERI AS",
-"last_pos": "2026-12-16T03:34"
+"last_pos": "2026-12-16T16:42"
 }
 },
-"updated": "2026-12-16T03:34",
-"runs": 23,
+"updated": "2026-12-16T16:42",
+"runs": 24,
 "log": [
 [
 "2026-12-01T13:35",
@@ -468,6 +468,16 @@
 1,
 20,
 8
+],
+[
+"2026-12-16T16:42",
+1500,
+1415,
+130,
+18,
+0,
+21,
+9
 ]
 ],
 "coverage": [
@@ -531,6 +541,15 @@
 "GB": [
 924,
 218
+]
+}
+],
+[
+"2026-12-16T16:42",
+{
+"GB": [
+1414,
+268
 ]
 }
 ]
