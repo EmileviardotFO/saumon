@@ -1,0 +1,84 @@
+name: Science archive pilot 10
+on:
+  push:
+    paths:
+      - '.github/workflows/science-archive-10.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install boto3 requests
+      - name: Archive and verify ten open access articles
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          python - <<'PY'
+          import os, hashlib, json, re, time, xml.etree.ElementTree as ET
+          import boto3, requests
+          from botocore.config import Config
+          from botocore.exceptions import ClientError
+          s=boto3.client("s3",endpoint_url="https://"+os.environ["R2_ACCOUNT_ID"]+".r2.cloudflarestorage.com",aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],region_name="auto",config=Config(connect_timeout=5,read_timeout=15,retries={"total_max_attempts":2}))
+          bucket=os.environ["R2_BUCKET"]
+          # Conservative pilot budget: at most 20 MB, no paid services.
+          base="https://www.ebi.ac.uk/europepmc/webservices/rest/"
+          q='("Atlantic salmon" OR "Salmo salar") AND (aquaculture OR farmed) AND OPEN_ACCESS:Y'
+          r=requests.get(base+"search",params={"query":q,"format":"json","resultType":"core","pageSize":100},timeout=45)
+          r.raise_for_status()
+          rows=[]; seen=set(); used=0
+          for w in r.json()["resultList"]["result"]:
+              if len(rows)>=10 or used>=20000000: break
+              doi=(w.get("doi") or "").lower().strip()
+              pmc=w.get("pmcid") or ""
+              if not doi or doi in seen or not re.fullmatch(r"PMC[0-9]+",pmc): continue
+              seen.add(doi)
+              try:
+                  with requests.get(base+pmc+"/fullTextXML",timeout=(10,25),stream=True) as x:
+                      x.raise_for_status()
+                      data=bytearray()
+                      for chunk in x.iter_content(65536):
+                          data.extend(chunk)
+                          if len(data)>2000000: raise ValueError("article size limit")
+                  root=ET.fromstring(data)
+                  article=root if root.tag=="article" else root.find(".//article")
+                  if article is None or article.find("body") is None or len("".join(article.find("body").itertext()))<1000: continue
+                  licenses=article.findall("./front/article-meta/permissions/license")
+                  lic=" ".join(" ".join(l.itertext())+" "+str(l.attrib)+" "+str([e.attrib for e in l.iter()]) for l in licenses)
+                  if not re.search(r"creativecommons\.org/licenses/(?:by|by-sa|by-nc|by-nc-sa)/|creativecommons\.org/publicdomain/zero/",lic,re.I): continue
+                  ids=[(e.text or "").strip().lower() for e in article.findall("./front/article-meta/article-id") if e.get("pub-id-type")=="doi"]
+                  if doi not in ids: continue
+                  digest=hashlib.sha256(data).hexdigest()
+                  key="science/pilot10/"+pmc+"/"+digest+".xml"
+                  if used+len(data)>20000000: break
+                  s.put_object(Bucket=bucket,Key=key,Body=bytes(data),ContentType="application/xml")
+                  used+=len(data)
+                  actual=s.get_object(Bucket=bucket,Key=key)["Body"].read()
+                  if hashlib.sha256(actual).hexdigest()!=digest: raise ValueError("integrity mismatch")
+                  row=dict(doi=doi,pmcid=pmc,title=w.get("title"),license=lic,key=key,sha256=digest,bytes=len(data),format="JATS XML")
+                  rows.append(row)
+                  print("VERIFIED",json.dumps(row,ensure_ascii=False),flush=True)
+              except ClientError as e:
+                  print("R2_ERROR",e.response.get("Error",{}).get("Code"),flush=True)
+                  break
+              except Exception as e:
+                  print("SKIP",pmc,type(e).__name__,flush=True)
+              time.sleep(0.3)
+          print("PILOT_RESULT",json.dumps({"verified":len(rows),"bytes_written":used}),flush=True)
+          with open("pilot10.json","w") as f: json.dump(rows,f,ensure_ascii=False,indent=2)
+          if len(rows)!=10: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: science-pilot10-manifest
+          path: pilot10.json
+          retention-days: 7
