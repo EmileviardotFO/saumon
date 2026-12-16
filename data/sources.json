@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-16T03:12+00:00",
+  "generated": "2026-12-16T18:23+00:00",
   "n": 73,
   "ok": 35,
   "late": 0,
@@ -36,6 +36,7 @@
    "outlook_global.json",
    "outlook_no.json",
    "poland_stock.json",
+   "register_preview.json",
    "scotland_cycles.json",
    "scotland_facilities.json",
    "scotland_facilities_manual.json",
@@ -207,13 +208,13 @@
      "source": "BarentsWatch, Fiskehelse API",
      "cadence": "twice a week",
      "pub": "weekly, Tuesday",
-     "to": "W49 2026",
+     "to": "W50 2026",
      "collected": "2026-12-15",
      "wf": "maj-barentswatch",
      "run": {
-      "date": "2026-12-12",
+      "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/48997108265"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49803301596"
      },
      "flag": "ok",
      "files": [
@@ -236,9 +237,9 @@
      "collected": "2026-12-15",
      "wf": "maj-barentswatch",
      "run": {
-      "date": "2026-12-12",
+      "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/48997108265"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49803301596"
      },
      "flag": "ok",
      "files": [
@@ -260,7 +261,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49691992267"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49841365883"
      },
      "flag": "ok",
      "files": [
@@ -275,12 +276,12 @@
      "cadence": "every 2 hours",
      "pub": "continuous",
      "to": null,
-     "collected": "2026-12-15",
+     "collected": "2026-12-16",
      "wf": "collecte-ais",
      "run": {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49529526199"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49856634254"
      },
      "flag": "ok",
      "files": [
@@ -296,9 +297,9 @@
      "collected": "2026-11-07",
      "wf": "collecte-ais",
      "run": {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49529526199"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49856634254"
      },
      "flag": "ok",
      "files": [
@@ -359,7 +360,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49688197691"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49838075426"
      },
      "flag": "ok",
      "files": [
@@ -395,7 +396,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49701927460"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49858958072"
      },
      "flag": "ok",
      "files": [
@@ -482,13 +483,13 @@
      "source": "Subpesca, resolutions and informes sectoriales",
      "cadence": "daily",
      "pub": "as resolutions are signed",
-     "to": "res. 131856",
+     "to": "res. 131864",
      "collected": "2026-12-16",
      "wf": "chili-subpesca",
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49706017446"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49866541504"
      },
      "flag": "ok",
      "files": [
@@ -525,7 +526,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49688197691"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49838075426"
      },
      "flag": "ok",
      "files": [
@@ -594,7 +595,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49701927460"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49858958072"
      },
      "flag": "ok",
      "files": [
@@ -696,7 +697,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49688197691"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49838075426"
      },
      "flag": "ok",
      "files": [
@@ -714,7 +715,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49688197691"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49838075426"
      },
      "flag": "ok",
      "files": [
@@ -750,7 +751,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49686001662"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49835014187"
      },
      "flag": "ok",
      "files": [
@@ -973,7 +974,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49688197691"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49838075426"
      },
      "flag": "ok",
      "files": [
@@ -1022,12 +1023,12 @@
      "cadence": "twice a week",
      "pub": "monthly, about 5 weeks behind",
      "to": "Oct 2026",
-     "collected": "2026-12-12",
+     "collected": "2026-12-16",
      "wf": "maj-canada-commerce",
      "run": {
-      "date": "2026-12-12",
+      "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/48943295180"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49737944745"
      },
      "flag": "ok",
      "files": [
@@ -1217,12 +1218,12 @@
      "cadence": "weekly",
      "pub": "monthly",
      "to": "Oct 2026",
-     "collected": "2026-12-09",
+     "collected": "2026-12-16",
      "wf": "maj-suisse",
      "run": {
-      "date": "2026-12-09",
+      "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/48380529620"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49840059502"
      },
      "flag": "ok",
      "files": [
@@ -1285,13 +1286,13 @@
      "source": "NOAA OISST v2.1 (daily)",
      "cadence": "daily",
      "pub": "daily, 1–2 days behind",
-     "to": "2026-12-14",
+     "to": "2026-12-15",
      "collected": "2026-12-16",
      "wf": "maj-temperature-mer",
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49691236482"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49840329569"
      },
      "flag": "ok",
      "files": [
@@ -1310,7 +1311,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49702826901"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49859927261"
      },
      "flag": "ok",
      "files": [
@@ -1347,7 +1348,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49686001662"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49835014187"
      },
      "flag": "ok",
      "files": [
@@ -1368,7 +1369,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49686001662"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49835014187"
      },
      "flag": "ok",
      "files": [
@@ -1386,7 +1387,7 @@
      "run": {
       "date": "2026-12-16",
       "ok": true,
-      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49686001662"
+      "url": "https://github.com/EmileviardotFO/saumon/actions/runs/49835014187"
      },
      "flag": "ok",
      "files": [

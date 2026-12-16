@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-16T03:12+00:00",
+  "built": "2026-12-16T18:22+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
@@ -471,6 +471,20 @@
    "lang": "no"
   },
   {
+   "date": "2026-12-16",
+   "title": "Los cinco mayores productores mundiales tras la compra de Salmones Blumar por AquaChile",
+   "url": "https://www.salmonexpert.cl/adquisicion-aquachile-blumar/los-cinco-mayores-productores-mundiales-tras-la-compra-de-salmones-blumar-por-aquachile/2225289",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "es"
+  },
+  {
    "date": "2026-12-15",
    "title": "Distinguen a precursor de la industria salmonicultora chilena: impulsó las primeras exportaciones",
    "url": "https://www.salmonexpert.cl/envios-exportaciones-premio/distinguen-a-precursor-de-la-industria-salmonicultora-chilena-impulso-las-primeras-exportaciones/2224647",
@@ -500,18 +514,17 @@
   },
   {
    "date": "2026-12-15",
-   "title": "Nærmer seg oppkjøp av oppdretter",
-   "url": "https://www.kyst.no/naermer-seg-oppkjop-av-oppdretter/2225162",
-   "source": "kyst.no",
+   "title": "Supermarket salmon isn’t your only option – try these sustainable fish swaps instead",
+   "url": "https://www.independent.co.uk/extras/indybest/food-drink/supermarket-salmon-sustainable-fish-alternatives-b3099606.html",
+   "source": "The Independent",
    "n_sources": 2,
    "basins": [
-    "CL",
-    "NO"
+    "global"
    ],
    "themes": [
-    "companies"
+    "market"
    ],
-   "lang": "no"
+   "lang": "en"
   },
   {
    "date": "2026-12-11",
@@ -539,20 +552,6 @@
    "themes": [
     "biology",
     "regulation"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-08",
-   "title": "US robbers steal $170,000 shipment of Icelandic salmon from PAFCO",
-   "url": "https://www.undercurrentnews.com/2026/12/08/us-robbers-steal-170000-shipment-of-icelandic-salmon-from-pafco/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "IS"
-   ],
-   "themes": [
-    "companies"
    ],
    "lang": "en"
   }
@@ -627,20 +626,20 @@
    }
   },
   "bw": {
-   "yw": 202649,
+   "yw": 202650,
    "now": {
+    "lice": 0.139,
+    "t": 8.25,
+    "over_limit": 6.5
+   },
+   "prev": {
     "lice": 0.151,
     "t": 8.6,
     "over_limit": 6.5
    },
-   "prev": {
-    "lice": 0.155,
-    "t": 8.87,
-    "over_limit": 6.5
-   },
    "ly": {
-    "lice": 0.168,
-    "t": 8.76,
+    "lice": 0.164,
+    "t": 8.56,
     "over_limit": 6.5
    }
   },
@@ -779,39 +778,39 @@
    "202648": 10.7289,
    "202649": 10.7019,
    "202650": 10.7033,
-   "202651": 10.8072
+   "202651": 10.817
   }
  },
  "mainnews": [
   {
    "kind": "story",
-   "title": "AquaChile signs deal to buy Blumar's salmon unit for up to $540 million.",
-   "text": "AquaChile, a unit of Agrosuper, agreed to buy 100% of Salmones Blumar for up to US$540 million. Prensa Digital says the deal would raise Agrosuper's production by 23%, and Diario Financiero calls the combined company the world's second-largest salmon producer. Some outlets describe the purchase as sealed, while DUPLOS reports what remains before closing, which still requires Blumar shareholder approval and regulatory clearance.",
-   "src": "24 articles · 12-15",
-   "url": "https://www.fishfarmingexpert.com/acquisitions-aquachile-blumar/aquachile-moves-closer-to-acquiring-blumars-salmon-operations/2224933",
+   "title": "AquaChile signs deal to buy Salmones Blumar salmon unit for up to US$540 million.",
+   "text": "The deal would create a Chilean group of more than 348,000 tonnes and the world's second-largest salmon producer, once completed in the first half of 2027. Closing still needs Blumar shareholder approval and competition clearances in Chile and abroad. Reports say the purchase brings together about 30% of domestic production.",
+   "src": "29 articles · 12-16",
+   "url": "https://www.salmonexpert.cl/adquisicion-aquachile-blumar/los-cinco-mayores-productores-mundiales-tras-la-compra-de-salmones-blumar-por-aquachile/2225289",
    "basin": "CL",
    "who": "AquaChile",
-   "n": 24
+   "n": 29
   },
   {
    "kind": "story",
-   "title": "Chilean salmon farming cuts antibiotic use 21% per tonne from 2017 to 2025.",
-   "text": "SalmonChile and Monterey Bay Aquarium presented CSARP results for 2017-2025, showing a 21% drop in antibiotic use per tonne harvested while production rose 34%. The programme fell short of its original 50% reduction target, and an international congress on responsible antimicrobial use is planned.",
-   "src": "8 articles · 12-15",
-   "url": "https://www.mundoacuicola.cl/new/salmonicultura-reduce-en-21-el-uso-de-antibioticos-por-tonelada-cosechada/",
-   "basin": "CL",
-   "who": "SalmonChile",
-   "n": 8
-  },
-  {
-   "kind": "story",
-   "title": "Tasmanian salmon farmers get emergency permit to use florfenicol against SRS.",
-   "text": "Tasmanian salmon farmers were granted an emergency permit to use the antibiotic florfenicol to tackle SRS. Political fallout followed, with an independent MP threatening a no-confidence motion, and a compensation bill of about $13 million was reported.",
+   "title": "Australian salmon farmers win emergency permit to use florfenicol against SRS.",
+   "text": "The permit allows florfenicol use to tackle SRS. An independent MP has threatened a no-confidence motion over the permit, and an article says antibiotic use in the state could trigger a $13m compensation bill.",
    "src": "6 articles · 12-13",
    "url": "https://www.undercurrentnews.com/2026/12/13/salmon-antibiotic-use-in-australian-state-could-trigger-13m-compensation-bill/",
    "basin": "AU",
    "who": "Sector",
    "n": 6
+  },
+  {
+   "kind": "story",
+   "title": "Bakkafrost Scotland managing director Ian Laister steps down with immediate effect.",
+   "text": "Ian Laister left as managing director of Bakkafrost Scotland on Tuesday, and group CEO Regin Jacobsen has taken direct charge. The Scottish business lost DKK 683 million (€91.4 million) in the 21 months to September on Bakkafrost's operational EBIT measure.",
+   "src": "5 articles · 12-10",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOczNpNVlLQ2ZOci1UZ0t2X1JJMkdDanJYTWhuMEhPaWhqcDhjaDhEc1NmNmFRMFdRQnJJUUMwLVpwRllPZ0t5MDJ4T1VNb1JCV1VYbVlMT1BORkJ6R0VlbmtsdXRmM2RjY1NEc1JpaExKUGdFUFhvdmVrOGNQRHpQazk0bi1PNnQyR0twdWdneHFJRVJVT3dtby1uakl5Y3RtcnRzS1UwNUYtUXFf?oc=5",
+   "basin": "GB",
+   "who": "Bakkafrost",
+   "n": 5
   }
  ],
  "monthly": [
