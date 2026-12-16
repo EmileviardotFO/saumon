@@ -44,6 +44,26 @@ OCT = {'month': 202610, 'made_from': 202609, 'methods': [
     {'id': 'C', 'name': 'part', 'commit': 'e74913c', 'made': '2026-11-05', 'share6': 12.9, 'share5': 31.0}]}
 
 
+def implied_tgc(gen, origin):
+    """TGC du mois suivant que le modele A suppose, par scenario (poids : poissons en mer). Sert de seuil de lecture :
+    un seuil pris en % de l'an dernier n'a pas de sens quand l'an dernier etait deja haut."""
+    tgc, _l, _r = G.tables(origin)
+    o = {}
+    for nm, own in (('fade', 0.0), ('central', 0.7), ('fast', 1.0)):
+        S = N = 0
+        for (po, g), ser in G.C.items():
+            c = ser.get(origin)
+            if g != gen or not c or not (c['stock'] or 0) > 2e5 or not c['weight_kg']:
+                continue
+            q = [m['tgc'] / tgc(m['w0'], G.sh(origin, -j) % 100) for j in range(3) for m in [G.month_growth(po, g, G.sh(origin, -j))]
+                 if m and m['tgc'] is not None and -1 < m['tgc'] < 6 and m['w0'] >= 0.3]
+            rho = max(0.75, min(1.3, (sum(q) / len(q)) ** own)) if q else 1.0
+            S += c['stock'] * tgc(c['weight_kg'], G.sh(origin, 1) % 100) * rho
+            N += c['stock']
+        o[nm] = round(S / N, 2)
+    return o
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ssb')
@@ -111,6 +131,17 @@ def main():
     cur = {'month': n2, 'days': n, 'weeks': [q['week'] for q in wk], 'exports_same_weeks_chg': yoy, 'model': R1(C[n2]['tot']), 'model_fade': R1(F[n2]['tot']), 'ly': R1(H[n2 - 100]), 'model_chg': pct(C[n2]['tot'], H[n2 - 100]),
            'rest_needed_chg': pct(need, rest), 'if_rest_flat': R1((ex[n2] + rest) * rt), 'if_rest_flat_chg': pct((ex[n2] + rest) * rt, H[n2 - 100]),
            'if_pace_holds': R1((ex[n2] + rest * (1 + yoy / 100)) * rt), 'if_pace_holds_chg': pct((ex[n2] + rest * (1 + yoy / 100)) * rt, H[n2 - 100])}
+    # semaines de Noel : creux reel des semaines 51, 52 et 53 (ou 1) par rapport aux semaines 49-50, annee par annee
+    if n2 % 100 == 12 and all(tot(y * 100 + w) for w in (49, 50)) and not tot(y * 100 + 51):
+        base, prof = (tot(y * 100 + 49) + tot(y * 100 + 50)) / 2, []
+        jan1 = sum(1 for i in range(7) if (dt.date.fromisocalendar(y, 52, 7) + dt.timedelta(days=i + 1)).month == 12)
+        for yy in range(2018, y):
+            b = (tot(yy * 100 + 49) + tot(yy * 100 + 50)) / 2
+            q = [tot(yy * 100 + 51) / b, tot(yy * 100 + 52) / b, (tot(yy * 100 + 53) or tot((yy + 1) * 100 + 1)) / b]
+            h = (ex[n2] + base * (q[0] + q[1] + q[2] * jan1 / 7)) * rt
+            prof.append({'year': yy, 'christmas': dt.date(yy, 12, 25).strftime('%a'), 'w51_w52_w53': [round(v, 2) for v in q], 'harvest': R1(h), 'chg': pct(h, H[n2 - 100])})
+        v = sorted(x['harvest'] for x in prof)
+        cur['holiday'] = {'christmas': dt.date(y, 12, 25).strftime('%a'), 'profiles': prof, 'low': v[0], 'median': R1((v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2), 'high': v[-1]}
     # previsions par mois et par methode
     g = {r['k']: r for r in GO['scenarios']['central']['months']}
     gf = {r['k']: r for r in GO['scenarios']['fade']['months']}
@@ -153,7 +184,7 @@ def main():
             exp.setdefault(str(gen), {'fish_ly': R1(ly['fish'] / 1e6), 'w_ly': round(ly['w'], 2)})[nm] = {'fish': R1(ly['fish'] * fr / 1e6), 'w': round(ly['w'] * wr, 2)}
     for gen in (old, new):
         a1, a0, b0 = G.agg(gen, last), G.agg(gen - 1, last - 100), G.agg(gen - 1, n1 - 100)
-        exp[str(gen)].update(tgc_last=round(a1['tgc'], 2), tgc_last_ly=round(a0['tgc'], 2), tgc_ly=round(b0['tgc'], 2), tgc_plus10=round(b0['tgc'] * 1.1, 2), mort_last=round(a1['mort'], 2), mort_ly=round(b0['mort'], 2))
+        exp[str(gen)].update(tgc_last=round(a1['tgc'], 2), tgc_last_ly=round(a0['tgc'], 2), tgc_ly=round(b0['tgc'], 2), tgc_model=implied_tgc(gen, last), tgc_same_month=[round(q['tgc'], 2) for q in (G.agg(yy - (n1 // 100 - gen), yy * 100 + n1 % 100) for yy in range(2018, n1 // 100)) if q], mort_last=round(a1['mort'], 2), mort_ly=round(b0['mort'], 2))
     # biomasse des deux generations, vif : le chiffre que la presse reprendra
     bio = {nm: pct(sum(exp[str(x)][nm]['fish'] * exp[str(x)][nm]['w'] for x in (old, new)), sum(exp[str(x)]['fish_ly'] * exp[str(x)]['w_ly'] for x in (old, new))) for nm in ('fade', 'central')}
     out = {'meta': {'generated': dt.date.today().isoformat(), 'register_last': last, 'register_expected': n1, 'ssb_last': last_w, 'ssb_added_by_hand': added,

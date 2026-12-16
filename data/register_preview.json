@@ -191,7 +191,103 @@
   "if_rest_flat": 128.9,
   "if_rest_flat_chg": 6.1,
   "if_pace_holds": 136.7,
-  "if_pace_holds_chg": 12.4
+  "if_pace_holds_chg": 12.4,
+  "holiday": {
+   "christmas": "Fri",
+   "profiles": [
+    {
+     "year": 2018,
+     "christmas": "Tue",
+     "w51_w52_w53": [
+      0.97,
+      0.41,
+      0.54
+     ],
+     "harvest": 130.6,
+     "chg": 7.4
+    },
+    {
+     "year": 2019,
+     "christmas": "Wed",
+     "w51_w52_w53": [
+      0.95,
+      0.4,
+      0.52
+     ],
+     "harvest": 129.1,
+     "chg": 6.2
+    },
+    {
+     "year": 2020,
+     "christmas": "Fri",
+     "w51_w52_w53": [
+      1.04,
+      0.59,
+      0.57
+     ],
+     "harvest": 140.4,
+     "chg": 15.5
+    },
+    {
+     "year": 2021,
+     "christmas": "Sat",
+     "w51_w52_w53": [
+      0.73,
+      0.57,
+      0.74
+     ],
+     "harvest": 131.9,
+     "chg": 8.5
+    },
+    {
+     "year": 2022,
+     "christmas": "Sun",
+     "w51_w52_w53": [
+      0.77,
+      0.57,
+      0.62
+     ],
+     "harvest": 130.6,
+     "chg": 7.5
+    },
+    {
+     "year": 2023,
+     "christmas": "Mon",
+     "w51_w52_w53": [
+      0.79,
+      0.44,
+      0.52
+     ],
+     "harvest": 124.6,
+     "chg": 2.5
+    },
+    {
+     "year": 2024,
+     "christmas": "Wed",
+     "w51_w52_w53": [
+      0.87,
+      0.35,
+      0.44
+     ],
+     "harvest": 122.8,
+     "chg": 1.0
+    },
+    {
+     "year": 2025,
+     "christmas": "Thu",
+     "w51_w52_w53": [
+      0.97,
+      0.51,
+      0.54
+     ],
+     "harvest": 134.1,
+     "chg": 10.3
+    }
+   ],
+   "low": 122.8,
+   "median": 130.6,
+   "high": 140.4
+  }
  },
  "check": {
   "month": 202610,
@@ -448,7 +544,21 @@
    "tgc_last": 2.71,
    "tgc_last_ly": 2.37,
    "tgc_ly": 2.89,
-   "tgc_plus10": 3.18,
+   "tgc_model": {
+    "fade": 2.55,
+    "central": 2.83,
+    "fast": 2.91
+   },
+   "tgc_same_month": [
+    3.01,
+    2.5,
+    2.76,
+    2.64,
+    2.64,
+    2.61,
+    2.4,
+    2.89
+   ],
    "mort_last": 0.95,
    "mort_ly": 0.87
   },
@@ -466,7 +576,21 @@
    "tgc_last": 2.84,
    "tgc_last_ly": 2.69,
    "tgc_ly": 2.9,
-   "tgc_plus10": 3.19,
+   "tgc_model": {
+    "fade": 2.92,
+    "central": 3.06,
+    "fast": 3.12
+   },
+   "tgc_same_month": [
+    2.9,
+    3.03,
+    2.92,
+    2.84,
+    2.79,
+    2.86,
+    2.88,
+    2.9
+   ],
    "mort_last": 1.11,
    "mort_ly": 1.31
   }
