@@ -1,0 +1,74 @@
+name: Science fixed source qualification
+on:
+  push:
+    paths: ['.github/workflows/science-source-qualification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [journals.plos.org, link.springer.com, onlinelibrary.wiley.com, www.sciencedirect.com, www.mdpi.com]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pypdf
+      - env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          HOST: ${{ matrix.host }}
+        run: |
+          python - <<'PY'
+          import os, requests, json, io, time
+          from urllib.parse import urlparse
+          from pypdf import PdfReader
+          host=os.environ["HOST"]
+          panel={}
+          for page in range(1,6):
+              r=requests.get("https://api.openalex.org/works",params={"search":"Atlantic salmon aquaculture","filter":"is_oa:true","per_page":100,"page":page,"api_key":os.environ["OPENALEX_API_KEY"]},timeout=30)
+              if not r.ok:
+                  print("INDEX_HTTP",r.status_code); break
+              for w in r.json()["results"]:
+                  doi=(w.get("doi") or "").lower().removeprefix("https://doi.org/")
+                  if not doi or doi in panel: continue
+                  for loc in w.get("locations",[]):
+                      url=loc.get("pdf_url") or ""
+                      if url.startswith("https://") and urlparse(url).hostname==host and loc.get("is_oa") and loc.get("license") in {"cc-by","cc-by-sa","cc0"}:
+                          panel[doi]={"doi":doi,"title":w.get("title"),"url":url,"license":loc["license"]}; break
+                  if len(panel)==10: break
+              if len(panel)==10: break
+          print("FIXED_PANEL",json.dumps(list(panel.values()),ensure_ascii=False),flush=True)
+          rows=[]
+          for row in panel.values():
+              try:
+                  with requests.get(row["url"],timeout=(8,20),stream=True) as r:
+                      row["http"]=r.status_code
+                      row["final_host"]=urlparse(r.url).hostname
+                      if not r.ok: row["result"]="http_denied"
+                      else:
+                          data=bytearray()
+                          for chunk in r.iter_content(65536):
+                              data.extend(chunk)
+                              if len(data)>5000000: raise ValueError("size_limit")
+                          if not data.startswith(b"%PDF-"): raise ValueError("not_pdf")
+                          pdf=PdfReader(io.BytesIO(data))
+                          first=" ".join(p.extract_text() or "" for p in pdf.pages[:2]).lower()
+                          row["pages"]=len(pdf.pages)
+                          row["result"]="verified_pdf" if row["doi"] in first else "identity_unconfirmed"
+              except Exception as e:
+                  row["result"]=type(e).__name__
+              rows.append(row)
+              print("QUALIFICATION",json.dumps(row,ensure_ascii=False),flush=True)
+              time.sleep(1)
+          print("SUMMARY",json.dumps({"host":host,"selected":len(panel),"verified":sum(x["result"]=="verified_pdf" for x in rows),"archived":0}))
+          with open("qualification.json","w") as f: json.dump(rows,f,ensure_ascii=False,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-${{ matrix.host }}
+          path: qualification.json
