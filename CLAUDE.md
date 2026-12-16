@@ -98,6 +98,12 @@ reparti sur les mois ou l'on voit des voyages ferme -> usine (`data/scotland_wel
 par `fetch_gb_wellboat_trips.py`), cale sur les recoltes publiees (`data/scotland_harvest_manual.json`, a completer a la
 main chaque trimestre). Publie seulement pour les fermiers dont le test a l'aveugle tient (Mowi, Scottish Sea Farms).
 
+## Avant chaque registre norvegien
+
+`build_register_preview.py` (a la main, pas de cron) : met les dernieres previsions 5 kg+ / 6 kg+ en face des volumes
+hebdomadaires SSB et ecrit ce que le registre suivant doit montrer -> `data/register_preview.json`, plus une copie figee
+dans `data/manual/register_preview/` a comparer au realise. Il relit les trois methodes existantes sans les changer.
+
 ## Workflows GitHub Actions
 
 ~33 workflows dans `.github/workflows/`. Conventions à reprendre pour tout nouveau workflow :

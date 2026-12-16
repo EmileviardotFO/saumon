@@ -1,0 +1,687 @@
+{
+ "meta": {
+  "generated": "2026-12-16",
+  "register_last": 202610,
+  "register_expected": 202611,
+  "ssb_last": 202650,
+  "ssb_added_by_hand": 202650,
+  "units": "harvest kt gutted (live x 0.888); SSB tonnes product weight, whole fish fresh + frozen; sizes for zones 1-13 by generation",
+  "script": "scripts/build_register_preview.py"
+ },
+ "weeks": [
+  {
+   "week": 202640,
+   "fresh": 30277,
+   "fresh_ly": 24009,
+   "fresh_chg": 26.1,
+   "total": 31213,
+   "total_ly": 24710,
+   "total_chg": 26.3,
+   "nok": 73.8,
+   "nok_ly": 77.68,
+   "nok_chg": -5.0,
+   "spot6": 6.0,
+   "spot6_ly": 8.0
+  },
+  {
+   "week": 202641,
+   "fresh": 27982,
+   "fresh_ly": 26112,
+   "fresh_chg": 7.2,
+   "total": 28801,
+   "total_ly": 26718,
+   "total_chg": 7.8,
+   "nok": 72.55,
+   "nok_ly": 75.38,
+   "nok_chg": -3.8,
+   "spot6": 5.0,
+   "spot6_ly": 17.0
+  },
+  {
+   "week": 202642,
+   "fresh": 27689,
+   "fresh_ly": 26448,
+   "fresh_chg": 4.7,
+   "total": 28498,
+   "total_ly": 27016,
+   "total_chg": 5.5,
+   "nok": 74.05,
+   "nok_ly": 73.74,
+   "nok_chg": 0.4,
+   "spot6": 6.0,
+   "spot6_ly": 12.0
+  },
+  {
+   "week": 202643,
+   "fresh": 28518,
+   "fresh_ly": 25886,
+   "fresh_chg": 10.2,
+   "total": 29344,
+   "total_ly": 26626,
+   "total_chg": 10.2,
+   "nok": 76.04,
+   "nok_ly": 78.25,
+   "nok_chg": -2.8,
+   "spot6": 7.0,
+   "spot6_ly": 12.0
+  },
+  {
+   "week": 202644,
+   "fresh": 28444,
+   "fresh_ly": 24875,
+   "fresh_chg": 14.3,
+   "total": 29097,
+   "total_ly": 25541,
+   "total_chg": 13.9,
+   "nok": 74.98,
+   "nok_ly": 80.55,
+   "nok_chg": -6.9,
+   "spot6": 7.0,
+   "spot6_ly": 17.0
+  },
+  {
+   "week": 202645,
+   "fresh": 28277,
+   "fresh_ly": 24111,
+   "fresh_chg": 17.3,
+   "total": 29145,
+   "total_ly": 24680,
+   "total_chg": 18.1,
+   "nok": 73.35,
+   "nok_ly": 78.08,
+   "nok_chg": -6.1,
+   "spot6": null,
+   "spot6_ly": 12.0
+  },
+  {
+   "week": 202646,
+   "fresh": 26669,
+   "fresh_ly": 23488,
+   "fresh_chg": 13.5,
+   "total": 27372,
+   "total_ly": 24236,
+   "total_chg": 12.9,
+   "nok": 73.41,
+   "nok_ly": 80.1,
+   "nok_chg": -8.4,
+   "spot6": null,
+   "spot6_ly": 19.0
+  },
+  {
+   "week": 202647,
+   "fresh": 25761,
+   "fresh_ly": 24038,
+   "fresh_chg": 7.2,
+   "total": 26531,
+   "total_ly": 24492,
+   "total_chg": 8.3,
+   "nok": 76.15,
+   "nok_ly": 84.54,
+   "nok_chg": -9.9,
+   "spot6": 19.0,
+   "spot6_ly": 16.0
+  },
+  {
+   "week": 202648,
+   "fresh": 26372,
+   "fresh_ly": 24188,
+   "fresh_chg": 9.0,
+   "total": 27071,
+   "total_ly": 24817,
+   "total_chg": 9.1,
+   "nok": 77.17,
+   "nok_ly": 82.5,
+   "nok_chg": -6.5,
+   "spot6": 25.0,
+   "spot6_ly": 18.0
+  },
+  {
+   "week": 202649,
+   "fresh": 26451,
+   "fresh_ly": 23754,
+   "fresh_chg": 11.4,
+   "total": 27362,
+   "total_ly": 24260,
+   "total_chg": 12.8,
+   "nok": 78.88,
+   "nok_ly": 88.83,
+   "nok_chg": -11.2,
+   "spot6": 10.0,
+   "spot6_ly": 26.0
+  },
+  {
+   "week": 202650,
+   "fresh": 28389.0,
+   "fresh_ly": 25596,
+   "fresh_chg": 10.9,
+   "total": 29273.0,
+   "total_ly": 25934,
+   "total_chg": 12.9,
+   "nok": 84.34,
+   "nok_ly": 95.84,
+   "nok_chg": -12.0,
+   "spot6": null,
+   "spot6_ly": 19.0
+  }
+ ],
+ "nowcast": {
+  "month": 202611,
+  "harvest": 153.6,
+  "harvest_ly": 136.0,
+  "chg": 12.9,
+  "exports": 118185,
+  "exports_ly": 105522,
+  "exports_chg": 12.0,
+  "test_12m_mean_abs_error": 1.9,
+  "test_12m_worst": 4.7
+ },
+ "current_month": {
+  "month": 202612,
+  "days": 13,
+  "weeks": [
+   202649,
+   202650
+  ],
+  "exports_same_weeks_chg": 12.8,
+  "model": 121.5,
+  "model_fade": 116.3,
+  "ly": 121.6,
+  "model_chg": -0.1,
+  "rest_needed_chg": -12.3,
+  "if_rest_flat": 128.9,
+  "if_rest_flat_chg": 6.1,
+  "if_pace_holds": 136.7,
+  "if_pace_holds_chg": 12.4
+ },
+ "check": {
+  "month": 202610,
+  "made_from": 202609,
+  "methods": [
+   {
+    "id": "A",
+    "name": "simulation, central",
+    "commit": "c649eac",
+    "made": "2026-11-06",
+    "tot": 164.5,
+    "kt5": 56.1,
+    "kt6": 25.2,
+    "error": {
+     "tot": 3.0,
+     "kt5": 3.9,
+     "kt6": 9.6
+    }
+   },
+   {
+    "id": "B",
+    "name": "stock",
+    "commit": "fb84134",
+    "made": "2026-11-09",
+    "tot": null,
+    "kt5": null,
+    "kt6": 30.6,
+    "error": {
+     "kt6": 33.0
+    }
+   },
+   {
+    "id": "C",
+    "name": "part",
+    "commit": "e74913c",
+    "made": "2026-11-05",
+    "share6": 12.9,
+    "share5": 31.0,
+    "error": {}
+   }
+  ],
+  "actual": {
+   "tot": 159.7,
+   "kt5": 54.0,
+   "kt6": 23.0,
+   "share5": 33.8,
+   "share6": 14.4
+  },
+  "last_year": {
+   "tot": 156.5,
+   "kt5": 47.9,
+   "kt6": 20.5
+  }
+ },
+ "months": [
+  {
+   "k": 202611,
+   "tot": 153.6,
+   "tot_scope": "all",
+   "ly5": 49.5,
+   "ly6": 22.8,
+   "A5": 61.4,
+   "A6": 30.4,
+   "fade5": 61.4,
+   "fade6": 30.4,
+   "B5": 61.6,
+   "B6": 32.4,
+   "C5": 53.2,
+   "C6": 22.8
+  },
+  {
+   "k": 202612,
+   "tot": 121.5,
+   "tot_scope": "all",
+   "ly5": 51.9,
+   "ly6": 25.5,
+   "A5": 54.7,
+   "A6": 26.8,
+   "fade5": 56.1,
+   "fade6": 28.7,
+   "B5": 56.2,
+   "B6": 30.1,
+   "C5": 47.1,
+   "C6": 21.2
+  },
+  {
+   "k": 202701,
+   "tot": 124.7,
+   "tot_scope": "all",
+   "ly5": 59.3,
+   "ly6": 31.5,
+   "A5": 70.5,
+   "A6": 39.6,
+   "fade5": 66.2,
+   "fade6": 35.7,
+   "B5": 57.4,
+   "B6": 33.2,
+   "C5": null,
+   "C6": null
+  },
+  {
+   "k": 202702,
+   "tot": 114.3,
+   "tot_scope": "all",
+   "ly5": 47.5,
+   "ly6": 24.8,
+   "A5": 65.0,
+   "A6": 38.2,
+   "fade5": 55.4,
+   "fade6": 31.6,
+   "B5": 44.3,
+   "B6": 26.5,
+   "C5": null,
+   "C6": null
+  },
+  {
+   "k": 202703,
+   "tot": 115.6,
+   "tot_scope": "all",
+   "ly5": 55.8,
+   "ly6": 30.6,
+   "A5": 73.6,
+   "A6": 47.6,
+   "fade5": 60.0,
+   "fade6": 35.2,
+   "B5": 53.9,
+   "B6": 33.9,
+   "C5": null,
+   "C6": null
+  },
+  {
+   "k": 202704,
+   "tot": 97.7,
+   "tot_scope": "all",
+   "ly5": 49.3,
+   "ly6": 26.4,
+   "A5": 59.3,
+   "A6": 37.8,
+   "fade5": 52.3,
+   "fade6": 31.6,
+   "B5": 47.3,
+   "B6": 30.3,
+   "C5": null,
+   "C6": null
+  },
+  {
+   "k": 202705,
+   "tot": 118.5,
+   "tot_scope": "zones",
+   "ly5": 53.1,
+   "ly6": 27.8,
+   "A5": 58.4,
+   "A6": 33.7,
+   "fade5": 53.1,
+   "fade6": 29.1,
+   "B5": 37.9,
+   "B6": 19.1,
+   "C5": null,
+   "C6": null
+  },
+  {
+   "k": 202706,
+   "tot": 165.5,
+   "tot_scope": "zones",
+   "ly5": 52.0,
+   "ly6": 24.5,
+   "A5": 71.8,
+   "A6": 37.0,
+   "fade5": 54.0,
+   "fade6": 25.1,
+   "B5": 37.8,
+   "B6": 17.8,
+   "C5": null,
+   "C6": null
+  },
+  {
+   "k": 202707,
+   "tot": 161.4,
+   "tot_scope": "zones",
+   "ly5": 61.3,
+   "ly6": 29.5,
+   "A5": 59.6,
+   "A6": 28.3,
+   "fade5": 63.1,
+   "fade6": 31.9,
+   "B5": 40.5,
+   "B6": 18.4,
+   "C5": null,
+   "C6": null
+  }
+ ],
+ "periods": {
+  "two_months": {
+   "ly5": 101.4,
+   "ly6": 48.3,
+   "A5": 116.1,
+   "A6": 57.2,
+   "fade5": 117.5,
+   "fade6": 59.1,
+   "B5": 117.8,
+   "B6": 62.5,
+   "A5_chg": 14.5,
+   "A6_chg": 18.4,
+   "fade5_chg": 15.9,
+   "fade6_chg": 22.4,
+   "B5_chg": 16.2,
+   "B6_chg": 29.4
+  },
+  "q1": {
+   "ly5": 162.6,
+   "ly6": 86.9,
+   "A5": 209.1,
+   "A6": 125.4,
+   "fade5": 181.6,
+   "fade6": 102.5,
+   "B5": 155.6,
+   "B6": 93.6,
+   "A5_chg": 28.6,
+   "A6_chg": 44.3,
+   "fade5_chg": 11.7,
+   "fade6_chg": 18.0,
+   "B5_chg": -4.3,
+   "B6_chg": 7.7
+  },
+  "apr_jul": {
+   "ly5": 215.7,
+   "ly6": 108.2,
+   "A5": 249.1,
+   "A6": 136.8,
+   "fade5": 222.5,
+   "fade6": 117.7,
+   "B5": 163.5,
+   "B6": 85.6,
+   "A5_chg": 15.5,
+   "A6_chg": 26.4,
+   "fade5_chg": 3.2,
+   "fade6_chg": 8.8,
+   "B5_chg": -24.2,
+   "B6_chg": -20.9
+  }
+ },
+ "expected": {
+  "2025": {
+   "fish_ly": 101.3,
+   "w_ly": 4.17,
+   "fade": {
+    "fish": 87.2,
+    "w": 4.46
+   },
+   "central": {
+    "fish": 87.2,
+    "w": 4.51
+   },
+   "tgc_last": 2.71,
+   "tgc_last_ly": 2.37,
+   "tgc_ly": 2.89,
+   "tgc_plus10": 3.18,
+   "mort_last": 0.95,
+   "mort_ly": 0.87
+  },
+  "2026": {
+   "fish_ly": 342.1,
+   "w_ly": 1.33,
+   "fade": {
+    "fish": 340.3,
+    "w": 1.35
+   },
+   "central": {
+    "fish": 340.3,
+    "w": 1.36
+   },
+   "tgc_last": 2.84,
+   "tgc_last_ly": 2.69,
+   "tgc_ly": 2.9,
+   "tgc_plus10": 3.19,
+   "mort_last": 1.11,
+   "mort_ly": 1.31
+  }
+ },
+ "expected_biomass_chg": {
+  "fade": -3.3,
+  "central": -2.4
+ },
+ "growth": [
+  {
+   "k": 202510,
+   "tgc": 2.24,
+   "tgc_2019_2025": 2.38,
+   "vs_normal": -5.8
+  },
+  {
+   "k": 202511,
+   "tgc": 2.7,
+   "tgc_2019_2025": 2.62,
+   "vs_normal": 3.2
+  },
+  {
+   "k": 202512,
+   "tgc": 2.56,
+   "tgc_2019_2025": 2.59,
+   "vs_normal": -1.0
+  },
+  {
+   "k": 202601,
+   "tgc": 2.86,
+   "tgc_2019_2025": 2.65,
+   "vs_normal": 7.8
+  },
+  {
+   "k": 202602,
+   "tgc": 3.13,
+   "tgc_2019_2025": 2.79,
+   "vs_normal": 12.3
+  },
+  {
+   "k": 202603,
+   "tgc": 3.4,
+   "tgc_2019_2025": 2.81,
+   "vs_normal": 21.2
+  },
+  {
+   "k": 202604,
+   "tgc": 3.23,
+   "tgc_2019_2025": 2.64,
+   "vs_normal": 22.3
+  },
+  {
+   "k": 202605,
+   "tgc": 2.85,
+   "tgc_2019_2025": 2.31,
+   "vs_normal": 23.2
+  },
+  {
+   "k": 202606,
+   "tgc": 2.3,
+   "tgc_2019_2025": 2.07,
+   "vs_normal": 11.1
+  },
+  {
+   "k": 202607,
+   "tgc": 2.35,
+   "tgc_2019_2025": 2.04,
+   "vs_normal": 15.4
+  },
+  {
+   "k": 202608,
+   "tgc": 2.4,
+   "tgc_2019_2025": 1.99,
+   "vs_normal": 20.8
+  },
+  {
+   "k": 202609,
+   "tgc": 2.41,
+   "tgc_2019_2025": 2.09,
+   "vs_normal": 15.5
+  },
+  {
+   "k": 202610,
+   "tgc": 2.63,
+   "tgc_2019_2025": 2.38,
+   "vs_normal": 10.6
+  }
+ ],
+ "feb_apr_volume": {
+  "model": 327.6,
+  "budget": 317.0,
+  "implied": 285.3,
+  "ly": 320.2
+ },
+ "state": {
+  "k": 202610,
+  "old": 2025,
+  "new": 2026,
+  "old_fish": 116.198271,
+  "old_fish_ly": 130.674504,
+  "old_bio": 477.572847,
+  "old_bio_ly": 495.949633,
+  "old_w": 4.1099823851940105,
+  "old_w_ly": 3.7953052647515695,
+  "old_b5": 81.96917242851298,
+  "old_b5_ly": 58.66954981992181,
+  "new_fish": 315.139156,
+  "new_fish_ly": 314.518341,
+  "new_bio": 388.890494,
+  "new_bio_ly": 374.292172,
+  "new_w": 1.2340278464158863,
+  "new_w_ly": 1.1900487927347931,
+  "old_gr": 0.6362175756143923,
+  "old_gr_ly": 0.5564536398295533,
+  "old_tgc": 2.4928372074113643,
+  "old_tgc_ly": 2.117951167134249,
+  "old_mort": 0.9739129937000582,
+  "old_mort_ly": 1.3089716350475948,
+  "new_gr": 0.32045936324044844,
+  "new_gr_ly": 0.2971326726869345,
+  "new_tgc": 2.847592169059085,
+  "new_tgc_ly": 2.599944663110901,
+  "new_mort": 1.2512593709083903,
+  "new_mort_ly": 1.214649298138639,
+  "T": 11.97401080092603,
+  "T_ly": 12.979995639741878,
+  "harv5_3": 164.643167776258,
+  "harv5_3_ly": 139.2389484575615,
+  "harv_3": 501.109694472,
+  "harv_3_ly": 460.671277368
+ },
+ "temps": [
+  {
+   "k": 202611,
+   "t": 9.402220781910641,
+   "ly": 9.635117157021618
+  },
+  {
+   "k": 202612,
+   "t": 8.358461538461539,
+   "ly": 8.169369851439267
+  }
+ ],
+ "factors": [
+  {
+   "id": "base",
+   "label": "Base to beat: 6 kg+ harvested Oct 2025–Mar 2026",
+   "now": "155 kt",
+   "ly": "78 kt",
+   "dir": "down",
+   "why": "Any % looks weak; read tonnes"
+  },
+  {
+   "id": "weight",
+   "label": "Weight advance of G2025 in Oct",
+   "now": "4.11 kg (+8 %)",
+   "ly": "3.80 kg",
+   "dir": "up",
+   "why": "Bigger fish going into the winter"
+  },
+  {
+   "id": "temp",
+   "label": "Sea temperature, Aug–Oct",
+   "now": "12.3 °C (-0.8 vs normal)",
+   "ly": "13.4 °C",
+   "dir": "down",
+   "why": "Fewer degree-days"
+  },
+  {
+   "id": "lice_north",
+   "label": "Lice, northern zones 10–12, Aug–Oct",
+   "now": "0.11",
+   "ly": "0.16",
+   "dir": "up",
+   "why": "Fewer forced harvests ahead"
+  },
+  {
+   "id": "lice_mid",
+   "label": "Lice, zones 4–7, Aug–Oct",
+   "now": "0.18",
+   "ly": "0.31",
+   "dir": "up",
+   "why": "Fewer treatments, fish kept growing"
+  },
+  {
+   "id": "tgc",
+   "label": "Growth per degree-day (TGC), Aug–Oct, G2025",
+   "now": "2.46 (+18 %)",
+   "ly": "2.08",
+   "dir": "up",
+   "why": "Fish grow faster for the same warmth"
+  },
+  {
+   "id": "fish",
+   "label": "Fish left in G2025",
+   "now": "116 M (-11 %)",
+   "ly": "131 M",
+   "dir": "mixed",
+   "why": "Fewer tonnes to come, more room per fish"
+  },
+  {
+   "id": "pace",
+   "label": "Harvest pace, Aug–Oct (share of the stock 3 months earlier)",
+   "now": "47 %",
+   "ly": "43 %",
+   "dir": "down",
+   "why": "Reservoir empties sooner"
+  },
+  {
+   "id": "mort",
+   "label": "Mortality, Aug–Oct, G2025",
+   "now": "2.4 %",
+   "ly": "3.3 %",
+   "dir": "up",
+   "why": "Healthy fish, no emergency harvests"
+  }
+ ]
+}
