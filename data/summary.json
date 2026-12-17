@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-16T22:41+00:00",
+  "built": "2026-12-17T14:36+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
@@ -139,6 +139,10 @@
     14.7
    ],
    [
+    "Israel",
+    14.1
+   ],
+   [
     "EU",
     8.1
    ],
@@ -147,16 +151,12 @@
     6.6
    ],
    [
-    "Israel",
-    5.4
-   ],
-   [
     "Canada",
     2.7
    ],
    [
     "USA",
-    1.2
+    1.4
    ]
   ]
  },
@@ -457,20 +457,6 @@
    "lang": "no"
   },
   {
-   "date": "2026-12-08",
-   "title": "Skatt 2025, Skattelister | Dette er inntekts- og formuetoppen i oppdrettsnæringen",
-   "url": "https://www.ranablad.no/dette-er-inntekst-og-formuetoppen-i-oppdrettsnaringen/s/80-42-42675",
-   "source": "Rana Blad",
-   "n_sources": 3,
-   "basins": [
-    "NO"
-   ],
-   "themes": [
-    "regulation"
-   ],
-   "lang": "no"
-  },
-  {
    "date": "2026-12-16",
    "title": "Los cinco mayores productores mundiales tras la compra de Salmones Blumar por AquaChile",
    "url": "https://www.salmonexpert.cl/adquisicion-aquachile-blumar/los-cinco-mayores-productores-mundiales-tras-la-compra-de-salmones-blumar-por-aquachile/2225289",
@@ -537,6 +523,20 @@
    ],
    "themes": [
     "market"
+   ],
+   "lang": "en"
+  },
+  {
+   "date": "2026-12-10",
+   "title": "118 jobs lost as Norway salmon processor goes bankrupt",
+   "url": "https://www.fishfarmingexpert.com/norway-processing-salmon/118-jobs-lost-as-norway-salmon-processor-goes-bankrupt/2223048",
+   "source": "fishfarmingexpert.com",
+   "n_sources": 2,
+   "basins": [
+    "NO"
+   ],
+   "themes": [
+    "companies"
    ],
    "lang": "en"
   },
@@ -664,7 +664,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202441": 11.7321,
+   "202441": 11.7511,
    "202442": 11.7998,
    "202443": 11.8297,
    "202444": 11.9061,
