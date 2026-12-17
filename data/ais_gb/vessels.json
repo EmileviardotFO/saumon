@@ -11,7 +11,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-17T12:18",
-"last_pos": "2026-12-17T18:27"
+"last_pos": "2026-12-17T22:51"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -24,7 +24,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-17T18:27",
-"last_pos": "2026-12-17T18:27"
+"last_pos": "2026-12-17T22:51"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -49,7 +49,7 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-17T18:27",
+"last_seen": "2026-12-17T22:51",
 "last_pos": "2026-12-17T18:27"
 },
 "258044000": {
@@ -76,7 +76,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-17T18:27",
-"last_pos": "2026-12-15T07:25"
+"last_pos": "2026-12-17T22:51"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,8 +88,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-16T23:39",
-"last_pos": "2026-12-17T18:27"
+"last_seen": "2026-12-17T22:51",
+"last_pos": "2026-12-17T22:51"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -101,8 +101,8 @@
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-04T18:45",
-"last_seen": "2026-12-17T12:18",
-"last_pos": "2026-12-17T12:18"
+"last_seen": "2026-12-17T22:51",
+"last_pos": "2026-12-17T22:51"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -115,7 +115,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
 "last_seen": "2026-12-15T07:25",
-"last_pos": "2026-12-17T18:27"
+"last_pos": "2026-12-17T22:51"
 },
 "258211000": {
 "name": "INTER CALEDONIA",
@@ -140,8 +140,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
-"last_seen": "2026-12-13T20:44",
-"last_pos": "2026-12-17T18:27"
+"last_seen": "2026-12-17T22:51",
+"last_pos": "2026-12-17T22:51"
 },
 "232043585": {
 "name": "ELOISE ESLEA",
@@ -167,7 +167,7 @@
 "why": "name",
 "first_seen": "2026-12-09T04:43",
 "last_seen": "2026-12-17T18:27",
-"last_pos": "2026-12-17T18:27"
+"last_pos": "2026-12-17T22:51"
 },
 "258118000": {
 "name": "RONJA COMMANDER",
@@ -180,7 +180,7 @@
 "why": "name",
 "first_seen": "2026-12-09T19:48",
 "last_seen": "2026-12-17T18:27",
-"last_pos": "2026-12-17T18:27"
+"last_pos": "2026-12-17T22:51"
 },
 "257930000": {
 "name": "NJORD PIONER",
@@ -192,8 +192,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-09T19:48",
-"last_seen": "2026-12-16T23:39",
-"last_pos": "2026-12-17T18:27"
+"last_seen": "2026-12-17T22:51",
+"last_pos": "2026-12-17T22:51"
 },
 "257508000": {
 "name": "RONJAFISK",
@@ -218,8 +218,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-15T07:25",
-"last_seen": "2026-12-15T07:25",
-"last_pos": "2026-12-15T07:25"
+"last_seen": "2026-12-17T22:51",
+"last_pos": "2026-12-17T22:51"
 },
 "259170000": {
 "name": "RONJA STAR",
@@ -233,11 +233,11 @@
 "first_seen": "2026-12-16T03:34",
 "last_seen": "2026-12-16T03:34",
 "owner": "SØLVTRANS REDERI AS",
-"last_pos": "2026-12-16T16:42"
+"last_pos": "2026-12-17T22:51"
 }
 },
-"updated": "2026-12-17T18:27",
-"runs": 27,
+"updated": "2026-12-17T22:51",
+"runs": 28,
 "log": [
 [
 "2026-12-01T13:35",
@@ -508,6 +508,16 @@
 0,
 23,
 9
+],
+[
+"2026-12-17T22:51",
+1500,
+1186,
+137,
+18,
+0,
+42,
+12
 ]
 ],
 "coverage": [
@@ -607,6 +617,15 @@
 "GB": [
 1212,
 278
+]
+}
+],
+[
+"2026-12-17T22:51",
+{
+"GB": [
+1185,
+272
 ]
 }
 ]
