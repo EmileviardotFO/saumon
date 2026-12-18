@@ -10,8 +10,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-17T12:18",
-"last_pos": "2026-12-17T22:51"
+"last_seen": "2026-12-18T12:00",
+"last_pos": "2026-12-18T12:00"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-17T22:51",
-"last_pos": "2026-12-17T18:27"
+"last_seen": "2026-12-18T12:00",
+"last_pos": "2026-12-18T12:00"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -76,7 +76,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-17T18:27",
-"last_pos": "2026-12-17T22:51"
+"last_pos": "2026-12-18T12:00"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,8 +88,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-17T22:51",
-"last_pos": "2026-12-17T22:51"
+"last_seen": "2026-12-18T12:00",
+"last_pos": "2026-12-18T12:00"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -115,7 +115,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
 "last_seen": "2026-12-15T07:25",
-"last_pos": "2026-12-17T22:51"
+"last_pos": "2026-12-18T12:00"
 },
 "258211000": {
 "name": "INTER CALEDONIA",
@@ -141,7 +141,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
 "last_seen": "2026-12-17T22:51",
-"last_pos": "2026-12-17T22:51"
+"last_pos": "2026-12-18T12:00"
 },
 "232043585": {
 "name": "ELOISE ESLEA",
@@ -154,7 +154,7 @@
 "why": "destination",
 "first_seen": "2026-12-06T22:53",
 "last_seen": "2026-12-17T18:27",
-"last_pos": "2026-12-16T16:42"
+"last_pos": "2026-12-18T12:00"
 },
 "258085000": {
 "name": "RONJA CHALLENGER",
@@ -179,8 +179,8 @@
 "flag": "NO",
 "why": "name",
 "first_seen": "2026-12-09T19:48",
-"last_seen": "2026-12-17T18:27",
-"last_pos": "2026-12-17T22:51"
+"last_seen": "2026-12-18T12:00",
+"last_pos": "2026-12-18T12:00"
 },
 "257930000": {
 "name": "NJORD PIONER",
@@ -224,20 +224,33 @@
 "259170000": {
 "name": "RONJA STAR",
 "cs": "LGNL",
-"type": 90,
+"type": 70,
 "dest": "FISHFARM",
 "imo": 9921726,
 "len": 87,
 "flag": "NO",
 "why": "mattilsynet",
 "first_seen": "2026-12-16T03:34",
-"last_seen": "2026-12-16T03:34",
+"last_seen": "2026-12-18T12:00",
 "owner": "SØLVTRANS REDERI AS",
-"last_pos": "2026-12-17T22:51"
+"last_pos": "2026-12-18T12:00"
+},
+"257648000": {
+"name": "RONJA SKYE",
+"cs": "LFWJ",
+"type": 30,
+"dest": "FISHFARM",
+"imo": 9881093,
+"len": 84,
+"flag": "NO",
+"why": "name",
+"first_seen": "2026-12-18T12:00",
+"last_seen": "2026-12-18T12:00",
+"last_pos": "2026-12-18T12:00"
 }
 },
-"updated": "2026-12-17T22:51",
-"runs": 28,
+"updated": "2026-12-18T12:00",
+"runs": 29,
 "log": [
 [
 "2026-12-01T13:35",
@@ -518,6 +531,16 @@
 0,
 42,
 12
+],
+[
+"2026-12-18T12:00",
+1500,
+1371,
+149,
+19,
+1,
+22,
+10
 ]
 ],
 "coverage": [
@@ -626,6 +649,15 @@
 "GB": [
 1185,
 272
+]
+}
+],
+[
+"2026-12-18T12:00",
+{
+"GB": [
+1370,
+289
 ]
 }
 ]
