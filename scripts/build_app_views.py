@@ -3215,6 +3215,14 @@ def big_fish_view():
 BUILDERS['big6'] = big_fish_view
 
 
+def route_view():
+    import route_matrix
+    return route_matrix.build(load, trade_records, ym_shift, ym_label, view)
+
+
+BUILDERS['routes'] = route_view
+
+
 def intelligence_view():
     trade = load('market_balance.json')
     guide = load('market_access_manual.json')
@@ -3481,6 +3489,7 @@ CATEGORIES = [
                                          ('bio_temp', 'Sea temp.', TEMP, None)]),
     ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('balance', 'Balance', 'scalemass.fill', None),
                                                          ('intelligence', 'Market Intelligence', 'globe', None),
+                                                         ('routes', 'Trade routes', 'shippingbox.fill', None),
                                                          ('markets', 'World trade', 'globe.americas.fill', None),
                                                          ('no_spot', 'Norway price', 'chart.line.uptrend.xyaxis', None),
                                                          ('us_prices', 'US imports', 'shippingbox.fill', None)]),

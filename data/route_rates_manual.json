@@ -1,0 +1,162 @@
+{
+  "edition": "January 2026",
+  "checked": "2026-12-18",
+  "source": "https://www.seafood.no/globalassets/markedsadgang/toll/tollsatsoversikt/2026/01.26-laksefisk.pdf#page=1",
+  "census": "https://www.census.gov/foreign-trade/reference/definitions/index.html",
+  "euFO": "https://www.government.fo/en/foreign-relations/relations-with-the-eu/trade/",
+  "rte": "https://eur-lex.europa.eu/eli/reg/2024/2895/oj",
+  "raw": "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A32011R1276",
+  "products": {
+    "0": [
+      "Fresh whole",
+      "030214"
+    ],
+    "1": [
+      "Frozen whole",
+      "030313"
+    ],
+    "2": [
+      "Fresh fillets",
+      "030441"
+    ],
+    "3": [
+      "Frozen fillets",
+      "030481"
+    ],
+    "5": [
+      "Smoked",
+      "030541"
+    ]
+  },
+  "origins": {
+    "FO": "Faroes",
+    "NO": "Norway",
+    "GB": "United Kingdom",
+    "CL": "Chile",
+    "CA": "Canada",
+    "IS": "Iceland",
+    "AU": "Australia"
+  },
+  "markets": {
+    "US": "United States",
+    "EU": "European Union",
+    "GB": "United Kingdom",
+    "CN": "China",
+    "IL": "Israel",
+    "JP": "Japan",
+    "HK": "Hong Kong",
+    "SG": "Singapore",
+    "KR": "South Korea",
+    "TW": "Taiwan",
+    "VN": "Vietnam",
+    "ID": "Indonesia",
+    "TH": "Thailand"
+  },
+  "notes": {
+    "EU": "Preference requires qualifying origin. Norway and Chile may have quota relief. Verify availability before relying on a spread.",
+    "GB": "Check preferential origin and quota availability. UK exports to the UK are excluded.",
+    "CN": "Temporary reductions on whole fish require rechecking.",
+    "JP": "Canadian and Chilean concessions can depend on the staging year.",
+    "TH": "Recheck EFTA entry into force and tariff staging."
+  },
+  "columns": [
+    "030214",
+    "030313",
+    "030441",
+    "030481",
+    "030541"
+  ],
+  "rates": {
+    "EU": {
+      "FO": [0, 0, 0, 0, 0],
+      "NO": [2, 2, 2, 2, 13],
+      "GB": [0, 0, 0, 0, 0],
+      "CL": [0, 0, 0, 0, 9.5],
+      "CA": [0, 0, 0, 0, 0]
+    },
+    "GB": {
+      "FO": [0, 0, 0, 0, 0],
+      "NO": [2, 2, 2, 2, 12],
+      "CL": [0, 0, 0, 0, 9.5],
+      "CA": [0, 0, 0, 0, 0]
+    },
+    "CN": {
+      "FO": [7, 5, 7, 7, 14],
+      "NO": [7, 5, 7, 7, 14],
+      "GB": [7, 5, 7, 7, 14],
+      "CL": [0, 0, 0, 0, 0],
+      "CA": [7, 5, 7, 7, 14]
+    },
+    "IL": {
+      "FO": [0, 0, 0, 0, 0],
+      "NO": [0, 0, 0, 0, 0],
+      "GB": [0, 0, 0, 0, 0],
+      "CL": [0, 0, 0, 0, 0],
+      "CA": [0, 0, 0, 0, 0]
+    },
+    "JP": {
+      "FO": [3.5, 3.5, 3.5, 3.5, 10.5],
+      "NO": [3.5, 3.5, 3.5, 3.5, 10.5],
+      "GB": [0, 0, 0, 0, 0],
+      "CL": [2.2, 2.2, 0, 0, 0],
+      "CA": [0.9, 0.9, 0, 0, 0]
+    },
+    "HK": {
+      "FO": [0, 0, 0, 0, 0],
+      "NO": [0, 0, 0, 0, 0],
+      "GB": [0, 0, 0, 0, 0],
+      "CL": [0, 0, 0, 0, 0],
+      "CA": [0, 0, 0, 0, 0],
+      "IS": [0, 0, 0, 0, 0],
+      "AU": [0, 0, 0, 0, 0]
+    },
+    "SG": {
+      "FO": [0, 0, 0, 0, 0],
+      "NO": [0, 0, 0, 0, 0],
+      "GB": [0, 0, 0, 0, 0],
+      "CL": [0, 0, 0, 0, 0],
+      "CA": [0, 0, 0, 0, 0],
+      "IS": [0, 0, 0, 0, 0],
+      "AU": [0, 0, 0, 0, 0]
+    },
+    "KR": {
+      "FO": [20, 10, 20, 10, 20],
+      "NO": [0, 0, 0, 0, 0],
+      "GB": [0, 0, 0, 0, 0],
+      "CL": [0, 0, 0, 0, 0],
+      "CA": [0, 0, 0, 0, 0]
+    },
+    "TW": {
+      "FO": [20, 20, 35, 35, 30],
+      "NO": [10, 10, 24, 15, 10],
+      "GB": [10, 10, 24, 15, 10],
+      "CL": [10, 10, 24, 15, 10],
+      "CA": [10, 10, 24, 15, 10]
+    },
+    "VN": {
+      "FO": [10, 10, 15, 15, 15],
+      "NO": [10, 10, 15, 15, 15],
+      "GB": [0, 0, 0, 0, 0],
+      "CL": [0, 0, 0, 0, 0],
+      "CA": [0, 0, 0, 0, 0]
+    },
+    "ID": {
+      "FO": [5, 5, 10, 10, 5],
+      "NO": [2, 2, 5, 5, 2.5],
+      "GB": [5, 5, 10, 10, 5],
+      "CL": [3.5, 3.5, 10, 10, 5],
+      "CA": [5, 5, 10, 10, 5]
+    },
+    "TH": {
+      "FO": [0, 0, 5, 5, 5],
+      "NO": [0, 0, 5, 5, 5],
+      "GB": [0, 0, 5, 5, 5],
+      "CL": [0, 0, 0, 0, 0],
+      "CA": [0, 0, 5, 5, 5]
+    }
+  },
+  "freePorts": [
+    "https://www.customs.gov.hk/en/service-enforcement-information/cargo-clearance/index.html",
+    "https://www.customs.gov.sg/doing-business/valuation-duties-and-fees/duties-and-dutiable-goods/duties-and-dutiable-goods-overview/"
+  ]
+}
