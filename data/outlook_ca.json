@@ -2,8 +2,8 @@
 "basin": "ca",
 "name": "Canada",
 "meta": {
-"updated": "2026-12-17",
-"data_to": "exports by province to Oct 2026 (Statistics Canada), US imports to Oct (US Census), British Columbia farms to Jun (federal fisheries department)",
+"updated": "2026-12-18",
+"data_to": "exports by province to Oct 2026 (Statistics Canada), US imports to Oct (US Census), British Columbia farms to Sep (federal fisheries department)",
 "next": "October trade data, early December"
 },
 "headline": {
@@ -35,8 +35,8 @@
 ],
 [
 "BC farms stocked",
-"26",
-"30 a year ago"
+"18",
+"25 a year ago"
 ]
 ],
 "summary": [
@@ -44,7 +44,7 @@
 "The year turned in August. British Columbia shipped 31 kt from February to July against 18 kt a year earlier, then 1.9 kt in Oct against 2.8 kt: the farms were emptied early in the year and little is left for the autumn.",
 "Seen from the US border (Sep–Oct): 7.5 kt of Canadian fresh whole salmon against 11.0 kt a year earlier (-32 %), at 9.58 $/kg against 7.79 $/kg (+23 %). Norwegian whole fish entered at 10.21 $/kg over the same months.",
 "British Columbia, next quarters (our farm-by-farm model): Q1 2027 7.3 kt (-12 %), Q2 2027 10.4 kt (-27 %), Q3 2027 9.9 kt (+34 %), Q4 2027 7.4 kt (+49 %). Low until spring, then a recovery that depends on fish not yet big enough to count on.",
-"On the farms (federal fisheries data, to Jun 2026, five months late): 26 farms stocked against 30 a year earlier; mortality 4.5 % of fish in the month against 1.8 % a year earlier; 9 farms harvesting, 11 with more than 20 % lost since stocking.",
+"On the farms (federal fisheries data, to Sep 2026, five months late): 18 farms stocked against 25 a year earlier; mortality 5.0 % of fish in the month against 5.8 % a year earlier; 2 farms harvesting, 10 with more than 20 % lost since stocking.",
 "East coast: 16 detections of infectious salmon anaemia in New Brunswick in 2026 (10 in 2025); New Brunswick exports are down 30 % since January. Newfoundland harvests from December to May: 6.2 kt in January–May 2026 against 4.0 kt.",
 "How much is Newfoundland: the province reported 30.6 kt of Atlantic salmon produced in 2025 (15.6 kt in 2023), about 29 % of Canadian salmon once added to Statistics Canada's figure for the other provinces (73.7 kt). But only about 10 % of Canadian exports are recorded as coming from Newfoundland: much of its fish is processed in or shipped through New Brunswick and counted there. Read New Brunswick and Newfoundland exports together as the east coast. The industry's own report puts all Canadian farmed salmon at just over 109 kt in 2024, against 148 kt in 2016.",
 "Ownership: Mowi agreed in June 2026 to sell its Canada East business (about 9 kt a year, Newfoundland and New Brunswick) to Cooke. After the sale Cooke holds most of the east coast and publishes no volumes: the east coast becomes harder to read, not easier."
@@ -143,13 +143,13 @@
 "last_year": [
 "A year ago, October–December 2025: British Columbia exported 5.9 kt of fresh whole salmon (only 0.6 kt in December) and Newfoundland started its season in November (3.4 kt from November to January). Canadian fish entered the US at 8.37 $/kg.",
 "What happened then: British Columbia came back strongly from February 2026, harvesting early and heavily until July, which pushed Canadian volume to the US up by more than half in the spring.",
-"Why this winter should be thinner: British Columbia has fewer farms stocked (26 against 30), higher mortality, and our model gives 7.3 kt for Q1 2027 and 10.4 kt for Q2 2027. New Brunswick is held back by the disease. Newfoundland is the unknown: its winter harvest decides whether the US east coast is short of Canadian fish from December to March."
+"Why this winter should be thinner: British Columbia has fewer farms stocked (18 against 25), higher mortality, and our model gives 7.3 kt for Q1 2027 and 10.4 kt for Q2 2027. New Brunswick is held back by the disease. Newfoundland is the unknown: its winter harvest decides whether the US east coast is short of Canadian fish from December to March."
 ],
 "drivers": [
 [
 "down",
 "British Columbia mortality",
-"4.5 % in Jun, rising for four months; Cermaq's former Grieg farms at 9.7 %. Farms with heavy losses: Millar Channel (53 %), Shelter Pass (48 %), Noo-la (46 %), Dixon Bay (42 %)."
+"5.0 % in Sep, rising for four months; Cermaq's former Grieg farms at 0.0 %. Farms with heavy losses: Doyle Island (93 %), Noo-la (90 %), Bedwell (50 %), Shelter Pass (48 %)."
 ],
 [
 "down",
@@ -189,9 +189,9 @@
 "rows": [
 [
 "Dec 2026",
-"11",
+"13",
 "15",
-"4"
+"5"
 ],
 [
 "Nov 2026",
@@ -266,7 +266,7 @@
 "1"
 ]
 ],
-"note": "Stops of an hour or more by the wellboats at the Cooke plant of Blacks Harbour and at British Columbia harvest stations (Global Fishing Watch, to 2026-12-12; the latest month is incomplete). Not yet calibrated against tonnes: read the direction. Newfoundland: only calls at Cashel Cove are detected, during the harvest season (December–May); the rest of the south coast is not covered."
+"note": "Stops of an hour or more by the wellboats at the Cooke plant of Blacks Harbour and at British Columbia harvest stations (Global Fishing Watch, to 2026-12-13; the latest month is incomplete). Not yet calibrated against tonnes: read the direction. Newfoundland: only calls at Cashel Cove are detected, during the harvest season (December–May); the rest of the south coast is not covered."
 },
 {
 "title": "Newfoundland · plants licensed for farmed salmon",
@@ -336,130 +336,42 @@
 ],
 "rows": [
 [
-"Millar Channel",
-"Cermaq",
-"harvesting",
-"22",
-"53 %",
-"4.0"
-],
-[
-"Dixon Bay",
-"Cermaq",
-"harvesting",
-"20",
-"42 %",
-"3.3"
-],
-[
-"Mahatta West",
-"Mowi",
-"growing",
-"20",
-"14 %",
-"5.2"
-],
-[
 "Kid Bay",
 "Mowi",
-"growing",
-"20",
+"harvesting",
+"22",
 "16 %",
 "4.0"
-],
-[
-"Mahatta East",
-"Mowi",
-"harvesting",
-"19",
-"14 %",
-"5.2"
-],
-[
-"Monday Rocks",
-"Mowi",
-"harvesting",
-"19",
-"9 %",
-"3.2"
-],
-[
-"Ross Pass",
-"Cermaq",
-"harvesting",
-"17",
-"23 %",
-"2.6"
-],
-[
-"Goat Cove",
-"Mowi",
-"growing",
-"16",
-"15 %",
-"2.8"
 ],
 [
 "Shelter Pass",
 "Mowi",
 "growing",
-"15",
+"18",
 "48 %",
 "3.3"
-],
-[
-"Concepcion",
-"Cermaq*",
-"harvesting",
-"14",
-"12 %",
-"4.1"
-],
-[
-"Gore",
-"Cermaq*",
-"harvesting",
-"14",
-"5 %",
-"4.1"
-],
-[
-"Williamson",
-"Cermaq*",
-"harvesting",
-"13",
-"23 %",
-"3.9"
-],
-[
-"Althorpe",
-"Mowi",
-"harvesting",
-"12",
-"4 %",
-"2.5"
 ],
 [
 "Rant Point",
 "Cermaq",
 "growing",
-"10",
-"38 %",
+"13",
+"44 %",
 "4.0"
 ],
 [
 "Esperanza",
-"Cermaq*",
+"Cermaq",
 "growing",
-"10",
+"13",
 "37 %",
 "3.6"
 ],
 [
 "Marsh Bay",
 "Mowi",
-"growing",
-"9",
+"harvesting",
+"12",
 "12 %",
 "4.0"
 ],
@@ -467,105 +379,113 @@
 "Shelter Bay",
 "Mowi",
 "growing",
-"8",
-"4 %",
+"11",
+"6 %",
 "3.5"
 ],
 [
 "Bedwell",
 "Cermaq",
 "growing",
-"8",
-"36 %",
+"11",
+"50 %",
 "4.0"
-],
-[
-"Thorpe Point",
-"Mowi",
-"growing",
-"8",
-"8 %",
-"0.8"
 ],
 [
 "Plover Point",
 "Cermaq",
 "growing",
-"7",
-"31 %",
+"10",
+"40 %",
 "3.2"
 ],
 [
 "Alexander",
 "Mowi",
 "growing",
-"7",
-"3 %",
+"10",
+"4 %",
 "4.0"
 ],
 [
 "Tsa-ya",
-"Cermaq*",
+"Cermaq",
 "growing",
-"6",
-"16 %",
+"9",
+"46 %",
 "3.0"
 ],
 [
 "Fortune Channel",
 "Cermaq",
 "growing",
-"5",
-"28 %",
+"8",
+"38 %",
 "3.2"
 ],
 [
 "Noo-la",
-"Cermaq*",
-"smolts",
-"4",
-"46 %",
+"Cermaq",
+"growing",
+"7",
+"90 %",
 "4.4"
 ],
 [
 "Doyle Island",
 "Mowi",
 "growing",
-"4",
-"16 %",
+"7",
+"93 %",
 "4.0"
 ],
 [
 "Sheep Passage",
 "Mowi",
 "growing",
-"4",
-"3 %",
+"7",
+"8 %",
 "4.2"
 ],
 [
 "Wanx talis",
 "Mowi",
 "growing",
-"2",
-"3 %",
+"5",
+"11 %",
 "3.5"
 ],
 [
 "Lutes Creek",
-"Cermaq*",
+"Cermaq",
 "growing",
-"2",
-"17 %",
+"5",
+"21 %",
 "3.9"
 ],
 [
 "Ghi ya",
 "Mowi",
 "growing",
-"1",
-"6 %",
+"4",
+"7 %",
 "3.5"
+],
+[
+"Duncan Island",
+"Mowi",
+"growing",
+"2",
+"10 %",
+"4.0"
+],
+[
+"Althorpe",
+"Mowi",
+"growing",
+"1",
+"4 %",
+"2.5"
 ]
 ],
 "note": "Cermaq* = former Grieg Seafood BC farms. Lost = share of fish lost since stocking. No fish numbers are published per farm."
