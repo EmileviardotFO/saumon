@@ -119,7 +119,7 @@ SOURCES['AU'] = {
 DKK_PER_EUR = 7.46038       # parite centrale MCE II
 
 
-def http(url, body=None, tries=3, timeout=180):
+def http(url, body=None, tries=3, timeout=180, stop_on_rate_limit=False):
     data = json.dumps(body).encode() if body is not None else None
     for a in range(tries):
         req = urllib.request.Request(url, data=data, headers={'User-Agent': UA, 'Accept': 'application/json',
@@ -129,7 +129,7 @@ def http(url, body=None, tries=3, timeout=180):
                 return r.status, r.read()
         except urllib.error.HTTPError as e:
             txt = e.read()
-            if e.code in (400, 403, 404, 429):
+            if e.code in (400, 403, 404) or (e.code == 429 and stop_on_rate_limit):
                 return e.code, txt
             print(f'    HTTP {e.code}, nouvel essai')
         except Exception as e:
@@ -487,7 +487,7 @@ def comtrade_request(url):
     global _comtrade_blocked
     if _comtrade_blocked is not None:
         return _comtrade_blocked, b'Comtrade: passage suspendu apres refus'
-    st, raw = http(url, tries=1)
+    st, raw = http(url, tries=1, stop_on_rate_limit=True)
     if st in (403, 429):
         _comtrade_blocked = st
         print(f'Comtrade : HTTP {st}, suspension des appels pour ce passage')
