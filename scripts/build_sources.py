@@ -15,6 +15,8 @@ quand le fichier a ete rafraichi pour la derniere fois, et le resultat du dernie
   flag       ok | late (la collecte n'a pas tourne depuis plus de `max` jours) | failed (dernier passage en echec) | manual (tenu a la main)
              Un fichier inchange n'est pas un retard : la collecte a tourne, la source n'a rien publie de nouveau.
 
+  execution_flag  preuve individuelle si disponible, unknown sinon (flag historique conserve pour le site).
+
 Ajouter une source = ajouter une ligne a CATALOGUE ; un fichier de data/ qui n'est cite par aucune ligne
 est signale dans meta.unlisted (pour que la liste reste exhaustive).
 """
@@ -348,16 +350,60 @@ def collected(f):
     return None
 
 
+# Les etapes deja journalisees par write_status.py font foi pour les
+# sources internationales mappees. Ne jamais deduire 25 pannes d'un run rouge.
+INTERNATIONAL_STEPS = {
+    'Norwegian plants registered for export to China': 'CHINA',
+    'Annual accounts of privately held farmers': 'ACCOUNTS',
+    'Concessions map: sites, holders, status': 'CHILE_SITES',
+    'Biomass, mortality, feed and treatments by site and month': 'SCOTLAND',
+    'Bakkafrost fish per farm, harvest and smolts; licence register': 'FAROE',
+    'Farm sites, sea areas, licences and applications (map layers)': 'ICELAND',
+    'British Columbia: sea lice counts, mortality events, fish transfers by farm': 'CANADA_BC',
+    'Tasmania: salmon mortalities by month and disposal method': 'AUSTRALIA',
+    'Tasmania: production by company, leases': 'AUSTRALIA',
+    'EU salmon trade flows by product and country': 'EUROSTAT',
+    'Japan imports of salmon and trout by form and origin': 'JAPAN',
+    'World imports by importing country and product': 'WORLD',
+}
+
+
+def execution_flag(c, run, today, steps):
+    """Etat d'execution seulement, sans validation de la qualite des donnees."""
+    if not c['wf']:
+        return 'manual', 'manual'
+    if not run or not run.get('date') or run.get('current') is not True:
+        return 'unknown', 'workflow evidence missing or cached'
+    if c['wf'] == 'maj-international':
+        step_id = INTERNATIONAL_STEPS.get(c['what'])
+        st = steps.get(step_id, {})
+        if not step_id or st.get('group') != c['wf'] or day(st.get('at')) != run['date']:
+            return 'unknown', 'individual outcome not available'
+        if st.get('outcome') == 'failure':
+            return 'failed', 'individual step: ' + step_id
+        if st.get('outcome') != 'success':
+            return 'unknown', 'individual step not successful: ' + step_id
+        if (today - dt.date.fromisoformat(run['date'])).days > c['cad'][1]:
+            return 'late', 'individual step: ' + step_id
+        return 'ok', 'individual step successful: ' + step_id
+    if not run.get('ok'):
+        return 'failed', 'workflow outcome only'
+    if c['cad'][1] and (today - dt.date.fromisoformat(run['date'])).days > c['cad'][1]:
+        return 'late', 'workflow outcome only'
+    return 'ok', 'workflow outcome only'
+
+
 def main():
     today = dt.date.today()
     prev = J('sources.json') or {}
     prev_run = {s['wf']: s.get('run') for b in prev.get('basins', []) for s in b['sources'] if s.get('wf') and s.get('run')}
     prev_col = {(s['what']): s.get('collected') for b in prev.get('basins', []) for s in b['sources']}
     runs = {}
+    steps = {st.get('id'): st for st in (D().get('status') or {}).get('steps', [])}
     for wf in sorted({c['wf'] for c in C if c['wf']}):
         j = api(f'actions/workflows/{wf}.yml/runs?per_page=1&status=completed')
         r = (j or {}).get('workflow_runs') or []
-        runs[wf] = {'date': day(r[0]['created_at']), 'ok': r[0]['conclusion'] == 'success', 'url': r[0]['html_url']} if r else prev_run.get(wf)
+        runs[wf] = {'date': day(r[0]['created_at']), 'ok': r[0]['conclusion'] == 'success', 'url': r[0]['html_url'], 'current': True} if r else dict(prev_run[wf], current=False) if wf in prev_run else None
     basins, order = {}, []
     listed = set()
     for c in C:
@@ -374,23 +420,26 @@ def main():
             ds = [collected(f) for f in c['files'][:2]]
             col = max([d for d in ds if d], default=None) or prev_col.get(c['what'])
         run = runs.get(c['wf']) if c['wf'] else None
+        individual_flag, evidence = execution_flag(c, run, today, steps)
+        # Compatibilite du tableau historique (ne gere pas encore unknown).
+        # Le nouveau statut individuel est la reference pour les audits machine.
         mx = c['cad'][1]
         age = (today - dt.date.fromisoformat(run['date'])).days if run and run.get('date') else None
         flag = 'manual' if not c['wf'] else 'failed' if run and not run['ok'] else 'late' if (mx and age is not None and age > mx) else 'ok'
         if c['basin'] not in basins:
             basins[c['basin']] = []
             order.append(c['basin'])
-        basins[c['basin']].append({'what': c['what'], 'source': c['source'], 'cadence': c['cad'][0], 'pub': c['pub'], 'to': to, 'collected': col, 'wf': c['wf'], 'run': run, 'flag': flag,
+        basins[c['basin']].append({'what': c['what'], 'source': c['source'], 'cadence': c['cad'][0], 'pub': c['pub'], 'to': to, 'collected': col, 'wf': c['wf'], 'run': run, 'flag': flag, 'execution_flag': individual_flag, 'execution_evidence': evidence,
                                    'files': c['files'], **({'key': c['key']} if c['key'] else {})})
     have = {os.path.relpath(p, DD) for p in glob.glob(os.path.join(DD, '*.json'))}
     unlisted = sorted(have - listed - DERIVED)
     dkeys = sorted(set(D().keys()) - {c['key'] for c in C if c['key']} - DATA_KEYS_DERIVED)
     n = sum(len(v) for v in basins.values())
     cnt = lambda f: sum(1 for v in basins.values() for s in v if s['flag'] == f)
-    out = {'meta': {'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M+00:00'), 'n': n, 'ok': cnt('ok'), 'late': cnt('late'), 'failed': cnt('failed'), 'manual': cnt('manual'),
+    out = {'meta': {'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M+00:00'), 'n': n, 'ok': cnt('ok'), 'late': cnt('late'), 'failed': cnt('failed'), 'manual': cnt('manual'), 'execution_counts': {f: sum(1 for rows in basins.values() for s in rows if s['execution_flag'] == f) for f in ('ok', 'failed', 'late', 'manual', 'unknown')},
                     'runs_checked': bool(TOKEN), 'unlisted': unlisted + ['data.json:' + k for k in dkeys],
                     'derived': sorted(DERIVED & have),
-                    'note': 'to = last period present in the data; collected = last time the file changed; run = last run of the collection; late = the collection has not run within its usual rhythm; failed = its last run failed.'},
+                    'note': 'to = last period present in the data; collected = last time the file changed; run = last run of the collection; late = the collection has not run within its usual rhythm; legacy flag = workflow status; execution_flag = individual evidence where available, unknown when absent; ok only describes execution, never data quality.'},
            'basins': [{'name': b, 'sources': basins[b]} for b in order]}
     # rapprochement avec les bulles du calendrier de publication (sourceStatus() de la page) : debut du nom de la bulle
     SS = [('Biomass register', 'Biomasseregisteret'), ('Weekly export volumes', 'Akvafakta weekly'), ('Monthly stock by generation', 'Akvafakta monthly'), ('Exports by country and product', 'SSB exports'),
@@ -406,7 +455,7 @@ def main():
             if m:
                 x['ss'] = m
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, indent=1))
-    print(f"sources.json : {n} sources, {len(order)} bassins — ok {out['meta']['ok']}, en retard {out['meta']['late']}, en echec {out['meta']['failed']}, a la main {out['meta']['manual']}"
+    print(f"sources.json : {n} sources, {len(order)} bassins — ok {out['meta']['ok']}, en retard {out['meta']['late']}, en echec {out['meta']['failed']}, a la main {out['meta']['manual']}, ND {out['meta']['execution_counts']['unknown']}"
           + (f" ; NON LISTES : {out['meta']['unlisted']}" if out['meta']['unlisted'] else ''))
 
 
