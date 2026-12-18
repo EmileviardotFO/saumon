@@ -157,9 +157,26 @@ def registry_append(old,manifests):
             continue
         rows.append("| "+ " | ".join([m["doi"],m["license"],m["key"],str(m["bytes"]),
                                       m["first_verified_run"],marker])+" |")
-    if not rows:
-        return old
-    return old.rstrip()+"\n\n## Archives XML vérifiées — pilote v1\n\n| DOI | Licence | Clé R2 | Octets | Run initial | Preuve SHA256 |\n|---|---|---|---:|---|---|\n"+"\n".join(rows)+"\n"
+    if rows:
+        old=old.rstrip()+"\n\n## Archives XML vérifiées — pilote v1\n\n| DOI | Licence | Clé R2 | Octets | Run initial | Preuve SHA256 |\n|---|---|---|---:|---|---|\n"+"\n".join(rows)+"\n"
+    # Count only evidence rows, not citations or prose. Scope remains this pilot.
+    verified_ids=set()
+    for line in old.splitlines():
+        if line.startswith("|") and re.search(r"verified-v1:[0-9a-f]{64}\s*\|",line):
+            doi=normalize_doi(line.split("|")[1].strip())
+            if doi: verified_ids.add(doi)
+    start="<!-- science-v1-counters:start -->"
+    end="<!-- science-v1-counters:end -->"
+    block=(start+"\n| Indicateur déterministe v1 | Valeur |\n|---|---:|\n"
+           f"| DOI uniques en première colonne | {len(registry_dois(old))} |\n"
+           f"| DOI avec preuve historique du pilote v1 | {len(verified_ids)} |\n"
+           "| Archives globales actuelles | ND |\n| Couverture globale | ND |\n"
+           +end)
+    pattern=re.escape(start)+r".*?"+re.escape(end)
+    if start in old:
+        if len(re.findall(pattern,old,re.S))!=1: raise ValueError("counter_markers_invalid")
+        return re.sub(pattern,lambda _:block,old,flags=re.S)
+    return old.rstrip()+"\n\n"+block+"\n"
 
 def fetch_registry(session,headers):
     r=session.get(GITHUB,headers=headers,timeout=15)
@@ -232,7 +249,12 @@ def live():
         region_name="auto",config=Config(connect_timeout=5,read_timeout=15,retries={"total_max_attempts":2}))
     bucket=os.environ["R2_BUCKET"]
     results=[]; blocked=[]; bytes_reserved=0; written=0; start=time.monotonic()
-    for doi in CANDIDATES[:MAX_DOCS]:
+    # Follow-up for run 50371121144: first DOI already attempted, reserve its 2 MB
+    # in the same cumulative pilot envelope rather than retry it blindly.
+    skip_first=os.getenv("SCIENCE_SKIP_FIRST")=="yes"
+    candidates=CANDIDATES[1:] if skip_first else CANDIDATES
+    if skip_first: bytes_reserved=MAX_DOC_BYTES
+    for doi in candidates[:MAX_DOCS]:
         if time.monotonic()-start>300 or bytes_reserved+MAX_DOC_BYTES>MAX_BYTES:
             blocked.append({"doi":doi,"reason":"budget_or_time"}); break
         try:
@@ -247,14 +269,19 @@ def live():
             print("VERIFIED",doi,m["bytes"],m["sha256"],flush=True)
         except ValueError as e:
             blocked.append({"doi":doi,"reason":str(e)})
+        except requests.HTTPError as e:
+            status=e.response.status_code if e.response is not None else None
+            blocked.append({"doi":doi,"reason":"public_http_"+str(status)})
+            if status==429 or status is None: break
+        except requests.Timeout:
+            blocked.append({"doi":doi,"reason":"public_timeout"})
         except Exception as e:
             # No URL, token, or response body in public logs.
             blocked.append({"doi":doi,"reason":type(e).__name__})
             # Stop on unexpected infrastructure error; already verified results sync.
             break
         time.sleep(0.5)
-    if results:
-        registry=sync_registry(session,headers,results)
+    registry=sync_registry(session,headers,results)
     print(json.dumps({"schema":1,"run":run,"new_objects":written,"blocked":blocked,
                       "download_budget_reserved":bytes_reserved,**counters(registry,results)},sort_keys=True))
     if not results:
