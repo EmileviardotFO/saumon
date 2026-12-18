@@ -3,27 +3,27 @@
   "generated": "2026-12-18",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "ok 140 articles, 5 kept",
-   "www.fishfarmingexpert.com": "ok 67 articles, 3 kept",
+   "www.kyst.no": "ok 143 articles, 5 kept",
+   "www.fishfarmingexpert.com": "ok 67 articles, 2 kept",
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 60 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 3 kept",
-   "news.google.com (NO no #1)": "ok 16 articles, 6 kept",
-   "news.google.com (NO no #2)": "ok 10 articles, 0 kept",
+   "news.google.com (NO no #1)": "ok 16 articles, 7 kept",
+   "news.google.com (NO no #2)": "ok 9 articles, 0 kept",
    "news.google.com (CL es #3)": "ok 27 articles, 4 kept",
    "news.google.com (CL es #4)": "ok 2 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 50 articles, 6 kept",
-   "news.google.com (GB en #7)": "ok 60 articles, 5 kept",
+   "news.google.com (IS en #6)": "ok 51 articles, 7 kept",
+   "news.google.com (GB en #7)": "ok 62 articles, 6 kept",
    "news.google.com (FO en #8)": "ok 8 articles, 0 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 41 articles, 1 kept",
-   "news.google.com (multi en #11)": "ok 61 articles, 2 kept",
+   "news.google.com (CA en #10)": "ok 38 articles, 2 kept",
+   "news.google.com (multi en #11)": "ok 59 articles, 3 kept",
    "news.google.com (CA en #12)": "ok 33 articles, 13 kept",
    "news.google.com (CA en #13)": "ok 1 articles, 0 kept",
-   "news.google.com (CA en #14)": "ok 4 articles, 0 kept",
-   "news.google.com (multi en #15)": "ok 100 articles, 6 kept",
-   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
+   "news.google.com (CA en #14)": "error: HTTPError: HTTP Error 429: Too Many Requests",
+   "news.google.com (multi en #15)": "error: HTTPError: HTTP Error 429: Too Many Requests",
+   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -561,6 +561,20 @@
     "CA"
    ],
    "id": "40eea88649f4"
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Elevated mortality puts Gigante Salmon's 2026 generation at risk",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNdzh0QVREX3ktZkZTOC1SOHJKWENTLTkzQlk3cVRhTEJta29TbGRIMkNrSkdpcm02bG13OWkzZXJ1cWhBZXpVT2xmUU1IOW04bHdBYUduM0NPTjNJUTBhOWtFVHNVVDh0RTgybmNqV3NSNjd0bjRTR0VQY2lMRGs4ZWpLUzdJXzBESm1seWJWQUFRMVNqWXdTZWFCRXFYX1VFeHh4XzRYZEhjVnI1?oc=5",
+   "source": "IntraFish",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "GB"
+   ],
+   "id": "eb75a095b638"
   },
   {
    "date": "2026-11-27",
@@ -1278,6 +1292,20 @@
     "NO"
    ],
    "id": "0fc6e487b4ad"
+  },
+  {
+   "date": "2026-10-24",
+   "title": "Massedød for villaksen i Orkla og Gaula: – Helt ubegripelig (+)",
+   "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNWVg0R1NwSTVaOUNyM1FUVFZDRFFQbHJhbS1jVGNaZUxnSldQSnh1NTFZWnJLTjhVRUs4SnpPbjNQX2hjZTJIYTBwMUFtRDFLSXQ1al9PcEptSVhHQkkwM24zQ0RHdjgtZVp2Q2lmUE5NNEFqbXRReVRGSDBRVkw0dzBjLVdBMXVqOXRadHhQRmJxU1l2QVB5cFRTS2d6bWo0?oc=5",
+   "source": "Intrafish",
+   "lang": "no",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "NO"
+   ],
+   "id": "07e8fc6b0f32"
   },
   {
    "date": "2026-10-22",
@@ -2411,10 +2439,10 @@
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
    "2023-11": {
-    "reports": 10,
+    "reports": 8,
     "causes": {
-     "gill": 10,
-     "disease": 3
+     "gill": 8,
+     "disease": 2
     }
    },
    "2023-12": {
@@ -28216,29 +28244,6 @@
     ],
     "n": null,
     "pct": 3.26
-   },
-   {
-    "date": "2023-11-27",
-    "site": "Eughlam",
-    "company": "Bakkafrost Scotland",
-    "cause": "Gill-health related",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.33
-   },
-   {
-    "date": "2023-11-27",
-    "site": "Taranaish",
-    "company": "Bakkafrost Scotland",
-    "cause": "Gill-health related; Bacterial Disease",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.34
    }
   ]
  },
@@ -28294,7 +28299,7 @@
    "fish_m": null,
    "tonnes": 3000.0,
    "company": "",
-   "note": "5 articles: Scottish Sea Farms: mortality problems force 3,000-tonne harvest forecast cut · Scottish Sea Farms cuts 2026 harvest forecast by 3,000t after mortality problems · Salmon Farms Face Scrutiny Over Fish Deaths and Pollution",
+   "note": "6 articles: Scottish Sea Farms: mortality problems force 3,000-tonne harvest forecast cut · Scottish Sea Farms cuts 2026 harvest forecast by 3,000t after mortality problems · Salmon Farms Face Scrutiny Over Fish Deaths and Pollution",
    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQeVpQZFRjZENDMDloLXZTNlBheFBfNlNRZkoyU0dPX0ZfWXlKaVNfVDBvbWNWZldCX0ZTakU0NUVGR0NXdV83Uklqc3NwYzN6ZGFKb0FQNjMzQVA2dEdFMjEzZENSX1hKaHhxYmJkbEVUdUFISEJaNFZ2YzRTckxIbElndzFKWF9RSGxLcHNXZVZTX0xPc2wwU1NWOGFZZkNoLTdIUWZ6dXVHNVU?oc=5",
    "src": "Salmon Business",
    "auto": "press"
