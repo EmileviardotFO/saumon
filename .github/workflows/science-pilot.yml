@@ -43,6 +43,7 @@ jobs:
       - run: python scripts/collect_science_pilot.py --verified-archive
         env:
           SCIENCE_QUOTA_CONFIRMED: 'yes'
+          SCIENCE_SKIP_FIRST: 'yes' # first DOI already attempted in run 50371121144; cumulative 20 MB envelope
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
