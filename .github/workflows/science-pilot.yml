@@ -25,8 +25,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m unittest discover -s tests -p test_science_verified_archive.py -v
-      - run: python -m py_compile scripts/collect_science_pilot.py scripts/science_verified_archive.py
+      - run: pip install 'pypdf==6.21.4'
+      - run: python -m unittest discover -s tests -p 'test_science_*.py' -v
+      - run: python -m py_compile scripts/collect_science_pilot.py scripts/science_verified_archive.py scripts/science_pdf_pilot.py
   collect:
     needs: test
     if: github.ref == 'refs/heads/science-r2-verified-pilot' && (github.event_name == 'push' || inputs.live == true)
@@ -39,11 +40,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install 'requests==2.32.5' 'boto3==1.42.0'
-      - run: python scripts/collect_science_pilot.py --verified-archive
+      - run: pip install 'requests==2.32.5' 'boto3==1.42.0' 'pypdf==6.21.4'
+      - run: python scripts/science_pdf_pilot.py
         env:
           SCIENCE_QUOTA_CONFIRMED: 'yes'
-          SCIENCE_SKIP_FIRST: 'yes' # first DOI already attempted in run 50371121144; cumulative 20 MB envelope
+          SCIENCE_CONTACT_EMAIL: ${{ secrets.SCIENCE_CONTACT_EMAIL }} # Unpaywall DOI resolver, no value logged
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
