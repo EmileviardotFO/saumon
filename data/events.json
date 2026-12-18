@@ -1,29 +1,29 @@
 {
  "meta": {
-  "generated": "2026-12-17",
+  "generated": "2026-12-18",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "ok 135 articles, 4 kept",
+   "www.kyst.no": "ok 140 articles, 5 kept",
    "www.fishfarmingexpert.com": "ok 67 articles, 3 kept",
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
-   "www.salmonexpert.cl": "ok 60 articles, 1 kept",
+   "www.salmonexpert.cl": "ok 60 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 3 kept",
-   "news.google.com (NO no #1)": "ok 17 articles, 6 kept",
+   "news.google.com (NO no #1)": "ok 16 articles, 6 kept",
    "news.google.com (NO no #2)": "ok 10 articles, 0 kept",
-   "news.google.com (CL es #3)": "ok 28 articles, 6 kept",
+   "news.google.com (CL es #3)": "ok 27 articles, 4 kept",
    "news.google.com (CL es #4)": "ok 2 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 45 articles, 4 kept",
-   "news.google.com (GB en #7)": "ok 61 articles, 4 kept",
+   "news.google.com (IS en #6)": "ok 50 articles, 6 kept",
+   "news.google.com (GB en #7)": "ok 60 articles, 5 kept",
    "news.google.com (FO en #8)": "ok 8 articles, 0 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 23 articles, 2 kept",
-   "news.google.com (multi en #11)": "ok 52 articles, 3 kept",
-   "news.google.com (CA en #12)": "ok 34 articles, 14 kept",
+   "news.google.com (CA en #10)": "ok 41 articles, 1 kept",
+   "news.google.com (multi en #11)": "ok 61 articles, 2 kept",
+   "news.google.com (CA en #12)": "ok 33 articles, 13 kept",
    "news.google.com (CA en #13)": "ok 1 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 4 articles, 0 kept",
-   "news.google.com (multi en #15)": "ok 100 articles, 5 kept",
-   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
+   "news.google.com (multi en #15)": "ok 100 articles, 6 kept",
+   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -157,6 +157,34 @@
  ],
  "news": [
   {
+   "date": "2026-12-18",
+   "title": "Lastebil med laks tok fyr – to omkom",
+   "url": "https://www.kyst.no/cermaq-chile-chile-ulykke/lastebil-med-laks-tok-fyr-to-omkom/2226918",
+   "source": "www.kyst.no",
+   "lang": "no",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "508700d4923e"
+  },
+  {
+   "date": "2026-12-18",
+   "title": "Las enfermedades que suben y bajan en la mortalidad de salmón en agua de mar y dulce",
+   "url": "https://www.salmonexpert.cl/agua-de-mar-agua-dulce-enfermedades/las-enfermedades-que-suben-y-bajan-en-la-mortalidad-de-salmon-en-agua-de-mar-y-dulce/2225818",
+   "source": "www.salmonexpert.cl",
+   "lang": "es",
+   "causes": [
+    "disease"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "5002987edc61"
+  },
+  {
    "date": "2026-12-17",
    "title": "Two drivers killed in crash involving salmon lorry in Chile",
    "url": "https://www.fishfarmingexpert.com/cermaq-chile-chile-chiloe/two-drivers-killed-in-crash-involving-salmon-lorry-in-chile/2226340",
@@ -197,6 +225,20 @@
     "CL"
    ],
    "id": "703fe86de435"
+  },
+  {
+   "date": "2026-12-17",
+   "title": "Two drivers killed in crash involving salmon lorry in Chile",
+   "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOTTJNaVNSZzB1WDktTGg3b1luWjJienp1RjV1RTlUM0hOVzNadlBlZWJudzdGMEFxRzdoQkxBWElaVXExNlA0c0laWmI1bXFlZ3JZVW5qbkp1bVRlVFBFOTJIdzJXbzIybEg4OWt0SHI2cjJlLW5XdXMzLTBIQkN4NXNVU0IxVGIySEtKc1lSQ2c2cXBKS2VXanNoMy1tNDlyV0oyWm1WMUd2UzMzY3hmMXVnUTE4R05HTEJqei1zbWwyV2RYdXc?oc=5",
+   "source": "Fishfarming expert",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "CL"
+   ],
+   "id": "4ed148c25965"
   },
   {
    "date": "2026-12-15",
@@ -28210,7 +28252,7 @@
    "fish_m": 1.1,
    "tonnes": null,
    "company": "",
-   "note": "4 articles: Capitanía de Puerto de Quellón lideró simulacro ante mortalidad masiva de más de 1,1 millones de salmones · En Quellón simuló mortalidad de 1,1 millones de salmones · Two drivers killed in crash involving salmon lorry in Chile",
+   "note": "5 articles: Capitanía de Puerto de Quellón lideró simulacro ante mortalidad masiva de más de 1,1 millones de salmones · En Quellón simuló mortalidad de 1,1 millones de salmones · Two drivers killed in crash involving salmon lorry in Chile",
    "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNVlRhajdaTk14UTRacWhmTExhUEdEdGJrdXNsTGJMazE5NEtuMHkzcm5KalVwWWhtQ0NoSG10ZEk0RTk1R2hyQ0szT2ZOZndYQmVMcUEzQ0ViVXFnaWtXdlJDdFF1NG9XRWxnUzVhTVl1LXZVdU41aWUyRkhqTndneFktREpsaDlUbExteG15bTl5MktHNXJpWTgxak9xOVJvb3ZGa1kxRElVYy1lR09xYzNBVWo3VU0zbzRpTXJzNFVfNUtsWmxDTXFmbHl6VVZvd2pkTi1QWQ?oc=5",
    "src": "Diario Digital El Calbucano",
    "auto": "press"
