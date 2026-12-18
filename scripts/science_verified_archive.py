@@ -139,13 +139,18 @@ def existing(s3,bucket,doi):
     if raw is None:
         return None
     m=json.loads(raw)
-    expected_key=base_key(doi)+"/"+m["sha256"]+".xml"
+    extension={"JATS XML":".xml","PDF":".pdf"}.get(m.get("format"))
+    if extension is None: raise ValueError("manifest_format")
+    expected_key=base_key(doi)+"/"+m["sha256"]+extension
     if m["doi"]!=doi or m["key"]!=expected_key or m.get("verified") is not True:
         raise ValueError("manifest_mismatch")
     data=read_optional(s3,bucket,expected_key)
     if data is None or len(data)!=m["bytes"] or sha(data)!=m["sha256"]:
         raise ValueError("checksum_mismatch")
-    check_xml(data,doi)
+    if extension==".xml": check_xml(data,doi)
+    else:
+        from science_pdf_pilot import check_pdf
+        check_pdf(data,doi)
     return m
 
 def registry_append(old,manifests):
@@ -158,7 +163,7 @@ def registry_append(old,manifests):
         rows.append("| "+ " | ".join([m["doi"],m["license"],m["key"],str(m["bytes"]),
                                       m["first_verified_run"],marker])+" |")
     if rows:
-        old=old.rstrip()+"\n\n## Archives XML vérifiées — pilote v1\n\n| DOI | Licence | Clé R2 | Octets | Run initial | Preuve SHA256 |\n|---|---|---|---:|---|---|\n"+"\n".join(rows)+"\n"
+        old=old.rstrip()+"\n\n## Archives vérifiées — pilote v1\n\n| DOI | Licence | Clé R2 | Octets | Run initial | Preuve SHA256 |\n|---|---|---|---:|---|---|\n"+"\n".join(rows)+"\n"
     # Count only evidence rows, not citations or prose. Scope remains this pilot.
     verified_ids=set()
     for line in old.splitlines():
