@@ -119,7 +119,7 @@ SOURCES['AU'] = {
 DKK_PER_EUR = 7.46038       # parite centrale MCE II
 
 
-def http(url, body=None, tries=3, timeout=180):
+def http(url, body=None, tries=3, timeout=180, stop_on_rate_limit=False):
     data = json.dumps(body).encode() if body is not None else None
     for a in range(tries):
         req = urllib.request.Request(url, data=data, headers={'User-Agent': UA, 'Accept': 'application/json',
@@ -129,7 +129,7 @@ def http(url, body=None, tries=3, timeout=180):
                 return r.status, r.read()
         except urllib.error.HTTPError as e:
             txt = e.read()
-            if e.code in (400, 403, 404):
+            if e.code in (400, 403, 404) or (e.code == 429 and stop_on_rate_limit):
                 return e.code, txt
             print(f'    HTTP {e.code}, nouvel essai')
         except Exception as e:
@@ -479,6 +479,21 @@ def iso3_map():
         return lambda a3: None
 
 
+# Refus du fournisseur : ne pas multiplier les appels pendant ce passage.
+_comtrade_blocked = None
+
+
+def comtrade_request(url):
+    global _comtrade_blocked
+    if _comtrade_blocked is not None:
+        return _comtrade_blocked, b'Comtrade: passage suspendu apres refus'
+    st, raw = http(url, tries=1, stop_on_rate_limit=True)
+    if st in (403, 429):
+        _comtrade_blocked = st
+        print(f'Comtrade : HTTP {st}, suspension des appels pour ce passage')
+    return st, raw
+
+
 def fetch_comtrade(key, src, to_iso, fx):
     """Chili, Canada, Australie : ONU Comtrade, API publique 'preview' (sans cle, 500 lignes par appel), un appel par mois."""
     base = 'https://comtradeapi.un.org/public/v1/preview/C/M/HS'
@@ -493,14 +508,16 @@ def fetch_comtrade(key, src, to_iso, fx):
         if m > 12:
             y, m = y + 1, 1
     agg, empty_tail, sample_done = {}, 0, False
+    failed_months = []
     for ym in months:
         url = f'{base}?reporterCode={src["reporter"]}&period={ym}&cmdCode={codes}&flowCode=X&includeDesc=true'
-        st, raw = http(url)
-        if st == 429:
-            time.sleep(30)
-            st, raw = http(url)
+        st, raw = comtrade_request(url)
         if st != 200:
             print(f'  {key} : {ym} -> {st} {raw[:150]!r}')
+            if st in (403, 429):
+                failed_months.extend(x for x in months if x >= ym)
+                break
+            failed_months.append(ym)
             continue
         j = json.loads(raw)
         rows = j.get('data') or []
@@ -508,7 +525,9 @@ def fetch_comtrade(key, src, to_iso, fx):
             json.dump(rows[:20], open(os.path.join(DBG, f'comtrade_{key.lower()}_sample.json'), 'w'), indent=0, ensure_ascii=False)
             sample_done = True
         if len(rows) >= 500:
-            print(f'  {key} : {ym} : 500 lignes, la limite de la preview est peut-etre atteinte')
+            print(f'  {key} : {ym} : 500 lignes, lot potentiellement tronque, conservation du precedent')
+            failed_months.append(ym)
+            continue
         n = 0
         for r in rows:
             pc = r.get('partnerCode')
@@ -538,7 +557,8 @@ def fetch_comtrade(key, src, to_iso, fx):
     if t0:
         print(f'  {key} : entier frais, prix moyen {sum(r[6] or 0 for r in out if r[3] == 0) / t0:.2f} EUR/kg')
     return out, {'source': src['name'], 'url': base, 'currency': 'USD',
-                 'last': max((r[0] for r in out), default=None), 'first': min((r[0] for r in out), default=None)}
+                 'last': max((r[0] for r in out), default=None), 'first': min((r[0] for r in out), default=None),
+                 'failed_months': failed_months}
 
 
 US_OUT = os.path.join(ROOT, 'data', 'us_imports.json')
@@ -654,17 +674,16 @@ def fetch_cn_imports(to_iso, fx):
         if m > 12:
             y, m = y + 1, 1
     agg, sample, failed = {}, False, set()
+    empty = set()
     for rep, rcode in CN_REPORTERS.items():
         for ym in months:
             url = f'{base}?reporterCode={rcode}&period={ym}&cmdCode={codes}&flowCode=M&includeDesc=true'
-            st, raw = http(url)
-            for wait in (30, 60):                 # Comtrade limite le debit : on attend et on reessaie
-                if st != 429:
-                    break
-                time.sleep(wait)
-                st, raw = http(url)
+            st, raw = comtrade_request(url)
             if st != 200:
                 print(f'  {rep} : {ym} -> {st} {raw[:150]!r}')
+                if st in (403, 429):
+                    failed.update((x, rep) for x in months if x >= ym)
+                    break
                 failed.add((ym, rep))
                 continue
             rows = json.loads(raw).get('data') or []
@@ -672,7 +691,13 @@ def fetch_cn_imports(to_iso, fx):
                 json.dump(rows[:20], open(os.path.join(DBG, 'comtrade_cn_imports_sample.json'), 'w'), indent=0, ensure_ascii=False)
                 sample = True
             if len(rows) >= 500:
-                print(f'  {rep} : {ym} : 500 lignes, limite de la preview peut-etre atteinte')
+                print(f'  {rep} : {ym} : 500 lignes, lot potentiellement tronque, conservation du precedent')
+                failed.add((ym, rep))
+                continue
+            if not rows:
+                # Une reponse vide ne doit pas effacer une observation anterieure.
+                empty.add((ym, rep))
+                continue
             n = 0
             for r in rows:
                 if r.get('partnerCode') in (0, None) or str(r.get('flowCode')) != 'M':
@@ -696,12 +721,12 @@ def fetch_cn_imports(to_iso, fx):
         out.append([ym, iso, pi, round(kg / 1000, 3), round(val / 1000, 2), round(e / 1000, 2) if e is not None else None, rep])
     # mois en echec cette fois (limite de debit, panne) : on garde ceux du fichier precedent,
     # pour ne pas perdre Hong Kong ou la Chine sur un passage malchanceux
-    if failed and os.path.exists(CN_OUT):
+    if (failed or empty) and os.path.exists(CN_OUT):
         try:
             prev = json.load(io.open(CN_OUT, encoding='utf-8')).get('rows', [])
-            kept = [r for r in prev if (r[0], r[6]) in failed]
+            kept = [r for r in prev if (r[0], r[6]) in failed | empty]
             if kept:
-                print(f'  CN/HK : {len(kept)} lignes reprises du fichier precedent ({len(failed)} mois en echec)')
+                print(f'  CN/HK : {len(kept)} lignes reprises du fichier precedent ({len(failed | empty)} mois non observes)')
                 out = sorted(out + kept, key=lambda r: (r[0], r[6], r[1], r[2]))
         except (ValueError, OSError, IndexError) as e:
             print(f'  CN/HK : fichier precedent illisible ({e})')
@@ -710,9 +735,14 @@ def fetch_cn_imports(to_iso, fx):
     meta = {'fetched': dt.date.today().isoformat(), 'source': 'UN Comtrade, imports reported by China and Hong Kong (HS6, monthly, CIF in USD)',
             'last': max(r[0] for r in out), 'first': min(r[0] for r in out),
             'last_by_reporter': {rp: max((r[0] for r in out if r[6] == rp), default=None) for rp in CN_REPORTERS},
+            'missing_or_empty_months': sorted([list(v) for v in failed | empty]),
+            'failed_months': sorted([list(v) for v in failed]),
+            'quota_blocked': _comtrade_blocked,
             'cols': ['ym', 'origin', 'form', 'tonnes', 'k_usd_cif', 'k_eur', 'reporter']}
     io.open(CN_OUT, 'w', encoding='utf-8').write(json.dumps({'meta': meta, 'rows': out}, ensure_ascii=False, separators=(',', ':')))
     print(f'  CN/HK : {len(out)} lignes, {meta["first"]} -> {meta["last"]} {meta["last_by_reporter"]}')
+    if failed:
+        raise RuntimeError('Comtrade CN/HK : collecte partielle, donnees precedentes conservees')
 
 
 def main():
@@ -759,6 +789,8 @@ def main():
                 m['last'] = max(m['last'], max(x[0] for x in keep))
             rows += keep + r
             meta[key] = m
+            if m.get('failed_months'):
+                (failed_opt if src.get('optional') else failed).append(key)
             print(f'  {key} : {len(r)} lignes, {m["first"]} -> {m["last"]}')
         except Exception as e:
             print(f'  ECHEC {key} : {e}' + (' (source optionnelle : la mise a jour continue)' if src.get('optional') else ''))
