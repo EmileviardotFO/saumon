@@ -1,6 +1,11 @@
 import unittest,json
 import subrei as s
 class Test(unittest.TestCase):
+    def test_links(self):
+        self.assertEqual(s.canonical(s.SITE+'/a.pdf?sfvrsn=1'),s.SITE+'/a.pdf')
+        self.assertTrue(s.relevant('/docs/default-source/estudios-y-documentos/minuta-mensual/avance.pdf'))
+        self.assertFalse(s.relevant('/docs/acuerdos/appi-austria.pdf'))
+        self.assertTrue(s.canonical(s.SITE+'/é.pdf').isascii())
     def test_parser(self):
         t="Enero - Noviembre 2026 Salmón, que entre enero y noviembre sumaron US$ 6.166 millones"
         self.assertEqual(s.candidate(t)['salmon_ytd_usd_m'],6166)

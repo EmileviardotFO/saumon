@@ -34,6 +34,14 @@ def norm(s):
 def valid(url):
     p=up.urlsplit(url)
     return p.scheme=='https' and p.netloc in ('www.subrei.gob.cl','subrei.gob.cl') and len(url)<1500
+def canonical(url):
+    p=up.urlsplit(url)
+    path=up.quote(p.path,safe="/%._~-")
+    query=up.urlencode([(k,v) for k,v in up.parse_qsl(p.query) if k.lower()!='sfvrsn'])
+    return up.urlunsplit((p.scheme,p.netloc,path,query,''))
+def relevant(u):
+    path=norm(up.unquote(up.urlsplit(u).path)).replace('-','_')
+    return bool(re.search('detalle_noticias/|detalle_informe/|minuta_mensual/|salmon|pesca|arancel|informe_comercial|comercio_exterior|liderazgo|loslagos|magallanes|aysen|brasil|macroeco|preinforme',path))
 class SafeRedirect(req.HTTPRedirectHandler):
     def redirect_request(self,r,fp,code,msg,h,url):
         if not valid(url): raise ValueError('External redirect')
@@ -54,7 +62,7 @@ class Page(html.parser.HTMLParser):
         if tag=='a':
             u=up.urljoin(self.url,dict(attrs).get('href') or '').split('#')[0]
             if valid(u) and ('/detalle-noticias/' in u or '.pdf' in u.lower() or '/detalle-informe/' in u):
-                self.links[u]=None
+                self.links[canonical(u)]=None
     def handle_endtag(self,tag):
         if tag in ('script','style'): self.skip=max(self.skip-1,0)
     def handle_data(self,t):
@@ -105,6 +113,12 @@ def estimates(rows):
 def monitor(db,fetch=get):
     today=dt.datetime.now(dt.timezone.utc).date()
     docs=db['documents']
+    for u in list(docs):
+        v=canonical(u)
+        if v!=u and (v not in docs or docs[v]['sha256']==docs[u]['sha256']):
+            docs.setdefault(v,docs[u])
+            del docs[u]
+    pending={canonical(u) for u in db.get('pending',[]) if relevant(u)}
     db['estimates']=estimates(db['reviewed'])
     db['meta']['last']=max(x['period'] for x in db['reviewed'])
     found=set()
@@ -129,8 +143,8 @@ def monitor(db,fetch=get):
             healthy.append(k)
             db['checks'][k]={'last_ok':str(today),'links':len(links)}
             for link in links:
-                name=norm(up.unquote(link)).replace('-','_')
-                if k in ('news','monthly') or re.search('salmon|pesca|arancel|informe_comercial|liderazgo|loslagos|magallanes|aysen|brasil|macroeco',name):
+
+                if relevant(link):
                     found.add(link)
         known={r['source'] for r in db['reviewed']}|{x['url'] for x in db['bulletins']}|set(db['additional'])
         def due(u):
@@ -138,8 +152,8 @@ def monitor(db,fetch=get):
         def priority(u):
             match=re.search(r'/detalle-noticias/(20\d\d/\d\d/\d\d)',u)
             date=int(match[1].replace('/','')) if match else 0
-            return (u in docs, -date, not any(str(y) in u for y in [today.year,today.year-1]),u)
-        urls=sorted(filter(due,found|known|set(db.get('pending',[]))),key=priority)[:24]
+            return (u in docs, u not in known, -date, not any(str(y) in u for y in [today.year,today.year-1]),u)
+        urls=sorted(filter(due,found|known|pending),key=priority)[:24]
         extra=set()
         for u,raw in zip(urls,pool.map(download,urls)):
             if raw is None:continue
@@ -150,8 +164,8 @@ def monitor(db,fetch=get):
             if old and row['sha256']!=old['sha256']:
                 history=history+[{k:v for k,v in old.items() if k!='versions'}]
             docs[u]={**row,'first':old.get('first',str(today)),'checked':str(today),'versions':history}
-            extra.update(v for v in links if '.pdf' in v.lower() and re.search('comercial|comercio|salmon|avance',norm(up.unquote(v))))
-    db['pending']=sorted((extra|found|set(db.get('pending',[])))-set(docs),key=priority)[:120]
+            extra.update(v for v in links if '.pdf' in v.lower() and relevant(v))
+    db['pending']=sorted((extra|found|pending)-set(docs),key=priority)[:120]
     db['last_check']={'date':str(today),'ok':healthy,'errors':errors}
     print('Indexes:',healthy,'Documents:',len(docs),'Errors:',len(errors),'Pending:',len(db['pending']))
     for u,e in list(errors.items())[:5]:print(up.urlsplit(u).path[:70],e)
