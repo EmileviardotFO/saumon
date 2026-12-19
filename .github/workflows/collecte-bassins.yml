@@ -1,0 +1,68 @@
+name: Bassins — collecte isolée
+on:
+  schedule:
+    - cron: '27 16 * * 2,5'
+    - cron: '17 7 * * 4'
+  push:
+    branches: [main, codex/collecte-bassins]
+    paths: ['scripts/bassins/**', '.github/workflows/collecte-bassins.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: collecte-bassins-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collecte:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/collecte-bassins'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+      - name: Tests hors ligne
+        run: python3 -m unittest discover -s scripts/bassins
+      - name: Marchés et documents
+        id: collecte
+        env:
+          BCCH_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.BCCH_TOKEN || '' }}
+        continue-on-error: true
+        run: |
+          if [[ "${{ github.event.schedule }}" == '17 7 * * 4' ]]; then
+            python3 scripts/bassins/collect.py --core
+          else
+            python3 scripts/bassins/collect.py
+          fi
+      - name: Bilan des sources
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          import json
+          print('| Source | Type | État | Dernière observation | Lignes | Écartées |')
+          print('|---|---|---|---|---|---|')
+          for f in sorted(Path('data/bassins').glob('status_*.json')):
+              for k,v in sorted(json.loads(f.read_text()).items()):
+                  print('|', k, '|', v.get('mode'), '|', v['state'], v.get('http',''), '|', v.get('latest') or '', '|', v.get('rows',''), '|',v.get('excluded',''),'|')
+          PY
+      - name: Conserver les relevés isolés sur main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/bassins/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Bassins : actualisation des collectes séparées"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 8
+          done
+          exit 1
+      - name: Alerter sur les collectes prioritaires
+        if: steps.collecte.outcome != 'success'
+        run: exit 1
