@@ -1,32 +1,12 @@
 {
-  "meta": {
-    "last": 202611,
-    "unit": "USD million",
-    "scope": "Chile, salmón, all destinations, nominal export value YTD",
-    "last_note": "Last reviewed period. Automated candidates are separate."
-  },
-  "reviewed": [
-    {
-      "period": 202609,
-      "ytd": 4770,
-      "delta_yoy": 354,
-      "yoy_pct": 8,
-      "source": "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/10/15/record-de-exportaciones-impulsa-el-mayor-superavit-comercial-de-la-historia-de-chile"
-    },
-    {
-      "period": 202610,
-      "ytd": 5456,
-      "delta_yoy": 437,
-      "yoy_pct": 8.7,
-      "source": "https://www.subrei.gob.cl/docs/default-source/default-document-library/informe-del-comercio-exterior-de-chile---enero---octubre-de-2026.pdf"
-    },
-    {
-      "period": 202611,
-      "ytd": 6166,
-      "delta_yoy": 525,
-      "yoy_pct": 9.3,
-      "source": "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/minuta-mensual/informe-comercial---avance-enero---noviembre-20268675f36a-e09c-4218-ba21-77ca0487e8be.pdf"
-    }
+  "additional": [
+    "https://www.subrei.gob.cl/docs/default-source/fichas-pais/brasil-anual2025.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/14-informe_comercial_loslagos_2025.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/15-informe_comercial_aysen_2025.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/16-informe_comercial_magallanes_2025.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/otros-documentos/liderazgo-exportador-de-chile---estudios-2026.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/informe-de-comercio-exterior-2025-abril-2026.pdf",
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/08/05/subsecretaria-estevez-asiste-al-congreso-para-dar-a-conocer-el-plan-de-accion-del-gobierno-ante-las-medidas-arancelarias-de-eeuu"
   ],
   "bulletins": [
     {
@@ -78,15 +58,447 @@
       "url": "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/07/mbre-ya-superan-al-total-de-2025-envios-nacionales-alcanzaron-los-us--116.880-millones"
     }
   ],
-  "additional": [
-    "https://www.subrei.gob.cl/docs/default-source/fichas-pais/brasil-anual2025.pdf",
-    "https://www.subrei.gob.cl/docs/default-source/acuerdos/14-informe_comercial_loslagos_2025.pdf",
-    "https://www.subrei.gob.cl/docs/default-source/acuerdos/15-informe_comercial_aysen_2025.pdf",
-    "https://www.subrei.gob.cl/docs/default-source/acuerdos/16-informe_comercial_magallanes_2025.pdf",
-    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/otros-documentos/liderazgo-exportador-de-chile---estudios-2026.pdf",
-    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/informe-de-comercio-exterior-2025-abril-2026.pdf",
-    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/08/05/subsecretaria-estevez-asiste-al-congreso-para-dar-a-conocer-el-plan-de-accion-del-gobierno-ante-las-medidas-arancelarias-de-eeuu"
+  "checks": {
+    "aysen": {
+      "last_ok": "2026-12-19",
+      "links": 32
+    },
+    "los_lagos": {
+      "last_ok": "2026-12-19",
+      "links": 32
+    },
+    "macro": {
+      "last_ok": "2026-12-19",
+      "links": 51
+    },
+    "magallanes": {
+      "last_ok": "2026-12-19",
+      "links": 32
+    },
+    "monthly": {
+      "last_ok": "2026-12-19",
+      "links": 31
+    },
+    "news": {
+      "last_ok": "2026-12-19",
+      "links": 40
+    },
+    "studies": {
+      "last_ok": "2026-12-19",
+      "links": 223
+    }
+  },
+  "documents": {
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/14-informe_comercial_loslagos_2025.pdf": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "e17be7a417a3cc499b99d39ef5fb87a97d9128c019e5bb63c8f0a99a9c05c81e",
+      "topics": [
+        "salmon",
+        "trout",
+        "fresh",
+        "frozen",
+        "exporters",
+        "aquaculture",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/14-informe_comercial_loslagos_2025.pdf?sfvrsn=4dee6d35_1": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "e17be7a417a3cc499b99d39ef5fb87a97d9128c019e5bb63c8f0a99a9c05c81e",
+      "topics": [
+        "salmon",
+        "trout",
+        "fresh",
+        "frozen",
+        "exporters",
+        "aquaculture",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/15-informe_comercial_aysen_2025.pdf": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "ab1af17cfdc1484be00af2f6e3b59705399106270a4352a557739e89acde4cbb",
+      "topics": [
+        "salmon",
+        "trout",
+        "fresh",
+        "frozen",
+        "exporters",
+        "aquaculture",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/01/07/2025--a%C3%B1o-r%C3%A9cord-para-las-exportaciones-chilenas-con-env%C3%ADos-por-m%C3%A1s-de-us-107.000-millones": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "904b3982dc2db7fb4946d168fae749e8bcb513b0727fb93b755aa43f9ea654d0",
+      "topics": [
+        "salmon",
+        "fresh",
+        "frozen",
+        "fillets",
+        "exporters",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/02/11/intercambio-comercial--chile-inici%C3%B3-el-a%C3%B1o-superando-por-primera-vez-la-barrera-de-los-us--18.000-millones-en-tan-solo-el-primer-mes-del-2026": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "ff1ab58cd78ea4b67a37c6c1b89ca5d7c0cac2c23f9fdd25d263a26c1dc670b6",
+      "topics": [
+        "salmon",
+        "fresh",
+        "frozen",
+        "fillets",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/03/10/exportaciones-chilenas-crecen-m%C3%A1s-de-11--en-los-dos-primeros-meses-de-2026-y-marcan-nuevo-r%C3%A9cord": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "9206ab3cb778d1fe25dbca2c9004ada4c87c861828ef8cc0cbe21ec158d4807c",
+      "topics": [
+        "salmon",
+        "fresh",
+        "frozen",
+        "fillets",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/04/08/exportaciones-chilenas-crecen-13-8--en-el-primer-trimestre-y-alcanzan-us--30.054-millones": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "a6530ce6405c5f1817aadbc6a9bdbdc668db9e315975d07dcf241ef0abb319ec",
+      "topics": [
+        "fresh",
+        "exporters",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/05/08/exportaciones-crecen-12--en-enero-abril-y-alcanzan-us--39.772-millones--litio-casi-triplica-sus-env%C3%ADos": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "83ea71a889be14233bcb2d9b2a84eeb21959b5f01aa3c01e70313d31c3349605",
+      "topics": [
+        "salmon",
+        "fresh",
+        "frozen",
+        "exporters",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/06/12/exportaciones-chilenas-crecen-12--en-periodo-enero-mayo--precio-del-cobre-y-mayor-demanda-de-litio-impulsaron-a-la-miner%C3%ADa": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "48c2734f0a4249a7685a7e9d8406365b1bc5fd23d0f235ef230fea450885e14b",
+      "topics": [
+        "salmon",
+        "trout",
+        "fresh",
+        "frozen",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/07/08/exportaciones-chilenas-semestrales-superan-por-primera-vez-los-us--60.000-millones?trk=public_post_comment-text": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "8a300481e6b125f512a75167260e328a59199a88437ca4729324dcd252f6cc28",
+      "topics": [
+        "salmon",
+        "trout",
+        "fresh",
+        "frozen",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/08/05/subsecretaria-estevez-asiste-al-congreso-para-dar-a-conocer-el-plan-de-accion-del-gobierno-ante-las-medidas-arancelarias-de-eeuu": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "c4266c8e54e9c5014e3871fea9fbe2c94af3932e3004615a738819732cd436cd",
+      "topics": [
+        "salmon",
+        "fresh",
+        "frozen",
+        "fillets",
+        "tariffs",
+        "aquaculture",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/08/13/exportaciones-enero-julio-crecen-15--y-superan-los-us--70.000-millones--alimentos-alcanzan-cifra-r%C3%A9cord": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "253fbb1cc11628fc4599c2a2bc76505ed8b4877e17572e7b6fda8f90e9cdb811",
+      "topics": [
+        "salmon",
+        "trout",
+        "fresh",
+        "frozen",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/09/16/exportaciones-chilenas-crecen-19--y-se-diversifican--el-62--del-alza-responde-a-mercados-distintos-de-sus-dos-principales-socios-comerciales": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "7e21f937ee105129dad250547005498a397d40a89ffacaac3b2ae5b34b2c2125",
+      "topics": [
+        "salmon",
+        "fresh",
+        "frozen",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/10/15/record-de-exportaciones-impulsa-el-mayor-superavit-comercial-de-la-historia-de-chile": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "6664e71a808b03a532abb63180843f2c92af23c5cd9984cef3e6cf730adf146f",
+      "topics": [
+        "salmon",
+        "trout",
+        "fresh",
+        "frozen",
+        "tariffs",
+        "exporters",
+        "aquaculture",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/11/09/exportaciones-de-bienes-enero-octubre-superan-por-primera-vez-los-us--100.000-millones-y-servicios-siguen-en-racha-historica": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "a374f9a15e1a73476115a7fba1b32ac2e0abab015fc7acd197b689ecad447191",
+      "topics": [
+        "salmon",
+        "frozen",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/04/canciller-perez-mackenna-y-subsecretaria-estevez-participan-en-cumbre-de-la-alianza-del-pacifico-y-llaman-a-profundizar-comercio-e-inversion": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "afaacc67f7a2b05f09f903f1185bba5d9d2d5c647433a2f77f5a78cd85ea438a",
+      "topics": [
+        "tariffs",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/07/mbre-ya-superan-al-total-de-2025-envios-nacionales-alcanzaron-los-us--116.880-millones": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "2c3a9e86fcaaf76ffc724869105992331236e36b535bb1db573bf07458003915",
+      "topics": [
+        "salmon",
+        "frozen",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/09/subrei-realiza-segundo-encuentro-con-la-sociedad-civil-sobre-proyecto-de-investment-screening": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "3bea92795d865b455ba2b06c3dae413f8d70369f4e8486ca2effe30e26850db6",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/11/subrei-participa-en-reunion-del-grupo-de-trabajo-conjunto-sobre-comercio-y-medio-ambiente-de-la-ocde": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "7e02b3805c0287678da541b31248c346bd88856fde28458035e56457fcdd8bc3",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/14/subrei-y-la-ocde-presentan-en-chile-informe-sobre-integracion-economica-en-america-latina": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "b99838f4d7fb8fb7fa330f1530b808bbe251e789adbbb511de7efffae829d7f2",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/15/consejo-de-la-sociedad-civil-de-la-subrei-cierra-2026-con-un-balance-del-ano-y-propone-sus-temas-para-la-agenda-de-2027": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "77a699991fd9380dab3a2f831cb4a9ed45f99dbcb4c00752a0fecae95250c6f6",
+      "topics": [
+        "tariffs",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/16/alianza-del-pacifico-impulsa-el-comercio-electronico-transfronterizo-de-las-pymes-con-apoyo-de-corea": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "3d2b8290cffd8a1a4dc4ac5d0b37b2694fa44e1ed3f3ec7abe21d919e12f374d",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/16/chile-realiza-primera-mision-empresarial-oficial-a-venezuela-para-explorar-oportunidades-de-comercio-e-inversion": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "b95a93420a50be3710862ff0ebe7a2bd300068adc68b0bc13070f21dc6e4654b",
+      "topics": [
+        "exporters",
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/12/17/chile-y-peru-celebran-20-anos-de-acuerdo-de-libre-comercio--intercambio-se-multiplico-por-ocho-e-inversion-reciproca-supero-los-us-13.600-millones": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "6bb2047a8b60d9089b75ebbd2268bde69e089f86bc6aababd56847c632d70f7f",
+      "topics": [
+        "tariffs",
+        "aquaculture",
+        "trade"
+      ],
+      "versions": []
+    }
+  },
+  "estimates": [
+    {
+      "period": 202610,
+      "prev_usd_m": 603,
+      "status": "estimate_from_rounded_cumulatives",
+      "usd_m": 686,
+      "yoy_pct": 13.8
+    },
+    {
+      "period": 202611,
+      "prev_usd_m": 622,
+      "status": "estimate_from_rounded_cumulatives",
+      "usd_m": 710,
+      "yoy_pct": 14.1
+    }
   ],
-  "documents": {},
-  "checks": {}
+  "last_check": {
+    "date": "2026-12-19",
+    "errors": {},
+    "ok": [
+      "news",
+      "monthly",
+      "studies",
+      "macro",
+      "los_lagos",
+      "aysen",
+      "magallanes"
+    ]
+  },
+  "meta": {
+    "last": 202611,
+    "last_note": "Last reviewed period. Automated candidates are separate.",
+    "scope": "Chile, salmón, all destinations, nominal export value YTD",
+    "unit": "USD million"
+  },
+  "pending": [
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/15-informe_comercial_aysen_2025.pdf?sfvrsn=662e03aa_1",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/16-informe_comercial_magallanes_2025.pdf?sfvrsn=9d808c76_1",
+    "https://www.subrei.gob.cl/docs/default-source/default-document-library/informe-comercial-abril-2026.pdf?sfvrsn=f17c0fc3_1",
+    "https://www.subrei.gob.cl/docs/default-source/default-document-library/informe-del-comercio-exterior-de-chile---enero---octubre-de-2026.pdf?sfvrsn=e76bc33b_1",
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/minuta-mensual/informe-comercial---avance-enero---noviembre-20268675f36a-e09c-4218-ba21-77ca0487e8be.pdf?sfvrsn=ba760137_1",
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/minuta-mensual/informe-comercial---enero---agosto-2026c35fd92b-96ed-4b0a-9cf5-f9c9372d0be7.pdf?sfvrsn=569162c0_2",
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/minuta-mensual/informe-comercial---enero---septiembre-2026.pdf?sfvrsn=3e50ad1a_3",
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/minuta-mensual/informe-comercial---enero-mayo-2026.pdf?sfvrsn=5e2c021a_1",
+    "https://www.subrei.gob.cl/docs/default-source/fichas-pais/brasil-anual2025.pdf?sfvrsn=dc774287_9",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-económicas-globales-y-de-los-principales-socios-comerciales-de-chile---marzo-2025",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2025/perspectivas-econ%C3%B3micas-globales--de-socios-comerciales-y-comercio-exterior-de-chile--a%C3%B1o-2025",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2025/perspectivas-económicas-globales--de-socios-comerciales-y-comercio-exterior-de-chile--año-2025",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2025/perspectivas-económicas-globales-y-comercio-exterior-de-chile",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2025/perspectivas-económicas-globales-y-comercio-exterior-de-chile---mayo-2025",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2025/perspectivas-económicas-globales-y-de-los-principales-socios-comerciales-de-chile---primer-trimestre-2025",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2026/perspectivas-economicas-globales-de-socios-comerciales-y-comercio-exterior-de-chile---noviembre-de-2026",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2026/perspectivas-económicas-globales-de-socios-comerciales-y-comercio-exterior-chile",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-alemania-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-austria-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-belgica-luxemburgo-union-economica-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-costa-rica.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-croacia-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-cuba.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-dinamarca-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-el-salvador.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-espana.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-filipinas-eng-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-finlandia-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-francia-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-grecia-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-guatemala.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-honduras.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-hong-kong.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-islandia-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-italia-sp-it.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-nicaragua.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-noruega.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-panam.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-paraguay.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-polonia-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-portugal-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-republica-checa-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-rumania-eng-sp-ru.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-suecia-eng-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-suiza-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-ucrania-sp.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-uruguay.pdf",
+    "https://www.subrei.gob.cl/docs/default-source/acuerdos/ppis/appi-venezuela.pdf",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2021/informe-perspectivas-economicas-globales-y-comercio-exterior-de-chile",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2021/informe-perspectivas-económicas-globales-y-comercio-exterior-de-chile-b",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2021/perspectivas-económicas-globales-y-comercio-exterior-de-chile",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2022/informe-perspectivas-económicas-globales-y-comercio-exterior-de-chile",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2022/informe-perspectivas-económicas-globales-y-comercio-exterior-de-chile_junio_2022",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2022/informe-perspectivas-económicas-globales-y-comercio-exterior-de-chile_mayo_2022",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2022/informe-perspectivas-económicas-globales-y-comercio-exterior-de-chile_oct_2022",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2023/informe-perspectivas-económicas-globales-y-comercio-exterior-de-chile",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2023/informe-perspectivas-económicas-globales-y-comercio-exterior-de-chile-agosto",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/informe-perspectivas-económicas-globales-y-comercio-exterior-de-chile",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-económicas-globales-y-comercio-exterior-de-chile---agosto-2024",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-económicas-globales-y-comercio-exterior-de-chile---diciembre-2024",
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-económicas-globales-y-comercio-exterior-de-chile---mayo-2024"
+  ],
+  "reviewed": [
+    {
+      "delta_yoy": 354,
+      "period": 202609,
+      "source": "https://www.subrei.gob.cl/sala-de-prensa/noticias/detalle-noticias/2026/10/15/record-de-exportaciones-impulsa-el-mayor-superavit-comercial-de-la-historia-de-chile",
+      "yoy_pct": 8,
+      "ytd": 4770
+    },
+    {
+      "delta_yoy": 437,
+      "period": 202610,
+      "source": "https://www.subrei.gob.cl/docs/default-source/default-document-library/informe-del-comercio-exterior-de-chile---enero---octubre-de-2026.pdf",
+      "yoy_pct": 8.7,
+      "ytd": 5456
+    },
+    {
+      "delta_yoy": 525,
+      "period": 202611,
+      "source": "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/minuta-mensual/informe-comercial---avance-enero---noviembre-20268675f36a-e09c-4218-ba21-77ca0487e8be.pdf",
+      "yoy_pct": 9.3,
+      "ytd": 6166
+    }
+  ]
 }
