@@ -3115,6 +3115,29 @@ TEMP = 'thermometer.medium'
 NEWS = 'newspaper.fill'
 BOAT = 'ferry.fill'
 NOW = 'waveform.path.ecg'
+def size_bands(G):
+    months = G.get('volume', {}).get('scenarios', {}).get('central', [])
+    groups = defaultdict(list)
+    for row in months:
+        if not row.get('known'):
+            year, month = divmod(row['k'], 100)
+            groups[year, (month - 1) // 3 + 1].append(row)
+    sections = []
+    for (year, quarter), rows in sorted(groups.items()):
+        if len(rows) != 3 or len({r['k'] for r in rows}) != 3:
+            continue
+        if any(any(r.get(k) is None for k in ('tot', 'kt5', 'kt6')) or
+               not 0 <= r['kt6'] <= r['kt5'] <= r['tot'] or not r['tot'] for r in rows):
+            continue
+        total, five, six = [sum(round(r[k]*10) for r in rows) for k in ('tot', 'kt5', 'kt6')]
+        bands = [('Below 5 kg', total-five), ('5 to under 6 kg', five-six), ('6 kg and above', six), ('All sizes', total)]
+        sections.append(dict(title=f'Q{quarter} {year} · central forecast by gutted weight',
+                             cols=['Exclusive bands', 'kt', 'Share'],
+                             rows=[[label, f'{v/10:.1f}', f'{v/total:.1%}'] for label, v in bands],
+                             note=f'Estimated from average weights. The {five/10:.1f} kt at 5 kg and above already include all fish of 6 kg and above. Shares refer to tonnes.'))
+    return sections
+
+
 def no_generations():
     """Norvege, page Generations : bloc 'gen' dessine par l'app (scripts/app_generations.py)."""
     import app_generations
@@ -3126,7 +3149,7 @@ def no_generations():
     G = load('generations.json')
     # tonnes contre nombre de poissons, croissance contre la normale, seuils de temperature (scripts/build_growth_watch.py)
     W = load('growth_watch.json') or {}
-    charts, sections = [], []
+    charts, sections = [], size_bands(G)
     if W.get('months'):
         M = W['months'][-12:]
         ser = [['a year earlier', '#c9cdd6'], ['this year', '#185FA5']]
@@ -3190,6 +3213,78 @@ def big_fish_view():
 
 
 BUILDERS['big6'] = big_fish_view
+
+
+def route_view():
+    import route_matrix
+    return route_matrix.build(load, trade_records, ym_shift, ym_label, view)
+
+
+BUILDERS['routes'] = route_view
+
+
+def intelligence_view():
+    trade = load('market_balance.json')
+    guide = load('market_access_manual.json')
+    meta = trade['meta']
+    regions = trade['markets']
+    markets = trade['asia'] + [m for m in regions if m['name'] == 'United States']
+    if not markets:
+        raise ValueError('No destination data')
+
+    def rising(m):
+        return m.get('vol') is not None and m.get('price') is not None and m['vol'] >= 3 and m['price'] >= 3
+
+    def persistent(m):
+        return rising(m) and (m.get('vol_12m') or 0) > 0 and (m.get('price_12m') or 0) > 0
+
+    def rate(v):
+        return '—' if v is None else f'{v:+.1f}%'
+
+    def supply(m):
+        if not m['kt']:
+            return 'Volume unavailable'
+        return ' · '.join(f"{o['origin']} {o['kt']:.1f} kt ({o['kt']/m['kt']:.0%})"
+                          for o in m['origins']) or 'Origin unavailable'
+
+    ordered = sorted(markets, key=lambda m: (persistent(m), rising(m), m['kt']), reverse=True)
+    leads = [m for m in ordered if rising(m)]
+    confirmed = [m['name'] for m in leads if persistent(m)]
+    lead = ('Both volume and unit value rose on both horizons in ' + ', '.join(confirmed) + '.'
+            if confirmed else 'No destination clears the short-term screen with growth on both annual measures.')
+    story = [lead, 'The screen requires at least 3% growth in both volume and unit value over three months against last year. Check the twelve-month trend before prioritising a destination.',
+             'Compare product mix and re-exports before inferring consumer demand. Check access for the actual origin, plant and product before quoting.']
+    tiles = [[m['name'], f"{m['kt']:.1f} kt", f"Volume {rate(m['vol'])} · €/kg {rate(m['price'])}"] for m in leads[:3]]
+    sections = []
+    for title, items in [('Destinations', ordered), ('Regions and US benchmark', regions)]:
+        sections.append(dict(title=title+' · '+meta['months'], cols=['Market', 'kt', 'Vol.', '€/kg Δ', '12m vol.', '12m €/kg Δ'],
+                             rows=[[m['name'], f"{m['kt']:.1f}", *[rate(m.get(k)) for k in ('vol','price','vol_12m','price_12m')]] for m in items],
+                             note='Year-on-year changes. The twelve-month window includes the latest three months. Regions overlap with destinations. Do not sum the tables.'))
+    areas = [m for m in regions if m['name'] != 'United States']
+    routes, checks, links = [], [], []
+    for m in ordered + areas:
+        name = m['name']
+        routes.append(dict(label=name, value=f"{m['kt']:.1f} kt", sub=supply(m)))
+        if name in guide['checks']:
+            agency, check, url = guide['checks'][name]
+            checks.append(dict(label=name, value=agency, sub=check))
+            links.append([name+' · '+agency, url])
+        else:
+            checks.append(dict(label=name, value='Open', sub='Check the specific destination. No access review for this aggregate or route.'))
+    rankings = [dict(title='Supplying basins · '+meta['months'], icon='shippingbox.fill', rows=routes,
+                     note='Selected origins only. Shares use the destination total. Rounding and smaller suppliers can leave a gap.'),
+                dict(title='Entry checks · reviewed '+guide['reviewed'], icon='doc.text', rows=checks,
+                     note='Selected checks only. Verify tariff code, origin preference, duties, sanitary restrictions and current certificates with the authorities linked below.')]
+    return view('markets', 'Market Intelligence', 'production.html', meta['generated'], meta['months'],
+                'with market balance updates, access checks reviewed separately',
+                dict(label=f"Markets passing the three-month screen out of {len(markets)} destinations", value=len(leads),
+                     unit='', change=None, cur=None, cur_label=''),
+                tiles=tiles, summary=story, keep_intro=True, intro=lead, sections=sections, rankings=rankings, links=links,
+                method=meta['method']+' '+meta['unit']+'. '+ ' '.join(meta['limits'])+
+                ' Countries are ordered by the two-horizon screen, then the three-month screen, then volume. Only reported origins with at least 2% share and comparable records are listed. Rounded flows. No margin or access guarantee.')
+
+
+BUILDERS['intelligence'] = intelligence_view
 
 
 def market_balance_view():
@@ -3393,6 +3488,8 @@ CATEGORIES = [
                                          ('bio_disease', 'Disease', 'microbe.fill', None),
                                          ('bio_temp', 'Sea temp.', TEMP, None)]),
     ('markets', 'Markets', 'chart.line.uptrend.xyaxis', [('balance', 'Balance', 'scalemass.fill', None),
+                                                         ('intelligence', 'Market Intelligence', 'globe', None),
+                                                         ('routes', 'Trade routes', 'shippingbox.fill', None),
                                                          ('markets', 'World trade', 'globe.americas.fill', None),
                                                          ('no_spot', 'Norway price', 'chart.line.uptrend.xyaxis', None),
                                                          ('us_prices', 'US imports', 'shippingbox.fill', None)]),

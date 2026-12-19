@@ -86,6 +86,10 @@ jobs:
       env:
         COMTRADE_KEY: ${{ secrets.COMTRADE_KEY }}
       run: python3 scripts/update_world_imports.py
+    - name: Importations produits et origines (Eurostat UE27 et données Comtrade déclarées)
+      continue-on-error: true
+      timeout-minutes: 18
+      run: python3 scripts/refresh_route_imports.py
     - name: Ecosse - biomasse, mortalites et aliment par site (SEPA, export CSV telecharge)
       id: scotland
       continue-on-error: true

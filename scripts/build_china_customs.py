@@ -15,6 +15,9 @@ import collections
 import csv
 import datetime as dt
 import glob
+import re
+from pathlib import Path
+import gacc_monthly
 import io
 import json
 import os
@@ -30,7 +33,13 @@ ml = lambda k: f'{MON[k % 100 - 1]} {k // 100}'
 
 def main():
     rows = {}
-    for p in sorted(glob.glob(os.path.join(SRC, '*.csv')), key=os.path.getmtime):
+    for p in sorted(glob.glob(os.path.join(SRC, '*.csv')), key=lambda p:(bool(re.fullmatch(r'\d{6}_monthly_by_partner.csv',os.path.basename(p))),os.path.basename(p))):
+        if re.fullmatch(r'\d{6}_monthly_by_partner.csv', os.path.basename(p)):
+            k = int(os.path.basename(p)[:6])
+            batch = gacc_monthly.read(Path(p))
+            if {key[0] for key in batch} != {k} or {key[1] for key in batch} != {'0','1'}:
+                raise ValueError('Expected both products and exactly one month')
+            rows = {key:v for key,v in rows.items() if key[0]!=k}
         with io.open(p, encoding='utf-8-sig', errors='replace') as f:
             for r in csv.DictReader(f):
                 try:
