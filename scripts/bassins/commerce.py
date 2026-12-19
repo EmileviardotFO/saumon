@@ -150,11 +150,13 @@ def seafish(text):
 
 
 def mowi(text):
-    section, = re.findall(r'Salmon of Scottish origin\s+Operational EBIT Salmon of Scottish Origin(.{1,1600}?)Contract share\s+([\d.]+)%', text, re.S)
-    q = re.search(r'(Q[1-4]) (20\d\d) vs Q[1-4]', section[0])
-    check(q and 0 <= float(section[1]) <= 100, 'contrats Mowi')
-    return dict(latest=q[2]+q[1], operator='Mowi', origin='Scotland', species='salmon_unspecified',
-                contract_share_pct=float(section[1]))
+    body = ' '.join(text.split())
+    section = re.search(r'Salmon of Scottish origin \(EUR million\) (Q[1-4]) (20\d\d) '
+                        r'Q[1-4] 20\d\d YTD 20\d\d YTD 20\d\d Operational revenue '
+                        r'.{1,1300}?Contract share ([\d.]+) ?% [\d.]+ ?% [\d.]+ ?% [\d.]+ ?%', body, re.I)
+    check(section and 0 <= float(section[3]) <= 100, 'table brute Mowi Ecosse')
+    return dict(latest=section[2]+section[1], operator='Mowi', origin='Scotland', species='salmon_unspecified',
+                contract_share_pct=float(section[3]))
 
 
 def formats(raw):

@@ -73,7 +73,7 @@ def reports(key):
     body=fetch(url).decode()
     if key=='mowi':
         period,target=contracts(url,body)
-        result=mowi(pdf(fetch(target)))
+        result=mowi(pdf(fetch(target),'-raw'))
         check(period==result['latest'],'période Mowi')
     else:
         ext='xlsx' if key=='seafish_formats' else 'pdf'

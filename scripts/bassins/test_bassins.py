@@ -79,3 +79,11 @@ class Checks(unittest.TestCase):
         reply['Series']['seriesId']='other'
         with self.assertRaises(ValueError):
             chile_series(reply)
+
+    def test_scotland(self):
+        from commerce import mowi
+        heading = 'Salmon of Scottish origin (EUR million) Q3 2026 Q3 2025 YTD 2026 YTD 2025 '
+        sample = heading + 'Operational revenue 10 20 30 40\nContract share 35% 20% 10% 20%'
+        self.assertEqual(mowi(sample)['contract_share_pct'],35)
+        with self.assertRaises(ValueError):
+            mowi(sample.replace('Scottish','Norwegian'))

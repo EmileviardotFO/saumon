@@ -20,9 +20,9 @@ def fetch(url, payload=None):
     return subprocess.run([*args,url], capture_output=True, check=True, timeout=510).stdout
 
 
-def pdf(raw):
+def pdf(raw, layout="-layout"):
     check(raw.startswith(b'%PDF'), 'PDF attendu')
-    return subprocess.run(['pdftotext','-layout','-','-'], input=raw, capture_output=True,
+    return subprocess.run(['pdftotext',layout,'-','-'], input=raw, capture_output=True,
                           check=True, timeout=40).stdout.decode()
 
 
