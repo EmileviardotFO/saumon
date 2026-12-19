@@ -1,0 +1,45 @@
+name: Mesure du stockage R2
+# Une fois par jour : taille et nombre de fichiers du compartiment scientifique, en lecture seule.
+# Lu par l'app Mac LEO Cadres. Rien n'est modifié dans R2.
+on:
+  schedule:
+    - cron: '47 4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/mesure_r2.py'
+      - '.github/workflows/mesure-r2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: maj-donnees
+  cancel-in-progress: false
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q 'boto3==1.42.0'
+      - name: Mesurer
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python scripts/mesure_r2.py
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add data/stockage_r2.json
+          if git diff --staged --quiet; then echo "Aucun changement."; else
+            git commit -m "Stockage R2 ($(date -u +%Y-%m-%d))"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+            exit 1
+          fi

@@ -27,7 +27,7 @@ référence pour toute modification.
 | Rythme | Workflows |
 |---|---|
 | Plusieurs fois par jour | AIS wellboats (toutes les 2 h), AIS Écosse, vues de l'app (toutes les 3 h), actualité (matin et après-midi) |
-| Chaque jour | Biomasse norvégienne et SSB (lu seulement s'il y a du nouveau), wellboats Norvège, température de la mer, chlorophylle, algues, maladies, Summary, sources nouvelles, Subpesca, index de recherche, wellboats Écosse et Féroé (GFW) |
+| Chaque jour | Biomasse norvégienne et SSB (lu seulement s'il y a du nouveau), wellboats Norvège, température de la mer, chlorophylle, algues, maladies, Summary, sources nouvelles, Subpesca, index de recherche, wellboats Écosse et Féroé (GFW), taille du stockage R2 |
 | Chaque semaine | Marchés et Akvafakta (mercredi), Chili (lundi), wellboats Chili (lundi), Féroé HFS (mardi), Suisse (mercredi), point hebdo par bassin pour l'app (lundi) |
 | Deux fois par semaine | International (Eurostat, statistiques nationales, Comtrade), BarentsWatch, exportations Canada |
 | Au dépôt d'un fichier | `update.yml` (PDF Akvafakta), `update-biomasse.yml`, `import-ssb-excel.yml` |
