@@ -1,0 +1,23 @@
+.route-panel{display:grid;gap:18px;min-width:0;font-variant-numeric:tabular-nums}
+.route-panel h2,.route-panel h3,.route-panel p{margin:0}
+.route-panel p,.route-panel summary{line-height:1.55;font-size:14px}
+.route-panel .sub{color:var(--sec);font-size:13px;margin-top:8px}
+.route-panel .ctrl,.route-panel .pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.route-panel .pair{grid-template-columns:1.15fr 1fr}
+.route-panel label{font-size:12px;font-weight:600;display:block}
+.route-panel select,.route-panel input{appearance:auto;margin-top:6px;width:100%;background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:500 15px system-ui}
+.route-panel .key{background:#0d5140;color:white;padding:24px;border-radius:22px}
+.route-panel .key p{color:#e6f4ee}
+.route-panel .key h2{font-size:clamp(26px,3.4vw,42px);letter-spacing:-.035em;line-height:1.15;margin:12px 0}
+.route-panel .eye2{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.route-panel .tblw{margin-top:14px;overflow:auto}
+.route-panel table{min-width:100%;white-space:nowrap;font-size:13px}
+.route-panel td,.route-panel th{text-align:right;padding:11px 9px}
+.route-panel td:first-child,.route-panel th:first-child{text-align:left;position:sticky;left:0;background:#faf8f2}
+.route-panel tr.chosen td{background:#deede4;color:#114c3c;font-weight:700}
+.route-panel .jump{padding:0;font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;cursor:pointer}
+.route-panel .good{color:#116047;font-weight:700}.route-panel .bad{color:#a43e20}
+.route-panel a{text-decoration:underline;text-underline-offset:3px}
+.route-panel .refs{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:13px;line-height:1.6}
+.route-panel .line{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+@media(max-width:760px){.route-panel .ctrl,.route-panel .pair{grid-template-columns:1fr}.route-panel .card{padding:16px}.route-panel>*{min-width:0}}

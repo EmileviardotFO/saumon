@@ -6,6 +6,9 @@ on:
   schedule:
   - cron: 37 */3 * * *
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['data/manual/china_customs/*.csv', 'data/route_imports.json', 'scripts/route_matrix.py']
 permissions:
   contents: write
 concurrency:
@@ -35,7 +38,9 @@ jobs:
       continue-on-error: true
       run: python3 scripts/build_market_balance.py
     - name: Construire les vues
-      run: python3 scripts/build_app_views.py
+      run: |
+        python3 scripts/build_app_views.py
+        python3 -c "import json; assert 'routes' not in json.load(open('data/app/manifest.json'))['failed']"
     - name: Alertes des notifications (data/alerts.json ; Claude Haiku trie les titres nouveaux, plafond 8 $/mois)
       continue-on-error: true
       env:

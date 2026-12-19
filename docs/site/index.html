@@ -16,6 +16,7 @@ L'ancien site (docs/production.html) reste en ligne tant que celui-ci n'est pas 
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="routes.css">
 <style>
 :root{
   --bg:#ebe4d6; --card:rgba(251,247,239,.95); --line:#dbd0bd; --glass:rgba(250,245,235,.62); --pill:#f2e9d7;
@@ -187,6 +188,7 @@ details p,details li{font-size:13px;line-height:1.55;color:var(--sec)}
   <div id="page"><div class="skel"></div><div class="skel"></div></div>
 </main>
 </div>
+<script src="routes.js"></script>
 <script>
 'use strict';
 // Adresse des donnees : le site est servi depuis /docs/site/, les JSON depuis /data/
@@ -265,6 +267,7 @@ function chart(c,id,bare){
 }
 // ---------- une page = un ecran du format commun
 function render(d,scr){
+  if(d.routes) return renderRoutes(d);
   let h='',n=0;
   const sum=(d.summary||[]).slice();
   const lead=sum.shift()||d.intro||'';

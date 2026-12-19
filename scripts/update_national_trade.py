@@ -558,6 +558,7 @@ def fetch_us_imports(to_iso, fx):
     fields = 'CTY_CODE,CTY_NAME,I_COMMODITY,I_COMMODITY_SDESC,GEN_VAL_MO,GEN_QY1_MO,UNIT_QY1,CAL_DUT_MO,GEN_CHA_MO'
     key = os.environ.get('CENSUS_API_KEY', '')
     agg, kept, dropped, attempts = {}, set(), set(), []
+    incomplete_costs = set()
     for hs6, pi in US_HS6.items():
         rows = None
         # plusieurs formes de requete, de la plus detaillee a la plus simple ; chaque essai est
@@ -614,6 +615,8 @@ def fetch_us_imports(to_iso, fx):
             x = agg.setdefault((ym, iso, pi), [0.0, 0.0, 0.0, 0.0])
             x[0] += kg
             x[1] += num('GEN_VAL_MO')
+            if any(r.get(k) in ('', None) for k in ('CAL_DUT_MO','GEN_CHA_MO')):
+                incomplete_costs.add((ym, iso, pi))
             x[2] += num('CAL_DUT_MO')
             x[3] += num('GEN_CHA_MO')
         time.sleep(1)
@@ -629,6 +632,7 @@ def fetch_us_imports(to_iso, fx):
     if not out:
         raise RuntimeError('aucune ligne')
     meta = {'fetched': dt.date.today().isoformat(), 'source': 'US Census Bureau, international trade API (imports by HTS10 and country)',
+            'incomplete_costs': sorted(incomplete_costs),
             'last': max(r[0] for r in out), 'first': min(r[0] for r in out), 'kept_codes': sorted(kept), 'dropped_codes': sorted(dropped),
             'cols': ['ym', 'origin', 'form', 'tonnes', 'k_usd_customs_value', 'k_eur', 'k_usd_duty', 'k_usd_charges']}
     io.open(US_OUT, 'w', encoding='utf-8').write(json.dumps({'meta': meta, 'rows': out}, ensure_ascii=False, separators=(',', ':')))
