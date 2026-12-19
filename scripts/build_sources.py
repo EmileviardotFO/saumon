@@ -246,6 +246,7 @@ add(NO, 'Harmful algae status by production zone', 'Havforskningsinstituttet, al
 add(NO, 'Post-smolt strategy by farmer (smolt size statements)', 'Company statements, Nofima survey', HAND, 'postsmolt.json', None, None)
 
 # ---------------- Chili
+add(CL, 'Salmon export receipts and publication watch', 'SUBREI (Chile)', DAILY, 'chile_subrei.json', 'maj-subrei', t_meta('chile_subrei.json', 'last'), 'monthly reports and press as released')
 add(CL, 'Export declarations: tonnes, value, product, destination, exporter group', 'Servicio Nacional de Aduanas (DUS, datos.gob.cl)', WEEKLY, ['chile_customs.json', 'chile_customs_cache.json', 'douanes_config.json'], 'maj-chili', t_rows('chile_customs.json'), 'monthly')
 add(CL, 'Regional harvest and plant output: Los Lagos, Aysén, Magallanes', 'Sernapesca figures via INE regional bulletins', WEEKLY, 'chile_regional.json', 'maj-chili', t_keys('chile_regional.json', 'los_lagos'), 'monthly (Aysén quarterly)')
 add(CL, 'Sea lice: high-dissemination centres (CAD)', 'Sernapesca, PSEVC-Caligidosis', WEEKLY, 'chile_caligus.json', 'maj-chili', t_caligus, 'weekly list')

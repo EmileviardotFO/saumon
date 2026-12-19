@@ -174,6 +174,7 @@ GQ = [  # (requete, parametres de langue, bassin par defaut, langue)
     ('(Skretting OR BioMar OR Cargill OR "Mowi Feed" OR Havsbrún) (salmon OR feed)', EN_, None, 'en'),
     ('(anchoveta OR "harina de pescado" OR "aceite de pescado" OR samasa) (IMARPE OR PRODUCE OR SNP OR temporada)', ('es-419', 'PE', 'PE:es-419'), None, 'es'),
     ('"El Niño" (ENFEN OR NOAA OR anchoveta OR "Niño costero")', ('es-419', 'PE', 'PE:es-419'), None, 'es'),
+    ('site:subrei.gob.cl (salmón OR salmones OR salmónidos OR acuicultura)', CL_, 'CL', 'es'),
     ('salmón Chile (exportaciones OR precio OR Subpesca OR ley OR Sernapesca OR arancel)', CL_, 'CL', 'es'),
     ('(AquaChile OR Camanchaca OR Blumar OR Australis OR Multiexport OR "Cermaq Chile" OR "Mowi Chile" OR Ventisqueros) salmón', CL_, 'CL', 'es'),
     ('("Scottish salmon" OR "Salmon Scotland" OR "Scottish Sea Farms" OR "Mowi Scotland" OR "Bakkafrost Scotland" OR "Loch Duart")', EN_, 'GB', 'en'),
