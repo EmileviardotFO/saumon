@@ -19,8 +19,7 @@ CIMT = 'https://www150.statcan.gc.ca/n1/pub/71-607-x/2021004/zip/CIMT-CICM_Dom_E
 RETAIL = 'https://www150.statcan.gc.ca/n1/tbl/csv/18100245-fra.zip'
 PRODUCTION = "https://www150.statcan.gc.ca/n1/tbl/csv/32100107-eng.zip"
 ATL = 'https://www.smartatlantic.ca/erddap/tabledap/SMA_saint_john.csv?time,surface_temp_avg&time%3E=max(time)-7days'
-PX = {'FO':'https://statbank.hagstova.fo/api/v1/en/H2/UH/UH01/uh_mcs_t.px',
-      'IS':'https://px.hagstofa.is/pxen/api/v1/en/Atvinnuvegir/sjavarutvegur/fiskeldi/SJA07003.px'}
+PX = {'FO':'https://statbank.hagstova.fo/api/v1/en/H2/UH/UH01/uh_mcs_t.px'}
 
 
 def write(path, item):
