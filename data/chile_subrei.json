@@ -256,6 +256,15 @@
       ],
       "versions": []
     },
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/reporte-trimestral/informe-perspectivas-macroeconomicas-ppales-socios-comerciales-nov2022.pdf": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "25d17abb086a29ad6827bf05bb4d8ad89ad2f6db6d4ef85a571b6544ea92769f",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
     "https://www.subrei.gob.cl/docs/default-source/fichas-pais/brasil-anual2025.pdf": {
       "checked": "2026-12-19",
       "first": "2026-12-19",
@@ -326,6 +335,60 @@
       "checked": "2026-12-19",
       "first": "2026-12-19",
       "sha256": "1ed1155294551c3553f386914b799a4ce5e2e12a354b6c121c2e510f61372849",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2023/informe-perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "d7a0042897eac115f1e8118b500dbc367bec259f2d6659e41f1960d4027fbd0f",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2023/informe-perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile-agosto": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "6c790041b206b2a3a22262325c0870bcd3ec7998cc87e65e98429846fb62c3f0",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/informe-perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "ebb4e7db9a72a2cdfb7ee1ccc011a0c8dc2ff8d0d6e18b002379af4c1fd39e3b",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile---agosto-2024": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "13d13ed6e1d69010057017bb0cd81ba6257e6f58311ddde6beeba713254d5e34",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile---diciembre-2024": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "cde42ea3101307224e51eddc7ed55ddae0483ca506395e05d2b9eb951565e603",
+      "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile---mayo-2024": {
+      "checked": "2026-12-19",
+      "first": "2026-12-19",
+      "sha256": "068ab7055a8ee7206f9bc35f2584f6eb04b4303051dcf556220723f1fd2c453e",
       "topics": [
         "trade"
       ],
@@ -658,7 +721,9 @@
   ],
   "last_check": {
     "date": "2026-12-19",
-    "errors": {},
+    "errors": {
+      "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/otros-documentos/informe-perspectivas-macroeconomicas-2025.pdf": "ValueError"
+    },
     "ok": [
       "news",
       "monthly"
@@ -672,13 +737,7 @@
   },
   "pending": [
     "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/otros-documentos/informe-perspectivas-macroeconomicas-2025.pdf",
-    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/reporte-trimestral/informe-perspectivas-macroeconomicas-ppales-socios-comerciales-nov2022.pdf",
-    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2023/informe-perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile",
-    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2023/informe-perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile-agosto",
-    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/informe-perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile",
-    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile---agosto-2024",
-    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile---diciembre-2024",
-    "https://www.subrei.gob.cl/estudios-y-documentos/informe-trimestral-macroeconomico/detalle-informe/2024/perspectivas-econ%C3%B3micas-globales-y-comercio-exterior-de-chile---mayo-2024"
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/reporte-trimestral/perspectivas-economicas-globales-y-comercio-exterior-de-chile-2024.pdf"
   ],
   "reviewed": [
     {
