@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-18T16:16+00:00",
+  "built": "2026-12-19T13:35+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
@@ -442,19 +442,18 @@
  },
  "news": [
   {
-   "date": "2026-12-10",
-   "title": "Nok et år uten grunnrenteskatt for Mowi og Salmar (+)",
-   "url": "https://www.fiskeribladet.no/havbruk/nok-et-ar-uten-grunnrenteskatt-for-mowi-og-salmar/2-1-2086900",
-   "source": "Fiskeribladet",
+   "date": "2026-12-16",
+   "title": "Shocking video of farmed Norwegian salmon prompts call for ban",
+   "url": "https://www.naharnet.com/stories/en/324491-shocking-video-of-farmed-norwegian-salmon-prompts-call-for-ban",
+   "source": "Naharnet",
    "n_sources": 3,
    "basins": [
     "NO"
    ],
    "themes": [
-    "regulation",
-    "companies"
+    "regulation"
    ],
-   "lang": "no"
+   "lang": "en"
   },
   {
    "date": "2026-12-18",
@@ -466,6 +465,49 @@
     "IS"
    ],
    "themes": [
+    "companies"
+   ],
+   "lang": "en"
+  },
+  {
+   "date": "2026-12-18",
+   "title": "Las enfermedades que suben y bajan en la mortalidad de salmón en agua de mar y dulce",
+   "url": "https://www.salmonexpert.cl/agua-de-mar-agua-dulce-enfermedades/las-enfermedades-que-suben-y-bajan-en-la-mortalidad-de-salmon-en-agua-de-mar-y-dulce/2225818",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "biology"
+   ],
+   "lang": "es"
+  },
+  {
+   "date": "2026-12-18",
+   "title": "Estudio internacional revela cómo influye el tamaño del salmón chileno en su precio de exportación",
+   "url": "https://www.salmonexpert.cl/centro-incar-envios-exportaciones/estudio-internacional-revela-como-influye-el-tamano-del-salmon-chileno-en-su-precio-de-exportacion/2227221",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "es"
+  },
+  {
+   "date": "2026-12-18",
+   "title": "Arnarlax teams up with Icelandic processor Oddi to supply salmon portions to US",
+   "url": "https://www.undercurrentnews.com/2026/12/18/arnarlax-teams-up-with-icelandic-processor-oddi-to-supply-salmon-portions-to-us/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
+   "basins": [
+    "IS"
+   ],
+   "themes": [
+    "market",
     "companies"
    ],
    "lang": "en"
@@ -511,48 +553,6 @@
     "feed"
    ],
    "lang": "no"
-  },
-  {
-   "date": "2026-12-17",
-   "title": "Two drivers killed in crash involving salmon lorry in Chile",
-   "url": "https://www.fishfarmingexpert.com/cermaq-chile-chile-chiloe/two-drivers-killed-in-crash-involving-salmon-lorry-in-chile/2226340",
-   "source": "fishfarmingexpert.com",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "biology"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-16",
-   "title": "Los cinco mayores productores mundiales tras la compra de Salmones Blumar por AquaChile",
-   "url": "https://www.salmonexpert.cl/adquisicion-aquachile-blumar/los-cinco-mayores-productores-mundiales-tras-la-compra-de-salmones-blumar-por-aquachile/2225289",
-   "source": "salmonexpert.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "companies"
-   ],
-   "lang": "es"
-  },
-  {
-   "date": "2026-12-16",
-   "title": "First Nations pressure Canada to reverse course on British Columbia salmon-farming ban",
-   "url": "https://www.undercurrentnews.com/2026/12/16/first-nations-pressure-canada-to-reverse-course-on-british-columbia-salmon-farming-ban/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "CA"
-   ],
-   "themes": [
-    "regulation"
-   ],
-   "lang": "en"
   }
  ],
  "week": {
@@ -632,7 +632,7 @@
     "over_limit": 6.5
    },
    "prev": {
-    "lice": 0.151,
+    "lice": 0.914,
     "t": 8.6,
     "over_limit": 6.5
    },
@@ -663,7 +663,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202441": 11.7724,
+   "202441": 11.7657,
    "202442": 11.7998,
    "202443": 11.8297,
    "202444": 11.9061,
@@ -783,8 +783,8 @@
  "mainnews": [
   {
    "kind": "story",
-   "title": "AquaChile agrees to buy all of Salmones Blumar for up to US$540 million.",
-   "text": "AquaChile, part of Empresas Agrosuper, signed a contract to buy 100% of Blumar's salmon unit for up to US$540 million. Completion still requires Blumar shareholder approval and clearance from competition authorities, with closing expected in the first part of 2027. The combined group would produce over 348,000 tonnes and become the second-largest salmon producer worldwide.",
+   "title": "AquaChile signs deal to buy Salmones Blumar for up to US$540 million",
+   "text": "AquaChile, a subsidiary of Empresas Agrosuper, agreed to acquire 100% of Salmones Blumar's salmon business for up to US$540 million. Completion still needs approval from Blumar's extraordinary shareholders meeting and clearance from Chile's FNE and foreign competition authorities. Reports say the combined group would become the world's second-largest salmon producer, with more than 348,000 tonnes and about 30% of national production, and the deal is expected to close in the first part of 2027.",
    "src": "32 articles · 12-17",
    "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOM3hJU0J6V1BTMm85VlVxRXhUb3VQQUVRd2lNVkdQcmlVbmltZjFLQ1VkNjctdjJnbVMzN1JzbXU1VDBmWWRxVFhuNmppdThTT0VzakNDUDZ4WlRJMUQtelNxaGFPV0lVbTdXNjl5ajk2dURUWmM0UFl3V3o5SFJIR2VIZXdOOFZQVDA4Zm16NFYzREJUcDc2bTRHY3Rkd2daTlNDOGF1ejhETmU2MENkRWJYNFFGb0YxT0NMNS1lVDhQdTg5TEpKdi1BOVVfQWp1TzRtcGdIN2FDcl9ERGc?oc=5",
    "basin": "CL",
@@ -793,23 +793,23 @@
   },
   {
    "kind": "story",
-   "title": "Chilean academic and innovation bodies present capabilities to salmon industry.",
-   "text": "Universidad de Chile, INCAR, Incubadora Volcanes, Sernapesca with Stanford, Virginia Tech visiting AquaChile, the XI National Aquaculture Congress and 200-plus regional suppliers all featured in industry news.",
-   "src": "7 articles · 12-17",
-   "url": "https://www.mundoacuicola.cl/new/centro-incar-cumple-14-anos-y-consolida-su-etapa-de-investigacion-aplicada/",
-   "basin": "CL",
+   "title": "Peru's ENFEN says El Nino may stay extraordinary until March or August 2027.",
+   "text": "ENFEN, Peru's scientific committee, warns that the coastal El Nino could remain of unprecedented magnitude until March 2027 and persist until about August 2027. Forecasts include record temperatures and heavy rains in Peru, and PRODUCE has listed 30 fishery resources usable under El Nino conditions.",
+   "src": "30 articles · 12-17",
+   "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNS1R6RWNFQjI3dTVfcXVSblg4WktYQkRPS01NUEFTMjBEbEFKZXN2SWp4SndlZHcycWxUN3JlODVtUm5kUmVoZUhfU19lVlVfdmtBOENWR2IzbGhmcktGQTlsRmpSdnJfbWVLVF9XRWJMSmZiQ2t1SU1wX0FwX05xWHVOMmNhSmJDaEN2aTd4TnEzYWs3Nlk2aWEzeHVWVGtHa29Kd3hLdVFLcmFYWkI1ZXo0VU91VUp3MHlyemRVX1VVTXBHTmN6Wkh0R0ExbmdKOE5UcnY0RXRtUFFjcXZZaHpCN0YzY0g3UEVSaUF0cHrSAYsCQVVfeXFMTVplZ1RJc1NJcVA2UzhUUGVZWGxUeUZQZ09YNV9aeTZCbVRJR0M1ODloVnRRSGdrMEVnRUNyWDRDUUEwVFpFVTR0VDQ5SXBOcGRYSFZEcWp5Ui15UjIwMTVpdEdSTF9YWlctcTFKTks0Yi02SmRzNkJvbW1BMGRQOE1DVjE1OE80dWNSR3BMZ2prT0x4dl9uekFlNEdOWmlnb2ZBN2h2djJhZ1ltNW1PNENWNU1VTVB5Z015aEVtSGNDVjU3eFYzcFdKM0hFTjRYWHJ3NmVPTmNueFg3OVRkN05RY1BvRVl3RURpcVVHeDNvZXBWMV9LTlg1UDc3a3hidzJkVWtCMUFUNmR3?oc=5",
+   "basin": "global",
    "who": "Sector",
-   "n": 7
+   "n": 30
   },
   {
    "kind": "story",
-   "title": "Guillermo Turner takes over as executive director of Chile's Salmon Council.",
-   "text": "Journalist Guillermo Turner has taken over as executive director of the Salmon Council from outgoing president Loreto Seguel. His agenda covers competitiveness, sustainability and regulatory modernisation.",
-   "src": "5 articles · 12-16",
-   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOV2dSa3oxTnNTZng2TG5qeE1iVW1aVjZ0Xy1ISjlUdFZCZTdKaDZWR1FzbEJsWkFMSmpvd3ZWWldSSnlXVlB0ZURaTGlUalVOVl8tWXk4aDZqUHVVenNxWFNjSUsxSnlyd0xEQlF4bE45ZUVEaUFCMl95Q3YzSnRTWk9PUHprSFlvRmJn?oc=5",
-   "basin": "CL",
+   "title": "Global fishmeal output falls sharply, about 43.5 percent in 2026 so far.",
+   "text": "Global fishmeal production stayed below average in October, and output was down by more than 40 percent in the first 10 months of 2026. Reports link the drop largely to the prolonged Peruvian anchoveta fishing ban.",
+   "src": "7 articles · 12-18",
+   "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOUHRjMzB0OVRNbkpXRGtNbko1SUxmYmp4NTduSGFxRjJOVkdMTWNCVmVtLXFGaFU2eVZCaW0xNTR5Si1Gb0FFWEJCYS1lTk11ank1TEViM01xUmo1Z2xDc3VwZHF6ZU1SUE1XMk1SUGVEcE16Y1JzVjBSc2ZSWnJINUJYT2pZMU1YNTh6cm82c1NQUQ?oc=5",
+   "basin": "global",
    "who": "Sector",
-   "n": 5
+   "n": 7
   }
  ],
  "monthly": [
