@@ -15,61 +15,96 @@ def us_cost(rows):
                 customs=round(v/t, 5), arrival=round((v+duty+freight)/t, 5))
 
 
+from pathlib import Path
+import datetime as dt
+import math
+from refresh_route_imports import months, HS
+from gacc_monthly import observations
+
+ROOT=Path(__file__).resolve().parents[1]
+SOURCES={'US':'US Census','GB':'HMRC','CN':'China Customs · GACC','EU':'Eurostat Comext · EU27'}
+URL={'US':'https://www.census.gov/foreign-trade/data/index.html','GB':'https://www.uktradeinfo.com/trade-data/',
+     'CN':'http://stats.customs.gov.cn/','EU':'https://ec.europa.eu/eurostat/databrowser/view/ds-045409/default/table?lang=en'}
+UN='https://comtradeplus.un.org/TradeFlow?Flows=M&Frequency=M'
+ISO={'NOR':'NO','FRO':'FO','GBR':'GB','CHL':'CL','CAN':'CA','ISL':'IS','AUS':'AU'}
+
+
 def build(load, trade_records, shift, label, view):
-    book = load('route_rates_manual.json')
-    checks = load('market_access_manual.json')['checks']
-    census = load('us_imports.json')
-    exports, _, last = trade_records()
-    end = min(last[o] for o in book['origins'])
-    us_end = census['meta']['last']
-    periods = [[int(shift(k, i)) for i in (-2, -1, 0)] for k in (end, us_end)]
-    windows = [' – '.join([label(a[0]), label(a[-1])]) for a in periods]
-    flows, charges = defaultdict(float), defaultdict(list)
-    for k, o, d, f, t, _ in exports:
-        if k in periods[0] and d != 'US' and t > 0:
-            flows['EU' if d in EU27 else d, str(f), o] += t
-    for row in census['rows']:
-        k, o, f, t = row[:4]
-        if k in periods[1]:
-            key = ('US', str(f), o)
-            charges[key].append(row)
-            flows[key] += t or 0
-    cells, health, summary, us = {}, {}, [], []
-    for d, market in book['markets'].items():
-        health[d] = checks.get('Europe' if d == 'EU' else market)
-        cells[d] = {}
-        for f, (name, hs) in book['products'].items():
-            idx = book['columns'].index(hs)
-            group = cells[d][f] = {}
-            for o, origin in book['origins'].items():
-                key = d, f, o
-                if d == o:
-                    continue
-                t = flows.get(key)
-                row = group[o] = dict(t=round(t, 3) if t else None)
-                if d == 'US':
-                    row.update(us_cost(charges.get(key)) or {})
-                    if row.get('arrival') and o in ('FO', 'NO', 'CL', 'GB', 'CA', 'IS', 'AU'):
-                        us.append([name, o, *[f"{row[x]:.2f}" for x in ('customs','duty','freight','arrival')]])
-                else:
-                    rates = book['rates'].get(d, {}).get(o)
-                    row['rate'] = rates[idx] if rates else None
-            fo, no = group['FO'], group['NO']
-            if d != 'US' and fo.get('rate') is not None and no.get('rate') is not None:
-                summary.append([market, name, f"{fo['rate']:g}%", f"{no['rate']:g}%", f"{no['rate']-fo['rate']:+g}"])
-    data = dict(book=book, health=health, cells=cells, windows=windows)
-    sections = [
-        dict(title='United States · USD/kg · '+windows[1], cols=['Product','From','Customs','Duty','Charges','Sum'], rows=us,
-             note='Census calculated duty and import charges including freight and insurance. These are period averages. No delivery beyond the port.'),
-        dict(title='Reference rates · '+book['edition'], cols=['Market','Product','FO','NO','FO edge (pp)'], rows=summary,
-             note='Positive means a lower Faroese rate before quotas. Check product code, origin, effective date and quota balance.'),
-        dict(title='Access checks · '+book['checked'], cols=['Market','Authority','Verify'],
-             rows=[[book['markets'][d], h[0], h[1]] for d,h in health.items() if h],
-             note='Norway-only conditions cannot establish Faroese access. Check facility eligibility and the certificate for the exact product.')]
-    links = [['Tariff schedule', book['source']], ['US Census definitions', book['census']], ['Faroes and EU', book['euFO']],
-             ['EU ready-to-eat controls', book['rte']], ['EU parasite controls', book['raw']]]
-    links += [[book['markets'][d]+' · '+h[0], h[2]] for d,h in health.items() if h]
-    return view('markets', 'Trade routes', 'production.html', census['meta']['fetched'],
-                'Exports '+windows[0]+' · US '+windows[1], 'with customs updates, manual tariff review', None,
-                routes=data, intro='Compare the Faroes with other suppliers for one product at a time.',
-                sections=sections, links=links, method='Exports in tonnes of product from national statistics. US imports use Census. Missing observations are not zeros. Export destinations can include processing hubs. UK is a proxy for Scotland. Fillets and smoked salmon can include other salmon species. Whole Norwegian exports cover farmed head-on fish. Reference rates require confirmation before shipment.')
+    today=dt.datetime.now(dt.timezone.utc).date()
+    periods=months(today)
+    book=load('route_rates_manual.json')
+    for field in ('rates','edition','notes','source'):
+        book.pop(field,None)
+    access=load('market_access_manual.json')
+    census=load('us_imports.json')
+    incomplete={tuple(k) for k in census['meta'].get('incomplete_costs',[])}
+    cells,health,coverage,us={},{},[],[]
+    volumes, costs, mirror = {}, {}, defaultdict(float)
+    def add(d,k,f,o,t,src):
+        if k not in periods or d not in book['markets'] or o not in book['origins'] or o==d:return
+        if not t or not math.isfinite(t) or t<=0 or str(f) not in book['products']:return
+        key=d,str(f),k,src
+        g=volumes.setdefault(key,{})
+        if o in g:raise ValueError('Duplicate origin '+str(key))
+        g[o]=t
+    for r in census['rows']:
+        k,o,f,t=r[:4]
+        add('US',k,f,o,t,'US')
+        if (k,o,f) not in incomplete and k in periods:
+            costs[k,str(f),o]=us_cost([r])
+    for k,d,o,f,flow,t,_ in load('national_imports.json')['rows']:
+        if d=='GB' and flow==1:add(d,k,f,o,t,'GB')
+    for k,f,o,t in observations(ROOT/'data/manual/china_customs',periods):
+        add('CN',k,f,o,t,'CN')
+    feeds=load('route_imports.json')['feeds']
+    for key,feed in feeds.items():
+        d,k=key.split('-')
+        for f,o,t in feed['rows']:add(d,int(k),f,o,t,'EU' if d=='EU' else 'UN')
+    # Use the authenticated feed only when its extractor explicitly retained reported weights.
+    observed=set(volumes)
+    saved=load('world_imports.json')
+    for k,rep,hs,o,kg in saved['meta'].get('reported_routes',[]):
+        d={'ISR':'IL','JPN':'JP','IDN':'ID','SGP':'SG','VNM':'VN','THA':'TH','KOR':'KR','HKG':'HK','CHN':'CN'}.get(rep)
+        if d and hs in HS and (d, HS[hs], k, 'UN') not in observed:
+            add(d,k,HS[hs],ISO.get(o,o),kg/1000,'UN')
+    records,_,_=trade_records()
+    failed=set(load('national_trade.json')['meta'].get('failed',[]))
+    for k,o,d,f,t,_ in records:
+        if k in periods and o not in failed and t and t>0:
+            mirror['EU' if d in EU27 else d,str(f),o,k]+=t
+    status={}
+    for d,market in book['markets'].items():
+        health[d]=access['checks'].get('Europe' if d=='EU' else market)
+        cells[d],status[d]={},{}
+        for f,(name,hs) in book['products'].items():
+            selected=next(((k,src) for k in periods for src in (d,'UN') if (d,f,k,src) in volumes),None)
+            k,src=selected or (None,None)
+            info=status[d][f]=dict(month=label(k) if k else '',source=SOURCES.get(src,'UN Comtrade') if k else '',
+                                    url=URL.get(src,UN) if k else '',code=({'0':'03021410','1':'03031310'}[f] if src=='CN' else hs))
+            group=cells[d][f]={}
+            for o in book['origins']:
+                if o==d:continue
+                t=volumes.get((d,f,k,src),{}).get(o)
+                row=group[o]=dict(t=t,rate=0 if d in ('SG','HK') else None)
+                for period in periods:
+                    if (d,f,o,period) in mirror:
+                        row.update(export_t=round(mirror[d,f,o,period],3),export_month=label(period))
+                        break
+                if d=='US' and t and costs.get((k,f,o)):
+                    row.update(costs[k,f,o])
+                    us.append([name,info['month'],o,*[f"{row[x]:.2f}" for x in ('customs','duty','freight','arrival')]])
+            coverage.append([market,name,info['month'],info['source'],'' if group['FO']['t'] is None else f"{group['FO']['t']:.3f}"])
+    data=dict(book=book,health=health,cells=cells,status=status,checked=str(today),
+              period=label(periods[-1])+' – '+label(periods[0]),freePortCheck='2026-12-19')
+    sections=[dict(title='Latest import observations',cols=['Market','Product','Month','Source','FO t'],rows=coverage,
+                   note='Blank means no verified import for this product and month. Export reports are separate.'),
+              dict(title='US import costs · USD/kg',cols=['Product','Month','From','Customs','Duty','Charges','Sum'],rows=us,
+                   note='Calculated duties and charges include no onward delivery.'),
+              dict(title='Access checks · '+access['reviewed'],cols=['Market','Authority','Verify'],
+                   rows=[[book['markets'][d],h[0],h[1]] for d,h in health.items() if h],
+                   note='Check current requirements for each origin and product.')]
+    links=[['Comtrade',UN],['Eurostat',URL['EU']],['US Census',book['census']],['HMRC',URL['GB']]]
+    links+=[[book['markets'][d]+' · '+h[0],h[2]] for d,h in health.items() if h]
+    return view('markets','Trade routes','production.html',str(today),data['period'],'on source refresh',None,
+                routes=data,intro='Latest reported imports by market and product. Missing data are left blank.',
+                sections=sections,links=links,method='Only the last two complete calendar months are eligible. For each market and product, compare all origins in the same latest available month. Exports do not fill import gaps. Values are tonnes of product. Fillets and smoked salmon can include other salmon species. UK includes Scotland. Calculated US duty is not a statutory tariff. Source dates differ from the build date.')

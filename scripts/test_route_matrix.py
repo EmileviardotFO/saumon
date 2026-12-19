@@ -24,8 +24,39 @@ class Routes(unittest.TestCase):
                     if 'arrival' in r:
                         self.assertAlmostEqual(r['arrival'], r['customs']+r['freight']+r['duty'], places=4)
         self.assertIsNone(v['cells']['EU']['0']['IS']['rate'])
-        self.assertEqual(v['cells']['EU']['2']['FO']['rate'], 0)
-        self.assertNotEqual(v['cells']['EU']['2']['NO']['rate'], v['cells']['EU']['5']['NO']['rate'])
+        self.assertIsNone(v['cells']['EU']['2']['FO']['rate'])
+        self.assertNotIn('rates',v['book'])
+        for d,products in v['cells'].items():
+            for f,group in products.items():
+                for row in group.values():
+                    if row['t'] is not None:
+                        self.assertTrue(v['status'][d][f]['source'])
+                        self.assertIn(v['status'][d][f]['month'],v['period'])
+                    if d not in ('HK','SG','US'):
+                        self.assertIsNone(row['rate'])
+
+    def test_rollover_and_reported_weights(self):
+        import refresh_route_imports as api
+        from unittest.mock import patch
+        import datetime,json
+        self.assertEqual(api.months(datetime.date(2027,1,1)),[202612,202611])
+        raw=dict(reporterCode=392,period='202610',flowCode='M',partner2Code=0,motCode=0,
+                 customsCode='C00',partnerCode=579,isNetWgtEstimated=False,isReported=True,
+                 netWgt=1234,cmdCode='030214')
+        with patch.object(api,'fetch',return_value=json.dumps({'data':[raw,dict(raw,partnerCode=234,isNetWgtEstimated=True)]})):
+            self.assertEqual(api.comtrade('JP',202610),{('0','NO'):1.234})
+
+    def test_reject_duplicate_file(self):
+        import gacc_monthly as g, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'sample.csv'
+            header='Date of data,Commodity code,Trading partner code,Trading partner,Quantity,Unit,US dollar\n'
+            row='202610,03021410,357,Faroe Islands,1000,Kilogram,9800\n'
+            p.write_text(header+row+row)
+            with self.assertRaises(ValueError):g.read(p)
+            p.write_text(header+row.replace('Kilogram','Tonne'))
+            with self.assertRaises(ValueError):g.read(p)
 
 
 if __name__ == '__main__':

@@ -107,6 +107,7 @@ def main():
     an = dt.date.today().year
     a_tirer = [y for y in range(a.depuis, an + 1) if y >= an - 1 or not any(r[0] // 100 == y for r in ancien['rows'])]
     garde = [r for r in ancien['rows'] if r[0] // 100 not in a_tirer]
+    reported_routes = []
     neuves, noms, echecs = [], dict(ancien['meta'].get('names', {})), []
     partenaires = None                      # tous les pays partenaires : les pays de transit (Suede, Danemark...) sont nommes, rien ne tombe en « autres »
     for y in a_tirer:
@@ -116,6 +117,14 @@ def main():
                 data = appel(cle, code, periodes, partenaires)
                 for r in data:
                     if r.get('reporterISO') and r.get('reporterDesc'): noms[r['reporterISO']] = r['reporterDesc']
+                if code in ('030214','030313','030441','030481','030541'):
+                    for r in data:
+                        if (r.get('reporterISO') in ('JPN','ISR','IDN','SGP','VNM','THA','KOR','HKG','CHN')
+                                and r.get('isReported') is True and r.get('isNetWgtEstimated') is False
+                                and r.get('partner2Code') == 0 and r.get('motCode') == 0
+                                and r.get('customsCode') == 'C00' and r.get('netWgt')
+                                and r.get('partnerISO') in ('NOR','FRO','GBR','CHL','CAN','ISL','AUS')):
+                            reported_routes.append([int(r['period']),r['reporterISO'],code,r['partnerISO'],r['netWgt']])
                 neuves += lignes(data)
             except Exception as e:  # noqa: BLE001
                 echecs.append(f'{y} {code} : {e}')
@@ -133,7 +142,7 @@ def main():
             'coproducts': COPRODUITS, 'generic': GENERIQUES,
             'names': noms, 'last_by_reporter': dernier, 'reporters': len(dernier), 'alerts': al,
             'thresholds': {'pct': SEUIL_PCT, 't': SEUIL_T, 'share_pts': SEUIL_PART},
-            'notified': sorted(deja | {x['id'] for x in al}), 'failed': echecs[:20]}
+            'reported_routes': sorted(reported_routes), 'notified': sorted(deja | {x['id'] for x in al}), 'failed': echecs[:20]}
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps({'meta': meta, 'rows': rows}, ensure_ascii=False, separators=(',', ':')))
     if nouvelles:
         mois = lambda k: dt.date(k // 100, k % 100, 1).strftime('%m/%Y')
