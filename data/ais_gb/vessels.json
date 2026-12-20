@@ -11,7 +11,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-20T16:43"
+"last_pos": "2026-12-20T20:41"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -50,7 +50,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-20T16:43"
+"last_pos": "2026-12-20T20:41"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -63,7 +63,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-06T22:53",
-"last_pos": "2026-12-10T08:59"
+"last_pos": "2026-12-20T20:41"
 },
 "235040075": {
 "name": "MARGARET SINCLAIR",
@@ -76,7 +76,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-18T21:43",
-"last_pos": "2026-12-20T16:43"
+"last_pos": "2026-12-20T20:41"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -89,7 +89,7 @@
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
 "last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-20T16:43"
+"last_pos": "2026-12-20T20:41"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -140,8 +140,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
-"last_seen": "2026-12-17T22:51",
-"last_pos": "2026-12-20T16:43"
+"last_seen": "2026-12-20T20:41",
+"last_pos": "2026-12-20T20:41"
 },
 "232043585": {
 "name": "ELOISE ESLEA",
@@ -218,8 +218,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-15T07:25",
-"last_seen": "2026-12-18T21:43",
-"last_pos": "2026-12-20T16:43"
+"last_seen": "2026-12-20T20:41",
+"last_pos": "2026-12-20T20:41"
 },
 "259170000": {
 "name": "RONJA STAR",
@@ -252,8 +252,8 @@
 ]
 }
 },
-"updated": "2026-12-20T16:43",
-"runs": 37,
+"updated": "2026-12-20T20:41",
+"runs": 38,
 "log": [
 [
 "2026-12-01T13:35",
@@ -624,6 +624,16 @@
 0,
 18,
 10
+],
+[
+"2026-12-20T20:41",
+1500,
+955,
+113,
+19,
+0,
+15,
+7
 ]
 ],
 "coverage": [
@@ -808,6 +818,15 @@
 "GB": [
 1180,
 242
+]
+}
+],
+[
+"2026-12-20T20:41",
+{
+"GB": [
+954,
+225
 ]
 }
 ]
