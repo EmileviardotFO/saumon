@@ -76,11 +76,11 @@
       "links": 32
     },
     "monthly": {
-      "last_ok": "2026-12-19",
+      "last_ok": "2026-12-20",
       "links": 31
     },
     "news": {
-      "last_ok": "2026-12-19",
+      "last_ok": "2026-12-20",
       "links": 40
     },
     "studies": {
@@ -261,6 +261,17 @@
       "first": "2026-12-19",
       "sha256": "25d17abb086a29ad6827bf05bb4d8ad89ad2f6db6d4ef85a571b6544ea92769f",
       "topics": [
+        "trade"
+      ],
+      "versions": []
+    },
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/reporte-trimestral/perspectivas-economicas-globales-y-comercio-exterior-de-chile-2024.pdf": {
+      "checked": "2026-12-20",
+      "first": "2026-12-20",
+      "sha256": "dd35a220b1e1de78910ee46d7e94736332520a4b385011fc2cd55afacd5096d1",
+      "topics": [
+        "fresh",
+        "tariffs",
         "trade"
       ],
       "versions": []
@@ -720,7 +731,7 @@
     }
   ],
   "last_check": {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "errors": {
       "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/otros-documentos/informe-perspectivas-macroeconomicas-2025.pdf": "ValueError"
     },
@@ -736,8 +747,7 @@
     "unit": "USD million"
   },
   "pending": [
-    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/otros-documentos/informe-perspectivas-macroeconomicas-2025.pdf",
-    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/reporte-trimestral/perspectivas-economicas-globales-y-comercio-exterior-de-chile-2024.pdf"
+    "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/otros-documentos/informe-perspectivas-macroeconomicas-2025.pdf"
   ],
   "reviewed": [
     {
