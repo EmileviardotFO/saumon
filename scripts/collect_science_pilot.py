@@ -1,6 +1,13 @@
 """Pilote scientifique : collecte OpenAlex et Europe PMC, archive R2 et registre Cerveau.
 Lancement : python scripts/collect_science_pilot.py (secrets via environnement).
 """
+import sys
+# Explicit opt-in path for bounded verified archival; legacy bibliographic flow preserved.
+if __name__ == "__main__" and "--verified-archive" in sys.argv:
+    from science_verified_archive import live
+    live()
+    raise SystemExit(0)
+
 import os, time, json, hashlib, gzip, re, base64
 from urllib.parse import quote
 import requests
