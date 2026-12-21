@@ -1,29 +1,29 @@
 {
  "meta": {
-  "generated": "2026-12-20",
+  "generated": "2026-12-21",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "ok 143 articles, 5 kept",
+   "www.kyst.no": "ok 150 articles, 5 kept",
    "www.fishfarmingexpert.com": "ok 67 articles, 2 kept",
-   "www.fishfarmermagazine.com": "error: HTTPError: HTTP Error 429: ",
+   "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 60 articles, 2 kept",
-   "thefishsite.com": "ok 50 articles, 3 kept",
-   "news.google.com (NO no #1)": "ok 12 articles, 6 kept",
+   "thefishsite.com": "ok 50 articles, 4 kept",
+   "news.google.com (NO no #1)": "ok 13 articles, 5 kept",
    "news.google.com (NO no #2)": "ok 8 articles, 0 kept",
-   "news.google.com (CL es #3)": "ok 29 articles, 6 kept",
+   "news.google.com (CL es #3)": "ok 28 articles, 5 kept",
    "news.google.com (CL es #4)": "ok 2 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 45 articles, 6 kept",
-   "news.google.com (GB en #7)": "ok 57 articles, 7 kept",
+   "news.google.com (IS en #6)": "ok 49 articles, 8 kept",
+   "news.google.com (GB en #7)": "ok 60 articles, 7 kept",
    "news.google.com (FO en #8)": "ok 8 articles, 0 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 44 articles, 7 kept",
-   "news.google.com (multi en #11)": "ok 53 articles, 4 kept",
-   "news.google.com (CA en #12)": "ok 32 articles, 13 kept",
-   "news.google.com (CA en #13)": "error: HTTPError: HTTP Error 429: Too Many Requests",
-   "news.google.com (CA en #14)": "error: HTTPError: HTTP Error 429: Too Many Requests",
+   "news.google.com (CA en #10)": "ok 39 articles, 8 kept",
+   "news.google.com (multi en #11)": "ok 54 articles, 6 kept",
+   "news.google.com (CA en #12)": "ok 32 articles, 12 kept",
+   "news.google.com (CA en #13)": "ok 1 articles, 0 kept",
+   "news.google.com (CA en #14)": "ok 5 articles, 0 kept",
    "news.google.com (multi en #15)": "ok 100 articles, 6 kept",
-   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
+   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -156,6 +156,20 @@
   }
  ],
  "news": [
+  {
+   "date": "2026-12-21",
+   "title": "Cage farming grows on Lake Victoria, but so do challenges",
+   "url": "https://thefishsite.com/articles/cage-farming-grows-on-lake-victoria-but-so-do-challenges",
+   "source": "thefishsite.com",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "other"
+   ],
+   "id": "c49f69a4b97f"
+  },
   {
    "date": "2026-12-20",
    "title": "Animal health regulator refused to visit salmon farms where 2.6m fish died",
@@ -589,6 +603,20 @@
     "GB"
    ],
    "id": "eb75a095b638"
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Kaldvik cuts harvest targets after mortality setbacks",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQVFdaYmdKcE9FM1VnU0ZaTFRVa1M1MUExQzZDQ0ZtUGFMUm9kem5LWXVuVHZ3cm5PSEpUVUZYUEc1dGFvdHVySXBaYk5BVjNTcTFBZWVfTVVnTmU3OC1BLVFRcEZUS25WQUV2X3BhVXZESkxyU0FIbGk5azFZWHlPbDFpbUdaZ2t6MTVhRU9aVWdmOElpbnBsMUNMWG0yZEk?oc=5",
+   "source": "IntraFish",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "IS"
+   ],
+   "id": "3eaa959d0061"
   },
   {
    "date": "2026-11-27",
