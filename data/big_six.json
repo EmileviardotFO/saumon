@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-20T13:47+00:00",
+  "built": "2026-12-21T17:12+00:00",
   "unit": "thousand tonnes gutted (6 kg+ fish)",
   "note": "Supply only. 2026 = harvest to date plus the rest of the year at the same pace; 2027 = our harvest projection times the 6 kg+ share expected, low and high cases in brackets."
  },
@@ -9,10 +9,10 @@
    "id": "NO",
    "name": "Norway",
    "v2025": 247.2,
-   "v2026": 321.7,
-   "v2027": 393.0,
-   "lo": 327.1,
-   "hi": 402.2,
+   "v2026": 324.8,
+   "v2027": 308.2,
+   "lo": 290.8,
+   "hi": 315.6,
    "share": [
     16.3,
     20.4
@@ -21,22 +21,22 @@
     119.5,
     165.6
    ],
-   "how": "6 kg+ harvested month by month from the biomass register (every farm, gutted weight, our size model): 247 kt in 2025, 241 kt from January to September 2026, plus October–December from the generations model. 2027: the model gives January–September 2027 against the same months of 2026: +32 % central, +9 % if the new generation loses its growth advance, +34 % if it keeps all of it; October–December 2027 carried at the same rate. Cross-check: the size split of the Sitagri price index (fresh whole salmon traded on the spot market by the exporters that report to the index, not the whole harvest) shows 6 kg+ at 11.9 % of the volume in 2025 and 15.6 % so far in 2026, the same direction.",
+   "how": "6 kg+ harvested month by month from the biomass register (every farm, gutted weight, our size model): 247 kt in 2025, 241 kt from January to September 2026, plus October–December from the generations model. 2027: the model gives January–September 2027 against the same months of 2026: +14 % central, +8 % if the new generation loses its growth advance, +17 % if it keeps all of it; October–December 2027 carried at the same rate. Cross-check: the size split of the Sitagri price index (fresh whole salmon traded on the spot market by the exporters that report to the index, not the whole harvest) shows 6 kg+ at 11.9 % of the volume in 2025 and 15.6 % so far in 2026, the same direction.",
    "known": [
     "H1 2026: 166 kt of 6 kg+ against 120 kt in H1 2025 (+39 %).",
-    "Fish over 5 kg at sea at the end of September: 82 kt gutted against 59 kt a year earlier (+40 %).",
-    "The generation being harvested grows 14 % faster per fish and loses 0.97 % of its fish a month (1.31 % a year earlier).",
-    "Next generation: 315 M fish at 1.23 kg (315 M at 1.19 kg a year earlier).",
+    "Fish over 5 kg at sea at the end of September: 88 kt gutted against 76 kt a year earlier (+15 %).",
+    "The generation being harvested grows 7 % faster per fish and loses 0.94 % of its fish a month (1.15 % a year earlier).",
+    "Next generation: 348 M fish at 1.35 kg (342 M at 1.33 kg a year earlier).",
     "October 2026: 14.5 % of the harvest in 6 kg+ (13.1 % a year earlier), from harvest-boat visits."
    ],
    "up": [
-    "Stock already in the water: 82 kt of fish over 5 kg at the end of September (+40 %), and they keep growing through the winter: most of the 6 kg+ of H1 2027 are these fish.",
-    "The next generation is ahead: 1.23 kg per fish against 1.19 kg a year earlier, growing faster. If it keeps the advance, it reaches 6 kg in spring–summer 2027 and the usual April–July gap in big fish disappears (+34 % case).",
+    "Stock already in the water: 88 kt of fish over 5 kg at the end of September (+15 %), and they keep growing through the winter: most of the 6 kg+ of H1 2027 are these fish.",
+    "The next generation is ahead: 1.35 kg per fish against 1.33 kg a year earlier, growing faster. If it keeps the advance, it reaches 6 kg in spring–summer 2027 and the usual April–July gap in big fish disappears (+17 % case).",
     "Fewer losses: the generation being harvested loses 0.85 % of its fish a month against 1.43 % a year earlier, so more fish reach large sizes.",
     "Farmers can keep fish longer when lice and disease leave them alone: fewer forced harvests of small fish."
    ],
    "down": [
-    "The growth advance fades: if the new generation grows like an average one, 6 kg+ are only +9 % in January–September 2027.",
+    "The growth advance fades: if the new generation grows like an average one, 6 kg+ are only +8 % in January–September 2027.",
     "Biology goes back to normal (see the box): more lice, more delousing, more handling deaths, more early harvests.",
     "Algae (spring 2026 in the south, 2025 in the north), ISA, pasteurellosis or a jellyfish year force early harvests of smaller fish.",
     "Weak premium for big sizes: farmers may prefer to harvest earlier and free biomass for the next generation.",
@@ -45,7 +45,7 @@
    "biology": {
     "title": "Biology in 2026: the best year in a long time — and a limit for 2027",
     "lines": [
-     "Mortality at sea, January–Oct: 7.5 % of the fish (34 M fish) against 9.7 % (46 M) in 2025 and 9.7–10.5 % in 2019–2025: the lowest since at least 2019.",
+     "Mortality at sea, January–Nov: 8.2 % of the fish (38 M fish) against 10.7 % (51 M) in 2025 and 10.6–11.6 % in 2019–2025: the lowest since at least 2019.",
      "Sea lice, weeks 1–50: 0.199 adult females per fish on average against 0.179 in 2025 (0.136–0.179 since 2019).",
      "Farm-weeks above the lice limit: 1214 against 1026 in 2025 (522–1094 since 2019).",
      "Non-medicinal delousing (thermal, mechanical, freshwater) reported: 3,098 against 3,801 in 2025 (-18 %): fewer handlings, fewer injuries.",
@@ -189,7 +189,7 @@
    "chg2027": 2.1,
    "lo": -2.1,
    "hi": 4.2,
-   "six2027": 393.0
+   "six2027": 308.2
   },
   {
    "id": "CL",
@@ -232,11 +232,11 @@
    "name": "Canada",
    "v2025": 81.0,
    "v2026": 92.0,
-   "v2027": 92.1,
+   "v2027": 85.9,
    "chg2026": 13.5,
-   "chg2027": 0.1,
-   "lo": -6.9,
-   "hi": 5.1,
+   "chg2027": -6.6,
+   "lo": -13.6,
+   "hi": -1.6,
    "six2027": null
   },
   {
@@ -271,10 +271,10 @@
    "Faroe Islands"
   ],
   "v2025": 438.9,
-  "v2026": 499.3,
-  "v2027": 561.4,
-  "lo": 430.3,
-  "hi": 613.0
+  "v2026": 502.4,
+  "v2027": 476.6,
+  "lo": 394.0,
+  "hi": 526.4
  },
- "lead": "6 kg+ salmon from Norway, Chile and the Faroes: about 499 kt in 2026 (+14 % on 2025) and 561 kt in 2027 (+12 %, range 430–613 kt). Norway drives the change; more big fish in Norway; fewer in Chile, Faroe Islands, Iceland, Scotland."
+ "lead": "6 kg+ salmon from Norway, Chile and the Faroes: about 502 kt in 2026 (+14 % on 2025) and 477 kt in 2027 (-5 %, range 394–526 kt). Norway drives the change; fewer in Norway, Chile, Faroe Islands, Iceland, Scotland."
 }

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "built": "2026-12-20T15:42+00:00",
+  "built": "2026-12-21T17:12+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
- "lead": "Supply grows +6 % in 2026 across the seven basins and ±0.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
+ "lead": "Supply grows +6 % in 2026 across the seven basins and −0.2 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth with heavier fish and more 6 kg+. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
  "signals": [
   {
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
    "value": "+3.6 °C",
-   "text": "Niño 3.4 index (week of 2026-12-09); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+   "text": "Niño 3.4 index (week of 2026-12-16); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.68
@@ -24,6 +24,15 @@
    "score": 3.63
   },
   {
+   "basin": "Tasmania",
+   "title": "Chlorophyll above every recent year",
+   "value": "×2.1 usual",
+   "text": "Tasmania · Storm Bay: 1.46 mg/m³ against 0.68 usually and 0.77 at most in the same weeks of the last 4 years (satellite, 2026-12-04 to 2026-12-17). It measures how much algae there is, not toxicity: a sign to watch, not a bloom.",
+   "effect": "risk",
+   "tab": "seatemp",
+   "score": 3.28
+  },
+  {
    "basin": "Chile",
    "title": "Atlantic harvest slowing",
    "value": "+2.3 %",
@@ -34,12 +43,12 @@
   },
   {
    "basin": "Norway",
-   "title": "Fewer 6 kg+ than last year in Nov",
-   "value": "15.4 %",
-   "text": "of the harvest in 6 kg+ (16.9 % a year earlier), adjusted with harvest-boat visits: zone 11 27 → 23 %, zone 8 5 → 8 %.",
-   "effect": "supports",
-   "tab": "genmap",
-   "score": 1.75
+   "title": "Record harvest, heavier fish",
+   "value": "1,857 kt",
+   "text": "live weight over the 12 months to Nov 2026 (+8.0 %); harvest weight 5.01 kg (4.77 a year earlier).",
+   "effect": "weighs",
+   "tab": "outlook",
+   "score": 1.73
   },
   {
    "basin": "Chile · Subpesca",
@@ -60,15 +69,6 @@
    "score": 1.49
   },
   {
-   "basin": "Norway",
-   "title": "Record harvest, heavier fish",
-   "value": "1,839 kt",
-   "text": "live weight over the 12 months to Oct 2026 (+6.8 %); harvest weight 4.98 kg (4.73 a year earlier).",
-   "effect": "weighs",
-   "tab": "outlook",
-   "score": 1.48
-  },
-  {
    "basin": "Tasmania",
    "title": "Florfenicol: decision pending",
    "value": "",
@@ -78,18 +78,18 @@
    "score": 1.2
   },
   {
-   "basin": "Market",
-   "title": "Norwegian export price below last year",
-   "value": "84.3 NOK/kg",
-   "text": "fresh salmon, week 50 (95.8 a year earlier, −12 %); export volume since January +13 %.",
-   "effect": "price",
-   "tab": "prices",
-   "score": 0.84
+   "basin": "Norway",
+   "title": "More 6 kg+ than last year in Dec",
+   "value": "21.4 %",
+   "text": "of the harvest in 6 kg+ (21.3 % a year earlier), adjusted with harvest-boat visits: zone 11 46 → 38 %, zone 5 23 → 16 %.",
+   "effect": "weighs",
+   "tab": "genmap",
+   "score": 1.05
   }
  ],
  "supply": {
   "world": 5.8,
-  "world_next": -0.0,
+  "world_next": -0.2,
   "world_kt": 2910,
   "basins": [
    [
@@ -123,7 +123,7 @@
   ]
  },
  "demand": {
-  "world": 7.7,
+  "world": 6.4,
   "to": 202610,
   "markets": [
    [
@@ -143,12 +143,12 @@
     14.1
    ],
    [
-    "EU",
-    8.1
-   ],
-   [
     "Thailand",
     6.6
+   ],
+   [
+    "EU",
+    6.0
    ],
    [
     "Canada",
@@ -230,9 +230,9 @@
    "basin": "Canada",
    "v2026": 92.0,
    "chg2026": 13.5,
-   "chg2027": 0.1,
-   "lo": -6.9,
-   "hi": 5.1,
+   "chg2027": -6.6,
+   "lo": -13.6,
+   "hi": -1.6,
    "sea": [
     -1.2,
     0.1
@@ -261,8 +261,8 @@
    "until": "2027-03-31"
   },
   {
-   "d": "2026-12-20",
-   "t": "Norwegian biomass register for Nov (around the 20th)"
+   "d": "2027-01-20",
+   "t": "Norwegian biomass register for Dec (around the 20th)"
   },
   {
    "d": "2027-01-21",
@@ -527,6 +527,21 @@
    "lang": "en"
   },
   {
+   "date": "2026-12-18",
+   "title": "Peru books first 2027 fishmeal pre-sales in small volumes amid persistent El Nino uncertainty",
+   "url": "https://www.undercurrentnews.com/2026/12/18/peru-books-first-2027-fishmeal-pre-sales-in-small-volumes-amid-persistent-el-nino-uncertainty/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
+   "basins": [
+    "global"
+   ],
+   "themes": [
+    "market",
+    "feed"
+   ],
+   "lang": "en"
+  },
+  {
    "date": "2026-12-17",
    "title": "Antimicrobianos aumentan en salmón chileno pero cuatro empresas certifican biomasa libre de uso",
    "url": "https://www.salmonexpert.cl/antibioticos-antimicrobianos-antiparasitarios/antimicrobianos-aumentan-en-salmon-chileno-pero-cuatro-empresas-certifican-biomasa-libre-de-uso/2225903",
@@ -539,20 +554,6 @@
     "biology"
    ],
    "lang": "es"
-  },
-  {
-   "date": "2026-12-17",
-   "title": "(+) Godt opp for lakseprisen",
-   "url": "https://www.kyst.no/eksport-laksepris-torsk/godt-opp-for-lakseprisen/2226315",
-   "source": "Kyst.no",
-   "n_sources": 2,
-   "basins": [
-    "NO"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "no"
   }
  ],
  "week": {
@@ -644,15 +645,15 @@
   },
   "pulse": [
    {
-    "yw": 202649,
-    "yoy_pct": -14.5,
-    "cage_deliveries": 191,
-    "slaughter_boat_visits": 57
-   },
-   {
     "yw": 202650,
     "yoy_pct": 6.6,
     "cage_deliveries": 213,
+    "slaughter_boat_visits": 47
+   },
+   {
+    "yw": 202651,
+    "yoy_pct": -14.7,
+    "cage_deliveries": 173,
     "slaughter_boat_visits": 47
    }
   ],
@@ -663,7 +664,6 @@
    "level_en": "low"
   },
   "fx": {
-   "202441": 11.7393,
    "202442": 11.7998,
    "202443": 11.8297,
    "202444": 11.9061,
@@ -777,47 +777,48 @@
    "202648": 10.7289,
    "202649": 10.7019,
    "202650": 10.7033,
-   "202651": 10.7822
+   "202651": 10.7822,
+   "202652": 10.6535
   }
  },
  "mainnews": [
   {
    "kind": "story",
-   "title": "AquaChile signs deal to buy Blumar salmon unit for up to US$540 million.",
-   "text": "The deal would create a group of over 348,000 tonnes, the second-largest salmon producer globally, concentrating about 30% of national output. Completion is expected in the first part of 2027, subject to Blumar shareholder approval and competition authorities.",
-   "src": "32 articles · 12-20",
+   "title": "AquaChile moves closer to acquiring Blumar’s salmon operations",
+   "text": "35 articles since 12-14; latest: Aquachile går videre med oppkjøp til over fem milliarder kroner (+) (Intrafish).",
+   "src": "35 articles · 12-20",
    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNnVzRTJGbkh1ZWRtR3gwNTJab3RIakFnb1dpeVE4aThpeEJDaTEzY1U3aUVhb0pFOFFnZkJOQWZxdF9nQWM2ZlFJUjV3QnFNOThFc2U2QTVGVVFSVGdYRkdNRXM4Y05JeHBPUm9wLVJxMHBzQ3l4N3N2VEt3dnJvQVY2Q0hFNnpHaFVZWEQ3SzViS0FUMG9oazB3TVhHZzlwdG5LQ2wtZnlCYlk?oc=5",
    "basin": "CL",
    "who": "AquaChile",
-   "n": 32
+   "n": 35
   },
   {
    "kind": "story",
-   "title": "Kaldvik completes upsized private placement raising about €113.6 million in new equity",
-   "text": "Icelandic salmon farmer Kaldvik raised €113.6 million in new equity, including debt conversion, after upsizing its placement from an initial target of €105 million. The refinancing unlocks €232 million in revised bank facilities, and the owners of Norwegian cod farmer Ode move to take indirect control of the company.",
-   "src": "6 articles · 12-17",
-   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOb01iUVFkbVJRbllHY20xTXVjaG9OMHA3NEdodFhtRlNCcm42aEVKUnpHaXpNdDEzUE9VcGhEUFU4bnkzMEZ0S1huRU9BUDJlZVNXTXBhZ19uY3A1enc5VVFkNUZfek43NEpTU0ZId1l0c0hneFc0aWZfMDdBVnpHSEtiZGo1N25pdkp2RnVVY0hBS1hVSldmckE0WnR6WFNaTXN6LTdIZ0VXUEl6VkdScFk5bGU?oc=5",
-   "basin": "IS",
-   "who": "Kaldvik",
-   "n": 6
+   "title": "Building state-of-the art infrastructure to build resilience in Mowi salmon",
+   "text": "11 articles since 12-14; latest: Mowi accused of intimidation over complaint to The Ferret (The National Scot).",
+   "src": "11 articles · 12-20",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQc3Y2VDUyb2hhNzczaEN5a1NQX1VtYUxQNmZyNmNPekw4Ri1EcVYxRlZhLW9yYThUVmN0Q01sNW1kczMxanF4Tzhqc3JmU3l5dGNHY19hN29GRTNmZDBZUDd4WjJoLTR6Z1RXSGczc0ZORjFDZmRabTZFM3B2SjhlX1JWMHdKTHFfSVF6M1czWQ?oc=5",
+   "basin": "NO",
+   "who": "Mowi",
+   "n": 11
   },
   {
    "kind": "story",
-   "title": "Chile fines Skretting and BioMar $42.5 million for salmon feed price-fixing.",
-   "text": "Chile's Competition Court (TDLC) found that Skretting and BioMar colluded on prices in the salmon feed market and imposed fines totalling US$42.5 million. BioMar has said it expects to appeal the first-instance ruling.",
-   "src": "6 articles · 12-19",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQWnVtVG1JZzFzemRmVTB4c3czMzVHazRDZWNlSEFSaENNN1R2YURrN0RDSkdpVmJnZVh0NUNGQllIQVJzdHgxN0FmWDhrb0RFRXFMdFhSS1Y5bUJjb0owZTIzUzlOTVV4OEpncHhvdm5VeVB4VGxZT3NpY1JrR01FbFRQeE1rZTlNNUtSQlVUU2VwMnRDQzBDWndtVmxVZTh5RXdBQW0tQlBFMWdpTnUxLUxR?oc=5",
+   "title": "Multi X partners with Skretting and Veramaris to strengthen omega-3 supply",
+   "text": "7 articles since 12-16; latest: Multi X, Skretting Chile y Veramaris establecen una alianza para fortalecer el suministro de omega-3 en salmonicultura (mundoacuicola.cl).",
+   "src": "7 articles · 12-18",
+   "url": "https://www.mundoacuicola.cl/new/multi-x-skretting-chile-y-veramaris-establecen-una-alianza-para-fortalecer-el-suministro-de-omega-3-en-salmonicultura/",
    "basin": "CL",
-   "who": "Skretting and BioMar",
-   "n": 6
+   "who": "Multi X",
+   "n": 7
   }
  ],
  "monthly": [
   {
    "k": "register",
    "label": "Norway register",
-   "when": "Oct 2026",
-   "text": "harvest 168 kt (+6 %); G2025 116 M fish (−11 %) at 4.11 kg (+8 %)",
+   "when": "Nov 2026",
+   "text": "harvest 152 kt (+12 %); G2025 88 M fish (−13 %) at 4.37 kg (+5 %)",
    "tab": "generations"
   },
   {
@@ -845,7 +846,7 @@
    "k": "outlook",
    "label": "Outlook",
    "when": "",
-   "text": "2026 +6 %, 2027 ±0.0 %",
+   "text": "2026 +6 %, 2027 −0.2 %",
    "tab": "supply"
   }
  ],
