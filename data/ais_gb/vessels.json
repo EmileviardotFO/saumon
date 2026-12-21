@@ -11,7 +11,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-21T13:54"
+"last_pos": "2026-12-21T22:15"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -49,8 +49,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-21T13:54"
+"last_seen": "2026-12-21T22:15",
+"last_pos": "2026-12-21T22:15"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -95,14 +95,14 @@
 "name": "KALLISTA HELEN",
 "cs": "MIOR4",
 "type": 90,
-"dest": "SCRABSTER",
+"dest": "KIRKWALL",
 "imo": null,
 "len": 26,
 "flag": "GB",
 "why": "name",
 "first_seen": "2026-12-04T18:45",
-"last_seen": "2026-12-18T21:43",
-"last_pos": "2026-12-21T13:54"
+"last_seen": "2026-12-21T22:15",
+"last_pos": "2026-12-21T22:15"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -115,7 +115,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
 "last_seen": "2026-12-21T13:54",
-"last_pos": "2026-12-20T16:43"
+"last_pos": "2026-12-21T22:15"
 },
 "258211000": {
 "name": "INTER CALEDONIA",
@@ -140,7 +140,7 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
-"last_seen": "2026-12-21T00:14",
+"last_seen": "2026-12-21T22:15",
 "last_pos": "2026-12-20T20:41"
 },
 "232043585": {
@@ -218,7 +218,7 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-15T07:25",
-"last_seen": "2026-12-21T00:14",
+"last_seen": "2026-12-21T22:15",
 "last_pos": "2026-12-21T00:14"
 },
 "259170000": {
@@ -252,8 +252,8 @@
 ]
 }
 },
-"updated": "2026-12-21T13:54",
-"runs": 40,
+"updated": "2026-12-21T22:15",
+"runs": 41,
 "log": [
 [
 "2026-12-01T13:35",
@@ -654,6 +654,16 @@
 0,
 14,
 6
+],
+[
+"2026-12-21T22:15",
+1500,
+970,
+120,
+19,
+0,
+7,
+4
 ]
 ],
 "coverage": [
@@ -865,6 +875,15 @@
 "GB": [
 1273,
 239
+]
+}
+],
+[
+"2026-12-21T22:15",
+{
+"GB": [
+969,
+244
 ]
 }
 ]
