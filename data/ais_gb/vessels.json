@@ -11,7 +11,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-21T00:14"
+"last_pos": "2026-12-21T13:54"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -50,20 +50,20 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-21T00:14"
+"last_pos": "2026-12-21T13:54"
 },
 "258044000": {
 "name": "HORDAFOR III",
 "cs": "LLVC",
 "type": 70,
-"dest": "FISHFARMS",
+"dest": "GREENOCK",
 "imo": 6721034,
 "len": 50,
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
-"last_seen": "2026-12-06T22:53",
-"last_pos": "2026-12-20T20:41"
+"last_seen": "2026-12-21T13:54",
+"last_pos": "2026-12-21T13:54"
 },
 "235040075": {
 "name": "MARGARET SINCLAIR",
@@ -75,8 +75,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
-"last_seen": "2026-12-21T00:14",
-"last_pos": "2026-12-21T00:14"
+"last_seen": "2026-12-21T13:54",
+"last_pos": "2026-12-21T13:54"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -89,7 +89,7 @@
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
 "last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-20T20:41"
+"last_pos": "2026-12-21T13:54"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -102,7 +102,7 @@
 "why": "name",
 "first_seen": "2026-12-04T18:45",
 "last_seen": "2026-12-18T21:43",
-"last_pos": "2026-12-18T21:43"
+"last_pos": "2026-12-21T13:54"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -114,7 +114,7 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T01:44",
-"last_seen": "2026-12-20T16:43",
+"last_seen": "2026-12-21T13:54",
 "last_pos": "2026-12-20T16:43"
 },
 "258211000": {
@@ -252,8 +252,8 @@
 ]
 }
 },
-"updated": "2026-12-21T00:14",
-"runs": 39,
+"updated": "2026-12-21T13:54",
+"runs": 40,
 "log": [
 [
 "2026-12-01T13:35",
@@ -644,6 +644,16 @@
 0,
 13,
 4
+],
+[
+"2026-12-21T13:54",
+1500,
+1274,
+135,
+19,
+0,
+14,
+6
 ]
 ],
 "coverage": [
@@ -846,6 +856,15 @@
 "GB": [
 938,
 216
+]
+}
+],
+[
+"2026-12-21T13:54",
+{
+"GB": [
+1273,
+239
 ]
 }
 ]
