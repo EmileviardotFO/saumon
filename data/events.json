@@ -3,27 +3,27 @@
   "generated": "2026-12-22",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "ok 154 articles, 6 kept",
-   "www.fishfarmingexpert.com": "ok 67 articles, 2 kept",
+   "www.kyst.no": "ok 155 articles, 6 kept",
+   "www.fishfarmingexpert.com": "ok 67 articles, 1 kept",
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 60 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 4 kept",
-   "news.google.com (NO no #1)": "ok 14 articles, 5 kept",
-   "news.google.com (NO no #2)": "ok 8 articles, 0 kept",
+   "news.google.com (NO no #1)": "ok 17 articles, 6 kept",
+   "news.google.com (NO no #2)": "ok 9 articles, 0 kept",
    "news.google.com (CL es #3)": "ok 29 articles, 5 kept",
    "news.google.com (CL es #4)": "ok 2 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 49 articles, 9 kept",
+   "news.google.com (IS en #6)": "ok 50 articles, 9 kept",
    "news.google.com (GB en #7)": "ok 57 articles, 7 kept",
    "news.google.com (FO en #8)": "ok 10 articles, 0 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
    "news.google.com (CA en #10)": "ok 47 articles, 8 kept",
-   "news.google.com (multi en #11)": "ok 52 articles, 7 kept",
+   "news.google.com (multi en #11)": "ok 53 articles, 8 kept",
    "news.google.com (CA en #12)": "ok 33 articles, 12 kept",
    "news.google.com (CA en #13)": "ok 1 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 5 articles, 0 kept",
    "news.google.com (multi en #15)": "ok 100 articles, 6 kept",
-   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
+   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -183,6 +183,20 @@
     "NO"
    ],
    "id": "e94c69ceea72"
+  },
+  {
+   "date": "2026-12-22",
+   "title": "Rhode Island to offer intermediate aquaculture training course",
+   "url": "https://thefishsite.com/articles/rhode-island-to-offer-intermediate-aquaculture-training-course",
+   "source": "thefishsite.com",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "other"
+   ],
+   "id": "e84d3c51975d"
   },
   {
    "date": "2026-12-21",
@@ -2508,20 +2522,13 @@
  "scotland_fhi": {
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
-   "2023-11": {
-    "reports": 1,
-    "causes": {
-     "gill": 1,
-     "disease": 1
-    }
-   },
    "2023-12": {
-    "reports": 96,
+    "reports": 94,
     "causes": {
-     "unspecified": 5,
-     "gill": 56,
+     "gill": 55,
      "disease": 49,
      "treatment": 2,
+     "unspecified": 4,
      "jellyfish": 1
     }
    },
@@ -28202,40 +28209,6 @@
     ],
     "n": null,
     "pct": 4.64
-   },
-   {
-    "date": "2023-12-01",
-    "site": "Furnace (FW)",
-    "company": "Cooke Aquaculture (Freshwater) Ltd",
-    "cause": "SGPV",
-    "causes": [
-     "unspecified"
-    ],
-    "n": null,
-    "pct": 2.65
-   },
-   {
-    "date": "2023-12-01",
-    "site": "Ormsary Broodstock Unit",
-    "company": "Landcatch Natural Selection Ltd",
-    "cause": "Gill health related",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.239
-   },
-   {
-    "date": "2023-11-30",
-    "site": "Shuna Castle",
-    "company": "Kames Fish Farming Ltd",
-    "cause": "Lesions from tenacibaculum. Historical gill damage",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.8
    }
   ]
  },
