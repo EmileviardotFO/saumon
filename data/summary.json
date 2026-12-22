@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-21T19:54+00:00",
+  "built": "2026-12-22T15:17+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −0.2 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth with heavier fish and more 6 kg+. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
@@ -9,7 +9,7 @@
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
    "value": "+3.6 °C",
-   "text": "Niño 3.4 index (week of 2026-12-16); Chilean sea +0.6 to +1.8 °C vs normal in Nov. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+   "text": "Niño 3.4 index (week of 2026-12-16); Chilean sea +0.3 to +2.1 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.68
@@ -169,8 +169,8 @@
    "lo": -2.1,
    "hi": 4.2,
    "sea": [
-    -0.3,
-    0.8
+    0.2,
+    1.2
    ],
    "tab": "outlook"
   },
@@ -182,8 +182,8 @@
    "lo": -12.8,
    "hi": -2.8,
    "sea": [
-    0.6,
-    1.8
+    0.3,
+    2.1
    ],
    "tab": "chile"
   },
@@ -195,8 +195,8 @@
    "lo": -4.2,
    "hi": 9.6,
    "sea": [
-    0.0,
-    0.4
+    0.1,
+    0.9
    ],
    "tab": "scotland"
   },
@@ -208,8 +208,8 @@
    "lo": -5,
    "hi": 5,
    "sea": [
-    0.2,
-    0.2
+    0.5,
+    0.5
    ],
    "tab": "faroe"
   },
@@ -222,7 +222,7 @@
    "hi": -1.7000000000000002,
    "sea": [
     0.1,
-    0.1
+    0.7
    ],
    "tab": "iceland"
   },
@@ -234,8 +234,8 @@
    "lo": -13.6,
    "hi": -1.6,
    "sea": [
-    -1.2,
-    0.1
+    0.4,
+    0.9
    ],
    "tab": "canada"
   },
@@ -247,8 +247,8 @@
    "lo": 0,
    "hi": 10,
    "sea": [
-    1.1,
-    1.7
+    -0.1,
+    0.5
    ],
    "tab": "australia"
   }
@@ -456,6 +456,48 @@
    "lang": "en"
   },
   {
+   "date": "2026-12-21",
+   "title": "La estrategia de Salmones Camanchaca para volcar aumento en el uso de antimicrobianos",
+   "url": "https://www.salmonexpert.cl/antibioticos-antimicrobianos-camanchaca/la-estrategia-de-salmones-camanchaca-para-volcar-aumento-en-el-uso-de-antimicrobianos/2227261",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "es"
+  },
+  {
+   "date": "2026-12-21",
+   "title": "Cuatro de cada diez dólares: ¿quién gestiona el mercado estadounidense del salmón chileno?",
+   "url": "https://www.salmonexpert.cl/eeuu-estados-unidos-exportaciones/cuatro-de-cada-diez-dolares-quien-gestiona-el-mercado-estadounidense-del-salmon-chileno/2227170",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "es"
+  },
+  {
+   "date": "2026-12-21",
+   "title": "Los avances que motivan a plantear el consumo de salmón como política de Estado",
+   "url": "https://www.salmonexpert.cl/chile-consumo-identidad-territorial/los-avances-que-motivan-a-plantear-el-consumo-de-salmon-como-politica-de-estado/2227308",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "es"
+  },
+  {
    "date": "2026-12-18",
    "title": "Arctic Fish secures $18m equity injection to avoid breaching loan covenants",
    "url": "https://www.undercurrentnews.com/2026/12/18/arctic-fish-secures-18m-equity-injection-to-avoid-breaching-loan-covenants/",
@@ -468,34 +510,6 @@
     "companies"
    ],
    "lang": "en"
-  },
-  {
-   "date": "2026-12-18",
-   "title": "Las enfermedades que suben y bajan en la mortalidad de salmón en agua de mar y dulce",
-   "url": "https://www.salmonexpert.cl/agua-de-mar-agua-dulce-enfermedades/las-enfermedades-que-suben-y-bajan-en-la-mortalidad-de-salmon-en-agua-de-mar-y-dulce/2225818",
-   "source": "salmonexpert.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "biology"
-   ],
-   "lang": "es"
-  },
-  {
-   "date": "2026-12-18",
-   "title": "Estudio internacional revela cómo influye el tamaño del salmón chileno en su precio de exportación",
-   "url": "https://www.salmonexpert.cl/centro-incar-envios-exportaciones/estudio-internacional-revela-como-influye-el-tamano-del-salmon-chileno-en-su-precio-de-exportacion/2227221",
-   "source": "salmonexpert.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "es"
   },
   {
    "date": "2026-12-18",
@@ -540,20 +554,6 @@
     "feed"
    ],
    "lang": "en"
-  },
-  {
-   "date": "2026-12-17",
-   "title": "Antimicrobianos aumentan en salmón chileno pero cuatro empresas certifican biomasa libre de uso",
-   "url": "https://www.salmonexpert.cl/antibioticos-antimicrobianos-antiparasitarios/antimicrobianos-aumentan-en-salmon-chileno-pero-cuatro-empresas-certifican-biomasa-libre-de-uso/2225903",
-   "source": "salmonexpert.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "biology"
-   ],
-   "lang": "es"
   }
  ],
  "week": {
@@ -778,39 +778,39 @@
    "202649": 10.7019,
    "202650": 10.7033,
    "202651": 10.7822,
-   "202652": 10.6535
+   "202652": 10.6312
   }
  },
  "mainnews": [
   {
    "kind": "story",
-   "title": "AquaChile moves closer to acquiring Blumar’s salmon operations",
-   "text": "35 articles since 12-14; latest: Aquachile går videre med oppkjøp til over fem milliarder kroner (+) (Intrafish).",
-   "src": "35 articles · 12-20",
+   "title": "AquaChile signs deal to buy Blumar's salmon unit for up to US$540 million",
+   "text": "AquaChile, part of Agrosuper, signed a contract to acquire 100% of Salmones Blumar for up to US$540 million. The deal still needs Blumar shareholder approval and clearance from competition authorities, and is expected to close in the first half of 2027. Reports say the combined group would become the second-largest salmon producer globally, with more than 348,000 tonnes.",
+   "src": "23 articles · 12-20",
    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNnVzRTJGbkh1ZWRtR3gwNTJab3RIakFnb1dpeVE4aThpeEJDaTEzY1U3aUVhb0pFOFFnZkJOQWZxdF9nQWM2ZlFJUjV3QnFNOThFc2U2QTVGVVFSVGdYRkdNRXM4Y05JeHBPUm9wLVJxMHBzQ3l4N3N2VEt3dnJvQVY2Q0hFNnpHaFVZWEQ3SzViS0FUMG9oazB3TVhHZzlwdG5LQ2wtZnlCYlk?oc=5",
    "basin": "CL",
    "who": "AquaChile",
-   "n": 35
+   "n": 23
   },
   {
    "kind": "story",
-   "title": "Building state-of-the art infrastructure to build resilience in Mowi salmon",
-   "text": "11 articles since 12-14; latest: Mowi accused of intimidation over complaint to The Ferret (The National Scot).",
-   "src": "11 articles · 12-20",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQc3Y2VDUyb2hhNzczaEN5a1NQX1VtYUxQNmZyNmNPekw4Ri1EcVYxRlZhLW9yYThUVmN0Q01sNW1kczMxanF4Tzhqc3JmU3l5dGNHY19hN29GRTNmZDBZUDd4WjJoLTR6Z1RXSGczc0ZORjFDZmRabTZFM3B2SjhlX1JWMHdKTHFfSVF6M1czWQ?oc=5",
-   "basin": "NO",
-   "who": "Mowi",
-   "n": 11
-  },
-  {
-   "kind": "story",
-   "title": "Multi X partners with Skretting and Veramaris to strengthen omega-3 supply",
-   "text": "7 articles since 12-16; latest: Multi X, Skretting Chile y Veramaris establecen una alianza para fortalecer el suministro de omega-3 en salmonicultura (mundoacuicola.cl).",
-   "src": "7 articles · 12-18",
-   "url": "https://www.mundoacuicola.cl/new/multi-x-skretting-chile-y-veramaris-establecen-una-alianza-para-fortalecer-el-suministro-de-omega-3-en-salmonicultura/",
+   "title": "Chile fines Skretting and BioMar $42.5 million for salmon feed price-fixing.",
+   "text": "Chile's Tribunal for the Defence of Free Competition imposed a combined $42.5 million fine on the two feed makers for a price-fixing cartel dating back to 2003. BioMar denies participating and says it expects to appeal to the Supreme Court.",
+   "src": "10 articles · 12-21",
+   "url": "https://www.salmonexpert.cl/biomar-biomar-chile-colusion/biomar-niega-haber-participado-en-una-colusion-y-afirma-que-apelara-al-fallo-del-tdlc/2227929",
    "basin": "CL",
-   "who": "Multi X",
-   "n": 7
+   "who": "Skretting and BioMar",
+   "n": 10
+  },
+  {
+   "kind": "story",
+   "title": "Norwegian parliament overrides government on salmon capacity cuts and wild salmon concerns.",
+   "text": "Reports say the Storting is overruling the government in several salmon cases and wants to stop capacity reductions (nedtrekk). The industry organisation says MPs will block state salmon cuts. Commentators argue that new reductions will not save wild salmon and that the government has lost industry trust.",
+   "src": "8 articles · 12-21",
+   "url": "https://www.kyst.no/nedtrekk/villaksen-reddes-ikke-av-stadig-nye-nedtrekk/2227603",
+   "basin": "NO",
+   "who": "Sector",
+   "n": 8
   }
  ],
  "monthly": [
