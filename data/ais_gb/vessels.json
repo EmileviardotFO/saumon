@@ -11,7 +11,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-21T22:15"
+"last_pos": "2026-12-22T13:22"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -23,8 +23,8 @@
 "flag": "GB",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-18T21:43",
-"last_pos": "2026-12-20T16:43"
+"last_seen": "2026-12-22T13:22",
+"last_pos": "2026-12-22T13:22"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -50,7 +50,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-21T22:15",
-"last_pos": "2026-12-21T22:15"
+"last_pos": "2026-12-22T13:22"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -76,7 +76,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-21T13:54",
-"last_pos": "2026-12-21T13:54"
+"last_pos": "2026-12-22T13:22"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -88,8 +88,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-04T09:11",
-"last_seen": "2026-12-20T16:43",
-"last_pos": "2026-12-21T13:54"
+"last_seen": "2026-12-22T13:22",
+"last_pos": "2026-12-22T13:22"
 },
 "232032780": {
 "name": "KALLISTA HELEN",
@@ -102,7 +102,7 @@
 "why": "name",
 "first_seen": "2026-12-04T18:45",
 "last_seen": "2026-12-21T22:15",
-"last_pos": "2026-12-21T22:15"
+"last_pos": "2026-12-22T13:22"
 },
 "258015890": {
 "name": "TERNESKJAER",
@@ -141,7 +141,7 @@
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
 "last_seen": "2026-12-21T22:15",
-"last_pos": "2026-12-20T20:41"
+"last_pos": "2026-12-22T13:22"
 },
 "232043585": {
 "name": "ELOISE ESLEA",
@@ -167,7 +167,7 @@
 "why": "name",
 "first_seen": "2026-12-09T04:43",
 "last_seen": "2026-12-17T18:27",
-"last_pos": "2026-12-17T22:51"
+"last_pos": "2026-12-22T13:22"
 },
 "258118000": {
 "name": "RONJA COMMANDER",
@@ -193,7 +193,7 @@
 "why": "destination",
 "first_seen": "2026-12-09T19:48",
 "last_seen": "2026-12-17T22:51",
-"last_pos": "2026-12-20T16:43"
+"last_pos": "2026-12-22T13:22"
 },
 "257508000": {
 "name": "RONJAFISK",
@@ -218,8 +218,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-15T07:25",
-"last_seen": "2026-12-21T22:15",
-"last_pos": "2026-12-21T00:14"
+"last_seen": "2026-12-22T13:22",
+"last_pos": "2026-12-22T13:22"
 },
 "259170000": {
 "name": "RONJA STAR",
@@ -252,8 +252,8 @@
 ]
 }
 },
-"updated": "2026-12-21T22:15",
-"runs": 41,
+"updated": "2026-12-22T13:22",
+"runs": 42,
 "log": [
 [
 "2026-12-01T13:35",
@@ -664,6 +664,16 @@
 0,
 7,
 4
+],
+[
+"2026-12-22T13:22",
+1500,
+1290,
+131,
+19,
+0,
+35,
+10
 ]
 ],
 "coverage": [
@@ -884,6 +894,15 @@
 "GB": [
 969,
 244
+]
+}
+],
+[
+"2026-12-22T13:22",
+{
+"GB": [
+1289,
+277
 ]
 }
 ]
