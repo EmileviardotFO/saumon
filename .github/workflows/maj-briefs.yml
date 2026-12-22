@@ -42,7 +42,13 @@ jobs:
       run: |
         git config user.name "github-actions"
         git config user.email "actions@github.com"
-        git add data/basin_briefs.json data/big_fish_global.json data/big_fish_briefs.json data/app/ data/claude_usage/
+        git add data/basin_briefs.json data/big_fish_global.json data/big_fish_briefs.json data/app/ data/search.json data/search_months.json data/claude_usage/
+        # Ne pas publier d'autres fichiers par accident : afficher et arreter avant rebase.
+        if ! git diff --quiet; then
+          git status --short
+          echo "::error::Fichiers suivis modifies hors liste de publication"
+          exit 1
+        fi
         if git diff --staged --quiet; then echo "Aucun changement."; else
           git commit -m "Point de la semaine par bassin ($(date -u +%Y-%m-%d))"
           git pull --rebase; git push; fi
