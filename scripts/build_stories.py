@@ -19,6 +19,8 @@ and either attaches them to an existing story (updating its summary if they add 
 A group with fewer than STORIES_MIN_NEW new headlines (default 6) is not sent at all: they wait for the
 next run (shown meanwhile as rule-grouped stories). The top five is re-picked only when stories changed.
 A full rewrite happens only if STORIES_FULL=1 or when no previous stories exist.
+A run without the key (afternoon, manual run, monthly cap reached) keeps the summaries already written and only adds
+the new headlines, grouped by rules; meta.claude_run is the time of the last run that could call Claude.
 """
 import argparse
 import datetime as dt
@@ -211,6 +213,7 @@ def anciennes(by_id):
     if os.environ.get('STORIES_FULL') == '1' or not os.path.exists(OUT): return None
     old = json.load(io.open(OUT, encoding='utf-8'))
     if (old.get('meta') or {}).get('method') != 'claude': return None
+    lus = set((old.get('meta') or {}).get('seen_ids') or [])
     par_url = {}
     for i, n in by_id.items():
         for u in (n.get('url'), n.get('link')):
@@ -218,9 +221,13 @@ def anciennes(by_id):
     out = []
     for s in old.get('stories', []):
         ids = [i for i in (s.get('ids') or [par_url.get(a.get('url')) or par_url.get(a.get('link')) for a in s.get('arts', [])]) if i in by_id]
+        # sujet regroupe par regles en attendant Claude : ses titres restent a lire, on ne le garde pas
+        if lus and not lus & set(ids): continue
         if ids: out.append({k: v for k, v in s.items() if k not in ('arts', 'last')} | {'ids': list(dict.fromkeys(ids))})
+    if not out: return None                                         # plus aucun resume dans la fenetre : on repart de zero
     return {'stories': out, 'top': old.get('top', []), 'titles': [s['title'] for s in old.get('stories', [])],
-            'seen': set((old.get('meta') or {}).get('seen_ids') or []) & set(by_id) | {i for s in out for i in s['ids']}}
+            'claude_run': old['meta'].get('claude_run') or old['meta'].get('generated'),
+            'seen': lus & set(by_id) | {i for s in out for i in s['ids']}}
 
 
 def claude_lot(items, cle):
@@ -337,18 +344,18 @@ def main():
     method, note, stories = 'rules', '', []
     cle = os.environ.get('ANTHROPIC_API_KEY')
     if cle and os.environ.get('STORIES_ONCE_A_DAY') == '1':
-        try:   # le passage du matin a deja abouti : l'apres-midi regroupe par regles
+        try:   # le passage du matin a deja abouti : l'apres-midi garde ses sujets et ajoute les titres nouveaux par regles
             m0 = json.load(io.open(OUT, encoding='utf-8')).get('meta') or {}
-            if m0.get('method') == 'claude' and (m0.get('generated') or '')[:10] == dt.date.today().isoformat():
+            if m0.get('method') == 'claude' and (m0.get('claude_run') or m0.get('generated') or '')[:10] == dt.date.today().isoformat():
                 cle = None
         except (OSError, ValueError):
             pass
     if cle:
         import claude_budget
         if not claude_budget.allowed():
-            cle = None   # plafond mensuel atteint : regroupement par regles
-    prev = anciennes(by_id) if cle else None
-    changed = True
+            cle = None   # plafond mensuel atteint : pas d'appel
+    prev = anciennes(by_id)
+    changed, abouti = True, bool(cle)
     if cle and items and prev:
         stories, journal, appels = [dict(s) for s in prev['stories']], [], 0
         connus = set(prev['seen'])
@@ -375,7 +382,13 @@ def main():
             except Exception as e:  # noqa: BLE001
                 attente += new; journal.append(f"{'+'.join(lot)}: ERROR {str(e)[:80]}")
         stories += rules([n for n in attente if company(n['title'])]) if attente else []
+        abouti = appels > 0 or not any('ERROR' in x for x in journal)   # tout en erreur (credit epuise) : l'apres-midi reessaie
         method, note, changed = 'claude', f'incremental, {appels} Claude call(s); ' + '; '.join(journal), appels > 0
+    elif items and prev:   # sans cle : les resumes deja ecrits restent, seuls les titres nouveaux sont groupes par regles
+        stories, connus, changed = [dict(s) for s in prev['stories']], set(prev['seen']), False
+        attente = [n for n in items if n['id'] not in connus]
+        stories += rules([n for n in attente if company(n['title'])]) if attente else []
+        method, note = 'claude', f'no Claude call: previous summaries kept, {len(attente)} new headlines waiting'
     elif cle and items:
         try:
             brut, journal = claude(items, cle)
@@ -410,8 +423,9 @@ def main():
             note += f'; top five by rules ({str(e)[:80]})'
     if not top: top = top5_regles(out)
     meta = {'generated': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), 'news_generated': gen, 'from': since, 'to': gen,
-            'method': method, 'model': MODEL if method == 'claude' else None, 'headlines': len(items), 'note': note, 'basins': BASINS}
+            'method': method, 'model': MODEL if method == 'claude' else None, 'claude_run': None, 'headlines': len(items), 'note': note, 'basins': BASINS}
     meta['note'] = note
+    if method == 'claude': meta['claude_run'] = meta['generated'] if abouti else prev['claude_run']
     if method == 'claude': meta['seen_ids'] = sorted(connus if prev else set(by_id))
     io.open(OUT, 'w', encoding='utf-8').write(json.dumps({'meta': meta, 'stories': out, 'top': top}, ensure_ascii=False, separators=(',', ':')))
     print(f'data/stories.json : {len(out)} stories from {len(items)} headlines ({method})' + (f' — {note}' if note else ''))
