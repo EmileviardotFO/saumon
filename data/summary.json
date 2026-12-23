@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-23T15:11+00:00",
+  "built": "2026-12-23T15:51+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −0.2 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
@@ -430,13 +430,13 @@
    ]
   },
   "ssb": {
-   "yw": 202650,
+   "yw": 202651,
    "unit": "NOK/kg",
-   "now": 84.34,
-   "prev": 78.88,
-   "ly": 95.84,
-   "tonnes": 28389,
-   "tonnes_ly": 25596,
+   "now": 80.81,
+   "prev": 84.34,
+   "ly": 88.71,
+   "tonnes": 27430,
+   "tonnes_ly": 23942,
    "src": "Statistics Norway, weekly exports of fresh farmed salmon (table 03024)"
   }
  },
@@ -561,13 +561,6 @@
  "week": {
   "ssb": [
    {
-    "yw": 202645,
-    "t": 28277,
-    "t_ly": 24111,
-    "p": 73.35,
-    "p_ly": 78.08
-   },
-   {
     "yw": 202646,
     "t": 26669,
     "t_ly": 23488,
@@ -601,6 +594,13 @@
     "t_ly": 25596,
     "p": 84.34,
     "p_ly": 95.84
+   },
+   {
+    "yw": 202651,
+    "t": 27430,
+    "t_ly": 23942,
+    "p": 80.81,
+    "p_ly": 88.71
    }
   ],
   "spot": {
