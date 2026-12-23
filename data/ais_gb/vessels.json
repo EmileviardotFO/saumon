@@ -10,8 +10,8 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
-"last_seen": "2026-12-22T20:25",
-"last_pos": "2026-12-22T20:25"
+"last_seen": "2026-12-23T01:08",
+"last_pos": "2026-12-23T01:08"
 },
 "232054731": {
 "name": "MULTI OCEAN",
@@ -24,7 +24,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-22T20:25",
-"last_pos": "2026-12-22T20:25"
+"last_pos": "2026-12-23T01:08"
 },
 "235082944": {
 "name": "AQUA VIKNES",
@@ -50,7 +50,7 @@
 "why": "destination",
 "first_seen": "2026-12-01T13:35",
 "last_seen": "2026-12-21T22:15",
-"last_pos": "2026-12-22T20:25"
+"last_pos": "2026-12-23T01:08"
 },
 "258044000": {
 "name": "HORDAFOR III",
@@ -76,7 +76,7 @@
 "why": "destination",
 "first_seen": "2026-12-03T15:42",
 "last_seen": "2026-12-22T20:25",
-"last_pos": "2026-12-22T20:25"
+"last_pos": "2026-12-23T01:08"
 },
 "257125430": {
 "name": "RONJA CHRISTOPHER",
@@ -140,7 +140,7 @@
 "flag": "NO",
 "why": "destination",
 "first_seen": "2026-12-05T22:52",
-"last_seen": "2026-12-21T22:15",
+"last_seen": "2026-12-23T01:08",
 "last_pos": "2026-12-22T13:22"
 },
 "232043585": {
@@ -193,7 +193,7 @@
 "why": "destination",
 "first_seen": "2026-12-09T19:48",
 "last_seen": "2026-12-17T22:51",
-"last_pos": "2026-12-22T20:25"
+"last_pos": "2026-12-23T01:08"
 },
 "257508000": {
 "name": "RONJAFISK",
@@ -219,7 +219,7 @@
 "why": "destination",
 "first_seen": "2026-12-15T07:25",
 "last_seen": "2026-12-22T13:22",
-"last_pos": "2026-12-22T13:22"
+"last_pos": "2026-12-23T01:08"
 },
 "259170000": {
 "name": "RONJA STAR",
@@ -250,10 +250,23 @@
 "why_also": [
 "destination"
 ]
+},
+"259662000": {
+"name": "MIGDALE",
+"cs": "LLAT3",
+"type": 75,
+"dest": "LOCHINVER",
+"imo": 9220689,
+"len": 40,
+"flag": "NO",
+"why": "name",
+"first_seen": "2026-12-23T01:08",
+"last_seen": "2026-12-23T01:08",
+"last_pos": "2026-12-23T01:08"
 }
 },
-"updated": "2026-12-22T20:25",
-"runs": 43,
+"updated": "2026-12-23T01:08",
+"runs": 44,
 "log": [
 [
 "2026-12-01T13:35",
@@ -684,6 +697,16 @@
 0,
 14,
 5
+],
+[
+"2026-12-23T01:08",
+1500,
+1000,
+134,
+20,
+1,
+28,
+7
 ]
 ],
 "coverage": [
@@ -922,6 +945,15 @@
 "GB": [
 1000,
 248
+]
+}
+],
+[
+"2026-12-23T01:08",
+{
+"GB": [
+999,
+243
 ]
 }
 ]
