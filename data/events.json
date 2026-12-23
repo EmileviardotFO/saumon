@@ -1,29 +1,29 @@
 {
  "meta": {
-  "generated": "2026-12-22",
+  "generated": "2026-12-23",
   "status": {
-   "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "ok 155 articles, 6 kept",
+   "ilaks.no": "ok 12 articles, 1 kept",
+   "www.kyst.no": "ok 157 articles, 6 kept",
    "www.fishfarmingexpert.com": "ok 67 articles, 1 kept",
-   "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
+   "www.fishfarmermagazine.com": "error: HTTPError: HTTP Error 429: ",
    "www.salmonexpert.cl": "ok 60 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 4 kept",
-   "news.google.com (NO no #1)": "ok 17 articles, 6 kept",
+   "news.google.com (NO no #1)": "ok 22 articles, 6 kept",
    "news.google.com (NO no #2)": "ok 9 articles, 0 kept",
-   "news.google.com (CL es #3)": "ok 29 articles, 5 kept",
+   "news.google.com (CL es #3)": "ok 25 articles, 5 kept",
    "news.google.com (CL es #4)": "ok 2 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
    "news.google.com (IS en #6)": "ok 50 articles, 9 kept",
-   "news.google.com (GB en #7)": "ok 57 articles, 7 kept",
-   "news.google.com (FO en #8)": "ok 10 articles, 0 kept",
+   "news.google.com (GB en #7)": "ok 53 articles, 8 kept",
+   "news.google.com (FO en #8)": "ok 9 articles, 0 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 47 articles, 8 kept",
-   "news.google.com (multi en #11)": "ok 53 articles, 8 kept",
-   "news.google.com (CA en #12)": "ok 33 articles, 12 kept",
+   "news.google.com (CA en #10)": "ok 45 articles, 8 kept",
+   "news.google.com (multi en #11)": "ok 51 articles, 8 kept",
+   "news.google.com (CA en #12)": "ok 32 articles, 11 kept",
    "news.google.com (CA en #13)": "ok 1 articles, 0 kept",
    "news.google.com (CA en #14)": "ok 5 articles, 0 kept",
    "news.google.com (multi en #15)": "ok 100 articles, 6 kept",
-   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
+   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -157,6 +157,20 @@
  ],
  "news": [
   {
+   "date": "2026-12-23",
+   "title": "Mattilsynet om Foodwatch-skandalen: – Lav risiko",
+   "url": "https://ilaks.no/mattilsynet-om-foodwatch-skandalen-lav-risiko/?mtm_campaign=feed_click&mtm_kwd=mattilsynet-om-foodwatch-skandalen-lav-risiko&mtm_source=RSS2&mtm_medium=feed",
+   "source": "ilaks.no",
+   "lang": "no",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "NO"
+   ],
+   "id": "d9adc1c09158"
+  },
+  {
    "date": "2026-12-22",
    "title": "Destruerte smolt etter funn av hjertesprekk",
    "url": "https://www.kyst.no/cms-helgeland-smolt-smolt/destruerte-smolt-etter-funn-av-hjertesprekk/2227903",
@@ -225,6 +239,20 @@
     "GB"
    ],
    "id": "11b92508ac2c"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Animal health regulator refused to visit salmon farms where 2.6m fish died",
+   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQRVlibHByVUdKY2pqN1RoY0RQVUJQX1lYazFmaDZ5WC1zc1JQS1dkb0NyblRYaU91NjNqWTUzZUNxck56ZTZsZjNXQ3FETmE1aGQzajRjcFFPOGV3ZmV3TElFZzFvOXJfTjgyaWxzRWNRYnlHdnN0VzhPTkJVQWtyRHdfYnFEVTg?oc=5",
+   "source": "AOL.ca",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "GB"
+   ],
+   "id": "06928ceec0fb"
   },
   {
    "date": "2026-12-18",
@@ -28222,7 +28250,7 @@
    "fish_m": 2.6,
    "tonnes": null,
    "company": "",
-   "note": "1 article: Animal health regulator refused to visit salmon farms where 2.6m fish died",
+   "note": "2 articles: Animal health regulator refused to visit salmon farms where 2.6m fish died · Animal health regulator refused to visit salmon farms where 2.6m fish died",
    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNVkUzRmd0UnRsbWwyd3RlS3VNb21mNDVYVGVtYWdrVXdTeXhpN2hZcC0zMnNGU2szbUo1c05aQThRTlFqbmRXYWx3NUhnWFF6QzdueV9FOU1COGsxQ1RVTnRIYl9kYy0yUUw5YXlkQ2tzVy1EUTFzcUdPcjk4WW5XNmh4Q3ZWcktUN29YTFVrOERkckduVW5VUVFsOFdBQy1VTXF5UVpaMC1XNk5XU1dYeEJRV3ZtT1B3OUJUWERLNFpLSDg?oc=5",
    "src": "The Guardian",
    "auto": "press"
