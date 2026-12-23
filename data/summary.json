@@ -1,15 +1,15 @@
 {
  "meta": {
-  "built": "2026-12-22T17:35+00:00",
+  "built": "2026-12-23T15:11+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
- "lead": "Supply grows +6 % in 2026 across the seven basins and −0.2 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth with heavier fish and more 6 kg+. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
+ "lead": "Supply grows +6 % in 2026 across the seven basins and −0.2 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
  "signals": [
   {
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
    "value": "+3.6 °C",
-   "text": "Niño 3.4 index (week of 2026-12-16); Chilean sea +0.3 to +2.1 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+   "text": "Niño 3.4 index (week of 2026-12-16); Chilean sea +0.3 to +2.2 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.68
@@ -69,6 +69,15 @@
    "score": 1.49
   },
   {
+   "basin": "Norway",
+   "title": "Fewer 6 kg+ than last year in Dec",
+   "value": "20.7 %",
+   "text": "of the harvest in 6 kg+ (21.3 % a year earlier), adjusted with harvest-boat visits: zone 11 46 → 37 %, zone 12 44 → 36 %.",
+   "effect": "supports",
+   "tab": "genmap",
+   "score": 1.3
+  },
+  {
    "basin": "Tasmania",
    "title": "Florfenicol: decision pending",
    "value": "",
@@ -76,15 +85,6 @@
    "effect": "watch",
    "tab": "australia",
    "score": 1.2
-  },
-  {
-   "basin": "Norway",
-   "title": "More 6 kg+ than last year in Dec",
-   "value": "21.4 %",
-   "text": "of the harvest in 6 kg+ (21.3 % a year earlier), adjusted with harvest-boat visits: zone 11 46 → 38 %, zone 5 23 → 16 %.",
-   "effect": "weighs",
-   "tab": "genmap",
-   "score": 1.05
   }
  ],
  "supply": {
@@ -183,7 +183,7 @@
    "hi": -2.8,
    "sea": [
     0.3,
-    2.1
+    2.2
    ],
    "tab": "chile"
   },
@@ -456,38 +456,40 @@
    "lang": "en"
   },
   {
-   "date": "2026-12-21",
-   "title": "La estrategia de Salmones Camanchaca para volcar aumento en el uso de antimicrobianos",
-   "url": "https://www.salmonexpert.cl/antibioticos-antimicrobianos-camanchaca/la-estrategia-de-salmones-camanchaca-para-volcar-aumento-en-el-uso-de-antimicrobianos/2227261",
-   "source": "salmonexpert.cl",
+   "date": "2026-12-22",
+   "title": "Casa de Moneda presenta al Senado proyectos de trazabilidad para salmones y otros productos",
+   "url": "https://www.mundoacuicola.cl/new/casa-de-moneda-presenta-al-senado-proyectos-de-trazabilidad-para-salmones-y-otros-productos/",
+   "source": "mundoacuicola.cl",
    "n_sources": 2,
    "basins": [
     "CL"
    ],
    "themes": [
-    "companies"
+    "regulation"
    ],
    "lang": "es"
   },
   {
-   "date": "2026-12-21",
-   "title": "Cuatro de cada diez dólares: ¿quién gestiona el mercado estadounidense del salmón chileno?",
-   "url": "https://www.salmonexpert.cl/eeuu-estados-unidos-exportaciones/cuatro-de-cada-diez-dolares-quien-gestiona-el-mercado-estadounidense-del-salmon-chileno/2227170",
-   "source": "salmonexpert.cl",
+   "date": "2026-12-22",
+   "title": "BioMar Chile plans to appeal against price-fixing conviction and $17m fine",
+   "url": "https://www.fishfarmingexpert.com/biomar-chile-chilean-competition-tribunal-fish-feed/biomar-chile-plans-to-appeal-against-price-fixing-conviction-and-17m-fine/2228158",
+   "source": "fishfarmingexpert.com",
    "n_sources": 2,
    "basins": [
     "CL"
    ],
    "themes": [
-    "market"
+    "market",
+    "feed",
+    "regulation"
    ],
-   "lang": "es"
+   "lang": "en"
   },
   {
-   "date": "2026-12-21",
-   "title": "Los avances que motivan a plantear el consumo de salmón como política de Estado",
-   "url": "https://www.salmonexpert.cl/chile-consumo-identidad-territorial/los-avances-que-motivan-a-plantear-el-consumo-de-salmon-como-politica-de-estado/2227308",
-   "source": "salmonexpert.cl",
+   "date": "2026-12-22",
+   "title": "El mayor tamaño del salmón chileno no siempre se traduce en mejores precios de exportación",
+   "url": "https://www.mundoacuicola.cl/new/el-mayor-tamano-del-salmon-chileno-no-siempre-se-traduce-en-mejores-precios-de-exportacion/",
+   "source": "mundoacuicola.cl",
    "n_sources": 2,
    "basins": [
     "CL"
@@ -626,20 +628,20 @@
    }
   },
   "bw": {
-   "yw": 202650,
+   "yw": 202651,
    "now": {
+    "lice": 0.124,
+    "t": 7.71,
+    "over_limit": 6.5
+   },
+   "prev": {
     "lice": 0.139,
     "t": 8.25,
     "over_limit": 6.5
    },
-   "prev": {
-    "lice": 0.914,
-    "t": 8.6,
-    "over_limit": 6.5
-   },
    "ly": {
-    "lice": 0.164,
-    "t": 8.56,
+    "lice": 0.141,
+    "t": 8.4,
     "over_limit": 6.5
    }
   },
@@ -778,39 +780,39 @@
    "202649": 10.7019,
    "202650": 10.7033,
    "202651": 10.7822,
-   "202652": 10.6312
+   "202652": 10.6292
   }
  },
  "mainnews": [
   {
    "kind": "story",
-   "title": "AquaChile signs deal to buy Blumar's salmon unit for up to US$540 million",
-   "text": "AquaChile, part of Agrosuper, signed a contract to acquire 100% of Salmones Blumar for up to US$540 million. The deal still needs Blumar shareholder approval and clearance from competition authorities, and is expected to close in the first half of 2027. Reports say the combined group would become the second-largest salmon producer globally, with more than 348,000 tonnes.",
-   "src": "23 articles · 12-20",
+   "title": "Chilean salmon sector highlights from SalmonChile, INCAR, research and industry events.",
+   "text": "Chilean salmon-sector coverage covers training, awards, research centres, technology and industry events, with no market or production figures.",
+   "src": "29 articles · 12-23",
+   "url": "https://www.salmonexpert.cl/centro-tecnologico-de-economia-circular-corfo-economia-circular/salmonicultura-tendra-un-rol-protagonico-en-nuevo-centro-tecnologico-de-economia-circular/2228501",
+   "basin": "CL",
+   "who": "Sector",
+   "n": 29
+  },
+  {
+   "kind": "story",
+   "title": "Chile's competition tribunal fines BioMar and Skretting $42.5m over salmon feed price-fixing.",
+   "text": "Chile's TDLC fined salmon feed producers Skretting and BioMar a combined $42.5 million for a price-fixing cartel dating back to 2003. BioMar says it denies collusion and will appeal the first-instance ruling.",
+   "src": "12 articles · 12-22",
+   "url": "https://www.fishfarmingexpert.com/biomar-chile-chilean-competition-tribunal-fish-feed/biomar-chile-plans-to-appeal-against-price-fixing-conviction-and-17m-fine/2228158",
+   "basin": "CL",
+   "who": "BioMar and Skretting",
+   "n": 12
+  },
+  {
+   "kind": "story",
+   "title": "AquaChile agrees to buy Salmones Blumar for up to US$540 million, aiming to become second-largest producer.",
+   "text": "AquaChile agreed to acquire Salmones Blumar for up to US$540 million. Reports say the deal would let AquaChile overtake Norway's SalMar and hold about 30% of Chile's salmonid production. Blumar is also reported to be targeting jack mackerel growth after agreeing to sell its salmon unit.",
+   "src": "9 articles · 12-20",
    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNnVzRTJGbkh1ZWRtR3gwNTJab3RIakFnb1dpeVE4aThpeEJDaTEzY1U3aUVhb0pFOFFnZkJOQWZxdF9nQWM2ZlFJUjV3QnFNOThFc2U2QTVGVVFSVGdYRkdNRXM4Y05JeHBPUm9wLVJxMHBzQ3l4N3N2VEt3dnJvQVY2Q0hFNnpHaFVZWEQ3SzViS0FUMG9oazB3TVhHZzlwdG5LQ2wtZnlCYlk?oc=5",
    "basin": "CL",
    "who": "AquaChile",
-   "n": 23
-  },
-  {
-   "kind": "story",
-   "title": "Chile fines Skretting and BioMar $42.5 million for salmon feed price-fixing.",
-   "text": "Chile's Tribunal for the Defence of Free Competition imposed a combined $42.5 million fine on the two feed makers for a price-fixing cartel dating back to 2003. BioMar denies participating and says it expects to appeal to the Supreme Court.",
-   "src": "10 articles · 12-21",
-   "url": "https://www.salmonexpert.cl/biomar-biomar-chile-colusion/biomar-niega-haber-participado-en-una-colusion-y-afirma-que-apelara-al-fallo-del-tdlc/2227929",
-   "basin": "CL",
-   "who": "Skretting and BioMar",
-   "n": 10
-  },
-  {
-   "kind": "story",
-   "title": "Norwegian parliament overrides government on salmon capacity cuts and wild salmon concerns.",
-   "text": "Reports say the Storting is overruling the government in several salmon cases and wants to stop capacity reductions (nedtrekk). The industry organisation says MPs will block state salmon cuts. Commentators argue that new reductions will not save wild salmon and that the government has lost industry trust.",
-   "src": "8 articles · 12-21",
-   "url": "https://www.kyst.no/nedtrekk/villaksen-reddes-ikke-av-stadig-nye-nedtrekk/2227603",
-   "basin": "NO",
-   "who": "Sector",
-   "n": 8
+   "n": 9
   }
  ],
  "monthly": [
