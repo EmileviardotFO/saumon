@@ -1,10 +1,18 @@
 {
  "meta": {
-  "generated": "2026-12-23T01:41:49Z",
-  "supply": "71 new headlines, sorted by claude-haiku-5-5",
+  "generated": "2026-12-23T10:49:37Z",
+  "supply": "no new headline",
   "note": "Alerts for the iPhone app notifications. Categories: supply, prices, data, brief. The app shows only the categories switched on in its settings. Newest first."
  },
  "alerts": [
+  {
+   "id": "data-no_health-af8998551b7b",
+   "cat": "data",
+   "title": "New data · Norway fish health (mortality to Nov 2026, lice to week 51)",
+   "body": "Fish that died in the month, Norway, Nov 2026, % of fish: 0.77",
+   "screen": "no_health",
+   "date": "2026-12-23T10:49:37Z"
+  },
   {
    "id": "supply-c6f8bf1de375",
    "cat": "supply",
@@ -463,7 +471,7 @@
   "price_week": 202650,
   "data_to": {
    "gb_mortality": "Oct 2026",
-   "no_health": "mortality to Nov 2026, lice to week 50",
+   "no_health": "mortality to Nov 2026, lice to week 51",
    "is_bio": "Oct 2026",
    "now_no": "exports to Nov 2026",
    "now_cl": "Chilean customs to Oct 2026",
