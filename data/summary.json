@@ -1,9 +1,9 @@
 {
  "meta": {
-  "built": "2026-12-24T02:05+00:00",
+  "built": "2026-12-24T15:06+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
- "lead": "Supply grows +6 % in 2026 across the seven basins and −0.2 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
+ "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
  "signals": [
   {
    "basin": "Chile · El Niño",
@@ -35,11 +35,11 @@
   {
    "basin": "Chile",
    "title": "Atlantic harvest slowing",
-   "value": "+2.3 %",
-   "text": "Jan–Oct on a year earlier, but month by month: Aug −6 %, Sep −2 %, Oct −9 %.",
+   "value": "+1.6 %",
+   "text": "Jan–Nov on a year earlier, but month by month: Sep −2 %, Oct −9 %, Nov −4 %.",
    "effect": "supports",
    "tab": "chile",
-   "score": 2.98
+   "score": 2.66
   },
   {
    "basin": "Norway",
@@ -88,9 +88,9 @@
   }
  ],
  "supply": {
-  "world": 5.8,
-  "world_next": -0.2,
-  "world_kt": 2910,
+  "world": 6.2,
+  "world_next": -2.0,
+  "world_kt": 2918,
   "basins": [
    [
     "Iceland",
@@ -110,7 +110,7 @@
    ],
    [
     "Norway",
-    7.1
+    7.6
    ],
    [
     "Scotland",
@@ -123,8 +123,8 @@
   ]
  },
  "demand": {
-  "world": 6.4,
-  "to": 202610,
+  "world": 7.4,
+  "to": 202611,
   "markets": [
    [
     "Japan",
@@ -143,12 +143,12 @@
     14.1
    ],
    [
-    "Thailand",
-    6.6
+    "EU",
+    7.5
    ],
    [
-    "EU",
-    6.0
+    "Thailand",
+    6.6
    ],
    [
     "Canada",
@@ -163,13 +163,13 @@
  "basins": [
   {
    "basin": "Norway",
-   "v2026": 1645.5,
-   "chg2026": 7.1,
-   "chg2027": 2.1,
-   "lo": -2.1,
-   "hi": 4.2,
+   "v2026": 1654.0,
+   "chg2026": 7.6,
+   "chg2027": -1.0,
+   "lo": -2.3,
+   "hi": 0.2,
    "sea": [
-    0.2,
+    0.1,
     1.2
    ],
    "tab": "outlook"
@@ -247,8 +247,8 @@
    "lo": 0,
    "hi": 10,
    "sea": [
-    -0.1,
-    0.5
+    0.0,
+    0.6
    ],
    "tab": "australia"
   }
@@ -839,15 +839,15 @@
   {
    "k": "chile",
    "label": "Chile harvest",
-   "when": "Oct 2026",
-   "text": "Atlantic Jan–Oct 677 kt (+2 %)",
+   "when": "Nov 2026",
+   "text": "Atlantic Jan–Nov 752 kt (+2 %)",
    "tab": "chile"
   },
   {
    "k": "outlook",
    "label": "Outlook",
    "when": "",
-   "text": "2026 +6 %, 2027 −0.2 %",
+   "text": "2026 +6 %, 2027 −2.0 %",
    "tab": "supply"
   }
  ],

@@ -231,14 +231,14 @@
     {
      "id": "harvest_recent",
      "label": "Harvest so far this year",
-     "value": 676600,
+     "value": 751600,
      "unit": "tonnes live weight",
-     "period": "Jan–Oct 2026",
-     "asof": "2026-10-31",
-     "age_days": 54,
-     "cmp": 2.3,
+     "period": "Jan–Nov 2026",
+     "asof": "2026-11-30",
+     "age_days": 24,
+     "cmp": 1.6,
      "cmp_kind": "pct",
-     "cmp_label": "vs Jan–Oct 2025",
+     "cmp_label": "vs Jan–Nov 2025",
      "good": "up",
      "measure": "Atlantic salmon only, harvest accumulated since January, harvest (live) weight, preliminary.",
      "source": "Subpesca monthly sector reports (Sernapesca preliminary figures)",
@@ -246,7 +246,7 @@
      "freq": "monthly",
      "status": "ok",
      "why_missing": null,
-     "note": "Oct 2026 alone (difference of two cumulative reports): 80,100 t."
+     "note": "Nov 2026 alone (difference of two cumulative reports): 75,000 t."
     },
     {
      "id": "stock",
