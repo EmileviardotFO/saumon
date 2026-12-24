@@ -36,7 +36,10 @@ MONTHS = {'januar': 1, 'februar': 2, 'mars': 3, 'april': 4, 'mai': 5, 'juni': 6,
 def download(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
     with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+        raw = r.read()
+    if not raw.startswith(b'%PDF-') or b'%%EOF' not in raw[-1024:]:
+        raise ValueError('Reponse PDF invalide')
+    return raw
 
 
 def pdftext(path):
@@ -57,7 +60,7 @@ def fetch_weekly():
     if not m:
         print('  ATTENTION : semaine/annee introuvables dans le PDF hebdo, ignore.')
         os.remove(tmp)
-        return
+        raise ValueError('Periode hebdo illisible')
     week, year = int(m.group(1)), int(m.group(2))
     fname = f'{year % 100:02d}-{week:02d}.pdf'
     dest = os.path.join(UKE_DIR, fname)
@@ -85,7 +88,7 @@ def fetch_monthly():
     if not my or not mm or mm.group(1).strip().lower() not in MONTHS:
         print('  ATTENTION : mois/annee introuvables dans le PDF mensuel, ignore.')
         os.remove(tmp)
-        return
+        raise ValueError('Periode mensuel illisible')
     year = int(my.group(1)) + 1
     month = MONTHS[mm.group(1).strip().lower()]
     fname = f'{year}{month:02d}_Akvafakta.pdf'
@@ -103,10 +106,15 @@ def main():
         sys.exit("ERREUR : pdftotext introuvable.\n"
                  "  macOS  : brew install poppler\n"
                  "  Ubuntu : sudo apt install poppler-utils")
-    print('Verification du rapport hebdomadaire (Akvafakta uke)...')
-    fetch_weekly()
-    print('Verification du rapport mensuel (Akvafakta maned)...')
-    fetch_monthly()
+    failed = []
+    for label, fetch in [('hebdomadaire', fetch_weekly), ('mensuel', fetch_monthly)]:
+        try:
+            fetch()
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            failed.append(label)
+            print(f'ECHEC Akvafakta {label} : {exc}')
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

@@ -337,8 +337,10 @@ def fetch_source(key, src, to_iso, fx, old_last=None):
                 urls = [u] + [x for x in urls if x != u]
         except ValueError:
             pass
+    statuses = []
     for u in urls:
         st, raw = http(u, tries=src.get('meta_tries', 3), timeout=src.get('meta_timeout', 180))
+        statuses.append(st)
         if st == 200:
             try:
                 meta, url = json.loads(raw), u
@@ -347,6 +349,8 @@ def fetch_source(key, src, to_iso, fx, old_last=None):
                 pass
         print(f'  {key} : {u} -> {st}')
     if not meta:
+        if key == 'FO' and statuses and all(code == 403 for code in statuses):
+            raise PermissionError('FO : HTTP 403 sur toutes les descriptions de table')
         raise RuntimeError(f'{key} : description de table introuvable')
     os.makedirs(DBG, exist_ok=True)
     json.dump(meta, open(os.path.join(DBG, f'meta_{key}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
@@ -769,6 +773,10 @@ def main():
             prev = old.get('meta', {}).get('sources', {})
             if key in prev:
                 meta[key] = dict(prev[key], failed=dt.date.today().isoformat())
+            if key == 'FO' and isinstance(e, PermissionError) and str(e).startswith('FO : HTTP 403'):
+                stale = meta.setdefault(key, {'failed': dt.date.today().isoformat()})
+                stale['http_status'] = 403
+                stale['last_available'] = max((x[0] for x in rows if x[1] == key), default=stale.get('last'))
     # taux de change (unites pour 1 EUR) gardes pour le tableau de bord (conversion des NOK norvegiennes)
     fxm = {c: {str(k): v for k, v in r.items()} for c, r in fx.items() if r}
     if not fxm and old.get('meta', {}).get('fx'):
