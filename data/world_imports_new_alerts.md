@@ -1,6 +1,6 @@
 Nouvelles variations importantes dans les importations de saumon (UN Comtrade, 3 derniers mois declares contre un an plus tot) :
 
-- **Egypt** (jusqu'a 09/2026) : 1 260 t contre 700 t, **+80 %**
-- **Hungary** (jusqu'a 10/2026) : 764 t contre 571 t, **+34 %**
+- **Lithuania** (jusqu'a 10/2026) : 10 212 t contre 15 404 t, **-34 %**
+- **Morocco** (jusqu'a 12/2024) : 799 t contre 602 t, **+33 %**
 
 Detail dans l'onglet World imports du tableau de bord.

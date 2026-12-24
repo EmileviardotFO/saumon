@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-21",
+  "built": "2026-12-24",
   "unit": "thousand tonnes gutted weight (GWT) or whole-fish equivalent",
   "note": "Built only from primary data (official registers, monthly harvest, exports, our own models). Analysts (Kontali, banks) appear only as a comparison."
  },
@@ -8,16 +8,16 @@
   "NO": {
    "v2025": 1537.1,
    "ytd": {
-    "to": "Oct 2026",
-    "kt": 1375.7,
-    "chg": 7.5
+    "to": "Nov 2026",
+    "kt": 1527.6,
+    "chg": 7.9
    },
-   "e2026": 1645.5,
-   "chg2026": 7.1,
-   "c2027": 1679.5,
-   "chg2027": 2.1,
-   "lo": -2.1,
-   "hi": 4.2,
+   "e2026": 1654.0,
+   "chg2026": 7.6,
+   "c2027": 1637.5,
+   "chg2027": -1.0,
+   "lo": -2.3,
+   "hi": 0.2,
    "source": "Fiskeridirektoratet biomass register, monthly harvest by farm (live weight × 0.888)",
    "method": "Actual harvest to the last month published; rest of the year = same months a year earlier × our generation model (fish at sea, weights, growth, mortality — Generations tab). 2027 = the three generation scenarios (advance fades, central, advance kept), Oct–Dec 2027 assumed equal to 2026.",
    "tab": "outlook"
@@ -145,12 +145,12 @@
  },
  "tracked": {
   "v2025": 2749.1,
-  "e2026": 2909.8,
-  "chg2026": 5.8,
-  "c2027": 2902.8,
-  "chg2027": -0.2,
-  "lo": -5.6,
-  "hi": 2.7,
+  "e2026": 2918.3,
+  "chg2026": 6.2,
+  "c2027": 2860.8,
+  "chg2027": -2.0,
+  "lo": -5.7,
+  "hi": 0.4,
   "note": "Sum of the seven basins we follow (about 95 % of farmed Atlantic salmon). Ireland, the United States, Russia, New Zealand and other small producers are not tracked."
  }
 }
