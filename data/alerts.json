@@ -1,10 +1,18 @@
 {
  "meta": {
-  "generated": "2026-12-25T11:01:39Z",
-  "supply": "no new headline",
+  "generated": "2026-12-25T18:58:28Z",
+  "supply": "2 new headlines, sorted by claude-haiku-5-5",
   "note": "Alerts for the iPhone app notifications. Categories: supply, prices, data, brief. The app shows only the categories switched on in its settings. Newest first."
  },
  "alerts": [
+  {
+   "id": "data-is_bio-e3eb362f2518",
+   "cat": "data",
+   "title": "New data · Iceland biology (Nov 2026)",
+   "body": "Iceland: fish that died, Nov 2026, % of the biomass: 1.81 (+103.2 % on a year)",
+   "screen": "is_bio",
+   "date": "2026-12-25T18:58:28Z"
+  },
   {
    "id": "supply-8de5b8a4ca7c",
    "cat": "supply",
@@ -632,13 +640,15 @@
    "9e915f131467",
    "106e1fca80bb",
    "c39d2abb9bd7",
-   "736a67cb2c03"
+   "736a67cb2c03",
+   "f2004be84c1b",
+   "3fe191e3e7a9"
   ],
   "price_week": 202651,
   "data_to": {
    "gb_mortality": "Oct 2026",
    "no_health": "mortality to Nov 2026, lice to week 51",
-   "is_bio": "Oct 2026",
+   "is_bio": "Nov 2026",
    "now_no": "exports to Nov 2026",
    "now_cl": "Chilean customs to Oct 2026",
    "now_fo": "exports to Sep 2026",
