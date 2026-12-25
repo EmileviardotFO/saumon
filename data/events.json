@@ -8,22 +8,22 @@
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 60 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 4 kept",
-   "news.google.com (NO no #1)": "ok 15 articles, 4 kept",
+   "news.google.com (NO no #1)": "error: HTTPError: HTTP Error 429: Too Many Requests",
    "news.google.com (NO no #2)": "ok 9 articles, 0 kept",
    "news.google.com (CL es #3)": "ok 26 articles, 6 kept",
    "news.google.com (CL es #4)": "ok 1 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 48 articles, 9 kept",
-   "news.google.com (GB en #7)": "ok 49 articles, 8 kept",
-   "news.google.com (FO en #8)": "ok 10 articles, 1 kept",
+   "news.google.com (IS en #6)": "ok 46 articles, 9 kept",
+   "news.google.com (GB en #7)": "ok 48 articles, 8 kept",
+   "news.google.com (FO en #8)": "ok 9 articles, 1 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 42 articles, 5 kept",
-   "news.google.com (multi en #11)": "ok 51 articles, 4 kept",
+   "news.google.com (CA en #10)": "ok 39 articles, 5 kept",
+   "news.google.com (multi en #11)": "ok 50 articles, 3 kept",
    "news.google.com (CA en #12)": "ok 33 articles, 12 kept",
-   "news.google.com (CA en #13)": "ok 1 articles, 1 kept",
+   "news.google.com (CA en #13)": "ok 2 articles, 1 kept",
    "news.google.com (CA en #14)": "ok 5 articles, 0 kept",
-   "news.google.com (multi en #15)": "error: HTTPError: HTTP Error 429: Too Many Requests",
-   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
+   "news.google.com (multi en #15)": "ok 100 articles, 6 kept",
+   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -2565,12 +2565,12 @@
   "source": "https://www.gov.scot/binaries/content/documents/govscot/publications/transparency-data/2019/12/fish-health-inspectorate-mortality-information/documents/mortality-information---until-end-october-2019/mortality-information---until-end-october-2019/govscot%3Adocument/Mortality%2Binformation%2B-%2Buntil%2Bend%2BOctober%2B2026.xlsx",
   "monthly": {
    "2023-12": {
-    "reports": 94,
+    "reports": 70,
     "causes": {
-     "gill": 55,
-     "disease": 49,
-     "treatment": 2,
+     "gill": 45,
+     "disease": 31,
      "unspecified": 4,
+     "treatment": 1,
      "jellyfish": 1
     }
    },
@@ -27982,275 +27982,6 @@
     ],
     "n": null,
     "pct": 2.2
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Taranaish",
-    "company": "Bakkafrost Scotland",
-    "cause": "Gill health related; bacterial disease",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.58
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Kyles Vuia",
-    "company": "Bakkafrost Scotland",
-    "cause": "Gill health related; bacterial disease",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.56
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Vuia Mor",
-    "company": "Bakkafrost Scotland",
-    "cause": "Gill health related; Viral disease (PD)",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.15
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Ormsary Broodstock Unit",
-    "company": "Landcatch Natural Selection Ltd",
-    "cause": "Gill health related",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.24
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Ardintoul",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/treatment loss",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 5.3
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Loch Alsh (Sron)",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/Anemia",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 1.97
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Maol Ban",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Mechanical treatment loss",
-    "causes": [
-     "treatment"
-    ],
-    "n": null,
-    "pct": 1.15
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Sconser Quarry",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.36
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Rum",
-    "company": "Mowi Scotland Ltd",
-    "cause": "CMS/Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.05
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Bagh Dail Nan Cean",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.26
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Groatay",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.41
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Grey Horse Channel",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD treatment loss/bacterial",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.75
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Seaforth",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Treatment loss/bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 4.08
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Trilleachan Mor",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Treatment loss/bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 11.56
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Ardintoul",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/treatment loss",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 4.06
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Loch Alsh (Sron)",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD/Anemia",
-    "causes": [
-     "gill"
-    ],
-    "n": null,
-    "pct": 3.02
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Sconser Quarry",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.48
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Rum",
-    "company": "Mowi Scotland Ltd",
-    "cause": "CMS/Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.42
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Muck",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.31
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Bagh Dail Nan Cean",
-    "company": "Mowi Scotland Ltd",
-    "cause": "CMS/Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.13
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Groatay",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.08
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Grey Horse Channel",
-    "company": "Mowi Scotland Ltd",
-    "cause": "AGD treatment loss/bacterial",
-    "causes": [
-     "gill",
-     "disease"
-    ],
-    "n": null,
-    "pct": 1.36
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Seaforth",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Treatment loss/bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 3.26
-   },
-   {
-    "date": "2023-12-04",
-    "site": "Trilleachan Mor",
-    "company": "Mowi Scotland Ltd",
-    "cause": "Treatment loss/bacterial",
-    "causes": [
-     "disease"
-    ],
-    "n": null,
-    "pct": 4.64
    }
   ]
  },
@@ -29042,13 +28773,13 @@
   {
    "date": "2023-10",
    "basin": "IS",
-   "region": "Patreksfjarðarflói, Arnarfjörður",
+   "region": "",
    "cause": "unspecified",
    "agent": "MAST (automatic)",
-   "fish_m": 1.28,
+   "fish_m": null,
    "tonnes": 1588,
    "company": "",
-   "note": "national deaths 1588 t against a usual 235 t; most at Laugardalur (Arnarlax (Icelandic Salmon), 606k fish), Hvannadalur (Arctic Fish, 421k fish), Haganes (Arnarlax (Icelandic Salmon), 75k fish)",
+   "note": "national deaths 1588 t against a usual 235 t",
    "url": "https://www.mast.is/is/maelabord-fiskeldis",
    "src": "MAST dashboard",
    "auto": "data"
