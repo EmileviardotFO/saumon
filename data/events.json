@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-24",
+  "generated": "2026-12-25",
   "status": {
    "ilaks.no": "ok 12 articles, 1 kept",
    "www.kyst.no": "ok 162 articles, 6 kept",
@@ -8,22 +8,22 @@
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 60 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 4 kept",
-   "news.google.com (NO no #1)": "ok 19 articles, 5 kept",
+   "news.google.com (NO no #1)": "ok 15 articles, 4 kept",
    "news.google.com (NO no #2)": "ok 9 articles, 0 kept",
-   "news.google.com (CL es #3)": "ok 27 articles, 6 kept",
+   "news.google.com (CL es #3)": "ok 26 articles, 6 kept",
    "news.google.com (CL es #4)": "ok 1 articles, 1 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 48 articles, 8 kept",
-   "news.google.com (GB en #7)": "ok 48 articles, 7 kept",
-   "news.google.com (FO en #8)": "ok 8 articles, 0 kept",
+   "news.google.com (IS en #6)": "ok 48 articles, 9 kept",
+   "news.google.com (GB en #7)": "ok 49 articles, 8 kept",
+   "news.google.com (FO en #8)": "ok 10 articles, 1 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 56 articles, 5 kept",
+   "news.google.com (CA en #10)": "ok 42 articles, 5 kept",
    "news.google.com (multi en #11)": "ok 51 articles, 4 kept",
-   "news.google.com (CA en #12)": "ok 32 articles, 12 kept",
-   "news.google.com (CA en #13)": "ok 2 articles, 1 kept",
-   "news.google.com (CA en #14)": "ok 6 articles, 1 kept",
-   "news.google.com (multi en #15)": "ok 100 articles, 6 kept",
-   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
+   "news.google.com (CA en #12)": "ok 33 articles, 12 kept",
+   "news.google.com (CA en #13)": "ok 1 articles, 1 kept",
+   "news.google.com (CA en #14)": "ok 5 articles, 0 kept",
+   "news.google.com (multi en #15)": "error: HTTPError: HTTP Error 429: Too Many Requests",
+   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -687,6 +687,20 @@
     "IS"
    ],
    "id": "3eaa959d0061"
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Gigante Salmon shares plunge to record low after mortality warning",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNNnZsSXBuZmF3STljUmZ4LUVFWTNWWjh2SFN6MUlGeE1GdmUydElrTGp4cW9Dc1JCbzFzT0ZUeE9fcjRiSkNQZDNORjUtMGxDWlhlRWZXd09nLTZLcTFBYWwyZlRGQy1JdzkzcU5taDRvN3ZRaGNaVEo4eVRwbkdQMi1xRDFtTmVXenI1UXpPWThnc1ZwanhzMC1QRFVfd2tFMC1Ya3d0TE9PTVVOWGhOVA?oc=5",
+   "source": "IntraFish",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "IS"
+   ],
+   "id": "1b68cbff3450"
   },
   {
    "date": "2026-11-27",
