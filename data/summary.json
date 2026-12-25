@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-24T17:20+00:00",
+  "built": "2026-12-25T15:11+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
@@ -9,10 +9,19 @@
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
    "value": "+3.6 °C",
-   "text": "Niño 3.4 index (week of 2026-12-16); Chilean sea +0.3 to +2.2 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+   "text": "Niño 3.4 index (week of 2026-12-16); Chilean sea +0.3 to +2.3 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.68
+  },
+  {
+   "basin": "Tasmania",
+   "title": "Chlorophyll above every recent year",
+   "value": "×2.5 usual",
+   "text": "Tasmania · Storm Bay: 1.73 mg/m³ against 0.68 usually and 1.21 at most in the same weeks of the last 5 years (satellite, 2026-12-09 to 2026-12-22). It measures how much algae there is, not toxicity: a sign to watch, not a bloom.",
+   "effect": "risk",
+   "tab": "seatemp",
+   "score": 4.0
   },
   {
    "basin": "Chile",
@@ -22,15 +31,6 @@
    "effect": "supports",
    "tab": "chile",
    "score": 3.63
-  },
-  {
-   "basin": "Tasmania",
-   "title": "Chlorophyll above every recent year",
-   "value": "×2.1 usual",
-   "text": "Tasmania · Storm Bay: 1.46 mg/m³ against 0.68 usually and 0.77 at most in the same weeks of the last 4 years (satellite, 2026-12-04 to 2026-12-17). It measures how much algae there is, not toxicity: a sign to watch, not a bloom.",
-   "effect": "risk",
-   "tab": "seatemp",
-   "score": 3.28
   },
   {
    "basin": "Chile",
@@ -49,15 +49,6 @@
    "effect": "weighs",
    "tab": "outlook",
    "score": 1.73
-  },
-  {
-   "basin": "Chile · Subpesca",
-   "title": "New rules on ISA",
-   "value": "2 documents",
-   "text": "Subpesca, 2026-12-10: RES. EX. Nº: DN - 03073/2026 Declara Zonificación en la Categoría de Zona Infectada por el Virus de la Anemia Infecciosa del Salmón (ISAV) El Área De Influencia Del Centro de Cultivo Luchín, Cód. 110930, en el Registro N.",
-   "effect": "watch",
-   "tab": "disease",
-   "score": 1.5
   },
   {
    "basin": "Chile",
@@ -85,6 +76,15 @@
    "effect": "watch",
    "tab": "australia",
    "score": 1.2
+  },
+  {
+   "basin": "Market",
+   "title": "Norwegian export price below last year",
+   "value": "80.8 NOK/kg",
+   "text": "fresh salmon, week 51 (88.7 a year earlier, −9 %); export volume since January +13 %.",
+   "effect": "price",
+   "tab": "prices",
+   "score": 0.69
   }
  ],
  "supply": {
@@ -183,7 +183,7 @@
    "hi": -2.8,
    "sea": [
     0.3,
-    2.2
+    2.3
    ],
    "tab": "chile"
   },
@@ -442,16 +442,30 @@
  },
  "news": [
   {
-   "date": "2026-12-16",
-   "title": "Shocking video of farmed Norwegian salmon prompts call for ban",
-   "url": "https://www.naharnet.com/stories/en/324491-shocking-video-of-farmed-norwegian-salmon-prompts-call-for-ban",
-   "source": "Naharnet",
-   "n_sources": 3,
+   "date": "2026-12-24",
+   "title": "Exportaciones de salmón desde Los Lagos totalizan US$531,1 millones en octubre",
+   "url": "https://www.salmonexpert.cl/exportaciones-de-salmon-ine-region-de-los-lagos/exportaciones-de-salmon-desde-los-lagos-totalizan-us5311-millones-en-octubre/2228814",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "es"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Norway’s salmon export prices retreat in mid-December as European shipments ease",
+   "url": "https://www.undercurrentnews.com/2026/12/24/norways-salmon-export-prices-retreat-in-mid-december-as-european-shipments-ease/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
    "basins": [
     "NO"
    ],
    "themes": [
-    "regulation"
+    "market"
    ],
    "lang": "en"
   },
@@ -498,20 +512,6 @@
     "regulation"
    ],
    "lang": "en"
-  },
-  {
-   "date": "2026-12-22",
-   "title": "El mayor tamaño del salmón chileno no siempre se traduce en mejores precios de exportación",
-   "url": "https://www.mundoacuicola.cl/new/el-mayor-tamano-del-salmon-chileno-no-siempre-se-traduce-en-mejores-precios-de-exportacion/",
-   "source": "mundoacuicola.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "es"
   },
   {
    "date": "2026-12-18",
@@ -665,7 +665,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202442": 11.8131,
+   "202442": 11.8288,
    "202443": 11.8297,
    "202444": 11.9061,
    "202445": 11.8675,
@@ -785,32 +785,32 @@
  "mainnews": [
   {
    "kind": "story",
-   "title": "Two workers airlifted to Santiago after accident at AquaChile plant",
-   "text": "15 articles since 12-16; latest: Mario Puchi Acuña, fundador de AquaChile: “El mar va a ser nuestro futuro” (Revista AQUA).",
-   "src": "15 articles · 12-23",
-   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOdGhSWklPM3lNTVdzMnFrYjFabUZlTjVZQmVYeHMtN1RQR1QwU1BucE1fcTFqYkl1RzVSNVVPbnVxOVR4UExaclNxQWFhbm9BNElFNXFkMmFLbjFmSWlNM1BjbkgtRklQZlZJYktSOUV1TUZnclR6c0w2OTN3V2Q4UzUwdXh6RDlNemdVY1dBVWVvbFZXa0E?oc=5",
+   "title": "Chile fines Skretting and BioMar $42.5m for salmon feed price-fixing; BioMar plans appeal.",
+   "text": "Chile's competition tribunal (TDLC) fined salmon feed producers Skretting and BioMar a combined $42.5 million for a price-fixing cartel dating back to 2003. BioMar denies colluding, says it will review the ruling with its advisers and is likely to appeal to the Supreme Court. Reports also name Ewos in the case.",
+   "src": "15 articles · 12-24",
+   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNSEZDa2pHR19ZWkFxV181aE55S1VyRHd3Y0p5Ynh3Ynk5QkhxWV9hY2tBRy13UGEtWXoxaXBPQ2RVOWVPUWdjSGlEWFQxZnNWRk8wYmxiQTY3Q2d3NlhKRzBmUlExRUc1TTM0TXVFa01GcHBqbm1rYXR5WDZEMDZsNTdzNDBIMkN5ZzJv?oc=5",
    "basin": "CL",
-   "who": "AquaChile",
+   "who": "Skretting and BioMar",
    "n": 15
   },
   {
    "kind": "story",
-   "title": "Multi X partners with Skretting and Veramaris to strengthen omega-3 supply",
-   "text": "7 articles since 12-16; latest: Multi X, Skretting Chile y Veramaris establecen una alianza para fortalecer el suministro de omega-3 en salmonicultura (mundoacuicola.cl).",
-   "src": "7 articles · 12-18",
-   "url": "https://www.mundoacuicola.cl/new/multi-x-skretting-chile-y-veramaris-establecen-una-alianza-para-fortalecer-el-suministro-de-omega-3-en-salmonicultura/",
-   "basin": "CL",
-   "who": "Multi X",
-   "n": 7
+   "title": "Canada delays BC open-net salmon farm ban to 2034 and drops closed-containment requirement.",
+   "text": "The federal government postponed the planned 2029 ban on open-net pens in British Columbia to 2034 and dropped the requirement for producers to move exclusively to closed containment. Reports say the extension gives time to adopt new technology, and First Nations responses are divided.",
+   "src": "14 articles · 12-24",
+   "url": "https://www.kyst.no/utsetter-forbudet-mot-apne-merder/2229091",
+   "basin": "CA",
+   "who": "Sector",
+   "n": 14
   },
   {
    "kind": "story",
-   "title": "Nordic Aqua recruits former Mowi and Cermaq manager for Chinese facility",
-   "text": "6 articles since 12-17; latest: Mowi rejects criticism following release of images (IntraFish).",
-   "src": "6 articles · 12-23",
-   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOOHRTRmI4S2RJQl9aUHVxSzNmcXRBWU12aHRhUnZ2bGhTNGJZZHdVbE51c2NIOC1WTFZGTHZrcENPcFIxVVg3dk5lcnRlT3hNNGx5eGhWWERJZkxEQkJwRjdmM2l0TWx0NTJRSXlmYU50N2NDNkYtQS1aYkFuZXMzWUJCODhHNEJrV18yelR0Vm16UkV1QXY4MS11dUJ5UVJENVE?oc=5",
-   "basin": "NO",
-   "who": "Mowi",
+   "title": "ELDI wins contract to supply pens for Scottish Sea Farms' Fish Holm farm.",
+   "text": "ELDI will supply 12 pens for Scottish Sea Farms' Fish Holm site in Shetland, which will hold up to 6,000 tonnes of fish. Stocking is planned for autumn 2027, making it Scotland's largest salmon farm.",
+   "src": "6 articles · 12-24",
+   "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPRzZWSUtlQTZZTUlsU3pLM0x5WnJoa0ZKMklPUERqRE4xVGZwTzY0NWg1cHlZdTBfbG1hbURxQnZpV1pHWUtfTDllMnlDSkVmNDVBSUNUWFpwUWYzcjNaZXRXMlJiLUFNSEhRU3AxZ2plWjhoQVV4cVhSeXR5LXlhWnNXTFdRTEpSSVpqdmUzOE9wVHkzU1JVYjU3QkQ4Wk9ZYjdYMmVTMjVSb0NGOEY5V21Gc1M2SGxhNWFNRGVsRFJpakJZ?oc=5",
+   "basin": "GB",
+   "who": "ELDI",
    "n": 6
   }
  ],
