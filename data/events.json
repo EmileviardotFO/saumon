@@ -1,29 +1,29 @@
 {
  "meta": {
-  "generated": "2026-12-25",
+  "generated": "2026-12-26",
   "status": {
    "ilaks.no": "ok 12 articles, 1 kept",
    "www.kyst.no": "ok 162 articles, 6 kept",
-   "www.fishfarmingexpert.com": "ok 66 articles, 1 kept",
+   "www.fishfarmingexpert.com": "error: ParseError: not well-formed (invalid token): line 7, column 22",
    "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
    "www.salmonexpert.cl": "ok 60 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 4 kept",
-   "news.google.com (NO no #1)": "error: HTTPError: HTTP Error 429: Too Many Requests",
+   "news.google.com (NO no #1)": "ok 12 articles, 4 kept",
    "news.google.com (NO no #2)": "ok 9 articles, 0 kept",
-   "news.google.com (CL es #3)": "ok 26 articles, 6 kept",
-   "news.google.com (CL es #4)": "ok 1 articles, 1 kept",
+   "news.google.com (CL es #3)": "ok 24 articles, 6 kept",
+   "news.google.com (CL es #4)": "ok 0 articles, 0 kept",
    "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
-   "news.google.com (IS en #6)": "ok 46 articles, 9 kept",
+   "news.google.com (IS en #6)": "ok 45 articles, 7 kept",
    "news.google.com (GB en #7)": "ok 48 articles, 8 kept",
-   "news.google.com (FO en #8)": "ok 9 articles, 1 kept",
+   "news.google.com (FO en #8)": "ok 10 articles, 1 kept",
    "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
-   "news.google.com (CA en #10)": "ok 39 articles, 5 kept",
-   "news.google.com (multi en #11)": "ok 50 articles, 3 kept",
+   "news.google.com (CA en #10)": "ok 37 articles, 5 kept",
+   "news.google.com (multi en #11)": "ok 49 articles, 4 kept",
    "news.google.com (CA en #12)": "ok 33 articles, 12 kept",
    "news.google.com (CA en #13)": "ok 2 articles, 1 kept",
    "news.google.com (CA en #14)": "ok 5 articles, 0 kept",
-   "news.google.com (multi en #15)": "ok 100 articles, 6 kept",
-   "gov.scot FHI": "ok 6958 reports, last 2026-11-09"
+   "news.google.com (multi en #15)": "ok 100 articles, 5 kept",
+   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -1362,6 +1362,20 @@
     "CL"
    ],
    "id": "3730bf10d867"
+  },
+  {
+   "date": "2026-10-29",
+   "title": "Scottish salmon mortality processor faces possible prosecution over alleged dumping",
+   "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOS0pvT1FvV2Uyb0QwcmNkOWFPTkJQS2J4M0FycTFDeURZUzRiSWFWYjNrVXV6VjlEWEpubFFBYTU5LTBnN1dZTHRpVlNjLTJITnNCZHVhMHBEcVA5Z2RuZ0ZYM1dTMWkxbHRYWWVJaElBdmUwbTZfSTE4VTUwcGVZbXNiaVNvdS1BM3FiV01DRHc3SWNZc294Vnc3MjhVTE5HUjR2cy1mWHh2Qm1LRXdPVF9hY0wzRWozUW1VNGNxUWFOQ0RkTFUw?oc=5",
+   "source": "Undercurrent News",
+   "lang": "en",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "GB"
+   ],
+   "id": "b223f0f98764"
   },
   {
    "date": "2026-10-28",
@@ -28086,6 +28100,20 @@
   },
   {
    "date": "2026-10",
+   "basin": "GB",
+   "region": "",
+   "cause": "unspecified",
+   "agent": "press (automatic)",
+   "fish_m": null,
+   "tonnes": 1000.0,
+   "company": "",
+   "note": "4 articles: 1,000 tonnes of fish died due to algae incident · Scottish salmon mortality processor seeks to double capacity · Scottish salmon mortality processor plans to double capacity to handle mass die-offs",
+   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOMUFHMjFWeHhZOFp3S1JxLTh1dXZaM2xPaUluOEFRSW94UTdJVGRTbTg3bkdOTVNaVmFzeHZiUzdqOEhCOExxWmdKZ3ROdW9BdFhfaFcwY1ZkUUo5WDlfaTVUU1YySnhtaWZURjJIVUxjVG9rYm9aYzRHNDlTNVpXTkZtMUxBMi1TMjlDR1FTRks0aFpCWS1jWHNlY3RVdTJTVjJSNEtPUU4wSkxFeW5qX2lFWk55RGpTNnJ3ZFRn?oc=5",
+   "src": "Fishfarming expert",
+   "auto": "press"
+  },
+  {
+   "date": "2026-10",
    "basin": "IS",
    "region": "",
    "cause": "jellyfish",
@@ -28096,20 +28124,6 @@
    "note": "9 articles: Økt dødelighet etter manetangrep på islandsk laks · Økt dødelighet etter manetangrep på islandsk laks · Økt dødelighet etter manetangrep hos Kaldvík",
    "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQNGxFYzlDc0FlVjdzODJGUmtBTG1jeWc1OTBVYnNBQnA4Xy1KYy1HZl94MFh1X1lpWTl1eUJfTXV6YXpLTDFIbTBObVp2MEh6RnB2N2tlSlBMN2hCbUJMbjRDU3dDeTVyX29RcFlfNHRxYWJvMUNhdndEUTY5OEFEM1VCYXJ6TTZlSEVfSDdaWQ?oc=5",
    "src": "E24",
-   "auto": "press"
-  },
-  {
-   "date": "2026-10",
-   "basin": "GB",
-   "region": "",
-   "cause": "unspecified",
-   "agent": "press (automatic)",
-   "fish_m": null,
-   "tonnes": 1000.0,
-   "company": "",
-   "note": "3 articles: 1,000 tonnes of fish died due to algae incident · Scottish salmon mortality processor seeks to double capacity · Scottish salmon mortality processor plans to double capacity to handle mass die-offs",
-   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOMUFHMjFWeHhZOFp3S1JxLTh1dXZaM2xPaUluOEFRSW94UTdJVGRTbTg3bkdOTVNaVmFzeHZiUzdqOEhCOExxWmdKZ3ROdW9BdFhfaFcwY1ZkUUo5WDlfaTVUU1YySnhtaWZURjJIVUxjVG9rYm9aYzRHNDlTNVpXTkZtMUxBMi1TMjlDR1FTRks0aFpCWS1jWHNlY3RVdTJTVjJSNEtPUU4wSkxFeW5qX2lFWk55RGpTNnJ3ZFRn?oc=5",
-   "src": "Fishfarming expert",
    "auto": "press"
   },
   {
