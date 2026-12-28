@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-24",
+  "built": "2026-12-28",
   "unit": "thousand tonnes gutted weight (GWT) or whole-fish equivalent",
   "note": "Built only from primary data (official registers, monthly harvest, exports, our own models). Analysts (Kontali, banks) appear only as a comparison."
  },
@@ -25,19 +25,19 @@
   "CL": {
    "v2025": 724.0,
    "ytd": {
-    "to": "Oct 2026",
-    "kt": 600.8,
-    "chg": 2.3
+    "to": "Nov 2026",
+    "kt": 667.4,
+    "chg": 1.6
    },
-   "last3": -5.8,
-   "e2026": 729.6,
-   "chg2026": 0.8,
-   "c2027": 687.2,
-   "chg2027": -5.8,
-   "lo": -12.8,
-   "hi": -2.8,
+   "last3": -5.2,
+   "e2026": 731.0,
+   "chg2026": 1.0,
+   "c2027": 692.7,
+   "chg2027": -5.2,
+   "lo": -12.2,
+   "hi": -2.2,
    "source": "Subpesca monthly sector reports: cumulative Atlantic salmon harvest (live weight × 0.888)",
-   "method": "Actual Atlantic salmon harvest to Oct 2026; the last three months ran at -5.8 % on a year earlier (it was +16 % for 2025 as a whole) — the rest of 2026 and 2027 are carried at that pace. Range skewed down (−7 / +3 points): an extraordinary El Niño and an algae emergency raise the risk of mass mortality; Chile publishes no current biomass for free.",
+   "method": "Actual Atlantic salmon harvest to Nov 2026; the last three months ran at -5.2 % on a year earlier (it was +16 % for 2025 as a whole) — the rest of 2026 and 2027 are carried at that pace. Range skewed down (−7 / +3 points): an extraordinary El Niño and an algae emergency raise the risk of mass mortality; Chile publishes no current biomass for free.",
    "tab": "chile"
   },
   "GB": {
@@ -90,15 +90,15 @@
    "v2025": 48.4,
    "ytd": {
     "to": "Q4 2026",
-    "kt": 50.2,
-    "chg": 3.6
+    "kt": 55.3,
+    "chg": 14.1
    },
-   "e2026": 58.0,
-   "chg2026": 19.8,
-   "c2027": 54.1,
-   "chg2027": -6.7,
-   "lo": -14.0,
-   "hi": -1.7000000000000002,
+   "e2026": 60.1,
+   "chg2026": 24.0,
+   "c2027": 50.7,
+   "chg2027": -15.6,
+   "lo": -18.2,
+   "hi": -10.6,
    "source": "MAST monthly farm reports (fish, weights, harvest by site; live weight × 0.888)",
    "method": "Harvest to date from MAST; Q4 2026 and 2027 from our farm-by-farm simulation (growth, harvest weights, mortality) in three scenarios. The simulation has run high in past tests, so read the direction (down after a record 2026, with 30 % fewer fish over 4 kg at sea) more than the level.",
    "tab": "iceland"
@@ -145,11 +145,11 @@
  },
  "tracked": {
   "v2025": 2749.1,
-  "e2026": 2918.3,
-  "chg2026": 6.2,
-  "c2027": 2860.8,
+  "e2026": 2921.8,
+  "chg2026": 6.3,
+  "c2027": 2862.9,
   "chg2027": -2.0,
-  "lo": -5.7,
+  "lo": -5.6,
   "hi": 0.4,
   "note": "Sum of the seven basins we follow (about 95 % of farmed Atlantic salmon). Ireland, the United States, Russia, New Zealand and other small producers are not tracked."
  }
