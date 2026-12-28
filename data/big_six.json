@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-27T14:48+00:00",
+  "built": "2026-12-28T18:11+00:00",
   "unit": "thousand tonnes gutted (6 kg+ fish)",
   "note": "Supply only. 2026 = harvest to date plus the rest of the year at the same pace; 2027 = our harvest projection times the 6 kg+ share expected, low and high cases in brackets."
  },
@@ -66,16 +66,16 @@
    "id": "CL",
    "name": "Chile",
    "v2025": 146.4,
-   "v2026": 118.8,
-   "v2027": 111.9,
-   "lo": 61.2,
-   "hi": 143.4,
+   "v2026": 119.0,
+   "v2027": 112.8,
+   "lo": 61.7,
+   "hi": 144.6,
    "share": [
     20.2,
     16.3
    ],
    "estimated": true,
-   "how": "Atlantic harvest (724 kt in 2025, 730 kt in 2026) × share of 6 kg+ estimated from the average harvest weight reported by Camanchaca and Multi X (5.17 kg live in 2025, 5.02 kg in 2026Q1; estimated share 20 % and 16 %, assuming the usual spread of weights). Customs confirm the direction: 6 kg+ were 39 % of the whole Atlantic salmon exported over the last six months against 44 % a year earlier. 2027: harvest -5.8 % at the 2026 weight; low case: harvest -13 % and 0.3 kg lighter fish; high case: harvest -3 % and back to 2025 weights.",
+   "how": "Atlantic harvest (724 kt in 2025, 731 kt in 2026) × share of 6 kg+ estimated from the average harvest weight reported by Camanchaca and Multi X (5.17 kg live in 2025, 5.02 kg in 2026Q1; estimated share 20 % and 16 %, assuming the usual spread of weights). Customs confirm the direction: 6 kg+ were 39 % of the whole Atlantic salmon exported over the last six months against 44 % a year earlier. 2027: harvest -5.2 % at the 2026 weight; low case: harvest -12 % and 0.3 kg lighter fish; high case: harvest -2 % and back to 2025 weights.",
    "known": [
     "Standing biomass about 7 % below a year earlier; harvest slowing since August.",
     "Record El Niño: Chilean sea 1–3 °C above normal; preventive algae emergency from 1 Nov 2026 to 30 Jun 2027.",
@@ -161,7 +161,7 @@
    "qualitative": true,
    "known": [
     "Fish over 5 kg at sea in 2026-11: 7.4 kt against 15.0 kt a year earlier (-51 %); 4–5 kg: 7.1 kt against 7.3 kt (MAST).",
-    "Iceland harvest 2027: -6.7 % (our projection)."
+    "Iceland harvest 2027: -15.6 % (our projection)."
    ],
    "direction": "down",
    "tab": "iceland"
@@ -195,13 +195,13 @@
    "id": "CL",
    "name": "Chile",
    "v2025": 724.0,
-   "v2026": 729.6,
-   "v2027": 687.2,
-   "chg2026": 0.8,
-   "chg2027": -5.8,
-   "lo": -12.8,
-   "hi": -2.8,
-   "six2027": 111.9
+   "v2026": 731.0,
+   "v2027": 692.7,
+   "chg2026": 1.0,
+   "chg2027": -5.2,
+   "lo": -12.2,
+   "hi": -2.2,
+   "six2027": 112.8
   },
   {
    "id": "GB",
@@ -255,12 +255,12 @@
    "id": "IS",
    "name": "Iceland",
    "v2025": 48.4,
-   "v2026": 58.0,
-   "v2027": 54.1,
-   "chg2026": 19.8,
-   "chg2027": -6.7,
-   "lo": -14.0,
-   "hi": -1.7000000000000002,
+   "v2026": 60.1,
+   "v2027": 50.7,
+   "chg2026": 24.0,
+   "chg2027": -15.6,
+   "lo": -18.2,
+   "hi": -10.6,
    "six2027": null
   }
  ],
@@ -271,10 +271,10 @@
    "Faroe Islands"
   ],
   "v2025": 438.9,
-  "v2026": 502.4,
-  "v2027": 476.6,
-  "lo": 394.0,
-  "hi": 526.4
+  "v2026": 502.6,
+  "v2027": 477.5,
+  "lo": 394.5,
+  "hi": 527.6
  },
- "lead": "6 kg+ salmon from Norway, Chile and the Faroes: about 502 kt in 2026 (+14 % on 2025) and 477 kt in 2027 (-5 %, range 394–526 kt). Norway drives the change; fewer in Norway, Chile, Faroe Islands, Iceland, Scotland."
+ "lead": "6 kg+ salmon from Norway, Chile and the Faroes: about 503 kt in 2026 (+15 % on 2025) and 478 kt in 2027 (-5 %, range 394–528 kt). Norway drives the change; fewer in Norway, Chile, Faroe Islands, Iceland, Scotland."
 }

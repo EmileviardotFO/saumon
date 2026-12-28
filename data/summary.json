@@ -1,15 +1,15 @@
 {
  "meta": {
-  "built": "2026-12-27T16:59+00:00",
+  "built": "2026-12-28T18:11+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
- "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil; USA is flat or down.",
+ "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil.",
  "signals": [
   {
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
    "value": "+3.6 °C",
-   "text": "Niño 3.4 index (week of 2026-12-16); Chilean sea +0.3 to +2.3 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+   "text": "Niño 3.4 index (week of 2026-12-23); Chilean sea +0.2 to +2.4 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.68
@@ -88,13 +88,13 @@
   }
  ],
  "supply": {
-  "world": 6.2,
+  "world": 6.3,
   "world_next": -2.0,
-  "world_kt": 2918,
+  "world_kt": 2922,
   "basins": [
    [
     "Iceland",
-    19.8
+    24.0
    ],
    [
     "Canada",
@@ -118,12 +118,12 @@
    ],
    [
     "Chile",
-    0.8
+    1.0
    ]
   ]
  },
  "demand": {
-  "world": 7.4,
+  "world": 7.5,
   "to": 202611,
   "markets": [
    [
@@ -156,7 +156,7 @@
    ],
    [
     "USA",
-    1.4
+    2.4
    ]
   ]
  },
@@ -176,14 +176,14 @@
   },
   {
    "basin": "Chile",
-   "v2026": 729.6,
-   "chg2026": 0.8,
-   "chg2027": -5.8,
-   "lo": -12.8,
-   "hi": -2.8,
+   "v2026": 731.0,
+   "chg2026": 1.0,
+   "chg2027": -5.2,
+   "lo": -12.2,
+   "hi": -2.2,
    "sea": [
-    0.3,
-    2.3
+    0.2,
+    2.4
    ],
    "tab": "chile"
   },
@@ -215,11 +215,11 @@
   },
   {
    "basin": "Iceland",
-   "v2026": 58.0,
-   "chg2026": 19.8,
-   "chg2027": -6.7,
-   "lo": -14.0,
-   "hi": -1.7000000000000002,
+   "v2026": 60.1,
+   "chg2026": 24.0,
+   "chg2027": -15.6,
+   "lo": -18.2,
+   "hi": -10.6,
    "sea": [
     0.0,
     0.7
@@ -645,16 +645,16 @@
   },
   "pulse": [
    {
-    "yw": 202650,
-    "yoy_pct": 6.6,
-    "cage_deliveries": 213,
-    "slaughter_boat_visits": 47
-   },
-   {
     "yw": 202651,
     "yoy_pct": -14.7,
     "cage_deliveries": 173,
     "slaughter_boat_visits": 47
+   },
+   {
+    "yw": 202652,
+    "yoy_pct": -19.9,
+    "cage_deliveries": 110,
+    "slaughter_boat_visits": 27
    }
   ],
   "hi": {
@@ -664,7 +664,6 @@
    "level_en": "low"
   },
   "fx": {
-   "202442": 11.8115,
    "202443": 11.8297,
    "202444": 11.9061,
    "202445": 11.8675,
@@ -778,7 +777,8 @@
    "202649": 10.7019,
    "202650": 10.7033,
    "202651": 10.7822,
-   "202652": 10.6292
+   "202652": 10.6292,
+   "202653": 10.6288
   }
  },
  "mainnews": [
