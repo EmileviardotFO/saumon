@@ -2,15 +2,15 @@
 "basin": "global",
 "name": "All basins",
 "meta": {
-"updated": "2026-12-27",
+"updated": "2026-12-28",
 "data_to": "latest of each basin",
 "next": ""
 },
 "headline": {
 "label": "Atlantic salmon harvest 2027, seven basins, thousand tonnes gutted",
-"value": 2834.946,
-"change": -2.8356091140906425,
-"cur": 2917.68,
+"value": 2837.046,
+"change": -2.8801374786901146,
+"cur": 2921.18,
 "cur_label": "2026 estimate"
 },
 "tiles": [
@@ -21,8 +21,8 @@
 ],
 [
 "Chile (Atlantic)",
-"687 kt",
-"-5.8 %"
+"693 kt",
+"-5.2 %"
 ],
 [
 "Scotland",
@@ -36,7 +36,7 @@
 ]
 ],
 "summary": [
-"World farmed Atlantic salmon, seven basins: about 2835 kt gutted in 2027 against 2918 kt in 2026 (-2.8 %). Norway -1.0 %, Chile -5.8 %, Scotland -10 %, Faroe Islands +0 %, Iceland -7 %.",
+"World farmed Atlantic salmon, seven basins: about 2837 kt gutted in 2027 against 2921 kt in 2026 (-2.9 %). Norway -1.0 %, Chile -5.2 %, Scotland -10 %, Faroe Islands +0 %, Iceland -16 %.",
 "Flat volume, different fish. Norway makes the market and its fish are bigger: 5 kg+ +14 % and 6 kg+ +22 % in the first quarter of 2027 if this year's exceptional biology holds, still +9 % and +14 % if growth falls back to normal.",
 "2026 was an exceptional year for biology, and that is the first thing to watch. Mortality ran at 0.77 % of the fish a month from January to Nov, against 1.05 % on average since 2019 (never under 1.01 %). Growth per degree-day from August to October was 2.48 against 2.15 (+15 %), the best of the series. The projection assumes this advance is partly kept; a normal year would give less.",
 "Chile: From the boats: about 82 kt of Atlantic salmon harvested in Nov 2026 (-1 % on a year), ahead of the official figure. Tested blind over 12 months, this estimate was off by 5 % on average (worst 13 %).",
@@ -67,8 +67,8 @@
 {
 "label": "Chile",
 "vals": [
-729.6,
-687.2
+731.0,
+692.7
 ]
 },
 {
@@ -102,8 +102,8 @@
 {
 "label": "Iceland",
 "vals": [
-58.0,
-54.1
+60.1,
+50.7
 ]
 }
 ],
@@ -170,7 +170,7 @@
 [
 "down",
 "Chile · Algae and El Niño, January to March",
-"The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points). Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: Los Lagos +2.8 °C (+0.8 on 2025, +1.8 on the five years before), Aysén +2.2 °C (+0.7 on 2025, +1.7 on the five years before), Magallanes +2.4 °C (+1.5 on 2025, +1.8 on the five years before)."
+"The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points). Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: Los Lagos +2.2 °C (+0.8 on 2025, +1.8 on the five years before), Aysén +2.0 °C (+0.7 on 2025, +1.7 on the five years before), Magallanes +2.3 °C (+1.5 on 2025, +1.8 on the five years before)."
 ],
 [
 "either",
@@ -198,8 +198,8 @@
 },
 {
 "name": "Chile (Atlantic)",
-"cur": 729.6,
-"next": 687.2,
+"cur": 731.0,
+"next": 692.7,
 "href": "outlook.html?b=cl",
 "outlook": true
 },
@@ -233,8 +233,8 @@
 },
 {
 "name": "Iceland",
-"cur": 58.0,
-"next": 54.1,
+"cur": 60.1,
+"next": 50.7,
 "href": "production.html#iceland",
 "outlook": false
 }
