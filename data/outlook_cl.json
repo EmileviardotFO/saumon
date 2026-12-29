@@ -2,8 +2,8 @@
 "basin": "cl",
 "name": "Chile",
 "meta": {
-"updated": "2026-12-21",
-"data_to": "wellboats to 2026-12-17, customs to Oct 2026, official harvest to Nov 2026",
+"updated": "2026-12-28",
+"data_to": "wellboats to 2026-12-24, customs to Oct 2026, official harvest to Nov 2026",
 "next": "customs mid-month; Aquabench around the 25th"
 },
 "headline": {
@@ -19,19 +19,14 @@
 },
 "tiles": [
 [
-"Atlantic harvest, Nov 2026 (from the boats)",
-"82 kt",
-"-1 % on a year · ±5 %"
-],
-[
-"Wellboat trips, Atlantic salmon, Dec 1–17",
-"250",
+"Wellboat trips, Atlantic salmon, Dec 1–24",
+"338",
 "-3 %"
 ],
 [
-"Wellboat trips, coho salmon, Dec 1–17",
-"303",
-"+3 %"
+"Wellboat trips, coho salmon, Dec 1–24",
+"426",
+"+0 %"
 ],
 [
 "Fish in the sea (Aquabench), Sep",
@@ -46,96 +41,15 @@
 ],
 "summary": [
 "Atlantic salmon only (coho and trout are kept apart: they do not sell in our markets). Harvest 2026: about 731 kt gutted (+1.0 %); projection 2027: 693 kt (-5.2 %, range -12 % to -2 %). After +16 % in 2025, the harvest of the last three months ran -5.2 % on a year.",
-"From the boats: about 82 kt of Atlantic salmon harvested in Nov 2026 (-1 % on a year), ahead of the official figure. Tested blind over 12 months, this estimate was off by 5 % on average (worst 13 %).",
-"Now, from the wellboats (Dec to the 17th, same days as 2025): 250 trips for Atlantic salmon against 257 (-3 %). Los Lagos 209 against 190, Aysén 16 against 23, Magallanes 25 against 44 (-43 %). The rise in total wellboat traffic is coho: 303 trips against 293 (+3 %).",
-"Since January: 4470 Atlantic trips against 4854 (-8 %), while the official harvest to Nov 2026 is +1.6 %: fewer but fuller trips, so trips give the direction of the month, not the tonnes.",
+"Now, from the wellboats (Dec to the 24th, same days as 2025): 338 trips for Atlantic salmon against 349 (-3 %). Los Lagos 273 against 258, Aysén 28 against 26, Magallanes 37 against 65 (-43 %). The rise in total wellboat traffic is coho: 426 trips against 425 (+0 %).",
+"Since January: 4558 Atlantic trips against 4946 (-8 %), while the official harvest to Nov 2026 is +1.6 %: fewer but fuller trips, so trips give the direction of the month, not the tonnes.",
 "Exports of Atlantic salmon in Oct: 45.5 kt against 47.4 kt (-4 %). Whole fish of 5 kg+: 19.2 kt against 21.4 kt (-10 %); 6 kg+: 11.3 kt against 11.7 kt (-3 %).",
 "Fish in the sea (Aquabench, private benchmark quoted by brokers, to read as a direction only): biomass -7.3 % on a year in Sep; feed fed Apr -2.0 %, May -6.6 %, Aug -3.7 %, Sep -1.4 %. Less feed and less biomass today mean less harvest in 6 to 12 months.",
-"Barrio by barrio (official fallowing calendar): 20 farming areas have a compulsory rest starting between Jan 2027 and Jun 2027. That is a deadline, not a stock: many farms close months before the rest. Their last cycle gave 332 kt of Atlantic salmon (Aysén 157, Los Lagos 126, Magallanes 48); if each farm closes at the same point as last time, about 86 kt of the 329 kt we can date is still to close from now on, the rest is already out. Fish are certainly still there in 26B, 34, 23B, 14: farms of these barrios were on the official high-lice list in the last eight weeks. Cycles closing Jan 2027–Jun 2027: the barrios on that two-year rhythm closed 346 kt two years ago against 313 kt for the ones a year before (+10 %); applied to the past, this two-year rule was off by 9 to 16 % per half-year, so it gives a direction, not a volume. Sea temperature inside the 106 barrios, week to 24 Dec (the Innovex method): Los Lagos +2.5 °C on normal and +1.1 °C on last year, Aysén +2.4 °C on normal and +1.6 °C on last year, Magallanes +2.3 °C on normal and +2.2 °C on last year; 84 barrios are 2 °C or more above normal, led by 42, 41, 10B, 9C, 11. Among the barrios due to be emptied, those 2 °C or more above normal (26B, 7, 18A, 21C, 25B, 47A, 23B, 24, 30A, 52A, 52B, 8, 14, 53A) are the most likely to be harvested early."
+"Barrio by barrio (official fallowing calendar): 20 farming areas have a compulsory rest starting between Jan 2027 and Jun 2027. That is a deadline, not a stock: many farms close months before the rest. Their last cycle gave 332 kt of Atlantic salmon (Aysén 157, Los Lagos 126, Magallanes 48); if each farm closes at the same point as last time, about 86 kt of the 329 kt we can date is still to close from now on, the rest is already out. Fish are certainly still there in 17B, 26B, 21C, 25B, 34, 23B, 14: farms of these barrios were on the official high-lice list in the last eight weeks. Cycles closing Jan 2027–Jun 2027: the barrios on that two-year rhythm closed 346 kt two years ago against 313 kt for the ones a year before (+10 %); applied to the past, this two-year rule was off by 9 to 16 % per half-year, so it gives a direction, not a volume. Sea temperature inside the 106 barrios, week to 26 Dec (the Innovex method): Los Lagos +2.5 °C on normal and +1.3 °C on last year, Aysén +2.4 °C on normal and +1.9 °C on last year, Magallanes +2.4 °C on normal and +2.5 °C on last year; 92 barrios are 2 °C or more above normal, led by 11, 42, 10B, 41, 9C. Among the barrios due to be emptied, those 2 °C or more above normal (26B, 56, 7, 55, 18A, 21C, 25B, 47A, 23B, 24, 30A, 52A, 52B, 8, 14, 53A, 54B) are the most likely to be harvested early."
 ],
 "charts": [
 {
-"title": "Atlantic salmon harvested in Chile each month, thousand tonnes",
-"series": [
-[
-"official (Subpesca)",
-"#c9d6cd"
-],
-[
-"estimated from the boats",
-"#0d5a44"
-]
-],
-"groups": [
-{
-"label": "Mar 26",
-"vals": [
-64.6,
-59.3
-]
-},
-{
-"label": "Apr 26",
-"vals": [
-57.5,
-55.9
-]
-},
-{
-"label": "May 26",
-"vals": [
-61.9,
-58.5
-]
-},
-{
-"label": "Jun 26",
-"vals": [
-57.0,
-57.9
-]
-},
-{
-"label": "Jul 26",
-"vals": [
-68.5,
-63.9
-]
-},
-{
-"label": "Aug 26",
-"vals": [
-78.6,
-68.6
-]
-},
-{
-"label": "Sep 26",
-"vals": [
-73.0,
-71.5
-]
-},
-{
-"label": "Oct 26",
-"vals": [
-80.1,
-75.5
-]
-},
-{
-"label": "Nov 26",
-"vals": [
-null,
-82.1
-]
-}
-],
-"dec": 0,
-"note": "Green bars on published months: the estimate made with earlier months only (blind test). Average error 5 %, worst month 13 % over 12 months; repeating the previous month would be off by 9 %. Harvest per Atlantic trip: 186 t, against 128 t early 2025: fewer but fuller trips."
-},
-{
-"title": "Wellboat trips, Dec to the 17th, same days as 2025",
+"title": "Wellboat trips, Dec to the 24th, same days as 2025",
 "series": [
 [
 "2025",
@@ -150,29 +64,29 @@ null,
 {
 "label": "Los Lagos",
 "vals": [
-190,
-209
+258,
+273
 ]
 },
 {
 "label": "Aysén",
 "vals": [
-23,
-16
+26,
+28
 ]
 },
 {
 "label": "Magallanes",
 "vals": [
-44,
-25
+65,
+37
 ]
 },
 {
 "label": "Coho, Los Lagos",
 "vals": [
-293,
-303
+425,
+426
 ]
 }
 ],
@@ -200,7 +114,7 @@ null,
 "label": "Atlantic",
 "vals": [
 143.624,
-139.71206225680933,
+139.09716905444125,
 136.155552
 ]
 },
@@ -208,7 +122,7 @@ null,
 "label": "Coho",
 "vals": [
 121.888,
-126.048,
+122.17479529411764,
 121.888
 ]
 }
@@ -226,7 +140,7 @@ null,
 [
 "down",
 "Algae and El Niño, January to March",
-"The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points). Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: Los Lagos +2.2 °C (+0.8 on 2025, +1.8 on the five years before), Aysén +2.0 °C (+0.7 on 2025, +1.7 on the five years before), Magallanes +2.3 °C (+1.5 on 2025, +1.8 on the five years before)."
+"The southern summer is the season of algal blooms; an El Niño year raises the risk of mass mortality. This is why the range is skewed down (−7 / +3 points). Farming areas at 1 km (NASA MUR, the Innovex source), last 7 days against normal: Los Lagos +2.2 °C (+0.8 on 2025, +1.8 on the five years before), Aysén +1.9 °C (+0.7 on 2025, +1.7 on the five years before), Magallanes +2.5 °C (+1.5 on 2025, +1.8 on the five years before)."
 ],
 [
 "timing",
@@ -241,7 +155,7 @@ null,
 [
 "either",
 "Caligus and SRS",
-"4 farms added to Sernapesca's high-caligus list in the latest update (2026-11-26). Treatments slow growth; early harvests bring volume forward."
+"17 farms added to Sernapesca's high-caligus list in the latest update (2026-12-28). Treatments slow growth; early harvests bring volume forward."
 ],
 [
 "timing",
@@ -279,10 +193,10 @@ null,
 "Jan 2027",
 "22.5",
 "3.2",
-"—",
+"26 w51",
 "6.7",
-"+1.8",
-"+0.9",
+"+1.6",
+"+1.1",
 "Productos Del Mar Ventisqueros"
 ],
 [
@@ -292,8 +206,8 @@ null,
 "5.9",
 "—",
 "23.3",
-"+1.4",
-"+0.5",
+"+1.5",
+"+0.7",
 "Granja Marina Tornagaleones"
 ],
 [
@@ -303,8 +217,8 @@ null,
 "0.0",
 "26 w45",
 "3.1",
-"+2.5",
-"+1.6",
+"+2.4",
+"+1.9",
 "Exportadora Los Fiordos"
 ],
 [
@@ -314,8 +228,8 @@ null,
 "0.0",
 "—",
 "1.3",
-"+1.8",
-"+1.9",
+"+2.4",
+"+2.5",
 "Nova Austral"
 ],
 [
@@ -325,8 +239,8 @@ null,
 "3.9",
 "—",
 "1.9",
-"+2.4",
-"+1.2",
+"+2.5",
+"+1.4",
 "Cermaq Chile"
 ],
 [
@@ -336,8 +250,8 @@ null,
 "3.7",
 "—",
 "1.9",
-"+1.9",
-"+1.9",
+"+2.4",
+"+2.5",
 "Nova Austral"
 ],
 [
@@ -347,8 +261,8 @@ null,
 "0.0",
 "—",
 "4.6",
-"+2.1",
-"+0.8",
+"+2.0",
+"+1.2",
 "Aquachile"
 ],
 [
@@ -356,10 +270,10 @@ null,
 "Mar 2027",
 "45.7",
 "13.5",
-"—",
+"26 w49",
 "12.3",
 "+2.4",
-"+1.5",
+"+1.8",
 "Cultivos Yadran"
 ],
 [
@@ -367,10 +281,10 @@ null,
 "Mar 2027",
 "5.9",
 "5.9",
+"26 w49",
 "—",
-"—",
-"+2.8",
-"+2.0",
+"+2.7",
+"+2.1",
 "Cooke Aquaculture Chile"
 ],
 [
@@ -380,8 +294,8 @@ null,
 "0.0",
 "26 w45",
 "7.9",
-"+1.6",
-"+0.7",
+"+1.7",
+"+1.2",
 "Aquachile"
 ],
 [
@@ -392,7 +306,7 @@ null,
 "—",
 "1.9",
 "+2.4",
-"+1.8",
+"+2.1",
 "Aquachile Magallanes Spa"
 ],
 [
@@ -403,7 +317,7 @@ null,
 "26 w45",
 "2.1",
 "+2.7",
-"+1.9",
+"+2.1",
 "Australis Mar"
 ],
 [
@@ -413,8 +327,8 @@ null,
 "0.0",
 "—",
 "2.6",
-"+2.7",
-"+1.9",
+"+2.6",
+"+2.0",
 "Australis Mar"
 ],
 [
@@ -424,8 +338,8 @@ null,
 "8.0",
 "—",
 "5.6",
-"+2.1",
-"+1.4",
+"+2.0",
+"+1.7",
 "Salmoconcesiones Xi Region"
 ],
 [
@@ -435,8 +349,8 @@ null,
 "0.0",
 "—",
 "—",
-"+2.8",
-"+2.4",
+"+2.7",
+"+2.5",
 "Acuicola Cordillera"
 ],
 [
@@ -446,7 +360,7 @@ null,
 "0.0",
 "—",
 "—",
-"+2.8",
+"+2.7",
 "+2.5",
 "Australis Mar"
 ],
@@ -469,7 +383,7 @@ null,
 "26 w45",
 "6.1",
 "+2.8",
-"+0.9",
+"+1.1",
 "Trusal"
 ],
 [
@@ -480,7 +394,7 @@ null,
 "—",
 "1.8",
 "+2.4",
-"+2.4",
+"+2.5",
 "Acuicola Cordillera"
 ],
 [
@@ -490,8 +404,8 @@ null,
 "0.0",
 "—",
 "0.9",
-"+1.9",
-"+1.9",
+"+2.4",
+"+2.5",
 "Nova Austral"
 ]
 ],
@@ -509,123 +423,123 @@ null,
 ],
 "rows": [
 [
-"42",
-"Magallanes",
-"12.8",
+"11",
+"Los Lagos",
+"15.4",
 "+3.2",
-"+3.1",
-"May 2028"
+"+1.6",
+"Jan 2028"
 ],
 [
-"41",
-"Aysén",
-"12.9",
+"42",
+"Magallanes",
+"13.0",
 "+3.2",
-"+3.0",
-"—"
+"+3.4",
+"May 2028"
 ],
 [
 "10B",
 "Los Lagos",
-"15.5",
-"+3.1",
-"+1.4",
+"15.7",
+"+3.2",
+"+1.7",
 "Apr 2028"
+],
+[
+"41",
+"Aysén",
+"13.0",
+"+3.1",
+"+3.4",
+"—"
 ],
 [
 "9C",
 "Los Lagos",
-"15.4",
+"15.6",
 "+3.1",
-"+1.2",
+"+1.3",
 "Oct 2027"
-],
-[
-"11",
-"Los Lagos",
-"15.1",
-"+3.0",
-"+1.1",
-"Jan 2028"
 ],
 [
 "15",
 "Los Lagos",
-"15.3",
+"15.4",
 "+3.0",
-"+1.0",
+"+1.1",
 "Jul 2027"
-],
-[
-"36",
-"Aysén",
-"14.3",
-"+3.0",
-"+3.0",
-"—"
 ],
 [
 "10A",
 "Los Lagos",
-"15.7",
+"15.8",
 "+3.0",
-"+1.5",
+"+1.7",
 "Aug 2028"
 ],
 [
 "39",
 "Aysén",
-"13.3",
+"13.4",
 "+3.0",
-"+2.9",
-"—"
-],
-[
-"37",
-"Aysén",
-"14.1",
-"+3.0",
-"+3.0",
+"+3.1",
 "—"
 ],
 [
 "40",
 "Aysén",
-"13.2",
-"+3.0",
+"13.4",
 "+2.9",
+"+3.1",
 "—"
 ],
 [
 "9B",
 "Los Lagos",
-"15.5",
+"15.6",
 "+2.9",
-"+1.2",
+"+1.3",
 "May 2028"
+],
+[
+"43A",
+"Magallanes",
+"12.6",
+"+2.9",
+"+3.0",
+"Jun 2028"
 ],
 [
 "38",
 "Aysén",
 "13.7",
 "+2.9",
-"+2.9",
+"+3.0",
 "—"
 ],
 [
-"43A",
-"Magallanes",
-"12.4",
+"12A",
+"Los Lagos",
+"15.2",
 "+2.9",
-"+2.7",
-"Jun 2028"
+"+1.5",
+"May 2027"
+],
+[
+"12C",
+"Los Lagos",
+"15.6",
+"+2.9",
+"+2.1",
+"May 2028"
 ],
 [
 "9A",
 "Los Lagos",
-"15.7",
+"15.8",
 "+2.9",
-"+1.4",
+"+1.6",
 "Mar 2027"
 ]
 ],
