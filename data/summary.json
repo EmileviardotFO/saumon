@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-28T20:55+00:00",
+  "built": "2026-12-29T15:57+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil.",
@@ -169,7 +169,7 @@
    "lo": -2.3,
    "hi": 0.2,
    "sea": [
-    0.0,
+    -0.0,
     1.1
    ],
    "tab": "outlook"
@@ -248,7 +248,7 @@
    "hi": 10,
    "sea": [
     0.1,
-    0.7
+    0.8
    ],
    "tab": "australia"
   }
@@ -442,6 +442,34 @@
  },
  "news": [
   {
+   "date": "2026-12-28",
+   "title": "Polarfeed: – Fjørfemel er en fantastisk råvare for laks – ikke en nødløsning",
+   "url": "https://ilaks.no/polarfeed-fjorfemel-er-en-fantastisk-ravare-for-laks-ikke-en-nodlosning/",
+   "source": "iLaks",
+   "n_sources": 2,
+   "basins": [
+    "NO"
+   ],
+   "themes": [
+    "feed"
+   ],
+   "lang": "no"
+  },
+  {
+   "date": "2026-12-28",
+   "title": "En junta de accionistas, Blumar aprueba venta de su filial salmonicultora al grupo AquaChile",
+   "url": "https://www.salmonexpert.cl/accionistas-aquachile-blumar/en-junta-de-accionistas-blumar-aprueba-venta-de-su-filial-salmonicultora-al-grupo-aquachile/2229777",
+   "source": "salmonexpert.cl",
+   "n_sources": 2,
+   "basins": [
+    "CL"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "es"
+  },
+  {
    "date": "2026-12-24",
    "title": "Exportaciones de salmón desde Los Lagos totalizan US$531,1 millones en octubre",
    "url": "https://www.salmonexpert.cl/exportaciones-de-salmon-ine-region-de-los-lagos/exportaciones-de-salmon-desde-los-lagos-totalizan-us5311-millones-en-octubre/2228814",
@@ -499,20 +527,6 @@
   },
   {
    "date": "2026-12-23",
-   "title": "Norway salmon spot prices shoot up in traditional Christmas holiday chaos",
-   "url": "https://www.undercurrentnews.com/2026/12/23/norway-salmon-spot-prices-shoot-up-in-traditional-christmas-week-chaos/",
-   "source": "undercurrentnews.com",
-   "n_sources": 2,
-   "basins": [
-    "NO"
-   ],
-   "themes": [
-    "market"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-23",
    "title": "Ottawa alters B.C. salmon farm ban and extends deadline by five years",
    "url": "https://vicnews.com/2026/12/23/ottawa-alters-and-extends-b-c-salmon-farm-ban-by-five-years/",
    "source": "Victoria News",
@@ -538,22 +552,6 @@
     "regulation"
    ],
    "lang": "es"
-  },
-  {
-   "date": "2026-12-22",
-   "title": "BioMar Chile plans to appeal against price-fixing conviction and $17m fine",
-   "url": "https://www.fishfarmingexpert.com/biomar-chile-chilean-competition-tribunal-fish-feed/biomar-chile-plans-to-appeal-against-price-fixing-conviction-and-17m-fine/2228158",
-   "source": "fishfarmingexpert.com",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "market",
-    "feed",
-    "regulation"
-   ],
-   "lang": "en"
   }
  ],
  "week": {
@@ -778,39 +776,39 @@
    "202650": 10.7033,
    "202651": 10.7822,
    "202652": 10.6292,
-   "202653": 10.6288
+   "202653": 10.6362
   }
  },
  "mainnews": [
   {
    "kind": "story",
    "title": "Canada delays BC open-net salmon farm ban to 2034 and drops closed-containment requirement.",
-   "text": "The federal government postponed the planned 2029 ban on open-net pens in British Columbia to 2034 and dropped the requirement for producers to move exclusively to closed containment. Reports say the extension gives time to adopt new technology, and First Nations responses are divided.",
-   "src": "14 articles · 12-24",
-   "url": "https://www.kyst.no/utsetter-forbudet-mot-apne-merder/2229091",
+   "text": "The federal government postponed the planned 2029 ban on open-net pens in British Columbia to 2034 and dropped the requirement for producers to move exclusively to closed containment. Fish Farmer reports Canadian salmon farmers welcomed the delay, and eco magazine says the decision also sets new salmon aquaculture standards in British Columbia. Reports say the extension gives time to adopt new technology, and First Nations responses are divided.",
+   "src": "19 articles · 12-28",
+   "url": "https://thefishsite.com/articles/canada-delays-bc-open-net-pen-salmon-farming-phase-out-until-2034",
    "basin": "CA",
    "who": "Sector",
-   "n": 14
+   "n": 19
   },
   {
    "kind": "story",
-   "title": "Chile fines Skretting and BioMar $42.5m for salmon feed price-fixing; BioMar plans appeal.",
-   "text": "Chile's competition tribunal (TDLC) fined salmon feed producers Skretting and BioMar a combined $42.5 million for a price-fixing cartel dating back to 2003. BioMar denies colluding, says it will review the ruling with its advisers and is likely to appeal to the Supreme Court. Reports also name Ewos in the case.",
-   "src": "8 articles · 12-24",
-   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNSEZDa2pHR19ZWkFxV181aE55S1VyRHd3Y0p5Ynh3Ynk5QkhxWV9hY2tBRy13UGEtWXoxaXBPQ2RVOWVPUWdjSGlEWFQxZnNWRk8wYmxiQTY3Q2d3NlhKRzBmUlExRUc1TTM0TXVFa01GcHBqbm1rYXR5WDZEMDZsNTdzNDBIMkN5ZzJv?oc=5",
+   "title": "Looters take about 24 tonnes of Chilean salmon from overturned truck in Argentina.",
+   "text": "A refrigerated truck carrying Chilean salmon from Chile to Brazil overturned on Route 40 near Zapala in Neuquen province on Christmas Day, and hundreds of people looted the cargo. Salmon Business values the cargo at about $191,000, and the salmon was later offered for sale on social media, with authorities warning about the broken cold chain.",
+   "src": "15 articles · 12-28",
+   "url": "https://www.salmonexpert.cl/argentina-brasil-camion/vuelca-en-argentina-camion-que-llevaba-salmon-de-chile-a-brasil-saquean-carga-y-la-venden-por-redes/2229508",
    "basin": "CL",
-   "who": "Skretting and BioMar",
-   "n": 8
+   "who": "Sector",
+   "n": 15
   },
   {
    "kind": "story",
    "title": "ELDI wins contract to supply pens for Scottish Sea Farms' Fish Holm farm.",
    "text": "ELDI will supply 12 pens for Scottish Sea Farms' Fish Holm site in Shetland, which will hold up to 6,000 tonnes of fish. Stocking is planned for autumn 2027, making it Scotland's largest salmon farm.",
-   "src": "5 articles · 12-24",
-   "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPRzZWSUtlQTZZTUlsU3pLM0x5WnJoa0ZKMklPUERqRE4xVGZwTzY0NWg1cHlZdTBfbG1hbURxQnZpV1pHWUtfTDllMnlDSkVmNDVBSUNUWFpwUWYzcjNaZXRXMlJiLUFNSEhRU3AxZ2plWjhoQVV4cVhSeXR5LXlhWnNXTFdRTEpSSVpqdmUzOE9wVHkzU1JVYjU3QkQ4Wk9ZYjdYMmVTMjVSb0NGOEY5V21Gc1M2SGxhNWFNRGVsRFJpakJZ?oc=5",
+   "src": "7 articles · 12-27",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQa2Jmby1fSm5DSVV1VmRBUVJpdzVlRGQweUt6c3pCTkRROWF6NEZoMFZFOWp6VVhNcmZ0YTY0MVpjRXdiRmt0TDVBak5vMUVhNFR3bUhmbUoyUEpuUjBXMTVHb1gxZnNEU0VwRFp3ZFJVN3RncC1Lck9Hd1pwLS00WGR0M1I5V294Z2kxa05iRjAwVHhvNmpIblZqM2otZkR3QmE4Qzc5aw?oc=5",
    "basin": "GB",
    "who": "ELDI",
-   "n": 5
+   "n": 7
   }
  ],
  "monthly": [
