@@ -1,18 +1,23 @@
 name: Science - bibliographie
 on:
   workflow_dispatch:
+    inputs:
+      live:
+        description: 'Pilot R2 with confirmed account quota (branch only)'
+        type: boolean
+        default: false
   push:
-    paths:
-      - '.github/workflows/science-pilot.yml'
+    branches: [science-r2-verified-pilot]
+    paths: ['.github/workflows/science-pilot.yml']
 permissions:
   contents: read
 concurrency:
   group: science-pilot
   cancel-in-progress: false
 jobs:
-  collect:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,11 +25,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install 'requests==2.32.5' 'boto3==1.42.0'
-      - run: python -m py_compile scripts/collect_science_pilot.py
-      - run: python scripts/collect_science_pilot.py
+      - run: pip install 'pypdf==6.21.4'
+      - run: python -m unittest discover -s tests -p 'test_science_*.py' -v
+      - run: python -m py_compile scripts/collect_science_pilot.py scripts/science_verified_archive.py scripts/science_pdf_pilot.py
+  collect:
+    needs: test
+    if: github.ref == 'refs/heads/science-r2-verified-pilot' && (github.event_name == 'push' || inputs.live == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'requests==2.32.5' 'boto3==1.42.0' 'pypdf==6.21.4'
+      - run: python scripts/science_pdf_pilot.py
         env:
-          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          SCIENCE_QUOTA_CONFIRMED: 'yes'
+          SCIENCE_CONTACT_EMAIL: ${{ secrets.SCIENCE_CONTACT_EMAIL }} # Unpaywall DOI resolver, no value logged
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
