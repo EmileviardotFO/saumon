@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-30T15:34+00:00",
+  "built": "2026-12-30T16:08+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil.",
@@ -80,11 +80,11 @@
   {
    "basin": "Market",
    "title": "Norwegian export price below last year",
-   "value": "80.8 NOK/kg",
-   "text": "fresh salmon, week 51 (88.7 a year earlier, −9 %); export volume since January +13 %.",
+   "value": "89.8 NOK/kg",
+   "text": "fresh salmon, week 52 (103.6 a year earlier, −13 %); export volume since January +13 %.",
    "effect": "price",
    "tab": "prices",
-   "score": 0.69
+   "score": 0.9
   }
  ],
  "supply": {
@@ -430,13 +430,13 @@
    ]
   },
   "ssb": {
-   "yw": 202651,
+   "yw": 202652,
    "unit": "NOK/kg",
-   "now": 80.81,
-   "prev": 84.34,
-   "ly": 88.71,
-   "tonnes": 27430,
-   "tonnes_ly": 23942,
+   "now": 89.85,
+   "prev": 80.81,
+   "ly": 103.59,
+   "tonnes": 15344,
+   "tonnes_ly": 12527,
    "src": "Statistics Norway, weekly exports of fresh farmed salmon (table 03024)"
   }
  },
@@ -558,13 +558,6 @@
  "week": {
   "ssb": [
    {
-    "yw": 202646,
-    "t": 26669,
-    "t_ly": 23488,
-    "p": 73.41,
-    "p_ly": 80.1
-   },
-   {
     "yw": 202647,
     "t": 25761,
     "t_ly": 24038,
@@ -598,6 +591,13 @@
     "t_ly": 23942,
     "p": 80.81,
     "p_ly": 88.71
+   },
+   {
+    "yw": 202652,
+    "t": 15344,
+    "t_ly": 12527,
+    "p": 89.85,
+    "p_ly": 103.59
    }
   ],
   "spot": {
