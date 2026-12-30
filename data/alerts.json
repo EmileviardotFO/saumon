@@ -1,10 +1,28 @@
 {
  "meta": {
-  "generated": "2026-12-30T07:07:34Z",
-  "supply": "no new headline",
+  "generated": "2026-12-30T17:16:52Z",
+  "supply": "25 new headlines, sorted by claude-haiku-5-5",
   "note": "Alerts for the iPhone app notifications. Categories: supply, prices, data, brief. The app shows only the categories switched on in its settings. Newest first."
  },
  "alerts": [
+  {
+   "id": "price-202652",
+   "cat": "prices",
+   "basin": "NO",
+   "flash": true,
+   "title": "Price flash · Norway salmon, week 52: NOK 89.85/kg · 8.45 EUR/kg",
+   "body": "+11.2 % on the week, -13.3 % on a year. Fresh, all sizes, export price (SSB).",
+   "screen": "no_spot",
+   "date": "2026-12-30T17:16:52Z"
+  },
+  {
+   "id": "data-no_health-9784d26fa4a2",
+   "cat": "data",
+   "title": "New data · Norway fish health (mortality to Nov 2026, lice to week 52)",
+   "body": "Fish that died in the month, Norway, Nov 2026, % of fish: 0.77",
+   "screen": "no_health",
+   "date": "2026-12-30T17:16:52Z"
+  },
   {
    "id": "brief-2026-12-28",
    "cat": "brief",
@@ -702,12 +720,37 @@
    "2db2a75cb0b4",
    "406193f2e07e",
    "df74e6f5d656",
-   "9a60ba097094"
+   "9a60ba097094",
+   "d1ab2f481e8f",
+   "721bf7b5955d",
+   "9c3fbdcd74a4",
+   "98cfaece9834",
+   "dbc96460a535",
+   "7f6e9d72b970",
+   "05abf0189688",
+   "5e4dc67169cb",
+   "8e16852b6599",
+   "04989c3dbc02",
+   "f6cdbd5d4f47",
+   "ddbfb24c3932",
+   "8298aa1a800a",
+   "14dcec546dda",
+   "d6fafd9052ca",
+   "c26e1557e11c",
+   "e6c8e4805b2b",
+   "3eed4b93e0d9",
+   "22e55277a0e8",
+   "c0990c6b1b41",
+   "53c93a3b0602",
+   "4ea9bdcc5264",
+   "47f759b32e96",
+   "ef71c882451c",
+   "3f15bf971290"
   ],
-  "price_week": 202651,
+  "price_week": 202652,
   "data_to": {
    "gb_mortality": "Oct 2026",
-   "no_health": "mortality to Nov 2026, lice to week 51",
+   "no_health": "mortality to Nov 2026, lice to week 52",
    "is_bio": "Nov 2026",
    "now_no": "exports to Nov 2026",
    "now_cl": "Chilean customs to Oct 2026",
