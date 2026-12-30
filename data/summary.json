@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-29T18:00+00:00",
+  "built": "2026-12-30T15:34+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil.",
@@ -9,7 +9,7 @@
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
    "value": "+3.6 °C",
-   "text": "Niño 3.4 index (week of 2026-12-23); Chilean sea +0.2 to +2.4 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+   "text": "Niño 3.4 index (week of 2026-12-23); Chilean sea +0.1 to +2.4 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.68
@@ -60,6 +60,15 @@
    "score": 1.49
   },
   {
+   "basin": "Norway",
+   "title": "Fewer 6 kg+ than last year in Dec",
+   "value": "20.8 %",
+   "text": "of the harvest in 6 kg+ (21.3 % a year earlier), adjusted with harvest-boat visits: zone 11 46 → 37 %, zone 12 44 → 35 %.",
+   "effect": "supports",
+   "tab": "genmap",
+   "score": 1.25
+  },
+  {
    "basin": "Tasmania",
    "title": "Florfenicol: decision pending",
    "value": "",
@@ -67,15 +76,6 @@
    "effect": "watch",
    "tab": "australia",
    "score": 1.2
-  },
-  {
-   "basin": "Norway",
-   "title": "Fewer 6 kg+ than last year in Dec",
-   "value": "21.1 %",
-   "text": "of the harvest in 6 kg+ (21.3 % a year earlier), adjusted with harvest-boat visits: zone 11 46 → 37 %, zone 12 44 → 36 %.",
-   "effect": "supports",
-   "tab": "genmap",
-   "score": 1.1
   },
   {
    "basin": "Market",
@@ -169,7 +169,7 @@
    "lo": -2.3,
    "hi": 0.2,
    "sea": [
-    -0.0,
+    -0.1,
     1.1
    ],
    "tab": "outlook"
@@ -182,7 +182,7 @@
    "lo": -12.2,
    "hi": -2.2,
    "sea": [
-    0.2,
+    0.1,
     2.4
    ],
    "tab": "chile"
@@ -247,7 +247,7 @@
    "lo": 0,
    "hi": 10,
    "sea": [
-    0.1,
+    0.2,
     0.8
    ],
    "tab": "australia"
@@ -442,6 +442,35 @@
  },
  "news": [
   {
+   "date": "2026-12-29",
+   "title": "Icelandic salmon farmer Arctic Fish secures $213m refinancing deal",
+   "url": "https://www.undercurrentnews.com/2026/12/29/icelandic-salmon-farmer-arctic-fish-secures-213m-refinancing-deal/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
+   "basins": [
+    "IS",
+    "NO"
+   ],
+   "themes": [
+    "companies"
+   ],
+   "lang": "en"
+  },
+  {
+   "date": "2026-12-29",
+   "title": "2027 US seafood market X-factors: Farmed salmon goes from glut to scramble",
+   "url": "https://www.undercurrentnews.com/2026/12/29/2027-us-seafood-market-x-factors-farmed-salmon-goes-from-glut-to-scramble/",
+   "source": "undercurrentnews.com",
+   "n_sources": 2,
+   "basins": [
+    "global"
+   ],
+   "themes": [
+    "market"
+   ],
+   "lang": "en"
+  },
+  {
    "date": "2026-12-28",
    "title": "Polarfeed: – Fjørfemel er en fantastisk råvare for laks – ikke en nødløsning",
    "url": "https://ilaks.no/polarfeed-fjorfemel-er-en-fantastisk-ravare-for-laks-ikke-en-nodlosning/",
@@ -524,34 +553,6 @@
     "feed"
    ],
    "lang": "en"
-  },
-  {
-   "date": "2026-12-23",
-   "title": "Ottawa alters B.C. salmon farm ban and extends deadline by five years",
-   "url": "https://vicnews.com/2026/12/23/ottawa-alters-and-extends-b-c-salmon-farm-ban-by-five-years/",
-   "source": "Victoria News",
-   "n_sources": 2,
-   "basins": [
-    "CA"
-   ],
-   "themes": [
-    "regulation"
-   ],
-   "lang": "en"
-  },
-  {
-   "date": "2026-12-22",
-   "title": "Casa de Moneda presenta al Senado proyectos de trazabilidad para salmones y otros productos",
-   "url": "https://www.mundoacuicola.cl/new/casa-de-moneda-presenta-al-senado-proyectos-de-trazabilidad-para-salmones-y-otros-productos/",
-   "source": "mundoacuicola.cl",
-   "n_sources": 2,
-   "basins": [
-    "CL"
-   ],
-   "themes": [
-    "regulation"
-   ],
-   "lang": "es"
   }
  ],
  "week": {
@@ -624,20 +625,20 @@
    }
   },
   "bw": {
-   "yw": 202651,
+   "yw": 202652,
    "now": {
-    "lice": 0.123,
-    "t": 7.74,
+    "lice": 0.121,
+    "t": 7.59,
     "over_limit": 6.5
    },
    "prev": {
-    "lice": 0.139,
-    "t": 8.25,
+    "lice": 0.125,
+    "t": 7.76,
     "over_limit": 6.5
    },
    "ly": {
-    "lice": 0.141,
-    "t": 8.4,
+    "lice": 0.142,
+    "t": 8.01,
     "over_limit": 6.5
    }
   },
@@ -776,7 +777,7 @@
    "202650": 10.7033,
    "202651": 10.7822,
    "202652": 10.6292,
-   "202653": 10.6362
+   "202653": 10.6316
   }
  },
  "mainnews": [
@@ -784,31 +785,31 @@
    "kind": "story",
    "title": "Canada delays BC open-net salmon farm ban to 2034 and drops closed-containment requirement.",
    "text": "The federal government postponed the planned 2029 ban on open-net pens in British Columbia to 2034 and dropped the requirement for producers to move exclusively to closed containment. Fish Farmer reports Canadian salmon farmers welcomed the delay, and eco magazine says the decision also sets new salmon aquaculture standards in British Columbia. Reports say the extension gives time to adopt new technology, and First Nations responses are divided.",
-   "src": "19 articles · 12-28",
-   "url": "https://thefishsite.com/articles/canada-delays-bc-open-net-pen-salmon-farming-phase-out-until-2034",
+   "src": "20 articles · 12-29",
+   "url": "https://www.undercurrentnews.com/2026/12/29/decision-to-postpone-ban-on-canadas-open-net-pen-salmon-farms-divides-first-nations/",
    "basin": "CA",
    "who": "Sector",
-   "n": 19
+   "n": 20
   },
   {
    "kind": "story",
    "title": "Looters take about 24 tonnes of Chilean salmon from overturned truck in Argentina.",
    "text": "A refrigerated truck carrying Chilean salmon from Chile to Brazil overturned on Route 40 near Zapala in Neuquen province on Christmas Day, and hundreds of people looted the cargo. Salmon Business values the cargo at about $191,000, and the salmon was later offered for sale on social media, with authorities warning about the broken cold chain.",
-   "src": "15 articles · 12-28",
-   "url": "https://www.salmonexpert.cl/argentina-brasil-camion/vuelca-en-argentina-camion-que-llevaba-salmon-de-chile-a-brasil-saquean-carga-y-la-venden-por-redes/2229508",
+   "src": "16 articles · 12-29",
+   "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOMmZIendZWGRzSEs3UGRJdlNIcURhYWhmQ3VDVXFPSUxnQXFKV1oyOFJFdXI4TDB6NmRNXzFUelU2TmtSVW5fOHVnTGd0NUJaSXlIeDBIOHYtenRIWFJuTHVjZ1IteTI1bkdNTHQ4YWFDT3JCdDhjSEVLczZtTmhta2NQVG04dFFERkMzUHZUT2g2QmlPWi13MHV6Yi1ZYzQzTzFYWURMTTQ1WXM2UVFKdXJrTmFnUzlFaUlpV0xYRWM5YUlKY1FkRE9aUjlSUQ?oc=5",
    "basin": "CL",
    "who": "Sector",
-   "n": 15
+   "n": 16
   },
   {
    "kind": "story",
-   "title": "ELDI wins contract to supply pens for Scottish Sea Farms' Fish Holm farm.",
-   "text": "ELDI will supply 12 pens for Scottish Sea Farms' Fish Holm site in Shetland, which will hold up to 6,000 tonnes of fish. Stocking is planned for autumn 2027, making it Scotland's largest salmon farm.",
-   "src": "7 articles · 12-27",
-   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQa2Jmby1fSm5DSVV1VmRBUVJpdzVlRGQweUt6c3pCTkRROWF6NEZoMFZFOWp6VVhNcmZ0YTY0MVpjRXdiRmt0TDVBak5vMUVhNFR3bUhmbUoyUEpuUjBXMTVHb1gxZnNEU0VwRFp3ZFJVN3RncC1Lck9Hd1pwLS00WGR0M1I5V294Z2kxa05iRjAwVHhvNmpIblZqM2otZkR3QmE4Qzc5aw?oc=5",
-   "basin": "GB",
-   "who": "ELDI",
-   "n": 7
+   "title": "Blumar shareholders approve sale of salmon unit to AquaChile for US$540 million.",
+   "text": "Blumar shareholders approved selling its salmon farming subsidiary to the AquaChile group for US$540 million, according to BioBioChile. Undercurrent reports the approval comes as the fishing group eyes a $300 million payout. REDIMIN says competition approvals are still pending, and Salmonexpert says AquaChile would become the second largest salmon producer in the world, with completion expected in the first half of 2027.",
+   "src": "10 articles · 12-30",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNWUlzY1d3UGVSMVRjdXBmaTdubUphc2J3RUtDek5mRXpOOUJaeTRLWi1EY3VpdkFUVWYwamRaOEtxcmxlU2ZQR3h0aS1oN29BUWJHdzl1OWU3NllZYXlkUnFsRXRJY0doRWFoeHhEUEtkVmtTc1NoNjh1Tm9xYVR5RDF3SjBaOFRuRS0telZCZENxX0ZGNVBzLTlJQXk2NUFZWEsw?oc=5",
+   "basin": "CL",
+   "who": "AquaChile and Blumar",
+   "n": 10
   }
  ],
  "monthly": [
