@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-12-31T15:45+00:00",
+  "built": "2026-12-31T17:54+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
  "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil.",
@@ -272,57 +272,53 @@
  "prices": {
   "eu_spot": {
    "year": 2026,
-   "week": 51,
+   "week": 52,
    "src": "Sitagri Salmon index, Sjømat Norge",
    "unit": "NOK/kg",
    "avg": [
+    86.55,
     76.22,
-    83.32,
-    84.75
+    98.93
    ],
    "sizes": [
     [
      "2-3",
+     76.45,
      70.98,
-     78.9,
-     79.57
+     87.21
     ],
     [
      "3-4",
+     85.26,
      74.76,
-     83.34,
-     86.56
+     97.03
     ],
     [
      "4-5",
+     87.28,
      77.12,
-     83.65,
-     87.63
+     99.0
     ],
     [
      "5-6",
+     88.62,
      77.66,
-     84.13,
-     87.58
+     107.22
     ],
     [
      "6-7",
+     87.04,
      76.8,
-     84.23,
-     86.0
+     107.67
     ],
     [
      "7-8",
+     86.84,
      77.78,
-     83.38,
-     82.57
+     109.37
     ]
    ],
    "hist": [
-    [
-     202623,
-     68.38
-    ],
     [
      202624,
      66.26
@@ -426,6 +422,10 @@
     [
      202651,
      76.22
+    ],
+    [
+     202652,
+     86.55
     ]
    ]
   },
@@ -602,27 +602,27 @@
    }
   ],
   "spot": {
-   "yw": 202651,
+   "yw": 202652,
    "now": {
+    "p_avg": 86.55,
+    "sh_6plus": 19.0,
+    "sh_5plus": 51.0,
+    "p_6-7": 87.04,
+    "p_4-5": 87.28
+   },
+   "prev": {
     "p_avg": 76.22,
     "sh_6plus": 16.0,
     "sh_5plus": 40.0,
     "p_6-7": 76.8,
     "p_4-5": 77.12
    },
-   "prev": {
-    "p_avg": 83.32,
-    "sh_6plus": 15.0,
-    "sh_5plus": 42.0,
-    "p_6-7": 84.23,
-    "p_4-5": 83.65
-   },
    "ly": {
-    "p_avg": 84.75,
-    "sh_6plus": 19.0,
-    "sh_5plus": 38.0,
-    "p_6-7": 86.0,
-    "p_4-5": 87.63
+    "p_avg": 98.93,
+    "sh_6plus": 12.0,
+    "sh_5plus": 34.0,
+    "p_6-7": 107.67,
+    "p_4-5": 99.0
    }
   },
   "bw": {
