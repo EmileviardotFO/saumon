@@ -1,15 +1,15 @@
 {
  "meta": {
-  "built": "2026-12-31T17:54+00:00",
+  "built": "2027-01-01T16:04+00:00",
   "note": "Signals ranked by how unusual they are against their own history (score). Effect: supports / weighs on prices, risk, watch."
  },
- "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth. Imports grow fastest in Japan, UK, Brazil.",
+ "lead": "Supply grows +6 % in 2026 across the seven basins and −2.0 % in 2027. Chile is the main source of change: a record El Niño, a slowing harvest and fewer big fish. Norway carries the growth.",
  "signals": [
   {
    "basin": "Chile · El Niño",
    "title": "Extreme El Niño, warm Chilean water",
    "value": "+3.6 °C",
-   "text": "Niño 3.4 index (week of 2026-12-23); Chilean sea +0.1 to +2.4 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+   "text": "Niño 3.4 index (week of 2026-12-23); Chilean sea +0.1 to +2.2 °C vs normal in Dec. NOAA: A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.68
@@ -22,15 +22,6 @@
    "effect": "risk",
    "tab": "seatemp",
    "score": 4.0
-  },
-  {
-   "basin": "Chile",
-   "title": "Sea lice: most farms flagged since 2025",
-   "value": "65 farms",
-   "text": "listed as high-dissemination sites in 2026 Q3 (31 to 49 in the other quarters since 2025); earlier years ran higher (about 70–85 cases a quarter in 2018–2019; no figures found for 2022–2024).",
-   "effect": "supports",
-   "tab": "chile",
-   "score": 3.63
   },
   {
    "basin": "Chile",
@@ -122,44 +113,7 @@
    ]
   ]
  },
- "demand": {
-  "world": 7.5,
-  "to": 202611,
-  "markets": [
-   [
-    "Japan",
-    19.7
-   ],
-   [
-    "UK",
-    17.9
-   ],
-   [
-    "Brazil",
-    14.7
-   ],
-   [
-    "Israel",
-    14.1
-   ],
-   [
-    "EU",
-    7.4
-   ],
-   [
-    "Thailand",
-    6.6
-   ],
-   [
-    "Canada",
-    2.7
-   ],
-   [
-    "USA",
-    2.4
-   ]
-  ]
- },
+ "demand": {},
  "basins": [
   {
    "basin": "Norway",
@@ -170,7 +124,7 @@
    "hi": 0.2,
    "sea": [
     -0.1,
-    1.1
+    1.0
    ],
    "tab": "outlook"
   },
@@ -183,7 +137,7 @@
    "hi": -2.2,
    "sea": [
     0.1,
-    2.4
+    2.2
    ],
    "tab": "chile"
   },
@@ -196,7 +150,7 @@
    "hi": 9.6,
    "sea": [
     0.1,
-    0.8
+    0.7
    ],
    "tab": "scotland"
   },
@@ -208,8 +162,8 @@
    "lo": -5,
    "hi": 5,
    "sea": [
-    0.5,
-    0.5
+    0.4,
+    0.4
    ],
    "tab": "faroe"
   },
@@ -492,7 +446,7 @@
    "source": "undercurrentnews.com",
    "n_sources": 2,
    "basins": [
-    "global"
+    "US"
    ],
    "themes": [
     "market"
@@ -664,7 +618,7 @@
    "level_en": "low"
   },
   "fx": {
-   "202443": 11.8276,
+   "202443": 11.8292,
    "202444": 11.9061,
    "202445": 11.8675,
    "202446": 11.7495,
@@ -784,23 +738,13 @@
  "mainnews": [
   {
    "kind": "story",
-   "title": "Canada delays BC open-net salmon farm ban to 2034 and drops closed-containment requirement.",
-   "text": "The federal government postponed the planned 2029 ban on open-net pens in British Columbia to 2034 and dropped the requirement for producers to move exclusively to closed containment. Fish Farmer reports Canadian salmon farmers welcomed the delay, and eco magazine says the decision also sets new salmon aquaculture standards in British Columbia. Reports say the extension gives time to adopt new technology, and First Nations responses are divided.",
-   "src": "20 articles · 12-29",
-   "url": "https://www.undercurrentnews.com/2026/12/29/decision-to-postpone-ban-on-canadas-open-net-pen-salmon-farms-divides-first-nations/",
-   "basin": "CA",
-   "who": "Sector",
-   "n": 20
-  },
-  {
-   "kind": "story",
    "title": "Looters take about 24 tonnes of Chilean salmon from overturned truck in Argentina.",
    "text": "A refrigerated truck carrying Chilean salmon from Chile to Brazil overturned on Route 40 near Zapala in Neuquen province on Christmas Day, and hundreds of people looted the cargo. Salmon Business values the cargo at about $191,000, and the salmon was later offered for sale on social media, with authorities warning about the broken cold chain.",
-   "src": "16 articles · 12-29",
-   "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOMmZIendZWGRzSEs3UGRJdlNIcURhYWhmQ3VDVXFPSUxnQXFKV1oyOFJFdXI4TDB6NmRNXzFUelU2TmtSVW5fOHVnTGd0NUJaSXlIeDBIOHYtenRIWFJuTHVjZ1IteTI1bkdNTHQ4YWFDT3JCdDhjSEVLczZtTmhta2NQVG04dFFERkMzUHZUT2g2QmlPWi13MHV6Yi1ZYzQzTzFYWURMTTQ1WXM2UVFKdXJrTmFnUzlFaUlpV0xYRWM5YUlKY1FkRE9aUjlSUQ?oc=5",
+   "src": "18 articles · 12-31",
+   "url": "https://www.kyst.no/24-tonn-laks-stjalet-etter-vogntogvelt/2230697",
    "basin": "CL",
    "who": "Sector",
-   "n": 16
+   "n": 18
   },
   {
    "kind": "story",
@@ -811,6 +755,16 @@
    "basin": "CL",
    "who": "AquaChile and Blumar",
    "n": 10
+  },
+  {
+   "kind": "story",
+   "title": "Canada delays BC open-net salmon farm ban to 2034 and drops closed-containment requirement.",
+   "text": "The federal government postponed the planned 2029 ban on open-net pens in British Columbia to 2034 and dropped the requirement for producers to move exclusively to closed containment. Fish Farmer reports Canadian salmon farmers welcomed the delay, which is subject to First Nations support, and Thinkpol reports Ottawa granted the extension with First Nations support. Eco magazine says the decision also sets new salmon aquaculture standards in British Columbia, and First Nations responses are divided.",
+   "src": "9 articles · 12-31",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPTFRjUUdtSlNhTTg3LUJBT25vbVgzRmdhTk9ka0ZvVFl2RDNvQ2g2RHVFdy1KQ3JpWm1MN1BJVm1vZi1DUUlUQThWQk1rUW5pQVRpNzRWM0s0UDkzZl95Mk54TklNcTJFaGhfcUlqZDdVMDVKS0JjSUY1UUk1Tjh1aTZPa3ppWENCRncxOGVadw?oc=5",
+   "basin": "CA",
+   "who": "Sector",
+   "n": 9
   }
  ],
  "monthly": [
