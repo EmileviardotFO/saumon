@@ -36,6 +36,8 @@ le depannage.
 
     python3 scripts/update_national_trade.py
     python3 scripts/update_national_trade.py --only IS     (une seule source, les autres restent telles quelles)
+
+Tests hors reseau : python3 -B scripts/test_national_trade.py
 """
 import datetime as dt
 import io
@@ -347,7 +349,7 @@ def fetch_source(key, src, to_iso, fx, old_last=None):
                 break
             except ValueError:
                 pass
-        print(f'  {key} : {u} -> {st}')
+        print(f'  {key} : {u} -> {st} {raw[:200]!r}')
     if not meta:
         if key == 'FO' and statuses and all(code == 403 for code in statuses):
             raise PermissionError('FO : HTTP 403 sur toutes les descriptions de table')
@@ -483,19 +485,35 @@ def iso3_map():
         return lambda a3: None
 
 
-def fetch_comtrade(key, src, to_iso, fx):
+# Comtrade repond en 10 a 30 s par mois (decembre 2026) : relire tout l'historique depuis 2023 pour cinq pays
+# declarants depassait la limite de l'etape (55 min). A chaque passage on relit donc :
+#   - les mois recents, ou se font la plupart des revisions ;
+#   - les mois encore absents de nos fichiers ;
+#   - quelques mois anciens, a tour de role : tout l'historique est relu en 5 semaines environ.
+# Les autres mois sont repris du fichier precedent.
+CT_RECENT = 8
+CT_ROTATION = 10       # un dixieme de l'historique par passage, deux passages par semaine
+
+
+def comtrade_months(have, today=None):
+    """Mois a demander, du plus ancien au plus recent. have = mois deja dans le fichier (vide : tout est relu)."""
+    today = today or dt.date.today()
+    n = today.year * 12 + today.month - 2023 * 12
+    months = [(2023 + i // 12) * 100 + i % 12 + 1 for i in range(n)]
+    ask = set(months[-CT_RECENT:]) | {x for x in months if x not in have}
+    # passages du lundi et du jeudi : chacun prend la tranche suivante
+    p = (today.toordinal() - 1) // 7 * 2 + (today.weekday() >= 3)
+    return [x for i, x in enumerate(months) if x in ask or i % CT_ROTATION == p % CT_ROTATION]
+
+
+def fetch_comtrade(key, src, to_iso, fx, have=()):
     """Chili, Canada, Australie : ONU Comtrade, API publique 'preview' (sans cle, 500 lignes par appel), un appel par mois."""
     base = 'https://comtradeapi.un.org/public/v1/preview/C/M/HS'
     a3 = iso3_map()
     codes = ','.join(src['codes'])
     os.makedirs(DBG, exist_ok=True)
-    today = dt.date.today()
-    months, y, m = [], 2023, 1
-    while y * 100 + m <= today.year * 100 + today.month:
-        months.append(y * 100 + m)
-        m += 1
-        if m > 12:
-            y, m = y + 1, 1
+    months = comtrade_months(set(have))
+    print(f'  {key} : {len(months)} mois demandes ({months[0]} -> {months[-1]}), les autres repris du fichier precedent')
     agg, empty_tail, sample_done = {}, 0, False
     for ym in months:
         url = f'{base}?reporterCode={src["reporter"]}&period={ym}&cmdCode={codes}&flowCode=X&includeDesc=true'
@@ -650,15 +668,16 @@ def fetch_cn_imports(to_iso, fx):
     base = 'https://comtradeapi.un.org/public/v1/preview/C/M/HS'
     a3 = iso3_map()
     codes = ','.join(CN_HS6)
-    today = dt.date.today()
-    months, y, m = [], 2023, 1
-    while y * 100 + m <= today.year * 100 + today.month:
-        months.append(y * 100 + m)
-        m += 1
-        if m > 12:
-            y, m = y + 1, 1
-    agg, sample, failed = {}, False, set()
+    prev = []
+    if os.path.exists(CN_OUT):
+        try:
+            prev = [x for x in json.load(io.open(CN_OUT, encoding='utf-8')).get('rows', []) if x[6] in CN_REPORTERS]
+        except (ValueError, OSError, IndexError) as e:
+            print(f'  CN/HK : fichier precedent illisible, tout est relu ({e})')
+    agg, sample = {}, False
     for rep, rcode in CN_REPORTERS.items():
+        months = comtrade_months({x[0] for x in prev if x[6] == rep})
+        print(f'  {rep} : {len(months)} mois demandes ({months[0]} -> {months[-1]}), les autres repris du fichier precedent')
         for ym in months:
             url = f'{base}?reporterCode={rcode}&period={ym}&cmdCode={codes}&flowCode=M&includeDesc=true'
             st, raw = http(url)
@@ -669,7 +688,6 @@ def fetch_cn_imports(to_iso, fx):
                 st, raw = http(url)
             if st != 200:
                 print(f'  {rep} : {ym} -> {st} {raw[:150]!r}')
-                failed.add((ym, rep))
                 continue
             rows = json.loads(raw).get('data') or []
             if rows and not sample:
@@ -698,19 +716,14 @@ def fetch_cn_imports(to_iso, fx):
             continue
         e = to_eur(val, ym, 'USD', fx)
         out.append([ym, iso, pi, round(kg / 1000, 3), round(val / 1000, 2), round(e / 1000, 2) if e is not None else None, rep])
-    # mois en echec cette fois (limite de debit, panne) : on garde ceux du fichier precedent,
-    # pour ne pas perdre Hong Kong ou la Chine sur un passage malchanceux
-    if failed and os.path.exists(CN_OUT):
-        try:
-            prev = json.load(io.open(CN_OUT, encoding='utf-8')).get('rows', [])
-            kept = [r for r in prev if (r[0], r[6]) in failed]
-            if kept:
-                print(f'  CN/HK : {len(kept)} lignes reprises du fichier precedent ({len(failed)} mois en echec)')
-                out = sorted(out + kept, key=lambda r: (r[0], r[6], r[1], r[2]))
-        except (ValueError, OSError, IndexError) as e:
-            print(f'  CN/HK : fichier precedent illisible ({e})')
+    # aucun nouveau releve pour ces mois (non demandes, limite de debit, panne) : on garde ceux du fichier precedent
     if not out:
-        raise RuntimeError('aucune ligne')
+        raise RuntimeError('aucune reponse exploitable, fichier precedent conserve')
+    got = {(x[0], x[6]) for x in out}
+    kept = [x for x in prev if (x[0], x[6]) not in got]
+    if kept:
+        print(f'  CN/HK : {len(kept)} lignes reprises du fichier precedent')
+        out = sorted(out + kept, key=lambda x: (x[0], x[1], x[2], x[6]))
     meta = {'fetched': dt.date.today().isoformat(), 'source': 'UN Comtrade, imports reported by China and Hong Kong (HS6, monthly, CIF in USD)',
             'last': max(r[0] for r in out), 'first': min(r[0] for r in out),
             'last_by_reporter': {rp: max((r[0] for r in out if r[6] == rp), default=None) for rp in CN_REPORTERS},
@@ -745,9 +758,10 @@ def main():
             continue
         print(f'{key} :')
         try:
-            fn = {'hmrc': fetch_hmrc, 'comtrade': fetch_comtrade}.get(src.get('kind'))
-            if fn:
-                r, m = fn(key, src, to_iso, fx)
+            if src.get('kind') == 'hmrc':
+                r, m = fetch_hmrc(key, src, to_iso, fx)
+            elif src.get('kind') == 'comtrade':
+                r, m = fetch_comtrade(key, src, to_iso, fx, {x[0] for x in old['rows'] if x[1] == key})
             else:
                 ol = max((x[0] for x in old['rows'] if x[1] == key), default=None)
                 r, m = fetch_source(key, src, to_iso, fx, ol)
@@ -794,13 +808,7 @@ def main():
         if failed:
             sys.exit(1)
         return
-    print('Importations de la Chine et de Hong Kong (UN Comtrade) :')
-    try:
-        os.makedirs(DBG, exist_ok=True)
-        fetch_cn_imports(to_iso, fx)
-    except Exception as e:
-        print(f'  ECHEC CN : {e}')
-        failed.append('CN_IMP')
+    # les Etats-Unis (quelques secondes) avant la Chine (lente) : une coupure ne doit pas les priver de mise a jour
     print('Importations des Etats-Unis (US Census) :')
     try:
         os.makedirs(DBG, exist_ok=True)
@@ -808,6 +816,13 @@ def main():
     except Exception as e:
         print(f'  ECHEC US : {e}')
         failed.append('US_IMP')
+    print('Importations de la Chine et de Hong Kong (UN Comtrade) :')
+    try:
+        os.makedirs(DBG, exist_ok=True)
+        fetch_cn_imports(to_iso, fx)
+    except Exception as e:
+        print(f'  ECHEC CN : {e}')
+        failed.append('CN_IMP')
     if failed:
         sys.exit(1)
 
