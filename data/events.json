@@ -3,27 +3,27 @@
   "generated": "2027-01-02",
   "status": {
    "ilaks.no": "ok 12 articles, 0 kept",
-   "www.kyst.no": "error: HTTPError: HTTP Error 403: Forbidden",
-   "www.fishfarmingexpert.com": "error: HTTPError: HTTP Error 403: Forbidden",
-   "www.fishfarmermagazine.com": "error: HTTPError: HTTP Error 429: ",
-   "www.salmonexpert.cl": "error: HTTPError: HTTP Error 403: Forbidden",
+   "www.kyst.no": "ok 176 articles, 7 kept",
+   "www.fishfarmingexpert.com": "ok 66 articles, 1 kept",
+   "www.fishfarmermagazine.com": "ok 30 articles, 0 kept",
+   "www.salmonexpert.cl": "ok 60 articles, 2 kept",
    "thefishsite.com": "ok 50 articles, 4 kept",
-   "news.google.com (NO no #1)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (NO no #2)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (CL es #3)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (CL es #4)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (IS is #5)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (IS en #6)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (GB en #7)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (FO en #8)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (FO fo #9)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (CA en #10)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (multi en #11)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (CA en #12)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (CA en #13)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (CA en #14)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "news.google.com (multi en #15)": "error: HTTPError: HTTP Error 503: Service Unavailable",
-   "gov.scot FHI": "ok 7131 reports, last 2026-12-15"
+   "news.google.com (NO no #1)": "ok 10 articles, 2 kept",
+   "news.google.com (NO no #2)": "ok 10 articles, 0 kept",
+   "news.google.com (CL es #3)": "ok 17 articles, 2 kept",
+   "news.google.com (CL es #4)": "ok 1 articles, 1 kept",
+   "news.google.com (IS is #5)": "ok 0 articles, 0 kept",
+   "news.google.com (IS en #6)": "ok 21 articles, 2 kept",
+   "news.google.com (GB en #7)": "ok 48 articles, 5 kept",
+   "news.google.com (FO en #8)": "ok 5 articles, 0 kept",
+   "news.google.com (FO fo #9)": "ok 0 articles, 0 kept",
+   "news.google.com (CA en #10)": "ok 46 articles, 8 kept",
+   "news.google.com (multi en #11)": "ok 51 articles, 7 kept",
+   "news.google.com (CA en #12)": "ok 35 articles, 13 kept",
+   "news.google.com (CA en #13)": "ok 0 articles, 0 kept",
+   "news.google.com (CA en #14)": "ok 5 articles, 0 kept",
+   "news.google.com (multi en #15)": "ok 73 articles, 5 kept",
+   "gov.scot FHI": "error: no xlsx link (1983 chars, 0 xlsx links, title: )"
   },
   "note": "news = articles kept by keyword (a mortality word + a farming word), classified by cause and basin; manual = events entered by hand with their losses; scotland_fhi = mortalities reported to the Scottish Fish Health Inspectorate",
   "causes": [
@@ -156,6 +156,20 @@
   }
  ],
  "news": [
+  {
+   "date": "2027-01-02",
+   "title": "Håkon Grande til minne",
+   "url": "https://www.kyst.no/dodsfall-navn/hakon-grande-til-minne/2231125",
+   "source": "www.kyst.no",
+   "lang": "no",
+   "causes": [
+    "unspecified"
+   ],
+   "basins": [
+    "NO"
+   ],
+   "id": "3b7265ead17f"
+  },
   {
    "date": "2026-12-27",
    "title": "Tasmania tightens wildlife rules for salmon farms after seal deaths",
